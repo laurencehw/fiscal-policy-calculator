@@ -11,7 +11,7 @@ from fiscal_model.cbo_income_detail import series
 from fiscal_model.cbo_tax_parameters import bracket_floor, ordinary_rate, parameter
 from fiscal_model.data.irs_soi import IRSSOIData
 from fiscal_model.edition import current_edition
-from fiscal_model.salt_itemizers import FIT_YEAR, STATUSES, growth_since_2023, returns_of_2023
+from fiscal_model.salt_itemizers import FIT_YEAR, STATUSES, returns_of, returns_of_2023
 from fiscal_model.tax_exemption import (
     WORKING_AMERICANS_LIMIT,
     ChildCredit,
@@ -142,10 +142,15 @@ def test_a_refund_needs_earnings():
 
 
 def test_todays_tax_is_the_irs_tables():
-    """The tax after credits of 2023, by filing status, is the IRS table's within 1%."""
+    """The tax after credits of 2023, by filing status, is the IRS table's within 1%.
+
+    On the returns that the IRS counted. A score takes the incomes that CBO projects.
+    """
     who = returns_of_2023()
-    nobody = TaxLimit(1.0, 1.0, 1.0, rate=1.0, reach=1.0, amounts_for=2026)
-    after = np.array(tax_cut(FIT_YEAR, nobody).tax_after_credits)
+    credits = np.array(tax_exemption.share_of_other_credits(current_edition()))
+    after = np.array(
+        tax_exemption._run(FIT_YEAR, None, credits, 0.0, counted=True).tax_after_credits
+    )
     table = IRSSOIData().get_bracket_distribution_by_status(FIT_YEAR)
     for status, index in _WHERE.items():
         printed = sum(cell.total_tax for cell in table[status] if cell.agi_floor >= 15_000)
@@ -156,24 +161,23 @@ def test_todays_tax_is_the_irs_tables():
 def test_taxed_benefits_are_cbos(year):
     """The number of returns with benefits is set so that their taxed part is CBO's."""
     edition = current_edition()
-    who = returns_of_2023()
-    income_growth, return_growth = growth_since_2023(edition, year)
+    who = returns_of(edition, year)
     joint = who.status == _WHERE["joint"]
     taxed = 0.0
     for kind in tax_exemption._kinds(who, year):
         for group in np.flatnonzero(kind.benefits):
-            amount = kind.benefits[group] * income_growth
+            amount = kind.benefits[group] * tax_exemption._benefits_growth(edition, year)
             left_out = untaxed_benefits(
-                who.income[group, :, 0, 0] * income_growth, amount, couple=bool(joint[group])
+                who.income[group, :, 0, 0], amount, couple=bool(joint[group])
             )
-            each = who.count[group, 0, 0, 0] / who.income.shape[1] * return_growth
+            each = who.count[group, 0, 0, 0] / who.income.shape[1]
             taxed += float((each * kind.share[group] * (amount - left_out)).sum()) / 1e9
     assert taxed == pytest.approx(series(edition, "rev_iit_ss_benefits")[year], rel=0.02)
 
 
 def test_every_return_is_counted_once():
-    who = returns_of_2023()
     for year in (2026, 2035):
+        who = returns_of(current_edition(), year)
         shares = sum(kind.share for kind in tax_exemption._kinds(who, year))
         assert shares == pytest.approx(np.ones(len(who.status)))
         assert all((kind.share >= -1e-12).all() for kind in tax_exemption._kinds(who, year))

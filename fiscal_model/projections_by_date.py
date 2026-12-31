@@ -13,8 +13,8 @@ expected::
 in the law. Growth is counted from ``h``, so what was later corrected in the past does not
 enter.
 
-Capital gains rise and fall on their own, so an older projection gives its own amounts, over what
-CBO counts for the year of the IRS's tables today (:func:`gains_factor`).
+Capital gains rise and fall on their own, so an older projection gives its own amounts
+(:func:`gains_of`).
 
 The projections on file also say how much of all covered earnings is below the Social Security
 maximum (:func:`share_below_maximum`), which prices the taxes on pay above it.
@@ -47,8 +47,6 @@ LAST_COMPLETED_YEAR = {
 ON_FILE = "cbo_jun_2024"
 WAGES_ON_FILE = "cbo_feb_2024"
 
-#: Where CBO's count of net capital gains is read for a year that is over.
-GAINS_COUNTED_IN = "cbo_feb_2026"
 #: Of the projection of September 2020 only the gains of 2021 are known, and that CBO let them
 #: return step by step to their usual share of GDP by 2030 (publication 56517, p. 23). The share is
 #: the one in percent with which the projections of January 2020 and February 2021 both end. That it
@@ -163,12 +161,12 @@ def has_gains(projection: str) -> bool:
     return projection in LAST_COMPLETED_YEAR and (projection, "net_capital_gains") in _table()
 
 
-def gains_factor(projection: str, tables: int, year: int) -> float:
-    """Net gains of ``year`` in an older projection, over those that CBO counts for ``tables``."""
-    path, counted = net_gains(projection), _read(GAINS_COUNTED_IN, "net_capital_gains")
-    if year not in path or tables not in counted:
-        raise ProjectionError(f"{projection} has no gains from {tables} to {year} on file")
-    return path[year] / counted[tables]
+def gains_of(projection: str, year: int) -> float:
+    """Net capital gains of ``year`` in one projection of this file, in billions of dollars."""
+    path = net_gains(projection)
+    if year not in path:
+        raise ProjectionError(f"{projection} has no gains of {year} on file")
+    return path[year]
 
 
 def gdp_history_ratio(from_year: int, to_year: int) -> float:
@@ -227,7 +225,7 @@ __all__ = [
     "LAST_COMPLETED_YEAR",
     "ProjectionError",
     "calendar_wages",
-    "gains_factor",
+    "gains_of",
     "gdp_history_ratio",
     "has_gains",
     "income_factor",

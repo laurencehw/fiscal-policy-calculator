@@ -85,7 +85,7 @@ def test_the_pinned_record_matches_the_scorecard_and_the_ledger(case_id):
                 "CBO's estimate from 2018",
                 r"between the taxable maximum (\$191,100 that year) and the new one (\$345,816)",
                 r"\$727.6B over FY2025-2034",
-                "31.1% higher",
+                "31.4% higher",
             ),
         ),
         (
@@ -95,7 +95,7 @@ def test_the_pinned_record_matches_the_scorecard_and_the_ledger(case_id):
                 "an unpublished figure",
                 r"pay above the taxable maximum (\$191,100 that year)",
                 r"\$1,893.3B over FY2027-2036",
-                "10.4% higher",
+                "10.5% higher",
             ),
         ),
     ],

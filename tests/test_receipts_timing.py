@@ -419,8 +419,13 @@ def test_two_comparisons_leave_out_early_sales_and_the_others_count_them():
             result = core.score_built_policy(core.scorer_for(record), policy)
             assert (result.tax_years.early_sales is None) == (first_year == 0.0)
             gaps.append(100 * (1 - result.total_10_year_cost / record.ten_year_cost))
-    said = "are {:.1f}% and {:.1f}% under their figures. With it they would be {:.1f}% and {:.1f}% under."
-    assert said.format(*gaps) in METHODS
+    # Under its figure, over its figure, and both under with the first-year part.
+    assert gaps[0] > 0 > gaps[1] and min(gaps[2:]) > 0
+    said = (
+        "The first is {:.1f}% under its figure and the second {:.1f}% over. "
+        "With the first-year part they would be {:.1f}% and {:.1f}% under."
+    )
+    assert said.format(gaps[0], -gaps[1], *gaps[2:]) in METHODS
 
 
 # --- what the minimum tax takes back --------------------------------------------------------
@@ -428,7 +433,7 @@ def test_two_comparisons_leave_out_early_sales_and_the_others_count_them():
 
 @pytest.mark.parametrize(
     ("preset_id", "before"),
-    [("across-the-board-rate-cut-5pp", 7_656.9), ("middle-class-rate-cut-2pp", 1_791.6)],
+    [("across-the-board-rate-cut-5pp", 7_656.9), ("middle-class-rate-cut-2pp", 1_790.9)],
 )
 def test_what_the_minimum_tax_takes_from_a_cut_is_what_the_page_says(preset_id, before):
     policy, scorer, result = _page(preset_id)

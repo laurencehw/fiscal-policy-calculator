@@ -188,12 +188,14 @@ def test_reference_payroll_policies_reproduce_their_recorded_10yr_totals():
     pay above the maximum came from CBO (planning/lanes/REVIEW_pay_above_maximum.md). The
     household file says what else those people pay, so it moves them by less than 1%. They were
     -1,562.8486 and -955.2337 until it had the IRS's amount of each kind of income
-    (planning/lanes/REVIEW_income_mix.md).
+    (planning/lanes/REVIEW_income_mix.md), and -1,552.4787 and -953.7530 until the other
+    income of those people came from CBO's incomes of each year
+    (planning/lanes/REVIEW_incomes_of_each_year.md).
     """
     scorer = FiscalPolicyScorer(use_real_data=False)
     cases = [
-        (create_ss_donut_hole(cap_schedule_vintage="cbo_feb_2024"), -1552.4787),
-        (create_ss_cap_90_percent(cap_schedule_vintage="cbo_feb_2024"), -953.7530),
+        (create_ss_donut_hole(cap_schedule_vintage="cbo_feb_2024"), -1552.8664),
+        (create_ss_cap_90_percent(cap_schedule_vintage="cbo_feb_2024"), -955.8424),
     ]
     for policy, expected in cases:
         result = scorer.score_policy(policy)

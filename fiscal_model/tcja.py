@@ -144,7 +144,7 @@ class TCJAExtensionPolicy(TaxPolicy):
     parts_note: ClassVar[str] = (
         "Each part is counted on top of the ones above it, in the order CBO used, so another "
         "order would split the total differently. The part for the minimum tax is the least "
-        "certain. In 2026 the older tax comes to $62B on the tax returns I use and to $76B in "
+        "certain. In 2026 the older tax comes to $59B on the tax returns I use and to $76B in "
         "CBO's projection of January 2025."
     )
 

@@ -105,6 +105,25 @@ def test_the_gain_taxed_at_death_raises_more_in_every_later_year(gains_runs) -> 
     ) in text
 
 
+def test_itemized_deductions_beside_cbo_in_each_year() -> None:
+    """Ending them is close after the first year. A limit of 22% is far under in every one."""
+
+    def gaps(policy_id: str) -> np.ndarray:
+        ours = -_option_run(policy_id).final_deficit_effect
+        return ours / np.array(_published_by_year(policy_id, "FY2027-2036: ")) - 1
+
+    ended, text = gaps("cbo2027_opt40_end_itemized_deductions"), _text(
+        "cbo2027_opt40_end_itemized_deductions"
+    )
+    assert f"In fiscal 2027 the calculator has {-ended[0]:.0%} less than CBO" in text
+    assert "In every other year it is within 5%." in text
+    assert np.abs(ended[1:]).max() < 0.05
+    under = -gaps("cbo2027_opt40_itemized_worth_22pct")
+    assert (
+        f"This one is {under.min():.0%} to {under.max():.0%} under CBO's in every year"
+    ) in _text("cbo2027_opt40_itemized_worth_22pct")
+
+
 PAYROLL_ROWS = {
     "2018": "cbo2019_opt18_hi_payroll_1pp",
     "2020": "cbo2021_opt15_hi_payroll_1pp",
@@ -170,15 +189,15 @@ def test_the_2021_surcharge_names_what_its_years_and_its_projection_show() -> No
     assert f"On 2024's incomes alone the row was {-_over(surcharge, incomes_vintage=None):.1%} under" in text
 
 
-def test_one_more_point_on_every_rate_falls_behind_after_six_years() -> None:
+def test_one_more_point_on_every_rate_falls_behind_after_seven_years() -> None:
     text = _text("illustrative_1pp_all")
     ours = -_option_run("illustrative_1pp_all").final_deficit_effect
     published = -np.array(_published_by_year("illustrative_1pp_all", "annual path "))
     assert ours.sum() == pytest.approx(-row_for("illustrative_1pp_all").model_10yr_billions)
     assert published.sum() == pytest.approx(1081.3, abs=0.1)
     gaps = np.abs(ours / published - 1)
-    assert "In the first six years the calculator is within 5% of CBO." in text
-    assert gaps[:6].max() < 0.05 < gaps[6:].min()
+    assert "In the first seven years the calculator is within 5% of CBO." in text
+    assert gaps[:7].max() < 0.05 < gaps[7:].min()
     assert (
         f"In 2032 the calculator has ${ours[-1]:.1f}B and CBO ${published[-1]:.1f}B." in text
     )

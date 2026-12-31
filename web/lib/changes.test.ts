@@ -98,6 +98,21 @@ test("the household file's new mix of incomes comes last where a page had moved 
   for (const id of ["salt-cap-40k-permanent", "salt-deduction-eliminate"]) assert.doesNotMatch(reason(id).text, mix, id);
 });
 
+test("the day the returns got CBO's incomes of each year, each page says which way its score went", () => {
+  const listed = collapseSameDay(changes().items)
+    .filter((i) => i.kind === "preset" && i.date === "2026-12-31")
+    .filter((i) => /^The tax returns behind this score are the IRS's for 2023, /.test(changeReason(i)?.text ?? ""));
+  assert.ok(listed.length >= 15, `${listed.length} pages`);
+  for (const i of listed) {
+    const { text, href } = changeReason(i)!;
+    assert.ok(href.endsWith("/pull/486"), i.id);
+    const said = text.match(/(raises|costs) (?:a little )?(more|less)(?=$|\. )/);
+    assert.ok(said, `${i.id}: ${text.slice(-90)}`);
+    assert.equal(said[1] === "costs", Number(i.new) > 0, i.id);
+    assert.equal(said[2] === "more", Math.abs(Number(i.new)) > Math.abs(Number(i.old)), i.id);
+  }
+});
+
 test("on the day of the new view with economic feedback, a score that moved still needs its own reason", () => {
   const moved = (id: string, extra: Partial<ChangeItem> = {}) =>
     item("2026-12-28", id, { old: -100, new: -100, old_dynamic: -110, new_dynamic: -120, ...extra });

@@ -86,7 +86,7 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: set, so a change here needs the owner's word, not a reviewer's.
 #: A new qualifying row arrives as a draft and must be added here until the owner
 #: approves it.
-STILL_DRAFT: frozenset[str] = frozenset()
+STILL_DRAFT: frozenset[str] = frozenset({"cbo_opt47_ltcg_qdiv_2pp"})
 
 #: Everything else was approved on 2026-12-07. The first five are lane BL1's four
 #: rows and one of lane BL2's two. The next passed 15% when the income-class fix
@@ -693,8 +693,10 @@ def test_a_comparison_withdrawn_as_a_repeat_names_the_one_that_stays() -> None:
     assert noted == set(repeats)
     summary = _cause("cbo_2pp_all_brackets", "repeats_another_row")["summary"]
     stays = _scorecard_row("cbo2019_opt2_ltcg_qdiv_2pp")
-    assert f"${-stays['model_10yr_billions']:.1f}B" in summary
-    assert f"${-stays['official_10yr_billions']:.1f}B" in summary
+    record = " ".join(_scorecard_row("cbo_2pp_all_brackets")["known_limitations"])
+    for amount in (stays["model_10yr_billions"], stays["official_10yr_billions"]):
+        assert f"${-amount:.1f}B" in summary
+        assert f"${-amount:.1f}B" in record
 
 
 def test_baseline_law_and_vintage_are_separate_kinds() -> None:

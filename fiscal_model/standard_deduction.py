@@ -10,7 +10,7 @@ How it works
 ------------
 1. The returns are those that price the deduction for state and local taxes
    (:mod:`fiscal_model.salt_itemizers`): the IRS's of 2023 in 15 income classes and 4
-   filing statuses, with who itemizes, on incomes that grow with CBO's projection.
+   filing statuses, with who itemizes, on the incomes that CBO projects for each year.
 2. Each return's tax before credits is worked out under every law that is compared. A
    return takes the standard deduction or itemizes, whichever leaves the lower tax, the
    alternative minimum tax included. That tax allows no standard deduction, so it takes
@@ -58,11 +58,11 @@ from .salt_itemizers import (
     YearLaw,
     by_group,
     class_floors,
-    growth_since_2023,
+    income_over_2023,
     income_tax,
     law_in,
     other_deductions,
-    returns_of_2023,
+    returns_of,
     who_itemizes,
 )
 from .tax_exemption import (
@@ -167,15 +167,14 @@ def compare_laws(
     and the third law, because a refundable one replaces it. That credit is priced elsewhere.
     """
     edition = current_edition()
-    income_growth, return_growth = growth_since_2023(edition, year)
-    who = returns_of_2023()
+    who = returns_of(edition, year)
     joint = who.status == STATUSES.index("joint")
     laid_out_laws = [law.of(who.status) for law in laws]
     without = [
         replace(law, standard_deduction=np.zeros_like(law.standard_deduction))
         for law in laid_out_laws
     ]
-    income = who.income * income_growth
+    income = who.income
     phase_out = by_group(np.where(joint, *rest.phase_out))
     family_shares, children = survey_families(year)
     others_share = by_group(np.array(share_of_other_credits(edition)))
@@ -208,9 +207,7 @@ def compare_laws(
             beside = senior_deduction(year, income, people, joint)
             if not people.any():
                 beside = beside + on_pay_and_cars
-        laid_out = who_itemizes(
-            laid_out_laws[0], these, income, rest.cap, return_growth=return_growth
-        )
+        laid_out = who_itemizes(laid_out_laws[0], these, income, rest.cap)
         #: The tax with the standard deduction, for people who take it today and for those who
         #: itemize today and give more.
         standard, standard_instead = (
@@ -225,7 +222,7 @@ def compare_laws(
         # Returns are ranked by their other deductions. Between two of these ranks, the
         # deductions that people compare fall on the same side under every law.
         ranks = [
-            who_itemizes(law, these, income, rest.cap, return_growth=return_growth).take_standard
+            who_itemizes(law, these, income, rest.cap).take_standard
             for law in laid_out_laws
         ]
         ends = (np.zeros_like(ranks[0]), np.ones_like(ranks[0]))
@@ -349,9 +346,10 @@ def over_families(year: int, reform: DeductionAndRates, families: pd.DataFrame) 
     owed = [_on_the_standard_deduction(law, status, income) for law in (today, larger, higher)]
 
     floors = np.array(class_floors())
-    lines = np.unique(floors)
-    income_growth, _ = growth_since_2023(edition, year)
-    place = np.searchsorted(lines * income_growth, income, side="right") - 1
+    lines, first = np.unique(floors, return_index=True)
+    # A class of the returns begins where its lowest income of 2023 has grown to.
+    grown = income_over_2023(returns_of(edition, year)).ravel()[first]
+    place = np.searchsorted(lines * grown, income, side="right") - 1
     amounts = {}
     for name, own, by_returns in (
         ("deduction", owed[0] - owed[1], result.cost_by_group),

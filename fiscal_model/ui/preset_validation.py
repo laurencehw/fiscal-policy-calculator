@@ -198,8 +198,8 @@ LEGACY_CALIBRATED_PRESET_IDS: frozenset[str] = frozenset(
 HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     "tcja-full-extension": (
         "runner_shape",
-        "app 3,353.1 vs row 2,881.8 (16.4%), measured 2026-12-29 when lane "
-        "REVIEW-law-of-2017-from-returns worked the law out on tax returns: the "
+        "app 3,385.9 vs row 2,903.1 (16.6%), measured 2026-12-30. Lane "
+        "REVIEW-law-of-2017-from-returns works the law out on tax returns: the "
         "row scores CBO's own FY2025-2034 window on CBO's projection of February "
         "2024, and its first year costs nothing because the provisions last "
         "through 2025. The app scores FY2026-2035 on the projection of January "
@@ -207,7 +207,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "tcja-rates-only": (
         "runner_shape",
-        "app 2,293.0 vs row 1,942.1 (18.1%), measured 2026-12-29: the same "
+        "app 2,328.7 vs row 1,971.0 (18.1%), measured 2026-12-30: the same "
         "difference in years and projection as tcja-full-extension.",
     ),
     "estate-extend-tcja": (
@@ -217,27 +217,27 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "working-americans-tax-cut": (
         "runner_shape",
-        "app 1,418.8 vs row 1,470.2 (3.5%), measured 2026-12-29: the row counts ten "
+        "app 1,522.9 vs row 1,578.5 (3.5%), measured 2026-12-30: the row counts ten "
         "calendar years, 2026-2035, as Tax Foundation's estimate does. The page counts "
         "fiscal years, and 30% of the last year's tax cut arrives after them. See "
         "planning/lanes/REVIEW_income_tax_timing.md.",
     ),
     "millionaires-surtax-act": (
         "runner_shape",
-        "app -818.1 vs row -807.7 (1.3%), measured 2026-12-29: the app scores the "
+        "app -935.6 vs row -926.0 (1.0%), measured 2026-12-30: the app scores the "
         "bill, which starts in 2027 and fixes its thresholds in dollars. The row "
         "runs the design the Budget Lab priced, which starts in 2026 with "
         "thresholds that rise with prices.",
     ),
     "working-americans-surtax": (
         "runner_shape",
-        "app -802.5 vs row -788.4 (1.8%), measured 2026-12-29: calendar years for the "
+        "app -922.0 vs row -912.0 (1.1%), measured 2026-12-30: calendar years for the "
         "row and fiscal years for the page, as for working-americans-tax-cut. The "
         "page also has the tax on gains that people sell the year before.",
     ),
     "keep-your-pay-act": (
         "runner_shape",
-        "app 5,802.4 vs row 5,966.3 (2.7%), measured 2026-12-29: the same difference in "
+        "app 5,770.9 vs row 5,934.2 (2.8%), measured 2026-12-30: the same difference in "
         "years as working-americans-tax-cut.",
     ),
     "eitc-childless-expansion": (
@@ -356,13 +356,13 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "top-rate-39-6": (
         "baseline",
-        "app -513.4 vs row -171.0: the preset scores 2.6 points above $400,000 "
+        "app -513.8 vs row -178.4: the preset scores 2.6 points above $400,000 "
         "against today's law, which keeps the top rate at 37%. The row scores "
         "Treasury's proposal against the law it was written under, where the top "
         "rate returned to 39.6% in 2026, so from then on the proposal only moved "
         "income between its own floors and the scheduled top bracket. The row also "
         "uses the four floors Treasury prints and FY2025-2034. Measured "
-        "2026-12-28. Until 2026-12-22 the row was priced on a 2.6-point rise in "
+        "2026-12-30. Until 2026-12-22 the row was priced on a 2.6-point rise in "
         "every year, which is not what Treasury scored "
         "(planning/lanes/REVIEW_income_class_split.md, section 4).",
     ),
@@ -381,23 +381,23 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "ss-donut-250k": (
         "runner_shape",
-        "app -1,744.0 vs row -1,552.5 (12.3%), measured 2026-12-29: the row "
+        "app -1,745.8 vs row -1,552.9 (12.4%), measured 2026-12-30: the row "
         "scores CBO Option 62's own FY2025-2034 window on February 2024's "
         "projection and the app scores FY2026-2035 on February 2026's. The "
-        "window is -117.1 of it (a ramping path one year later) and the "
-        "projection -74.4. Income tax rates on high wages are lower in today's "
+        "window is -117.0 of it (a ramping path one year later) and the "
+        "projection -75.9. Income tax rates on high wages are lower in today's "
         "law, so less is lost on them. See planning/lanes/REVIEW_pay_above_maximum.md.",
     ),
     "ss-cap-90pct": (
         "runner_shape",
-        "app -1,022.1 vs row -953.8 (7.2%), measured 2026-12-29: the row scores "
+        "app -1,024.0 vs row -955.8 (7.1%), measured 2026-12-30: the row scores "
         "CBO Option 62's own FY2025-2034 window on February 2024's projection "
         "and the app scores FY2026-2035 on February 2026's. See "
         "planning/lanes/REVIEW_pay_above_maximum.md.",
     ),
     "ss-cap-eliminate": (
         "runner_shape",
-        "app -2,002.5 vs row -2,089.7 (4.2%), measured 2026-12-29: the row "
+        "app -2,005.1 vs row -2,091.9 (4.1%), measured 2026-12-30: the row "
         "scores CBO Option 49's own FY2027-2036 window and the app scores "
         "FY2026-2035. Both read February 2026's taxable-maximum path, so all "
         "of it is one year of a growing path. See "
@@ -405,7 +405,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "salt-cap-repeal": (
         "runner_shape",
-        "app +1,050.6 vs row +1,207.6 (13.0%), measured 2026-12-29: the same repeal on "
+        "app +1,085.9 vs row +1,243.1 (12.6%), measured 2026-12-30: the same repeal on "
         "the law in force, fiscal years 2026-2035 for the page and calendar years "
         "2027-2036 for the row, as in Tax Foundation's estimate. The cap is $40,400 in "
         "2026 and $10,000 from 2030, so the later window has one more year of the "
@@ -414,7 +414,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "salt-deduction-eliminate": (
         "runner_shape",
-        "app -319.2 vs row -298.8 (6.8%), measured 2026-12-29: the same change on the "
+        "app -301.2 vs row -282.9 (6.5%), measured 2026-12-30: the same change on the "
         "law in force, fiscal years 2026-2035 for the page and calendar years 2027-2036 "
         "for the row, as in Tax Foundation's estimate. The page has tax year 2026, when "
         "the cap is $40,400 and the deduction costs more than twice what it does in "
@@ -422,7 +422,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "mortgage-deduction-eliminate": (
         "runner_shape",
-        "app -314.2 vs row -329.0 (4.5%), measured 2026-12-29: the same change on the "
+        "app -301.3 vs row -316.2 (4.7%), measured 2026-12-30: the same change on the "
         "law in force, fiscal years 2026-2035 for the page and calendar years 2027-2036 "
         "for the row. 40% of the last year's money reaches the page after 2035. See "
         "planning/lanes/REVIEW_end_two_deductions.md.",

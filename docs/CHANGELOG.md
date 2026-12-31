@@ -3,6 +3,68 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-31 — The incomes of each year are CBO's own
+
+Surtaxes, changes of the tax rates on capital gains and all pages on deductions start from the tax returns that the IRS
+counted for 2023. Growth from CBO's projection carries them to each later year, and that had two faults. CBO's amounts for
+2023 are an estimate, because the last year that its file has as counted is 2022, and the calculator put the growth since that
+estimate on the IRS's count. On the returns behind the deductions all income also grew at one rate. Now each year has what CBO
+projects for it: the number of returns, the amount of each kind of income, and the shares of all income that the top 1%, 5%,
+10%, 25% and 50% of returns have. 23 scores and 50 comparisons moved. The plan with its ranges, the checks and the outcome is
+`planning/lanes/REVIEW_incomes_of_each_year.md`, and the correction notice is ERR-2026-059.
+
+- **What decided it.** A check without any published score, made before a score was computed. CBO prints taxable income by tax
+  bracket, and returns with CBO's own incomes for the year come about three times closer to it than before. A later check on
+  years that are over says the same. With the IRS's own totals and shares for the later year, the method misses the income
+  above $1 million, $2 million and $10 million by 1.4% on average, where one rate of growth misses it by 38.4%.
+- **The five surtaxes raise 14% to 22% more.** Over ten years 5 points above $1 million raise $504.6B ($414.3B before), 3
+  points above $2 million $278.0B ($243.2B), 2 points above $400,000 $411.2B ($353.9B), the Millionaires Surtax Act $935.6B
+  ($818.1B) and the surtax of S. 4083 $922.0B ($802.5B). CBO expects the top 1% of returns to have more of all income than the
+  calculator had given them. What they gain is mostly business income and pay, which respond less to a tax than capital gains
+  do. For the 5 points the tax before anybody responds rises by 11% and what the response takes by 5%, so the score rises by
+  22%.
+- **Deductions.** The tax cut of S. 4083 costs $1,522.9B ($1,418.8B), because the projection has more returns and more of them
+  with an income that the bill frees from tax. Ending the SALT cap costs $1,085.9B ($1,050.6B) and keeping it at $40,000
+  $217.7B ($233.0B). Ending the deduction for state and local taxes raises $301.2B ($319.2B) and ending the one for mortgage
+  interest $301.3B ($314.2B).
+- **The 2017 law.** Extending it costs $3,385.9B ($3,353.1B), without its SALT cap $4,737.3B ($4,695.0B), and its rates alone
+  $2,328.7B ($2,293.0B). The other ten pages move by 0.6% or less.
+- **Changes of the gains rates typed on Tailor.** From 2026 on, 2 points on all gains raise $90.3B ($95.9B), 5 points above $1
+  million $47.2B ($47.7B), and a rate of 39.6% above $1 million costs $151.6B ($151.0B).
+- **The option checks** are 8.9% off on average, as before, and 42 of 47 are within 25%, as before. Surtaxes came closer
+  (11.5%, before 12.7%), and so did deductions (15.0%, before 15.8%) and the income tax rates (5.6%, before 6.0%). Gains moved
+  away (18.6%, before 16.6%). More of the gains now belong to people with a high tax rate, who respond more, so 2 points on
+  all gains raise less. The two rows with a rate of 39.6% raise more, because more of the gains lie above $1 million.
+- **The real-policy checks** are 27.2% off on average, as before. The two surtaxes among them are 38% under their figures (46%
+  and 47% before), and the tax cut of S. 4083 is 1.0% over Tax Foundation's (5.9% under). Ending the SALT cap on today's law
+  is 35.7% over Tax Foundation's figure (31.8%). Penn Wharton's two figures for a gains rate of 39.6% are missed by 236% and
+  115% (221% and 99.7%), so three rows of 73 now miss by more than their whole figure.
+- **Accuracy limits.** The one for income tax rates comes down from 8% to 7% and the one for deductions from 20% to 19%, a
+  quarter above their averages and rounded up. The seven checks on gains are 18.6% off on average (16.6% before), which was
+  over their limit of 18%. The owner raised it to 24%, by the same rule.
+- **A check that got worse.** On these returns today's income tax before credits is now 0.4% to 1.1% over CBO's projection in
+  every year from 2023 to 2036. Before, it was between 0.6% under and 0.8% over. The yearly costs of the deductions for state
+  and local taxes and for mortgage interest are also further from the official lists, at 21% and 23% under the Joint
+  Committee's (16% and 19% before).
+- **Beside two open-source models** (Congressional Research Service, R49052). Holding the SALT cap at $10,000 from 2026 to
+  2029 raises $129.5B here ($138.9B before), 17% and 21% less than in the two models (11% and 15% before). The other four
+  designs move by 0.3% at most before a response.
+- **The blind tests** that rest on these incomes moved, and nothing was set because of them. Tax Foundation's option of a 35%
+  top rate reads +$311.2B (+$314.0B before), the one of 50% -$2,023.0B (-$2,040.9B), and the one of 30% on gains +$6.4B
+  (+$4.5B).
+- **What the plan got wrong.** It missed 11 of its 55 ranges for single pages and comparisons, one of three for typed changes
+  of the gains rates, and 5 of the 10 other rate checks, which were to move by 0.7% at most and moved by up to 1.5%. The
+  largest miss is the 5 points above $1 million, which I had put at $481B at most: I had moved the response as much as the
+  tax. The plan also said that "Who pays" keeps its shares, and on the page about S. 4042 the top fifth now has 27.5% of the
+  gain (28.4%), because that table adds up parts that each follow their own part of the score. It gave no range for Build's
+  overlaps, and three of them move by up to 0.7 points.
+- **Corrections on the way.** The records of both comparisons with CBO's option 40 still had figures of their first run, and
+  tests hold them now. The record of the 2017 law said that its income-tax part is within 3% of the Budget Lab's in every
+  year, where it is within 4%. A statement on how a 24% limit on deductions divides over Penn Wharton's income groups could
+  not be worked out again, and is replaced by one that can.
+- **What is still off.** The household file, on which "Who pays" rests, has the first of the two faults as well. It comes next
+  (`planning/ROADMAP.md`).
+
 ## 2026-12-29 — What the income in the household file consists of
 
 "Who pays", the second estimates, the change in work, Build's overlaps and some scores take their families from one file: the

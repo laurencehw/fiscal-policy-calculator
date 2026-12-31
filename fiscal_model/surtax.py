@@ -4,10 +4,9 @@ A surtax falls on all income above a threshold. Part of that income is wages and
 business profits, and part is long-term capital gains and qualified dividends.
 
 **The income** comes from the IRS's classes of income in 2023, carried to the year
-that is scored (:mod:`fiscal_model.income_classes`). Each kind of income grows as CBO
-projects it, so the highest incomes, which have most gains, grow with the gains. The
-threshold is in dollars of the same year. Until December 2026 all income grew at one
-rate, and the gains in the response followed another path than those in the tax.
+that is scored (:mod:`fiscal_model.income_classes`). All classes together have the
+amount of each kind of income that CBO projects for the year, and the highest incomes
+have the share of it that CBO expects. The threshold is in dollars of the same year.
 
 **The response** has two parts:
 

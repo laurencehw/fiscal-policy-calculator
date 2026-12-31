@@ -226,10 +226,14 @@ def test_the_gains_of_each_year_are_the_ones_that_cbo_projects(document, text):
     assert f"| Gains and qualified dividends at the special rates | {amounts} |" in document
 
     net = series(edition, "rev_iit_capital_gain_loss")
-    said = "${:,.1f}B of gains in 2022, ${:,.1f}B in 2023 and ${:,.1f}B in 2024"
+    said = "gains of ${:,.1f}B in 2022, an estimated ${:,.1f}B in 2023 and ${:,.1f}B in 2024"
     assert said.format(*(net[year] for year in (2022, 2023, 2024))) in text
-    counted = total(gains.get_brackets_above_threshold(2023, 0.0))
-    assert f"The IRS's amount for 2023 is {1 - counted / line[2023]:.1%} below CBO's" in text
+    counted = {year: total(gains.get_brackets_above_threshold(year, 0.0)) for year in (2022, 2023)}
+    assert f"The IRS counted ${counted[2023]:,.1f}B for 2023." in text
+    below = 1 - counted[2022] / line[2022]
+    assert f"the IRS's amount at the three rates is {below:.1%} below CBO's line" in text
+    # It stays that much below it.
+    assert total(in_year(2035)) / line[2035] == pytest.approx(1 - below, abs=1e-4)
 
     brackets = in_year(2026)
     timed = sum(b.realizations_billions * b.long_term_share for b in brackets) / total(brackets)
@@ -238,7 +242,7 @@ def test_the_gains_of_each_year_are_the_ones_that_cbo_projects(document, text):
     # A closed year: what the IRS counted for 2022 and 2023, CBO's line, and household wealth.
     before = total(gains.get_brackets_above_threshold(2022, 0.0))
     wealth = gains._parameters["household_net_worth_growth_rate"]
-    assert f"the IRS's amount at the special rates fell by {1 - counted / before:.0%}" in text
+    assert f"the IRS's amount at the special rates fell by {1 - counted[2023] / before:.0%}" in text
     assert (
         f"CBO's line for the two years falls by {1 - total(in_year(2023, 2022)) / before:.0%}, "
         f"and household wealth grows by {wealth:.1%}"

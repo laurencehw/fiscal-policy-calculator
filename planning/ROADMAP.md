@@ -1,6 +1,6 @@
 # Roadmap
 
-This is the one list of what comes next for the Fiscal Policy Calculator, last reviewed on December 29,
+This is the one list of what comes next for the Fiscal Policy Calculator, last reviewed on December 30,
 2026. The other documents in this folder are records of finished work. What has changed is in the
 [changelog](../docs/CHANGELOG.md), today's accuracy figures are in the
 [README](../README.md#how-close-the-estimates-come), and open pull requests are on GitHub.
@@ -10,16 +10,22 @@ This is the one list of what comes next for the Fiscal Policy Calculator, last r
 Each item is one pull request. One that can move a score starts with a plan in [`lanes/`](lanes/) that
 is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rules.
 
-1. **The carbon tax.** Both pages repeat one amount in all ten years, and its response was set by hand
-   to give a round total. The amount should come from emissions data instead, and the clean-energy
-   credits typed into `climate.py` need a source. Its comparison is the last one that runs on other
-   years than its published figure (`tests/test_comparison_years.py`).
-2. **One rate of growth on the tax returns.** The scores of the pages on deductions, and the minimum tax inside
-   a change of the rates, rest on the IRS's returns of 2023. All income on them grows at one rate, gains
-   included. The household file and the surtax pages have a rate for each kind
-   ([plan](lanes/REVIEW_incomes_by_kind.md)). On CBO's projection of 2024 their growth is also counted from
-   what that projection expected for 2023, and not from what people had
-   ([plan](lanes/REVIEW_surtax_incomes_by_kind.md), section 1).
+1. **The household file on CBO's own incomes of each year.** "Who pays", Build's overlaps and the change in
+   work raise each kind of income from the IRS's amount of 2023 by CBO's growth since that year. But CBO's
+   amounts for 2023 were an estimate. It had $287 billion of interest and ordinary dividends, and the IRS
+   counted $482 billion. The tax returns behind the scores now take CBO's own amounts for each year, and the
+   file can take the same ones ([plan](lanes/REVIEW_incomes_of_each_year.md), sections 1 and 2). Its
+   deductions also grow at one rate, where the returns have a rate for each class of income.
+2. **One rate of growth in the credits' scores.** The scores of the child credit, of the credit for workers
+   without children and of the credits in S. 4042 raise all incomes at one rate, CBO's wages per return, and
+   leave the number of families without children at its level of 2023 (`credits_current_law.py`). "Who pays"
+   has a rate for each kind of income and CBO's growing number of returns
+   ([plan](lanes/REVIEW_incomes_of_each_year.md), section 7).
+3. **The carbon tax.** Both pages repeat one amount in all ten years, and its response was set by hand to
+   give a round total. The amount should come from emissions data instead, and the clean-energy credits
+   typed into `climate.py` need a source. Its comparison is the last one that runs on other years than its
+   published figure (`tests/test_comparison_years.py`). It comes third because the data have to be fetched
+   from www.eia.gov first.
 
 ## On a date
 
@@ -56,17 +62,18 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 - **Outside figures.** 51 entries in `data_files/published_estimates/` wait for a check
   (`pending_check`) and stay off the site until then.
 - **Smaller questions.**
-  - Should the lasting response of capital gains stay at 0.72 at a 22% tax rate? That is the Treasury's.
-    The Joint Committee's is 0.68, and the eight studies that CRS compares run from 0.22 to 0.98
-    ([sources](lanes/REVIEW_gains_response_source.md)). CBO has priced two more points on all gains in
-    five volumes, with the Joint Committee's estimates. If nobody sells early they imply 0.66 to 0.72. The one
-    of 2018 says that nobody does, and it implies 0.72 ([plan](lanes/REVIEW_gains_on_cbo_path.md), sections 8 and 9).
+  - Should the lasting response of capital gains stay at 0.72 at a 22% tax rate? That is the Treasury's. The
+    Joint Committee's is 0.68, and the eight studies that CRS compares run from 0.22 to 0.98
+    ([sources](lanes/REVIEW_gains_response_source.md)). CBO has priced two more points on all gains in five
+    volumes, with the Joint Committee's estimates. If nobody sells early they imply 0.66 to 0.72. The one of
+    2018 says that nobody does, and it implies 0.71 ([plan](lanes/REVIEW_gains_on_cbo_path.md), sections 8
+    and 9).
   - Should the extra response of the first year stay at 1.20? It is an assumption. CBO's four later figures
     for two more points are closer without it. In the two newest the yearly amount steps up by about 30% in
     the fourth year, and no document found says why. The Treasury's figure of 2024 for a rate of 39.6% above
     $1 million is closer with it (the same sections).
   - Should a typed income threshold stay fixed in dollars, or rise with incomes as it does now? Fixed at
-    $400,000, the 39.6% page would read $648 billion where it reads $514 billion.
+    $400,000, the 39.6% page would read $649 billion where it reads $514 billion.
   - Is Senate bill S. 4298 the right successor for the page on doubling the IRS's enforcement money?
   - Should comparisons without a published figure stay in the averages?
   - Should the Generations page get a payroll tax control whose money goes somewhere?
@@ -80,18 +87,18 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   in `tax_expenditures_core.py`, and how strongly pay moves into untaxed benefits under a payroll tax
   (0.25 in `payroll.py`). That one is the same for everybody, while an income tax moves people below the
   top bracket much less (0.03).
-- **People in the top brackets.** For two more points on the two highest brackets the calculator is 27%
-  above CBO's volume of December 2026 and within 2% of those of 2018 and 2020 for one point. CBO's
+- **People in the top brackets.** For two more points on the two highest brackets the calculator is 26%
+  above CBO's volume of December 2026 and within 1% of those of 2018 and 2020 for one point. CBO's
   figure keeps 65% of the amount before anyone responds, where the two older ones kept 78% and 79%. Its
   page on the option does not say what changed
   ([plan](lanes/REVIEW_income_above_threshold.md)).
-- **What the 2017 law costs.** Worked out on tax returns, extending it comes to 16% less than CBO's
+- **What the 2017 law costs.** Worked out on tax returns, extending it comes to 15% less than CBO's
   estimate. CBO's own tables of the tax under both laws point to the smaller figure, and no document
-  found so far explains the difference. The older law's minimum tax comes to $62 billion for 2026 where
+  found so far explains the difference. The older law's minimum tax comes to $59 billion for 2026 where
   CBO projects $76 billion ([plan](lanes/REVIEW_law_of_2017_from_returns.md)).
 - **The relief from the minimum tax.** The archived page prices it alone, and its comparison stays with
   that, although CBO counted it inside the whole law. The 2025 law's line is counted inside its law and
-  comes out 6% over the Joint Committee. From CBO's projection of 2024 to the one of 2025 it grows by 7%
+  comes out 2% over the Joint Committee. From CBO's projection of 2024 to the one of 2025 it grows by 12%
   on the tax returns, and the official estimates hardly moved
   ([plan](lanes/REVIEW_minimum_tax_inside_law.md)).
 - **What the 2025 law does to tax rates and work.** CBO prints both for the whole law
@@ -143,8 +150,8 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   leave out what older people and people with tips, overtime or a new car deduct until 2028. CBO's income
   by bracket corrects the base for it. The part that the minimum tax takes back is still worked out
   without them.
-- **Older people in two bills.** On the pages for S. 4083 and S. 4042, 20 million returns take the 2025
-  law's deduction for people of 65 and over, $151 billion of it in 2025. Treasury counted 35 million
+- **Older people in two bills.** On the pages for S. 4083 and S. 4042, 21 million returns take the 2025
+  law's deduction for people of 65 and over, $159 billion of it in 2025. Treasury counted 35 million
   claims worth $262 billion (`data_files/deductions/claims_ty2025.csv`). The number comes from the
   average standard deduction in each class of income, and why it is so low has not been worked out. With
   Treasury's amount the two pages would cost 0.5% and 0.2% less.
@@ -167,36 +174,38 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   November 2026 to keep it.
 - **The first money of a tax change.** For one step from a deduction to a cap, CBO's own yearly amounts
   start more slowly than the calculator's shares say: $98 billion in the first two years, where the
-  shares give $115 billion ([plan](lanes/REVIEW_income_tax_timing.md), section 8).
+  shares give $116 billion ([plan](lanes/REVIEW_income_tax_timing.md), section 8).
 - **The lasting response of capital gains.** It is 0.72 at a 22% rate, which the Congressional Research
   Service gives as the Treasury's. It gives 0.68 for the Joint Committee. The owner froze the choice in
   September 2026.
 - **Older projections of premiums, and of gains in July 2021.** One option check on employer health coverage
   comes from an older volume of CBO's and still runs on 2024's amounts, because CBO's projection of premiums
-  at the time is not on file ([plan](lanes/REVIEW_older_projections.md)). The Joint Committee's surtax of 2021
-  rests on CBO's projection of that July, and no amount of gains was found for it. There gains move with all
-  incomes ([plan](lanes/REVIEW_gains_on_cbo_path.md), section 2).
-- **The income above a surtax's threshold.** For the ordinary rates CBO's own table has 8% more in the top
-  bracket than the IRS's returns in 2023 and 11% more in 2035. CBO prints no such table for total income, so
-  the surtax pages have no such correction ([plan](lanes/REVIEW_income_above_threshold.md)). It does print the
-  share of all income that the top 1% of returns have, and expects it to rise by 0.7 points from 2023 to 2030.
-  With each kind of income on CBO's path the calculator's rises by 0.2. That share could become an input
-  ([plan](lanes/REVIEW_surtax_incomes_by_kind.md), section 8).
+  at the time is not on file ([plan](lanes/REVIEW_older_projections.md)). The Joint Committee's surtax of
+  2021 rests on CBO's projection of that July, and no amount of gains was found for it. There gains move
+  with all incomes ([plan](lanes/REVIEW_gains_on_cbo_path.md), section 2).
+- **The income above a surtax's threshold.** CBO prints what the top 1% of returns have of all income, and
+  the surtax pages start from that. It prints no table by level above it, so how the income of the top 1% is
+  spread over $1 million, $2 million and $10 million comes from the IRS's classes of 2023
+  ([plan](lanes/REVIEW_incomes_of_each_year.md), section 2).
+- **Today's tax on the returns.** On the returns behind the pages on deductions, today's income tax before
+  credits is 0.4% to 1.1% over CBO's projection in every year from 2023 to 2036. Why has not been worked
+  out ([plan](lanes/REVIEW_incomes_of_each_year.md), section 9).
 - **Estates and trusts.** Surtaxes reach them, and the calculator reads the returns of people only.
 - **Gifts on the SALT pages.** Their fitted deductions go past the law's limit of 60% of income on a few
   returns, above all at very high incomes. The household file stops there, and those pages do not yet.
 - **The American Family Act's page.** It is 8.9% over the Tax Policy Center, which also pays families
   without a Social Security number. The same steps come within 2% of what the IRS paid in 2021, so the
   families in the file don't explain it ([plan](lanes/REVIEW_children_on_returns.md)).
-- **What the two largest itemized deductions cost.** The calculator is 16% under the Joint Committee for
-  state and local taxes and 19% under it for mortgage interest, both for fiscal 2026 to 2030, and 20%
-  under the Treasury for state and local taxes in 2031 to 2035. CBO projects 22.6 million returns that
-  itemize in 2030, and the calculator has 12.8 million. No document was found that says why
-  ([plan](lanes/REVIEW_gift_rules.md)). It is not the method in general. With the 2017 law extended, and
-  so a $10,000 cap in every year, an end to the deduction for mortgage interest raises $327 billion here
-  and $323 billion at Yale's Budget Lab. On today's law the published figures are higher, and the
-  difference is in the years with the larger cap ([plan](lanes/REVIEW_end_two_deductions.md), section 16).
-- **A limit on what itemized deductions are worth.** The calculator has $397 billion for CBO's limit of
+- **What the two largest itemized deductions cost.** The calculator is 21% under the Joint Committee for
+  state and local taxes and 23% under it for mortgage interest, both for fiscal 2026 to 2030, and 23% under
+  the Treasury for state and local taxes in 2031 to 2035. CBO projects 22.6 million returns that itemize in
+  2030 and 28.0 million in 2035, and the calculator has 12.3 and 13.3 million. No document was found that
+  says why ([plan](lanes/REVIEW_gift_rules.md)). It is not the method in general. With the 2017 law
+  extended, and so a $10,000 cap in every year, an end to the deduction for mortgage interest raises $316
+  billion here and $323 billion at Yale's Budget Lab. On today's law the published figures are higher, and
+  the difference is in the years with the larger cap ([plan](lanes/REVIEW_end_two_deductions.md), section
+  16).
+- **A limit on what itemized deductions are worth.** The calculator has $408 billion for CBO's limit of
   22%, and CBO has $711 billion. The people such a limit reaches have the highest incomes. How much they
   deduct after 2023 is the first thing to look at ([plan](lanes/REVIEW_end_two_deductions.md), section 11).
 - **The limit on what a gift is worth.** The page on a 28% limit repeats an amount that was set from a

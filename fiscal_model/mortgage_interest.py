@@ -13,7 +13,7 @@ How it works
    cut off at the return's own other deductions. Its middle is set by
    ``scripts/fit_salt_itemizers.py`` so that each class deducts what the IRS says it did in
    2023. Its spread comes from a survey of homeowners.
-3. Interest keeps its share of income after 2023, as the other deductions do.
+3. Interest keeps its share of the income of its class after 2023, as the other deductions do.
 4. The cost of the deduction is the tax without the interest less the tax with it. A return
    falls back on the standard deduction where that is larger now.
 
@@ -43,13 +43,14 @@ from scipy.special import ndtr, ndtri
 from .edition import current_edition
 from .salt_itemizers import (
     RestOfLaw,
+    Returns,
     YearLaw,
     fitted_column,
-    growth_since_2023,
+    income_over_2023,
     income_tax,
     law_in,
     other_deductions,
-    returns_of_2023,
+    returns_of,
     who_itemizes,
 )
 
@@ -105,26 +106,23 @@ def average_interest(others: np.ndarray, middle: np.ndarray | float) -> np.ndarr
 
 def price_interest(
     law: YearLaw,
+    who: Returns,
     cap: SaltCapYear | None,
     *,
-    income_growth: float,
-    return_growth: float,
     limit: float = 0.0,
     worth_at_most: float | None = None,
     points: int = _POINTS,
 ) -> InterestYear:
     """What it costs to let returns deduct interest above ``limit`` dollars a year.
 
-    ``law`` and ``cap`` are one year's tax law and its cap on state and local taxes.
-    ``income_growth`` and ``return_growth`` are over 2023. With ``worth_at_most`` only what a
-    return saves above that share of its interest counts.
+    ``law``, ``who`` and ``cap`` are one year's tax law, its returns and its cap on state and
+    local taxes. The interest on a return is the same share of the income of its group as in
+    2023. With ``worth_at_most`` only what a return saves above that share of its interest counts.
     """
-    who = returns_of_2023()
-    law = law.of(who.status)
-    income = who.income * income_growth
+    law, income = law.of(who.status), who.income
     chance = fitted_column("interest_chance")
-    middle = fitted_column("interest_middle") * income_growth
-    laid_out = who_itemizes(law, who, income, cap, return_growth=return_growth)
+    middle = fitted_column("interest_middle") * income_over_2023(who)
+    laid_out = who_itemizes(law, who, income, cap)
     position, weight = np.polynomial.legendre.leggauss(points)
 
     cost = returns = deducted = 0.0
@@ -195,12 +193,10 @@ def _interest_deduction(
     law: RestOfLaw,
     law_from: str,
 ) -> InterestYear:
-    income_growth, return_growth = growth_since_2023(incomes, year)
     return price_interest(
         law_in(year, law_from, law),
+        returns_of(incomes, year),
         cap,
-        income_growth=income_growth,
-        return_growth=return_growth,
         limit=limit,
         worth_at_most=worth_at_most,
     )

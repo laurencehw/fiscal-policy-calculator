@@ -34,9 +34,10 @@ from fiscal_model.salt_itemizers import (
     FIT_PATH,
     RestOfLaw,
     fitted_column,
-    growth_since_2023,
     law_in,
     price_deduction,
+    returns_of,
+    returns_of_2023,
 )
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.tax_expenditures_core import (
@@ -95,7 +96,9 @@ def test_2023_comes_out_as_the_irs_counted_it():
         income_class.interest_chance * income_class.table_1_2["all"]["itemizing"]
         for income_class in classes
     )
-    ours = _today(2023)
+    law = law_in(2023, FEBRUARY_2026, RestOfLaw.TODAY)
+    cap = salt_cap_in_year(SaltCapBaseline.PERMANENT_10K, 2023)
+    ours = price_interest(law, returns_of_2023(), cap)
     assert interest / 1e9 == pytest.approx(169.5, abs=0.05)
     assert ours.interest == pytest.approx(interest / 1e9, rel=0.002)
     assert ours.returns == pytest.approx(returns / 1e6, rel=0.002)
@@ -157,12 +160,10 @@ def test_nobody_deducts_more_interest_than_other_deductions():
 
 
 def test_finer_steps_change_nothing():
-    income_growth, return_growth = growth_since_2023(FEBRUARY_2026, 2026)
     finer = price_interest(
         law_in(2026, FEBRUARY_2026, RestOfLaw.TODAY),
+        returns_of(FEBRUARY_2026, 2026),
         salt_cap_in_year(SaltCapBaseline.CURRENT_LAW, 2026),
-        income_growth=income_growth,
-        return_growth=return_growth,
         points=24,
     )
     assert _today(2026).cost == pytest.approx(finer.cost, rel=1e-3)
@@ -192,14 +193,15 @@ def test_the_cost_is_under_the_joint_committees():
     """JCX-56-26, Table 1, p. 25, fiscal years 2026-2030.
 
     It was 9.8% under while the calculator left out the two rules on gifts, and above the
-    Committee's in the last year.
+    Committee's in the last year. It was 19.0% under until the returns had CBO's incomes of each
+    year.
     """
     joint_committee = [52.9, 53.4, 54.0, 54.8, 37.5]
     ours = _by_fiscal_year(lambda year: _today(year).cost, 2026, 2030)
-    assert sum(ours) == pytest.approx(204.6, abs=0.05)
-    assert sum(ours) / sum(joint_committee) - 1 == pytest.approx(-0.190, abs=0.0005)
+    assert sum(ours) == pytest.approx(195.3, abs=0.05)
+    assert sum(ours) / sum(joint_committee) - 1 == pytest.approx(-0.227, abs=0.0005)
     gaps = [mine / theirs - 1 for mine, theirs in zip(ours, joint_committee, strict=True)]
-    assert gaps == pytest.approx([-0.23, -0.22, -0.21, -0.19, -0.06], abs=0.006)
+    assert gaps == pytest.approx([-0.27, -0.26, -0.24, -0.22, -0.10], abs=0.006)
     # All of one sign, so the comparison with Tax Foundation no longer speaks of gaps that cancel.
     assert source_for("eliminate_mortgage").offsetting_gaps == ""
     # The record of the comparison quotes these gaps.
@@ -210,14 +212,15 @@ def test_the_cost_is_under_the_joint_committees():
     assert f"and {round(-100 * gaps[4])}% under it for fiscal 2030" in limits
 
 
-def test_as_many_returns_deduct_interest_as_the_joint_committee_counts():
+def test_fewer_returns_deduct_interest_than_the_joint_committee_counts():
     """JCX-56-26, Table 3: 17.8 million returns save $53.0 billion in 2026.
 
-    Here each of them saves a fifth less.
+    Here 8% fewer do, and each of them saves a fifth less.
     """
     ours = _today(2026)
-    assert ours.returns == pytest.approx(17.4, abs=0.05)
-    assert 1e3 * ours.cost / ours.returns == pytest.approx(2_322, abs=1)
+    assert ours.returns == pytest.approx(16.35, abs=0.005)
+    assert ours.returns / 17.8 - 1 == pytest.approx(-0.08, abs=0.005)
+    assert 1e3 * ours.cost / ours.returns == pytest.approx(2_328, abs=1)
     assert (ours.cost / ours.returns) / (53.0 / 17.8) - 1 == pytest.approx(-0.22, abs=0.005)
 
 
@@ -227,14 +230,14 @@ def test_the_cost_on_the_law_of_2024():
         _by_fiscal_year(lambda year: _if_the_2017_law_had_ended(year).cost, 2024, 2024)
         + _by_fiscal_year(lambda year: _if_the_2017_law_had_ended(year).cost, 2026, 2028)
     )
-    assert first / 24.8 - 1 == pytest.approx(0.109, abs=0.0005)
-    assert sum(last) == pytest.approx(231.6, abs=0.05)
-    assert sum(last) / (94.4 + 117.8 + 119.5) - 1 == pytest.approx(-0.302, abs=0.0005)
+    assert first / 24.8 - 1 == pytest.approx(0.071, abs=0.0006)
+    assert sum(last) == pytest.approx(225.5, abs=0.05)
+    assert sum(last) / (94.4 + 117.8 + 119.5) - 1 == pytest.approx(-0.320, abs=0.0005)
 
 
 @pytest.mark.parametrize(
     ("limit", "ours", "published"),
-    [(10_000.0, 0.635, 368 / 495), (20_000.0, 0.350, 240 / 495)],
+    [(10_000.0, 0.637, 368 / 495), (20_000.0, 0.354, 240 / 495)],
 )
 def test_a_limit_keeps_less_of_the_money_than_the_budget_labs_model_says(limit, ours, published):
     """CRS IF13190, Table 2, fiscal 2026-2035, from the Budget Lab at Yale's public model."""
@@ -260,25 +263,26 @@ def test_ending_the_deduction_raises_what_it_costs_each_year():
         assert policy.estimate_static_revenue_effect(0.0, year=year) == _today(year).cost
 
 
-def test_the_score_is_a_tenth_under_tax_foundations():
+def test_the_score_is_a_seventh_under_tax_foundations():
     """The ten tax years 2027 to 2036, less the share that Poterba and Sinai find is lost.
 
     It was 0.5% over while the calculator left out the two rules on gifts, because a gap up to
-    2029 and one of the other sign after it cancelled.
+    2029 and one of the other sign after it cancelled. It was 10.6% under until the returns had
+    CBO's incomes of each year.
     """
     policy = create_eliminate_mortgage_deduction(start_year=2027)
     raised = [policy.estimate_static_revenue_effect(0.0, year=year) for year in range(2027, 2037)]
     score = sum(raised) - policy.estimate_behavioral_offset(sum(raised))
-    assert score == pytest.approx(329.0, abs=0.05)
-    assert score / 367.9 - 1 == pytest.approx(-0.106, abs=0.0005)
+    assert score == pytest.approx(316.2, abs=0.05)
+    assert score / 367.9 - 1 == pytest.approx(-0.140, abs=0.0006)
 
     # The Joint Committee's fiscal years turned into tax years, from its $53.0 billion for 2026.
     theirs = [53.0]
     for cost in (53.4, 54.0, 54.8, 37.5):
         theirs.append((cost - 0.25 * theirs[-1]) / 0.75)
     ours = [_today(year).cost for year in range(2026, 2031)]
-    assert sum(ours[1:4]) / sum(theirs[1:4]) - 1 == pytest.approx(-0.20, abs=0.005)
-    assert ours[4] / theirs[4] - 1 == pytest.approx(0.005, abs=0.005)
+    assert sum(ours[1:4]) / sum(theirs[1:4]) - 1 == pytest.approx(-0.24, abs=0.005)
+    assert ours[4] / theirs[4] - 1 == pytest.approx(-0.026, abs=0.005)
 
 
 def _page() -> str:
@@ -315,9 +319,9 @@ def test_on_the_2017_law_extended_it_is_close_to_the_budget_labs_figure():
     }
     # The change starts in January 2026, and part of 2035's money comes after the window.
     before_the_response = sum(cost.values()) - (1 - ITEMIZED_DEDUCTIONS.share) * cost[2035]
-    assert before_the_response == pytest.approx(381.9, abs=0.05)
+    assert before_the_response == pytest.approx(369.0, abs=0.05)
     score = (1 - HOMEOWNERS_WIN_BACK) * before_the_response
-    assert score == pytest.approx(326.5, abs=0.05)
+    assert score == pytest.approx(315.5, abs=0.05)
     assert f"it gives ${score:.0f}B for fiscal 2026 to 2035, and Yale's Budget Lab has $323B" in _page()
 
 
@@ -325,13 +329,13 @@ def test_the_page_says_how_far_todays_cost_is_under_the_joint_committees():
     joint_committee = [52.9, 53.4, 54.0, 54.8, 37.5]
     ours = _by_fiscal_year(lambda year: _today(year).cost, 2026, 2030)
     to_2029 = sum(ours[:4]) / sum(joint_committee[:4]) - 1
-    assert to_2029 == pytest.approx(-0.2, abs=0.025)
-    assert "For fiscal 2026 to 2029 it puts the cost of the deduction about a fifth below" in _page()
+    assert to_2029 == pytest.approx(-0.25, abs=0.01)
+    assert "For fiscal 2026 to 2029 it puts the cost of the deduction about a quarter below" in _page()
     assert f"and for 2030 {round(100 * (1 - ours[4] / joint_committee[4]))}% below" in _page()
 
 
 def test_how_much_larger_the_score_would_be_on_cbos_itemized_deductions(monkeypatch):
-    """The page says it: about 41%.
+    """The page says it: about 42%.
 
     CBO expects itemized deductions to grow faster than incomes after 2029. Here everybody's
     mortgage interest and other deductions are scaled, year by year, until all deductions grow
@@ -340,13 +344,11 @@ def test_how_much_larger_the_score_would_be_on_cbos_itemized_deductions(monkeypa
     cbo = series(FEBRUARY_2026, "rev_iit_itemized_deductions")
 
     def all_deductions(year: int, scale: float) -> float:
-        incomes, returns = growth_since_2023(FEBRUARY_2026, year)
         cap = salt_cap_in_year(SaltCapBaseline.PERMANENT_10K, 2023) if year == 2023 else salt_cap_schedule(year)
         result = price_deduction(
             law_in(year, FEBRUARY_2026, RestOfLaw.TODAY),
+            returns_of(FEBRUARY_2026, year),
             cap,
-            income_growth=incomes,
-            return_growth=returns,
             others_factor=scale,
         )
         return result.taxes_allowed + result.other_deductions
@@ -354,7 +356,6 @@ def test_how_much_larger_the_score_would_be_on_cbos_itemized_deductions(monkeypa
     in_2023 = all_deductions(2023, 1.0)
 
     def interest(year: int, scale: float) -> float:
-        incomes, returns = growth_since_2023(FEBRUARY_2026, year)
         with monkeypatch.context() as patched:
             patched.setattr(
                 mortgage_interest,
@@ -368,9 +369,8 @@ def test_how_much_larger_the_score_would_be_on_cbos_itemized_deductions(monkeypa
             )
             return price_interest(
                 law_in(year, FEBRUARY_2026, RestOfLaw.TODAY),
+                returns_of(FEBRUARY_2026, year),
                 salt_cap_schedule(year),
-                income_growth=incomes,
-                return_growth=returns,
             ).cost
 
     page = on_cbos_deductions = 0.0
@@ -384,7 +384,7 @@ def test_how_much_larger_the_score_would_be_on_cbos_itemized_deductions(monkeypa
         page += _today(year).cost
         on_cbos_deductions += interest(year, scale)
     larger = on_cbos_deductions / page - 1
-    assert larger == pytest.approx(0.406, abs=0.001)
+    assert larger == pytest.approx(0.4215, abs=0.001)
     assert f"this score would be about {100 * larger:.0f}% larger" in _page()
 
 

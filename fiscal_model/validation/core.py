@@ -417,7 +417,7 @@ _THE_2017_LAW_ON_TAX_RETURNS = [
 ]
 _WHY_CBO_IS_HIGHER = (
     "No document found so far says why CBO's estimate is higher. The Budget Lab at Yale also works "
-    "from tax returns, and its yearly totals for the income-tax parts of the law are within 3% of "
+    "from tax returns, and its yearly totals for the income-tax parts of the law are within 4% of "
     "the calculator's from 2028 to 2032."
 )
 
@@ -513,8 +513,8 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         _on_the_incomes_of("September 2020"),
         "The pandemic had lowered that projection. CBO prices this option below its 2018 "
         "edition ($203.3B against $222.9B), though the decade is two years later. The "
-        "calculator falls as well, from $236.1B to $214.8B. On the incomes of 2024 alone it "
-        "would rise, and this row would be 26.9% over.",
+        "calculator falls as well, from $237.1B to $216.8B. On the incomes of 2024 alone it "
+        "would rise, and this row would be 28.0% over.",
     ],
     "cbo2021_opt1_top2_brackets_1pp": [_on_the_incomes_of("September 2020")],
     "ss_cap_90_pct": [
@@ -577,13 +577,13 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "bracket. The row is priced that way: 2.6 points in the top bracket in "
         "2025 and none there afterwards, and 4.6 to 7.6 points in the brackets "
         "below it (planning/lanes/REVIEW_income_class_split.md section 4).",
-        "It raises $171.0B against Treasury's $245.9B. Treasury's yearly figures "
+        "It raises $178.4B against Treasury's $245.9B. Treasury's yearly figures "
         "(Budget FY2025, Table S-6) show where the gap is. In FY2025-2026 "
         "Treasury books $106.6B, because the proposal reached back to the start "
-        "of tax year 2024, and the row books $60.0B, because its first tax year "
-        "is 2025. In FY2027-2034 Treasury books $139.3B and the row $111.1B. The "
-        "row would have $144.3B there without two things: the alternative "
-        "minimum tax of that law takes back $30.0B and people's response $3.3B. "
+        "of tax year 2024, and the row books $61.1B, because its first tax year "
+        "is 2025. In FY2027-2034 Treasury books $139.3B and the row $117.3B. The "
+        "row would have $150.7B there without two things: the alternative "
+        "minimum tax of that law takes back $30.5B and people's response $2.9B. "
         "Treasury prints neither.",
         "Until December 2026 the row read 1.3% from its target. A base that was "
         "too small above $400,000 was offsetting a rate change applied in all "
@@ -602,10 +602,10 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "that is in no JCT publication.",
         "Since December 2026 the row runs on its figure's own years, FY2023-2032, "
         "like the option's other alternatives. Until then it ran on FY2025-2034 and "
-        "on the projection of February 2026. Scored that way today it would be 25.9% over.",
+        "on the projection of February 2026. Scored that way today it would be 25.8% over.",
         _on_the_incomes_of("May 2022"),
-        "In the first six years the calculator is within 5% of CBO. After that "
-        "CBO's amount grows faster. In 2032 the calculator has $117.5B and CBO "
+        "In the first seven years the calculator is within 5% of CBO. After that "
+        "CBO's amount grows faster. In 2032 the calculator has $118.3B and CBO "
         "$127.9B.",
         "The same reform is in four Options volumes, each with a row of its own "
         "here: -$905.4B over FY2019-2028, -$884.0B over FY2021-2030, -$1,081.3B "
@@ -751,24 +751,24 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "The proposal applies the higher rate from the day of its announcement, "
         "April 28, 2021, so nobody could sell before it. This comparison therefore "
         "leaves out the sales that people make a year early, which the calculator's "
-        "own pages count. With them it would be at -$236.3B, 26.6% under. The higher "
+        "own pages count. With them it would be at -$253.7B, 21.2% under. The higher "
         "rate begins in January 2022 here, eight months after Treasury's date.",
         "The yearly paths are close. Treasury books $66.0B in FY2022-2024 and $256.5B "
-        "in FY2025-2031, and the model $73.4B and $238.8B.",
+        "in FY2025-2031, and the model $77.4B and $255.3B.",
         "The gains are those that CBO projected in February 2021, three months "
         "before Treasury's document. They are high in 2022, the first of the ten "
         "years, and fall for the next three. Until "
-        "December 2026 they grew 5.8% a year with household wealth, which gave a "
-        "tenth more gains over the ten years and fewer in the first of them, and the "
-        "row was 11.0% under (planning/lanes/REVIEW_gains_on_cbo_path.md).",
+        "December 2026 they grew 5.8% a year with household wealth, which gave 4% "
+        "more gains over the ten years and fewer in the first of them, and the row "
+        "was 11.0% under (planning/lanes/REVIEW_gains_on_cbo_path.md).",
         "Treasury's own answer for this row is not stable: $322,485M, $174,488M, "
         "$213,855M and $288,583M in four consecutive Green Books.",
         "The designs of this row and of biden_capital_gains_39 differ mainly in the "
         "exclusion. The model prices that step at less than a third of the "
         "$33.4B between the two published rows, which also cover different "
         "decades (planning/lanes/HSC_h5_decedent_headcount.md section 8). Their "
-        "projections differ more: this row has $7,083B of gains above $1,000,000 in "
-        "its ten years and the other one $9,291B.",
+        "projections differ more: this row has $7,565B of gains above $1,000,000 in "
+        "its ten years and the other one $9,874B.",
     ],
     "cbo_opt56_employer_health_income_only": [
         "The limit rises with prices while premiums grow with health costs, as "
@@ -801,10 +801,10 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
     ],
     "cbo2027_opt40_end_itemized_deductions": [
         "Both scores of this option were committed before CBO's amounts were opened.",
-        "In fiscal 2027 the calculator has 17% less than CBO, because less of a year's tax "
-        "arrives in the year in which the change starts. In every other year it is within 7%.",
+        "In fiscal 2027 the calculator has 16% less than CBO, because less of a year's tax "
+        "arrives in the year in which the change starts. In every other year it is within 5%.",
         "What people deduct grows with their incomes here. CBO projects that it grows faster. "
-        "With CBO's amounts of itemized deductions the calculator would have $1,711.4B, 38% "
+        "With CBO's amounts of itemized deductions the calculator would have $1,759.6B, 42% "
         "more than CBO's figure for this option.",
         "Homeowners are taken to sell other assets and pay down their loans, which takes 14.5% "
         "off the part on mortgage interest. No response is counted for state and local taxes "
@@ -812,18 +812,18 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
     ],
     "cbo2027_opt40_itemized_worth_22pct": [
         "Both scores of this option were committed before CBO's amounts were opened. This one is "
-        "41% to 47% under CBO's in every year, and no document was found that explains it.",
+        "40% to 46% under CBO's in every year, and no document was found that explains it.",
         "The limit takes most from people with the highest incomes. What they deduct comes from "
-        "the IRS's table for 2023 here and grows with average income.",
+        "the IRS's table for 2023 here and keeps its share of their income.",
         "Other estimates of such limits on today's law are far apart. Penn Wharton has $110.4B "
         "for a limit of 32% and $475.3B for one of 24% over fiscal 2026 to 2035, where the "
-        "calculator has $67.5B and $297.6B. Tax Foundation has $169.0B for one of 28% over "
-        "calendar 2027 to 2036, where the calculator has $188.3B.",
-        "Beside Penn Wharton's table for the limit of 24% in 2027 the calculator takes 40% less from "
-        "the top tenth of a percent, 27% less from the rest of the top 5%, and as much or more from "
-        "everybody below.",
+        "calculator has $70.1B and $303.9B. Tax Foundation has $169.0B for one of 28% over "
+        "calendar 2027 to 2036, where the calculator has $193.3B.",
+        "In Penn Wharton's table for the limit of 24% in 2027 the top 5% of incomes pay 94% of the "
+        "money. They pay more than nine tenths of it in the calculator too, so the difference lies "
+        "in the amount and not in who pays.",
         "What people deduct grows with their incomes here. CBO projects that it grows faster. "
-        "With CBO's amounts of itemized deductions the calculator would have $516.0B.",
+        "With CBO's amounts of itemized deductions the calculator would have $535.0B.",
     ],
     # -- Phase D: enacted-law component replications -------------------------
     # Each row states whether its miss is attributable to the missing
@@ -929,11 +929,12 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "The base is adjusted gross income, which is what the option taxes: 'a "
         "surtax of 1 percentage point would be imposed on AGI above $20,000 for "
         "single filers and $40,000 for joint filers'. It comes from the IRS's classes "
-        "of income for 2023, by filing status, and each kind of income in them grows "
-        "with CBO's June 2024 projection. The thresholds rise with inflation after "
-        "2025, as the option says.",
-        "Gains and dividends in the base respond as they do on the capital gains "
-        "pages, and other income responds with the elasticity of taxable income: "
+        "of income for 2023, by filing status. The classes follow CBO's projection of "
+        "June 2024, for every kind of income and for the share of the top 1%, 5% and "
+        "10% of returns. The thresholds rise with inflation after 2025, as the option "
+        "says.",
+        "Gains and dividends in the base respond as they do to a change of the rates on "
+        "gains, and other income responds with the elasticity of taxable income: "
         "0.25 for people in the top bracket and 0.03 for everybody else. CBO does "
         "not print the response in its own figure.",
     ],
@@ -941,8 +942,8 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "The base is adjusted gross income by filing status, as for the 1-point "
         "alternative, and the thresholds rise with inflation after 2025.",
         "The model's response is larger than CBO's figure leaves room for. In 2034 "
-        "the model taxes $160.9B before any response and loses $21.2B on gains and "
-        "$16.7B on other income, and CBO's figure for that year is $133.9B.",
+        "the model taxes $165.5B before any response and loses $21.8B on gains and "
+        "$20.0B on other income, and CBO's figure for that year is $133.9B.",
     ],
     "jct2021_bbba_high_income_surcharge": [
         "The published figure includes estates and trusts, which pay from $200,000 "
@@ -950,43 +951,43 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "The Joint Committee's first two years, $40.0B more in fiscal 2022 and "
         "$18.7B less in 2023, show gains that people sell in 2021, before the "
         "surcharge begins. The model has such sales too, and far fewer of them: "
-        "$8.3B more and $7.4B less.",
+        "$8.9B more and $7.8B less.",
         "The rest is mostly the response, which takes 76% of the amount in the "
         "model. The Joint Committee does not print its own.",
         "The estimate names no projection. The committee's analysis of what the same bill "
         "does to the economy counts from CBO's projection of July 2021, so since December "
         "2026 the row takes the incomes of 2024's projection and moves each year by the "
         "growth that the two have for the economy. That made the gap larger. On 2024's "
-        "incomes alone the row was 40.4% under.",
+        "incomes alone the row was 34.4% under.",
     ],
     "cbo2019_opt2_ltcg_qdiv_2pp": [
         "CBO says that the estimate leaves no time between the consideration of the "
         "change and its start, so nobody can sell early (cbo.gov/budget-options/54788). "
         "This comparison therefore leaves out the sales that people make a year early, "
-        "which the calculator's own pages count. With them it would be at -$59.2B, "
-        "14.9% under.",
+        "which the calculator counts elsewhere. With them it would be at -$57.6B, "
+        "17.2% under.",
         "The gains are those that CBO projected in April 2018. On them CBO's figure "
-        "implies a lasting elasticity of 0.72 at a 22% tax rate. That is the one in use, "
+        "implies a lasting elasticity of 0.71 at a 22% tax rate. The one in use is 0.72, "
         "which is the Treasury's and was not set from this figure "
         "(planning/lanes/REVIEW_gains_on_cbo_path.md).",
     ],
     "cbo2021_opt2_ltcg_qdiv_2pp": [
-        "The first two years are 62% of the gap. The model takes sales out of the first "
-        "year, because many people sell a year early, and loses $0.9B in FY2021-2022. "
+        "The first two years are 58% of the gap. The model takes sales out of the first "
+        "year, because many people sell a year early, and loses $1.3B in FY2021-2022. "
         "CBO gains $7.8B. For the same option in 2018 CBO said that the estimate leaves "
         "no time to sell early. This volume does not say it, so the comparison counts "
-        "early sales. Without them it would be at -$69.9B, 7.0% under.",
+        "early sales. Without them it would be at -$68.5B, 8.9% under.",
         "The gains follow CBO's report of September 2020, which prints no amounts of "
         "gains by year. News reports have its $823B for 2021, and the report says that "
         "gains return to their usual share of the economy by 2030. The straight line "
         "between the two is an assumption (planning/lanes/REVIEW_gains_on_cbo_path.md).",
     ],
     "cbo2023_opt37_ltcg_qdiv_2pp": [
-        "The first two years are 62% of the gap. The model takes sales out of the first "
-        "year, because many people sell a year early, and loses $3.0B in FY2023-2024. "
+        "The first two years are 59% of the gap. The model takes sales out of the first "
+        "year, because many people sell a year early, and loses $3.4B in FY2023-2024. "
         "CBO gains $14.4B. For the same option in 2018 CBO said that the estimate leaves "
         "no time to sell early. This volume does not say it, so the comparison counts "
-        "early sales. Without them it would be at -$88.7B, 13.1% under.",
+        "early sales. Without them it would be at -$87.2B, 14.6% under.",
         "The rest is the lasting response. On the gains that CBO projected in May 2022, "
         "which this comparison uses, its figure implies an elasticity of 0.66 at a 22% "
         "tax rate if nobody sells early. The model has 0.72, the one that the Treasury "
@@ -996,23 +997,23 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
     ],
     "cbo_opt47_ltcg_qdiv_2pp": [
         "The gains and dividends of each class of income go from the IRS's tables "
-        "for 2023 to each year as CBO projected them in June 2024, $1,489B in 2025 "
-        "and $1,833B in 2034 for all classes. Until December 2026 they grew 5.8% a "
-        "year with household wealth. That gave a sixth less in 2025, the year that "
+        "for 2023 to each year as CBO projected them in June 2024, $1,508B in 2025 "
+        "and $1,858B in 2034 for all classes. Until December 2026 they grew 5.8% a "
+        "year with household wealth. That gave 18% less in 2025, the year that "
         "takes the extra response of the first year, and more from 2029 on, and the "
         "row was 7.9% under (planning/lanes/REVIEW_gains_on_cbo_path.md).",
         "The second year is the gap. In the first year of a higher rate the model "
-        "takes realizations down 15.6%, because many people sell a year early, and "
-        "55% of that tax year arrives in FY2026. So the model has -$8.3B there, "
+        "takes realizations down 15.5%, because many people sell a year early, and "
+        "55% of that tax year arrives in FY2026. So the model has -$8.8B there, "
         "where CBO has +$8.3B. For FY2025 it has +$5.4B, which is the tax on the "
         "early sales less the first months of that drop, and CBO has +$2.4B. CBO's "
         "path shows no such drop, and its page says nothing about early sales. For "
         "the same option in 2018 CBO said that the estimate leaves no time for them. "
         "Without the extra response of the first year, which is an assumption, the "
-        "row would be at -$103.7B.",
+        "row would be at -$102.5B, 0.8% under.",
         "The later years are a check on the elasticity. Over FY2028-2034 CBO has "
-        "$84.3B and the model $82.1B. CBO's sum implies a semi-log coefficient of "
-        "3.22, against the 3.27 used here (an elasticity of 0.72 at a 22% tax rate, "
+        "$84.3B and the model $81.2B. CBO's sum implies a semi-log coefficient of "
+        "3.20, against the 3.27 used here (an elasticity of 0.72 at a 22% tax rate, "
         "the one the Treasury uses) and JCT's own working 3.1. CBO's amounts grow "
         "by 24% from FY2028 to FY2034, as its gains do. The model's grow by 51%, "
         "because the gains that people put off selling add to later sales.",

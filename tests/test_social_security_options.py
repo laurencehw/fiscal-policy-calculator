@@ -43,8 +43,8 @@ def _score(policy, start_year=2026):
 #: (planning/lanes/REVIEW_payroll_arrival.md).
 PRESET_SCORES = [
     (create_ss_chained_cpi_cola, -209.7),
-    (create_ss_cover_state_local, -130.6),
-    (create_ss_payroll_rate_13_4, -394.4),
+    (create_ss_cover_state_local, -131.1),
+    (create_ss_payroll_rate_13_4, -395.7),
     (create_ss_retirement_age_68, -128.0),
 ]
 
@@ -62,7 +62,7 @@ def test_scores_on_the_app_window(february_2026, factory, expected):
     ("factory", "model", "cbo", "gap"),
     [
         (create_ss_chained_cpi_cola, -245.3, -204.2, 0.201),
-        (create_ss_cover_state_local, -147.5, -148.8, -0.009),
+        (create_ss_cover_state_local, -148.0, -148.8, -0.006),
     ],
 )
 def test_benchmark_rows_start_when_cbos_options_do(february_2026, factory, model, cbo, gap):
@@ -94,7 +94,7 @@ def test_payroll_options_take_the_offset_and_benefit_options_do_not(february_202
     rate = _score(create_ss_payroll_rate_13_4())
     share = rate.behavioral_offset.sum() / rate.static_revenue_effect.sum()
     # Social Security tax on lower pay is in the actuaries' path already.
-    assert share == pytest.approx(0.186, abs=0.001)
+    assert share == pytest.approx(0.183, abs=0.001)
     cola = _score(create_ss_chained_cpi_cola())
     assert cola.behavioral_offset.sum() == pytest.approx(0.0)
 

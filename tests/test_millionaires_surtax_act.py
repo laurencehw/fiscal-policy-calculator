@@ -35,6 +35,7 @@ from fiscal_model.validation.core import (
 )
 from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
 from fiscal_model.validation.scenarios import SURTAX_VALIDATION_SCENARIOS_COMPARE
+from scripts.validation_tables import DIRECTIONS
 
 pytestmark = pytest.mark.usefixtures("february_2026")
 
@@ -136,10 +137,10 @@ def test_a_page_with_its_own_amounts_is_not():
 
 
 def test_the_score_of_the_page_and_of_the_comparison():
-    """The results in ``planning/lanes/REVIEW_surtax_incomes_by_kind.md``, section 8. They were
-    -779.0 and -788.3 while all income grew at one rate."""
-    assert _ten_years(_scored(create_millionaires_surtax_act)[1]) == pytest.approx(-818.1, abs=0.05)
-    assert _ten_years(_scored(create_budget_lab_agi_surtax)[1]) == pytest.approx(-807.7, abs=0.05)
+    """The results in ``planning/lanes/REVIEW_incomes_of_each_year.md``, section 9. They were
+    -818.1 and -807.7 while the classes followed CBO's kinds of income without its top shares."""
+    assert _ten_years(_scored(create_millionaires_surtax_act)[1]) == pytest.approx(-935.6, abs=0.05)
+    assert _ten_years(_scored(create_budget_lab_agi_surtax)[1]) == pytest.approx(-926.0, abs=0.05)
 
 
 def test_the_comparison_runs_the_budget_labs_own_design():
@@ -158,7 +159,7 @@ def test_the_comparison_runs_the_budget_labs_own_design():
 
 
 def test_what_the_page_says_about_the_budget_labs_response(monkeypatch):
-    """With the Budget Lab's response in place of its own, the calculator gives $1.43 trillion.
+    """With the Budget Lab's response in place of its own, the calculator gives $1.59 trillion.
 
     The analysis names an elasticity of 0.62 for capital gains and none for other income.
     The Budget Lab's public code has a module for it, ``src/behavior/kg/62.R`` in its
@@ -175,12 +176,17 @@ def test_what_the_page_says_about_the_budget_labs_response(monkeypatch):
     _, result = _scored.__wrapped__(create_budget_lab_agi_surtax)
     _, lost_on_gains = result.tax_years.fiscal_years(is_on_gains)
     raised = float(result.static_revenue_effect.sum() - lost_on_gains.sum())
-    assert raised == pytest.approx(1_431, abs=0.5)
+    assert raised == pytest.approx(1_587, abs=0.5)
 
     said = next(text for text in PUBLIC_LIMITATIONS[PRESET_ID] if "Budget Lab" in text)
-    assert "$1.43 trillion" in said
+    assert "$1.59 trillion" in said
     row = SURTAX_VALIDATION_SCENARIOS_COMPARE["yale2025_agi_surtax_10pp"]
     assert any(f"-${raised:,.0f}B" in text for text in row["limitations"])
+
+    # Above the Budget Lab's own figure, so its response accounts for the whole gap.
+    assert raised > 1_500
+    words = next(text for _, ids, text in DIRECTIONS if "yale2025_agi_surtax_10pp" in ids)
+    assert "accounts for all of the gap to its figure and more" in words
 
 
 def test_the_methods_document_gives_todays_figures():

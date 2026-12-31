@@ -2,8 +2,7 @@
 
 Instructions for AI sessions that work in this repository. Rules and commands belong here. Results
 belong in the plan of their piece of work (`planning/lanes/`) and in `docs/CHANGELOG.md`.
-`tests/test_instruction_file.py` keeps this file short and its paths true. The long record it used
-to hold is in `planning/HISTORY.md`.
+`tests/test_instruction_file.py` keeps this file short and its paths true.
 
 ## The project
 
@@ -29,7 +28,7 @@ to households and to the economy, and shows how its estimates compare with publi
 ```bash
 pip install -r requirements.txt
 
-# Python tests, about 7,200. Leave ANTHROPIC_API_KEY unset, as CI does: some tests would call the API.
+# Python tests, about 8,400. Leave ANTHROPIC_API_KEY unset, as CI does: some tests would call the API.
 ANTHROPIC_API_KEY= python -m pytest tests/ -q -n 4
 ANTHROPIC_API_KEY= python -m pytest -m e2e tests/e2e -q      # the older app in a real browser
 
@@ -45,8 +44,8 @@ npm ci && npm test && npm run typecheck && npm run build
 # The accuracy limits, as .github/workflows/validation-dashboard.yml runs them
 python scripts/cold_holdout.py --max-mean-error 10 --min-within-25pct 42
 python scripts/cold_holdout.py --max-class-mean-error \
-  agi_inclusive_surtax=15 ordinary_rate_change=8 capital_gains=18 corporate=11 \
-  enacted_law_spending=6 discretionary_spending=6 payroll=7 tax_expenditure=20
+  agi_inclusive_surtax=15 ordinary_rate_change=7 capital_gains=24 corporate=11 \
+  enacted_law_spending=6 discretionary_spending=6 payroll=7 tax_expenditure=19
 python scripts/run_loo.py --donor-matrix --max-mean-error 75
 
 # Every comparison by kind, the "Who pays" checks, and the release check
@@ -100,7 +99,7 @@ request. Merge `main` into a branch that has been pushed, and never rebase it.
 The calculator is compared with published figures in three ways that answer different questions.
 
 - **Option checks** (`out_of_sample`) show prediction. Each option, proposal or law was written down
-  with its source before the calculator first scored it.
+  with its source before the first score.
 - **Real-policy checks** (`reconstruction`) set a score worked out from data or published inputs
   beside a score of the same policy.
 - **Tuned to match** (`fitted`) shows nothing about accuracy. The amount is a published one, or was
@@ -118,23 +117,23 @@ where it also writes every comparison (`scripts/validation_tables.py`).
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 47 | 8.9% | 5.5% | 41 | 42 |
-| Real-policy checks (`reconstruction`) | 73 | 27.2% | 17.9% | 33 | 44 |
+| Option checks (`out_of_sample`) | 47 | 8.9% | 5.6% | 40 | 42 |
+| Real-policy checks (`reconstruction`) | 73 | 27.2% | 16.8% | 33 | 44 |
 | Tuned to match (`fitted`) | 12 | 10.5% | 4.3% | 9 | 10 |
 
 - **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 36.8% over 76. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.6% over 79.
-- **Gaps above 100%.** 2 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (220.5%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 23.3%.
+- **Gaps above 100%.** 3 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.7%.
 - **Published figures.** Of the 132 comparisons that count, 126 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.3% (71 of them) and the tuned ones 13.3% (8).
-- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.3% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 42.4% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
 - **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.8 for ending the SALT deduction, 0.4 for ending the one for mortgage interest, 0.8 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
-| Capital gains changes | 7 | 16.6% | 43.9% |
-| Changes to deductions and exclusions | 4 | 15.8% | 44.2% |
-| Income surtaxes | 5 | 12.7% | 47.6% |
+| Capital gains changes | 7 | 18.6% | 43.9% |
+| Changes to deductions and exclusions | 4 | 15.0% | 42.6% |
+| Income surtaxes | 5 | 11.5% | 42.5% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
-| Income tax rate changes | 11 | 6.0% | 30.5% |
+| Income tax rate changes | 11 | 5.6% | 27.5% |
 | Payroll tax changes | 8 | 5.0% | 6.6% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
 | Spending laws | 3 | 4.2% | 9.8% |
@@ -159,32 +158,32 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   sets `carried_from_published`. An amount chosen to reach a figure makes the row fitted, and a new
   target does not undo that.
 - A figure is published only if a document prints it for that policy. A row without one needs an
-  entry in `validation/closest_published.py`. Write "I found no score of this". "Nobody has
-  scored it" was wrong both times it stood here.
+  entry in `validation/closest_published.py`. Write "I found no score of this", never "nobody has
+  scored it".
 - A target moves through `validation/target_revisions.py`: registered in one commit, first scored in
   the next. A row is withdrawn for want of a document, or because another row makes the same check,
   and never for its error. The ids in `validation/holdout.py` keep their targets.
 - A row runs on the ten years of its figure, and its record names them. The carbon tax is the one
   exception (`tests/test_comparison_years.py`). An option from before 2024 takes the wages, incomes,
-  gains and prices CBO projected when it was priced (`projections_by_date.py`). The projection can still
-  differ elsewhere, so check before you write that two are on the same terms. If a figure covers a slightly
-  different policy, fill in `scope_differs`. Every place that shows the gap then says so.
+  gains and prices CBO projected when it was priced (`projections_by_date.py`). The rest can still differ:
+  check before you write that two are on the same terms. If a figure covers a slightly different policy,
+  fill in `scope_differs`. Every place that shows the gap then says so.
 - A design with no rate change gets no error band until three such designs in its class are tested.
 
 **Taxes on people**
 - A change of the ordinary rates rests on the income that CBO projects for each tax bracket
   (`rate_base.py`). Returns only say how a bracket's income is spread and who is in the top one. A
   typed threshold is in 2023 dollars and rises with incomes (`REVIEW_income_above_threshold.md`).
-- A surtax rests on the IRS's classes of income for 2023, in which each kind of income grows as CBO
-  projects it (`income_classes.py`, `REVIEW_surtax_incomes_by_kind.md`). A class is split by people and
-  by dollars above the threshold (`data/class_density.py`, `REVIEW_income_class_split.md`).
-- Gains grow as CBO projects them, unsold gains with household wealth (`REVIEW_gains_on_cbo_path.md`).
-  Their lasting response is the Treasury's, the extra one of the first year an assumption, and the owner
-  fixed both sizes (`REVIEW_gains_response_source.md`). A comparison leaves out early sales only where its
-  document rules them out (`EARLY_SALES_RULE`).
-- A surtax on all income is priced in `surtax.py`. Gains inside it respond as to a change of their
-  rates, other income as on the rate pages, and its threshold moves as its own source says
-  (`REVIEW_congress_surtax.md`).
+- Surtaxes, gains and the returns behind the deductions take a year's incomes from `income_classes.py`:
+  CBO's number of returns, amount of each kind and shares of the top 1% to 50%, spread over the IRS's
+  classes of 2023 (`REVIEW_incomes_of_each_year.md`). Only the first year in a file of CBO's is counted.
+  A class is split by people and by dollars above the threshold (`REVIEW_income_class_split.md`).
+- Unsold gains grow with household wealth (`REVIEW_gains_on_cbo_path.md`). The lasting response of gains
+  is the Treasury's, the extra one of the first year an assumption, and the owner fixed both sizes
+  (`REVIEW_gains_response_source.md`). A comparison leaves out early sales only where its document rules
+  them out (`EARLY_SALES_RULE`).
+- A surtax on all income is priced in `surtax.py`. Gains inside it respond as to their own rates, other
+  income as on the rate pages, and its threshold moves as its source says (`REVIEW_congress_surtax.md`).
 - A cut that reaches low and middle incomes starts from all of today's law, with the refund of the
   child credit, the credits that are paid out, and the deductions beside the standard one
   (`additional_deductions.py`, `REVIEW_congress_exemption.md`).
@@ -197,8 +196,8 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   counts as many children as CBO projects for the year (`REVIEW_congress_child_credit.md`). What CBO
   projects a tax to collect is an input. A copied score of the same policy is not
   (`REVIEW_todays_law.md`).
-- The household file has every family, and refundable credits and "Who pays" need the ones that file
-  nothing (`load_default_population`). A comparison with IRS tables needs the filed returns alone
+- The household file has every family. Refundable credits and "Who pays" need the ones that file nothing
+  (`load_default_population`), a comparison with IRS tables the filed returns alone
   (`load_filed_returns`). `microsim/data_builder.py` makes the file (`REVIEW_household_file.md`).
 - In each class of income the file has the IRS's amount of each kind of income, and its numbers of returns
   with a child credit and of workers without children who get the earned income credit. From $1 million
@@ -207,19 +206,19 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   `scripts/build_deduction_inputs.py --offline`: four scores rest on it (`REVIEW_income_mix.md`,
   `REVIEW_children_on_returns.md`, `REVIEW_workers_without_children.md`).
 - Who has a Social Security number comes from `microsim/work_numbers.py`, where a share of 64% is an
-  assumption. Each law and bill has its own rule on it for the child credit, so read the bill. The
+  assumption. Each law and bill has its own rule on it for the child credit: read the bill. The
   Treasury's rule of December 23, 2026 on refunds stays out until the courts have ruled. The Tax Policy
   Center's estimate of the American Family Act sets nothing (`REVIEW_who_can_claim.md`).
 - The 2017 law is worked out on tax returns under two laws, part by part in CBO's order, and comes out
-  16% under CBO's estimate. No input closes that gap. The 2025 law's lines use the order in which the
-  Joint Committee counted them, which is not its table's (`REVIEW_law_of_2017_from_returns.md`). The
+  15% under CBO's estimate. No input closes that gap. The 2025 law's lines use the order in which the
+  Joint Committee counted them, not its table's (`REVIEW_law_of_2017_from_returns.md`). The
   archived minimum tax page prices the relief alone and stays at half of CBO's figure
   (`REVIEW_minimum_tax_inside_law.md`).
 - Each SALT score names its own document's law, incomes and years, and adds no response, because CBO
   describes one without giving its size (`REVIEW_salt_method.md`).
 - Two rules on gifts began in 2026: a floor of 0.5% of income for people who itemize, and up to $1,000
   for those who don't. How unequal gifts are is an assumption. With them the yearly costs of the SALT and
-  mortgage deductions are a sixth to a fifth under the official lists. No document found says why, so set
+  mortgage deductions are a fifth to a quarter under the official lists. No document found says why, so set
   no input because of it (`REVIEW_gift_rules.md`, `REVIEW_mortgage_deduction.md`).
 
 **Taxes on companies and payrolls, tariffs, drugs, the IRS**

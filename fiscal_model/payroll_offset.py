@@ -40,10 +40,10 @@ from .projections_by_date import WAGES_ON_FILE
 from .salt_itemizers import (
     FIT_YEAR,
     STATUSES,
-    growth_since_2023,
     income_tax,
     law_in,
     other_deductions,
+    returns_of,
     returns_of_2023,
     who_itemizes,
 )
@@ -203,13 +203,9 @@ def income_tax_on_the_last_dollar(edition: str, year: int) -> np.ndarray:
     out, and so is the income limit on the SALT cap.
     """
     rest, cap = law_behind(edition)
-    who = returns_of_2023()
-    law = law_in(year, edition, rest).of(who.status)
-    income_growth, return_growth = growth_since_2023(edition, year)
-    income = who.income * income_growth
-    laid_out = who_itemizes(
-        law, who, income, salt_cap_in_year(cap, year), return_growth=return_growth
-    )
+    who = returns_of(edition, year)
+    law, income = law_in(year, edition, rest).of(who.status), who.income
+    laid_out = who_itemizes(law, who, income, salt_cap_in_year(cap, year))
     with_less = replace(
         who,
         gains_share=who.gains_share / (1.0 - _LESS),

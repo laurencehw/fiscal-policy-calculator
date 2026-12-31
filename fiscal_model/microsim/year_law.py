@@ -15,8 +15,9 @@ taxed part of the benefits is worked out again from the new incomes
 (``planning/lanes/REVIEW_incomes_by_kind.md``).
 
 Deductions are filled in at the incomes of 2023, where the IRS's tables are. They grow with
-CBO's income per return and every weight with its number of returns, as in the scores of the
-pages on deductions.
+CBO's income per return and every weight with its number of returns. That is simpler than in the
+scores of the pages on deductions, where they follow the income of each class
+(:func:`fiscal_model.salt_itemizers.returns_of`).
 
 Two deductions that the survey doesn't show are averages, as in those scores. The one for
 business income is a share of income by class and filing status (IRS, 2023). The ones for tips,
@@ -88,7 +89,7 @@ _INVESTMENT = ("interest_income", "dividend_income", "capital_gains")
 #: What Social Security cost in the fiscal years before a projection begins, in billions of
 #: dollars (CBO, Historical Budget Data, February 2026).
 BENEFITS_PAID = {2023: 1_347.961, 2024: 1_454.382, 2025: 1_575.309}
-#: The deductions, which grow with income per return.
+#: The deductions, which grow with the average income on a return.
 DEDUCTIONS = (
     "state_and_local_taxes",
     "itemized_deductions",
@@ -118,22 +119,27 @@ def _business_deductions(families: pd.DataFrame) -> np.ndarray:
     return deduction
 
 
-def _of_each_kind(edition: str, year: int) -> dict[str, float]:
-    """How much each kind of income has grown per return since 2023, in CBO's projection."""
+def benefits_over_2023(edition: str, year: int) -> float:
+    """What Social Security pays in a calendar year over what it paid in 2023, from CBO."""
     if not cbo_baseline_data.has_budget_table(edition):
         raise KeyError(f"no table of CBO's outlays, which benefits grow with, for {edition!r}")
-    _, returns = growth_since_2023(edition, year)
-    growth = {}
-    for name, line in KINDS.items():
-        amounts = series(edition, line)
-        growth[name] = amounts[year] / amounts[FILE_YEAR] / returns
     cost = BENEFITS_PAID | cbo_baseline_data.budget_tables()[edition]["social_security_gross"]
     # Three quarters of a calendar year are in the fiscal year of the same number.
     then, now = (
         float(np.array([0.75, 0.25]) @ cbo_baseline_data.series(cost, of, 2))
         for of in (FILE_YEAR, year)
     )
-    return {**growth, "social_security": now / then / returns}
+    return now / then
+
+
+def _of_each_kind(edition: str, year: int) -> dict[str, float]:
+    """How much each kind of income has grown per return since 2023, in CBO's projection."""
+    growth = {"social_security": benefits_over_2023(edition, year)}
+    for name, line in KINDS.items():
+        amounts = series(edition, line)
+        growth[name] = amounts[year] / amounts[FILE_YEAR]
+    _, returns = growth_since_2023(edition, year)
+    return {name: factor / returns for name, factor in growth.items()}
 
 
 def _grown(families: pd.DataFrame, growth: Mapping[str, float]) -> dict[str, np.ndarray]:
@@ -267,6 +273,7 @@ __all__ = [
     "FILE_YEAR",
     "KINDS",
     "WEIGHTS",
+    "benefits_over_2023",
     "calculator_in",
     "growth_by_kind",
     "households_in",

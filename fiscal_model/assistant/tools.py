@@ -1043,9 +1043,9 @@ class AssistantTools:
                 "to marginal income net of long-term capital gains and qualified "
                 "dividends, which an ordinary-bracket rate does not reach. Say so "
                 "when you quote the figure. A surtax on all income above the same "
-                "threshold is a different policy. At $400,000 it reaches about a third more "
-                "income than this, but people sell less when gains are taxed more, so a few "
-                "points raise about a tenth less than here and ten points about a quarter "
+                "threshold is a different policy. At $400,000 it reaches about half as much "
+                "income again as this, but people sell less when gains are taxed more, so a "
+                "few points raise only slightly more than here and ten points about an eighth "
                 "less. Re-run with ordinary_income_base=false if that is what was asked."
                 if base_flag
                 else "Priced on the AGI-INCLUSIVE base: the rate applies to all "
@@ -1055,8 +1055,8 @@ class AssistantTools:
                 "dividends respond here as they do to a change in the capital gains "
                 "rate, which takes back most of what the surtax would raise on them. An "
                 "ordinary-bracket rate change at the same threshold is a different "
-                "policy: at $400,000 it reaches roughly three quarters of this income, "
-                "and a few points raise about a tenth more."
+                "policy: at $400,000 it reaches roughly two thirds of this income, and a "
+                "few points raise only slightly less."
             )
         if income_level and not is_spending:
             payload["income_level_note"] = _income_level_note(policy)

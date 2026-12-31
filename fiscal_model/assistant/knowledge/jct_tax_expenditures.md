@@ -70,13 +70,13 @@ are added together.
 
 ## What ending the deduction for mortgage interest, or for state and local taxes, would raise
 
-- **Mortgage interest.** This calculator gives \$314 billion over fiscal 2026-2035
+- **Mortgage interest.** This calculator gives \$301 billion over fiscal 2026-2035
   (`mortgage-deduction-eliminate`). Two published estimates on today's law are
   higher: \$368 billion over 2027-2036
   ([Tax Foundation, July 2026](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-home-mortgage-interest-deduction/))
   and \$495 billion over fiscal 2026-2035
   ([Congressional Research Service, March 2026](https://www.everycrsreport.com/reports/IF13190.html)).
-- **State and local taxes.** This calculator gives \$319 billion over fiscal 2026-2035
+- **State and local taxes.** This calculator gives \$301 billion over fiscal 2026-2035
   (`salt-deduction-eliminate`). Published estimates on today's law are far apart:
   \$207 billion over 2027-2036
   ([Tax Foundation, July 2026](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction/))

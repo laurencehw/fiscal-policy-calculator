@@ -1242,8 +1242,10 @@ def test_the_values_exercises_accept_what_the_composer_returns():
     listed = {pick.policy_id: pick.score for pick in egalitarian.picks}
     surtax = "millionaires-surtax-act"
     label = values_catalog()[surtax].label
-    assert f'open the page "{label}"' in " ".join(" ".join(h.text for h in defend.hints).split())
-    assert 1.8 < listed[surtax] / own[surtax] < 2.2
+    hints = " ".join(" ".join(h.text for h in defend.hints).split())
+    assert f'open the page "{label}"' in hints
+    larger = 100 * (listed[surtax] / own[surtax] - 1)
+    assert f"The published figure there is {larger:.0f}% larger than the calculator's" in hints
     assert max(own, key=lambda policy_id: own[policy_id] - listed[policy_id]) == surtax
     with_one_exchanged = -(sum(listed.values()) - listed[surtax] + own[surtax])
     assert -sum(own.values()) < with_one_exchanged < egalitarian.gap_billions

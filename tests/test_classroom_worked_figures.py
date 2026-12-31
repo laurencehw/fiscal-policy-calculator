@@ -234,10 +234,11 @@ def test_the_graduate_exercise_prints_the_models_figures():
         assert _printed(_net(rate, 1_000_000)) in text
     top, below = _groups(1_000_000)
     assert below.income == 0.0
-    # The one the ten years imply. In 2026 the income of these people is 1.564 times the
-    # part above the threshold as well.
+    # The one the ten years imply. In 2026 the income of these people is 1.593 times the
+    # part above the threshold. The ratio follows the top shares CBO projects for each year.
     a = _weight(1_000_000) / top.kept
-    assert a == pytest.approx(top.income / top.above, abs=0.002)
+    assert top.income / top.above == pytest.approx(1.593, abs=0.001)
+    assert a == pytest.approx(top.income / top.above, abs=0.015)
     assert f"a = {a:.3f}" in text
     assert f"{1 / (1 + a * 0.25):.1%}" in text
     assert f"the offset there is {0.25 * _weight(400_000):.1%}" in text
@@ -327,13 +328,13 @@ def test_the_extension_exercise_aims_at_the_cost_the_page_shows(extension):
     assert _trillions(3423 + 550 + 605) == "$4.6 trillion"
 
     first_point = _rate_cut_cost(-0.01)
-    assert first_point == pytest.approx(1421, abs=1)
-    assert "The first point off every rate costs about $1,421 billion over 2026-2035" in text
+    assert first_point == pytest.approx(1420, abs=1)
+    assert "The first point off every rate costs about $1,420 billion over 2026-2035" in text
     # The minimum tax takes back more of each further point, so a division falls short.
     assert _rate_cut_cost(-0.02) < 1.98 * first_point
     assert cost / first_point < 2.4
-    assert "A cut of about 2.4 points" in text
-    assert _rate_cut_cost(-0.0235) < cost < _rate_cut_cost(-0.0245)
+    assert "A cut of about 2.5 points" in text
+    assert _rate_cut_cost(-0.0245) < cost < _rate_cut_cost(-0.0255)
 
 
 def test_the_extension_exercise_names_the_parts_at_their_cost(extension):
@@ -376,8 +377,8 @@ def test_the_growth_exercise_prints_what_the_dynamic_view_shows(extension):
             for i, gdp in enumerate(float(x) for x in baseline.nominal_gdp)
         )
 
-    assert added_revenue(0.0075) < cost < added_revenue(0.0085)
-    assert "about 0.8 percentage points higher in every one of the ten years" in text
+    assert added_revenue(0.0080) < cost < added_revenue(0.0090)
+    assert "about 0.85 percentage points higher in every one of the ten years" in text
 
 
 def test_the_comparison_exercise_sizes_the_window(extension):

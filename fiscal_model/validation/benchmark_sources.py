@@ -835,7 +835,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "The published figure is one part of a full extension of the 2017 law, "
             "with that law's lower tax rates in place, which push more people into "
             "the AMT. The calculator scores the AMT relief alone. On one set of tax "
-            "returns, the relief comes to $456B alone and to $1,326B inside the law."
+            "returns, the relief comes to $415B alone and to $1,219B inside the law."
         ),
         note=(
             "The largest disagreement the sourcing pass found, and the owner "
@@ -4096,7 +4096,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "``validation.law_of_2025_lines.enacted_part``."
         ),
         offsetting_gaps=(
-            "The small gap says less than it seems to. The calculator is 20% higher than "
+            "The small gap says less than it seems to. The calculator is 21% higher than "
             "the Joint Committee for fiscal 2026 to 2029 and 14% lower for 2030 to 2034, "
             "so errors of both signs cancel over the ten years."
         ),

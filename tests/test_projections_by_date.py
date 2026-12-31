@@ -19,7 +19,7 @@ from fiscal_model import cbo_income_detail
 from fiscal_model import projections_by_date as by_date
 from fiscal_model.baseline import BaselineVintage, CBOBaseline
 from fiscal_model.edition import EDITIONS
-from fiscal_model.income_classes import KINDS
+from fiscal_model.income_classes import KINDS, LINED_UP_ON, income_by_kind
 from fiscal_model.payroll import create_new_payroll_tax
 from fiscal_model.policies import PolicyType, TaxPolicy
 from fiscal_model.scoring_engine import income_per_return_ratio
@@ -154,15 +154,16 @@ def test_the_gains_of_each_projection():
         assert by_date.net_gains(projection)[year] == pytest.approx(expected, abs=0.6)
     assert not by_date.has_gains("cbo_jul_2021")
     with pytest.raises(KeyError):
-        by_date.gains_factor("cbo_apr_2018", 2023, 2031)
+        by_date.gains_of("cbo_apr_2018", 2031)
 
 
 def test_the_copy_of_the_newest_projection_agrees_with_cbos_own_table():
-    """It is up to 1.2% smaller. Each path is set beside the 2023 of the same copy, so that cancels."""
-    copied = by_date._read(by_date.GAINS_COUNTED_IN, "net_capital_gains")
-    own = cbo_income_detail.series(by_date.GAINS_COUNTED_IN, "rev_iit_capital_gain_loss")
+    """It is up to 1.2% smaller. An older path is set beside the 2022 of this copy, so that cancels."""
+    newest, counted = LINED_UP_ON
+    copied = by_date.net_gains(newest)
+    own = cbo_income_detail.series(newest, "rev_iit_capital_gain_loss")
     years = sorted(set(copied) & set(own))
-    assert years[0] <= 2023 and years[-1] >= 2035
+    assert years[0] == counted and years[-1] >= 2035
     assert all(0.988 < copied[year] / own[year] < 1.0 for year in years)
 
 
@@ -323,19 +324,21 @@ def test_the_response_to_a_surtax_follows_the_incomes_on_gains_as_well(monkeypat
     assert _surtax_responses(None, surtax) == now
 
 
-def test_an_older_projection_with_gains_on_file_moves_them_as_cbo_projected_them():
-    """In May 2022 CBO had more gains for 2023 than it counts for it now, and fewer for 2028."""
+def test_an_older_projection_with_gains_on_file_has_the_amounts_cbo_projected_then():
+    """In May 2022 CBO expected far more gains for 2023 than the IRS then counted."""
     surtax = _one_point(ordinary_income_base=False, affected_income_threshold=0)
-    today = cbo_income_detail.series(by_date.GAINS_COUNTED_IN, "rev_iit_capital_gain_loss")[2023]
+    kind = list(KINDS).index("capital_gains")
+    newest, counted = LINED_UP_ON
+    irs = {year: sum(mix[kind] for mix in income_by_kind(year)) for year in (counted, 2023)}
+    as_the_irs = irs[counted] / by_date.net_gains(newest)[counted]
+    assert as_the_irs == pytest.approx(0.978, abs=0.0005)
+    then = by_date.net_gains(OLDER_2022)
     for year in (2023, 2028):
         growth = _scorer(OLDER_2022).surtax_in_year(surtax, year).tax_year.growth
-        gains = growth.kinds[list(KINDS).index("capital_gains")]
-        assert gains == pytest.approx(by_date.net_gains(OLDER_2022)[year] / today, rel=0.01)
-        assert gains == by_date.gains_factor(OLDER_2022, 2023, year)
+        assert growth.kinds[kind] == pytest.approx(as_the_irs * then[year] / irs[2023])
         # Nothing but the total of the two kinds is known, so they give it.
         assert growth.preferential == 0.0
-    then = by_date.net_gains(OLDER_2022)
-    assert then[2023] > 1.3 * today
+    assert then[2023] > 1.4 * irs[2023]
 
 
 def test_fewer_gains_lie_above_a_fixed_threshold_when_incomes_are_lower():

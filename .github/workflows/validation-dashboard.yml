@@ -549,13 +549,27 @@ jobs:
       #   tax_expenditure       ceil(15.8 x 1.25) = 20, raised 9 -> 20.
       # Not raised further than the rule gives. Both new rows stay whatever they read, and
       # no document was found that says why CBO's amount for the limit is so much higher.
+      #
+      # Lane REVIEW_incomes_of_each_year gives the tax returns the incomes that CBO
+      # projects for each year, in place of the IRS's of 2023 raised at one rate:
+      #   ordinary_rate_change  ceil(5.6 x 1.25)  = 7, lowered 8 -> 7.
+      #   tax_expenditure       ceil(15.0 x 1.25) = 19, lowered 20 -> 19.
+      # Forced by the same two tests.
+      #
+      # RAISED, 18 -> 24, by the owner's decision of 2026-12-30. The same lane took the
+      # seven rows on gains from 16.6% to 18.6% off. More of the gains lie in classes with
+      # a higher rate, so for CBO's options on all gains the response grew by more than the
+      # tax, and those rows lie further under their figures:
+      #   capital_gains         ceil(18.6 x 1.25) = 24, raised 18 -> 24.
+      # Not raised further than the rule gives. No row joined or left, and no input is set
+      # to bring the class back.
       - name: Cold-holdout per-class floor (out-of-sample tier)
         run: |
           python scripts/cold_holdout.py --max-class-mean-error \
-            agi_inclusive_surtax=15 ordinary_rate_change=8 \
-            capital_gains=18 corporate=11 \
+            agi_inclusive_surtax=15 ordinary_rate_change=7 \
+            capital_gains=24 corporate=11 \
             enacted_law_spending=6 discretionary_spending=6 \
-            payroll=7 tax_expenditure=20
+            payroll=7 tax_expenditure=19
 
       # Tier 2 (leave-one-out). Holds out one calibrated benchmark at a time and
       # asks whether the module's structural machinery — calibrated on the others

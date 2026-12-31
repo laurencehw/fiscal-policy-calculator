@@ -292,20 +292,25 @@ def test_no_gate_is_looser_than_the_workflow_rule_derives():
         )
 
 
-def test_the_capital_gains_ceiling_records_wave_cs_tightening():
-    """A regression guard for the one ceiling Wave C moved.
+def test_the_capital_gains_ceiling_was_raised_by_the_owner():
+    """Raised 18 -> 24 on 2026-12-30, on the same seven rows.
 
-    26 was derived from a 20.5% class mean; the class reads 18.7% since PR #151,
-    and 24 is what the rule gives. This is pinned rather than left to the
-    one-sided test above because the class mean fell while its **worst** row got
-    15 points worse — the case the per-class gate exists for and the pooled gate
+    The tax returns took the incomes that CBO projects for each year, and the class went
+    from 16.6% to 18.6%. The rule of the other limits gives ``ceil(18.6 x 1.25) = 24``,
+    and only the owner can loosen a limit.
+
+    Wave C had brought this limit down from 26, which was derived from a 20.5% class
+    mean. It is pinned rather than left to the one-sided test above because the class
+    mean fell then while its **worst** row got 15 points worse — the case the per-class gate exists for and the pooled gate
     cannot see — so a later wave restoring 26 would be loosening a gate around a
     spread that widened.
     """
     workflow = VALIDATION_DASHBOARD_WORKFLOW_PATH.read_text(encoding="utf-8")
     # Lane R3 (PR #169) grew the class 4 -> 7 rows at 14.4%: ceil(14.4 x 1.25)
-    # = 18, a tightening, taken.
-    assert _per_class_ceilings(workflow)["capital_gains"] == 18
+    # = 18, a tightening, taken. It held until the owner's decision.
+    assert _per_class_ceilings(workflow)["capital_gains"] == 24
+    assert "RAISED, 18 -> 24, by the owner's decision of 2026-12-30" in workflow
+    assert "capital_gains         ceil(18.6 x 1.25) = 24, raised 18 -> 24" in workflow
 
 
 def test_the_ordinary_rate_ceiling_was_raised_once_with_its_reason():
@@ -327,10 +332,12 @@ def test_the_ordinary_rate_ceiling_was_raised_once_with_its_reason():
     class would have been stopped again. The class went to 7.8% on 2026-12-28, when
     the rows of CBO's older volumes took the incomes CBO projected at the time, and
     to 6.0% when the income in each tax bracket came from CBO. The rule brought the
-    ceiling down to 10 and then to 8.
+    ceiling down to 10 and then to 8, and to 7 when the returns behind the minimum tax
+    took CBO's own incomes for each year.
     """
     workflow = VALIDATION_DASHBOARD_WORKFLOW_PATH.read_text(encoding="utf-8")
-    assert _per_class_ceilings(workflow)["ordinary_rate_change"] == 8
+    assert _per_class_ceilings(workflow)["ordinary_rate_change"] == 7
+    assert "ordinary_rate_change  ceil(5.6 x 1.25)  = 7, lowered 8 -> 7" in workflow
     assert "ordinary_rate_change  ceil(6.0 x 1.25)  = 8, lowered 10 -> 8" in workflow
     assert "ordinary_rate_change  ceil(7.8 x 1.25)  = 10, lowered 16 -> 10" in workflow
     assert "ordinary_rate_change  ceil(12.6 x 1.25) = 16, raised 12 -> 16" in workflow
@@ -451,10 +458,12 @@ def test_the_tax_expenditure_ceiling_was_raised_by_the_owner():
     CBO's option of December 2026 on itemized deductions has two versions. Both were
     registered before either was scored. One is 4.8% under CBO's figure and the other
     44.2%, and the class went from 7.1% to 15.8% with them. The rule of the other limits
-    gives ``ceil(15.8 x 1.25) = 20``, and only the owner can loosen a limit.
+    gives ``ceil(15.8 x 1.25) = 20``, and only the owner can loosen a limit. It came down
+    to 19 the next day, when the class went to 15.0% on the same four rows.
     """
     workflow = VALIDATION_DASHBOARD_WORKFLOW_PATH.read_text(encoding="utf-8")
-    assert _per_class_ceilings(workflow)["tax_expenditure"] == 20
+    assert _per_class_ceilings(workflow)["tax_expenditure"] == 19
+    assert "tax_expenditure       ceil(15.0 x 1.25) = 19, lowered 20 -> 19" in workflow
     assert "RAISED, 9 -> 20, by the owner's decision of 2026-12-29" in workflow
     assert "ceil(15.8 x 1.25) = 20, raised 9 -> 20" in workflow
 

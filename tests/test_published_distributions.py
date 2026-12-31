@@ -241,8 +241,8 @@ class TestExtendingThe2017Law:
         assert sum(added) == pytest.approx(-382.1 * ratio)
         assert added == sorted(added, reverse=True)
         assert added[-1] / sum(added) == pytest.approx(0.955, abs=5e-4)
-        assert _shares(law, QUINTILE) == [0.9, 3.1, 4.8, 11.8, 79.4]
-        assert _shares(law, DECILE)[-1] == 69.1
+        assert _shares(law, QUINTILE) == [0.9, 3.1, 4.8, 11.8, 79.3]
+        assert _shares(law, DECILE)[-1] == 69.0
         # The share of the cap is about a year's incomes, so the first year, when little of
         # the money has arrived, has almost the same one.
         first = published_split_for(law, 2026)

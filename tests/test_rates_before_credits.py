@@ -192,7 +192,7 @@ def test_the_minimum_tax_takes_about_as_much_in_the_file_as_in_the_score():
     in_file = [1 - higher / regular for regular, higher, _, _ in (every_rate, middle)]
     in_score = [1 - parts[3] for parts in (every_rate, middle)]
     assert in_file == pytest.approx([0.146, 0.027], abs=0.0005)
-    assert in_score == pytest.approx([0.147, 0.021], abs=0.0005)
+    assert in_score == pytest.approx([0.145, 0.021], abs=0.0005)
     assert (
         f"the AMT takes {in_file[0]:.1%} of the five-point cut there and {in_score[0]:.1%} here, "
         f"and {in_file[1]:.1%} and {in_score[1]:.1%} of the two-point cut."

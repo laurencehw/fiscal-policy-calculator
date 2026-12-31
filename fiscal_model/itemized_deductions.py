@@ -15,8 +15,8 @@ How it works
 3. **Homeowners respond** as when mortgage interest alone meets the same change
    (``tax_expenditures_core.OFFSET_MAGNITUDES``). No response is counted for state and local taxes
    or for gifts.
-4. Deductions grow with incomes. ``others_factor`` scales the ones other than state and local
-   taxes, to see how much their growth matters.
+4. Deductions keep their share of the income of their class. ``others_factor`` scales the ones
+   other than state and local taxes, to see how much their growth matters.
 
 Both designs were written down from CBO's page, and both scores were committed, before CBO's
 amounts were opened (``planning/lanes/REVIEW_end_two_deductions.md``, sections 9 and 10).
@@ -34,11 +34,10 @@ from .mortgage_interest import interest_deduction_in
 from .receipts_timing import ITEMIZED_DEDUCTIONS, TimedPart
 from .salt_itemizers import (
     RestOfLaw,
-    growth_since_2023,
     income_tax,
     law_in,
     other_deductions,
-    returns_of_2023,
+    returns_of,
     who_itemizes,
 )
 from .tax_expenditures_core import HOMEOWNERS_WIN_BACK, salt_cap_schedule
@@ -58,17 +57,10 @@ def raised_in(
 
 @lru_cache(maxsize=256)
 def _raised(year: int, worth_at_most: float | None, others_factor: float, edition: str) -> float:
-    who = returns_of_2023()
-    income_growth, return_growth = growth_since_2023(edition, year)
-    income = who.income * income_growth
-    law = law_in(year, edition, RestOfLaw.TODAY).of(who.status)
+    who = returns_of(edition, year)
+    law, income = law_in(year, edition, RestOfLaw.TODAY).of(who.status), who.income
     laid_out = who_itemizes(
-        law,
-        who,
-        income,
-        salt_cap_schedule(year),
-        return_growth=return_growth,
-        others_factor=others_factor,
+        law, who, income, salt_cap_schedule(year), others_factor=others_factor
     )
     no_standard = np.zeros_like(law.standard_deduction)
     no_deduction = replace(law, standard_deduction=no_standard, age_amount_growth=no_standard)

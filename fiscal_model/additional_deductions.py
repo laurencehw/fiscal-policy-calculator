@@ -37,8 +37,7 @@ from .salt_itemizers import (
     Returns,
     by_group,
     class_floors,
-    growth_since_2023,
-    returns_of_2023,
+    returns_of,
 )
 from .temporary_deductions import (
     BAND_CEILINGS,
@@ -114,20 +113,20 @@ def claimed_by_band(year: int) -> list[float]:
     ]
 
 
-def _band_of(who: Returns, edition: str) -> np.ndarray:
-    growth, _ = growth_since_2023(edition, CLAIMS_TAX_YEAR)
-    return claims_band(who.income * growth, by_group(who.status == _JOINT))
+def _band_of(edition: str) -> np.ndarray:
+    """The band of each income, which is the one it had in the year of the claims."""
+    who = returns_of(edition, CLAIMS_TAX_YEAR)
+    return claims_band(who.income, by_group(who.status == _JOINT))
 
 
 @lru_cache(maxsize=16)
 def _pay_and_car_shares(year: int, edition: str, older: tuple[float, ...]) -> tuple[float, ...]:
     """What tips, overtime and car loans take off, as a share of income in each band."""
-    who = returns_of_2023()
-    income_growth, return_growth = growth_since_2023(edition, year)
-    returns = who.count * return_growth / who.income.shape[1] * (1.0 - by_group(np.array(older)))
-    income = np.broadcast_to(who.income * income_growth, np.broadcast(returns, who.income).shape)
+    who = returns_of(edition, year)
+    returns = who.count / who.income.shape[1] * (1.0 - by_group(np.array(older)))
+    income = np.broadcast_to(who.income, np.broadcast(returns, who.income).shape)
     dollars = np.broadcast_to(returns, income.shape) * income
-    bands = np.broadcast_to(_band_of(who, edition), income.shape)
+    bands = np.broadcast_to(_band_of(edition), income.shape)
     return tuple(
         float(claimed / dollars[bands == number].sum())
         for number, claimed in enumerate(claimed_by_band(year))
@@ -137,15 +136,15 @@ def _pay_and_car_shares(year: int, edition: str, older: tuple[float, ...]) -> tu
 def pay_and_car_deductions(year: int, who: Returns, older: np.ndarray) -> np.ndarray | float:
     """Tips, overtime and car loan interest on each return without an older person.
 
-    ``older`` is the share of older people's returns in each group.
+    ``who`` are the returns of ``year``, and ``older`` is the share of older people's returns in
+    each group.
     """
     if year not in TEMPORARY_YEARS:
         return 0.0
     edition = current_edition()
-    income_growth, _ = growth_since_2023(edition, year)
     # The last share, for the band -1, is that of the returns above the last income.
     shares = np.array([*_pay_and_car_shares(year, edition, tuple(map(float, older))), 0.0])
-    return np.asarray(shares[_band_of(who, edition)] * who.income * income_growth)
+    return np.asarray(shares[_band_of(edition)] * who.income)
 
 
 def gifts_without_itemizing(

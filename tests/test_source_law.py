@@ -283,22 +283,23 @@ def test_the_treasury_rows_score(scorer):
     section 4). It fell to $147.6B when the money began to count as it arrives, the
     minimum tax to take its part back and people below the top bracket to respond less
     (planning/lanes/REVIEW_income_tax_timing.md). It is $171.0B since the income comes
-    from CBO's brackets (planning/lanes/REVIEW_income_above_threshold.md). The pin is not
-    a claim that the figure is right. It makes a change to the base, the response or the
-    law show up here.
+    from CBO's brackets (planning/lanes/REVIEW_income_above_threshold.md), and $178.4B
+    with CBO's incomes of each year behind them
+    (planning/lanes/REVIEW_incomes_of_each_year.md). The pin is not a claim that the figure
+    is right. It makes a change to the base, the response or the law show up here.
     """
     result = score_built_policy(
         scorer, create_policy_from_score(KNOWN_SCORES["biden_high_income_tax"])
     )
-    assert result.total_10_year_cost == pytest.approx(-171.02, abs=0.05)
-    assert result.static_revenue_effect.sum() == pytest.approx(183.81, abs=0.05)
+    assert result.total_10_year_cost == pytest.approx(-178.39, abs=0.05)
+    assert result.static_revenue_effect.sum() == pytest.approx(191.20, abs=0.05)
 
 
 def test_the_treasury_row_has_treasurys_profile(monkeypatch):
     """The revenue drops when the 2017 law ends, as Treasury's does. From then on it is
     near Treasury's, before the response and before the minimum tax.
 
-    It starts 12% above Treasury's amount in 2027 and ends 1% below it in 2034. Before the
+    It starts 19% above Treasury's amount in 2027 and ends 3% above it in 2034. Before the
     income came from CBO's brackets every one of these years was within 6%. Treasury's
     figures were read after the first run and set nothing. A shape that adds 2.6 points in
     all ten years cannot pass this: it never drops. Treasury's proposal does not say what
@@ -314,8 +315,8 @@ def test_the_treasury_row_has_treasurys_profile(monkeypatch):
         assert static[2027] < 0.4 * static[2025]
     later = range(2027, 2035)
     beside_treasury = [before[year] * 1000.0 / TREASURY_BY_YEAR[year] for year in later]
-    assert beside_treasury[0] == pytest.approx(1.12, abs=0.01)
-    assert beside_treasury[-1] == pytest.approx(0.99, abs=0.01)
+    assert beside_treasury[0] == pytest.approx(1.19, abs=0.01)
+    assert beside_treasury[-1] == pytest.approx(1.03, abs=0.01)
     assert beside_treasury == sorted(beside_treasury, reverse=True)
     for year in later:
-        assert after[year] / before[year] == pytest.approx(0.79, abs=0.01)
+        assert after[year] / before[year] == pytest.approx(0.80, abs=0.01)

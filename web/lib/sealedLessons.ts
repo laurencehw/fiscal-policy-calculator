@@ -17,7 +17,7 @@ const GAINS = "tf3_opt8_cg_top_rate_30";
  * What the calculator gives for the gains row when its elasticity stays the same at every
  * rate, in billions. `tests/test_sealed_battery.py` works it out.
  */
-export const GAINS_WITH_ONE_ELASTICITY = -210.9;
+export const GAINS_WITH_ONE_ELASTICITY = -208.8;
 
 /**
  * What one point of the top rate comes to in the calculator over the ten years before

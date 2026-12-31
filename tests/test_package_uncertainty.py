@@ -96,7 +96,7 @@ def test_the_reproduction_total_is_the_one_route_to_9_reported(scorer) -> None:
     package = scorer.score_package(
         PolicyPackage("mixed", "", [_income_tax(), _discretionary()])
     )
-    assert float(np.sum(package.final_deficit_effect)) == pytest.approx(-1204.52, abs=0.01)
+    assert float(np.sum(package.final_deficit_effect)) == pytest.approx(-1203.48, abs=0.01)
 
 
 def test_the_package_band_is_the_sum_of_its_components_bands(scorer) -> None:

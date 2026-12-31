@@ -89,7 +89,7 @@ SCORED_FAMILY_PAGES = {
     ),
     "ctc-expansion-2021": ([0.151, 0.343, 0.197, 0.203, 0.107], "$2,200 a child in 2026"),
     "eitc-childless-expansion": ([0.356, 0.644, 0.0, 0.0, 0.0], "at most $664 in 2026"),
-    "keep-your-pay-act": ([0.042, 0.124, 0.205, 0.345, 0.284], "today's law in 2026"),
+    "keep-your-pay-act": ([0.043, 0.128, 0.212, 0.342, 0.275], "today's law in 2026"),
 }
 #: Pages whose split comes from IRS income classes.
 BRACKET_PAGES = {
@@ -103,7 +103,7 @@ BRACKET_PAGES = {
 PUBLISHED_PAGES = {
     "corporate-15pct": -68.0,
     "corporate-28pct": 68.0,
-    "tcja-extension-no-salt-cap": -518.0,
+    "tcja-extension-no-salt-cap": -517.0,
     "tcja-full-extension": -382.1,
 }
 PAGES = sorted({*COUNTED_PAGES, *SCORED_FAMILY_PAGES, *BRACKET_PAGES, *PUBLISHED_PAGES})

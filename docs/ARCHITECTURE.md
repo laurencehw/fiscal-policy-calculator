@@ -808,9 +808,9 @@ POST /score
 200 OK (abridged)
 {
     "budget_window": "FY2026-2035",
-    "ten_year_deficit_impact": -513.4,
-    "static_revenue_effect": 630.9,
-    "behavioral_offset": 117.4,
+    "ten_year_deficit_impact": -513.8,
+    "static_revenue_effect": 634.2,
+    "behavioral_offset": 120.4,
     "year_by_year": [{"year": 2026, "final_effect": -29.9, ...}, ...],
     "credibility": {"class_label": "ordinary rate change", "n_tier1_rows": 11, ...}
 }
@@ -829,11 +829,11 @@ POST /score
 
 200 OK (abridged)
 {
-    "ten_year_deficit_impact": -513.4,
+    "ten_year_deficit_impact": -513.8,
     "revenue_feedback": -36.2,
     "interest_on_existing_debt": -61.2,
-    "debt_service": -100.4,
-    "dynamic_adjusted_impact": -638.8,
+    "debt_service": -100.5,
+    "dynamic_adjusted_impact": -639.3,
     "dynamic_model": "CBO's published responses",
     "dynamic_assumptions": {"whose_money": "households", "share_spent": 0.29,
                             "work_from": "households", "hours_pct": -0.11},

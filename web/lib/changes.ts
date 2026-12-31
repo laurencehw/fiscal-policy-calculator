@@ -570,6 +570,32 @@ for (const [id, text] of Object.entries(MIX_REASONS)) {
   CHANGE_REASONS[key] = earlier ? { ...earlier, text: `${earlier.text}. ${text}` } : { text, href: `${REPO}/485` };
 }
 
+/** The tax returns behind surtaxes, changes of the gains rates and all pages on deductions, on CBO's incomes of each year. */
+const YEAR_DAY = "2026-12-31";
+const YEAR =
+  "The tax returns behind this score are the IRS's for 2023, carried forward. Each later year now has what CBO projects for it: the number of returns, the amount of each kind of income and how much of it people with the highest incomes have. Before, the calculator took only growth from CBO, and counted it from an estimate for 2023 that was not what the IRS then counted";
+const SURTAX_RAISES_MORE = `${YEAR}. People with the highest incomes have more this way, mostly business income and pay, so the surtax raises more`;
+const FEWER_ITEMIZE = `${YEAR}. Families with less than $500,000 have less income this way, and fewer of them itemize. The deduction costs less, so ending it raises less`;
+const LOWER_RATES_SAVE_MORE = `${YEAR}. People with the highest incomes have more this way, so the law's lower tax rates save them more and extending them costs more`;
+const YEAR_REASONS: Record<string, string> = {
+  "millionaire-surtax-5pp": SURTAX_RAISES_MORE,
+  "ultra-millionaire-surtax-3pp": SURTAX_RAISES_MORE,
+  "medicare-surcharge-2pp": SURTAX_RAISES_MORE,
+  "millionaires-surtax-act": SURTAX_RAISES_MORE,
+  "working-americans-surtax": SURTAX_RAISES_MORE,
+  "salt-cap-repeal": `${YEAR}. People with the highest incomes have more this way and pay more in state and local taxes that they can't deduct, so ending the cap costs more`,
+  "salt-cap-40k-permanent": `${YEAR}. Families with less than $500,000 have less income this way and pay less in state and local taxes, so the higher cap saves them less and costs less`,
+  "salt-deduction-eliminate": FEWER_ITEMIZE,
+  "mortgage-deduction-eliminate": FEWER_ITEMIZE,
+  "working-americans-tax-cut": `${YEAR}. There are more returns this way, and more of them have an income that this bill frees from tax, so it costs more`,
+  "keep-your-pay-act": `${YEAR}. Families with low and middle incomes have a little less this way, so the larger standard deduction saves them less and the bill costs less`,
+  "tcja-full-extension": LOWER_RATES_SAVE_MORE,
+  "tcja-extension-no-salt-cap": LOWER_RATES_SAVE_MORE,
+  "tcja-rates-only": LOWER_RATES_SAVE_MORE,
+  "top-rate-45": `${YEAR}. The income in the top bracket is still CBO's own amount, but more of it belongs to people with the very highest incomes. They respond more to a tax rate, so the higher rate raises a little less`,
+};
+for (const [id, text] of Object.entries(YEAR_REASONS)) CHANGE_REASONS[`${YEAR_DAY}:${id}`] = { text, href: `${REPO}/486` };
+
 /**
  * The view with economic feedback, worked out anew. It moved the second figure of all 73 pages and no
  * score. A page whose score had moved earlier that day keeps the reason and the link for that, with a

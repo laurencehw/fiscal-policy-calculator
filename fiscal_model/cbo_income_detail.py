@@ -5,24 +5,31 @@ One reader for the CSV :mod:`scripts.fetch_cbo_income_detail` writes
 (``cbo-data`` ``revenue_detail/annual_cy_iit_{edition}.csv``, CBO's *Revenue
 Projections, by Category*). Read-only and cached.
 
-**What is wired.** Mostly growth, so the level cancels:
+**The first year of each edition is counted, and the later ones are projections.** The
+file of February 2026 has 2022 as counted, so its 2023 is an estimate that the IRS has
+since replaced with a count.
 
-* ``rev_iit_taxable_income``, ``rev_iit_agi``, ``rev_iit_returns_total`` and the
-  seven kinds of income move the IRS's classes of income that a surtax falls on
-  (:mod:`fiscal_model.income_classes`), through
-  :meth:`fiscal_model.baseline.BaselineProjection.income_base_index`.
-* The same lines, for the kinds that a survey has, move the household file
+**What is wired as an amount:**
+
+* ``rev_iit_returns_total``, ``rev_iit_agi``, ``rev_iit_taxable_income``, the seven kinds
+  of income, the taxed gains and dividends and the shares of the highest incomes. The
+  IRS's classes of income get them for each year (:mod:`fiscal_model.income_classes`).
+  A surtax, a change of the rates on gains and the returns that might itemize
+  (:mod:`fiscal_model.salt_itemizers`) all rest on those classes.
+* The income in each tax bracket (``rev_iit_bracket_k``), which a change of the ordinary
+  rates falls on (:mod:`fiscal_model.rate_base`). The brackets are never a growth index:
+  their numbering changes meaning in CY2026 in the 2024-06 and 2025-01 editions.
+* ``rev_iit_tax_amt``, the AMT that a repeal on today's law gives up
+  (:mod:`fiscal_model.amt`), and ``rev_iit_ss_benefits``, the benefits that are taxed
+  (:mod:`fiscal_model.tax_exemption`).
+
+**What is wired as growth, so that the level cancels:**
+
+* The kinds of income that a survey has move the household file
   (:mod:`fiscal_model.microsim.year_law`).
 * ``rev_iit_wages`` and ``rev_iit_returns_total`` move the families of the credits
   scored on today's law (:mod:`fiscal_model.credits_current_law`).
-* ``rev_iit_agi`` and ``rev_iit_returns_total`` move the returns that might itemize
-  (:mod:`fiscal_model.salt_itemizers`).
-
-Two are used as levels: ``rev_iit_tax_amt``, the AMT that a repeal on today's law
-gives up (:mod:`fiscal_model.amt`), and the income in each tax bracket
-(``rev_iit_bracket_k``), which a change of the ordinary rates falls on
-(:mod:`fiscal_model.rate_base`). The brackets are never a growth index: their
-numbering changes meaning in CY2026 in the 2024-06 and 2025-01 editions.
+* ``rev_iit_agi`` and ``rev_iit_returns_total`` move a typed threshold.
 
 **What it may be used for.** Like the tax-parameter schedule, this is CBO's own
 projection, transcribed; it must never be used to re-fit a constant.
