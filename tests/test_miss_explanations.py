@@ -86,13 +86,13 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: set, so a change here needs the owner's word, not a reviewer's.
 #: A new qualifying row arrives as a draft and must be added here until the owner
 #: approves it.
-STILL_DRAFT: frozenset[str] = frozenset({"cbo_opt47_ltcg_qdiv_2pp"})
+STILL_DRAFT: frozenset[str] = frozenset()
 
 #: Everything else was approved on 2026-12-07. The first five are lane BL1's four
 #: rows and one of lane BL2's two. The next passed 15% when the income-class fix
 #: landed (planning/lanes/REVIEW_income_class_split.md). The others were quoted in
 #: pull requests 402, 404, 405, 406, 407, 412, 413, 418, 421, 426, 434, 440, 448,
-#: 450, 452, 454, 459, 462, 475, 477, 478 and 483, and the owner's merge approved them.
+#: 450, 452, 454, 459, 462, 475, 477, 478, 483 and 486, and the owner's merge approved them.
 #: ``extend_tcja_amt`` had other words, approved on 2026-12-07, until the row began to be
 #: worked out instead of typed in.
 APPROVED_LATER = {
@@ -134,6 +134,7 @@ APPROVED_LATER = {
     "tcja_full_extension": "2026-12-29",
     "tf2026_agi_surtax_5_10_12": "2026-12-27",
     "yale2025_agi_surtax_10pp": "2026-12-27",
+    "cbo_opt47_ltcg_qdiv_2pp": "2026-12-31",
 }
 
 
