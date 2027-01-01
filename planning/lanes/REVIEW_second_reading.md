@@ -68,3 +68,29 @@ figure that the row has had, because the amount behind this row was set from the
 - The cost of today's deductions, as the pages quote it: state and local taxes $223B becomes about $228B
   (2026 to 2030) and stays $94B (2031 to 2035); mortgage interest in fiscal 2030 is 5% and no longer
   10% under the Joint Committee's list. Nothing else rests on these sums.
+
+## 5. Readings three and four (added 1 January 2027, 20:50 UTC, before the changes)
+
+The general pages gave 11 findings and the classroom with Ask's notes 15. They are checked one at a
+time, and the outcome says which held. Two parts need more than a sentence.
+
+**The States page.** Its tax rates are typed in and old. Georgia has 5.49% and a deduction of $5,400, where tax year
+2025 has 5.19% and $12,000. North Carolina has 4.5% (4.25%), Michigan 4.05% (4.25%), Ohio 3.5% at the
+top (3.125%), and New York has the brackets of 2022. The federal part uses the standard deduction from
+before the 2025 law, $15,000 and not $15,750. The median incomes are about ten years old, and the average
+deduction, the share of people who itemize and the combined rate of all state and local taxes have no source.
+
+- The ten states' rates, brackets, deductions and exemptions become those of tax year 2025: Tax Foundation's
+  tables for 2025 and 2026, the Ohio Revised Code (section 5747.02) and California's Franchise Tax Board.
+- The federal part takes today's law of 2025 from `microsim/year_law.py`, as the household tables do.
+- Median incomes come from the Census Bureau's brief ACSBR-028, for 2025.
+- How many returns deduct state and local taxes, and how much they paid, come from the IRS file that already
+  prices the cap by state. The combined rate is dropped.
+- Most state rates move by less than a point of income. Georgia falls by 0.6 to 2.5 points, and North
+  Carolina by 0.3 to 1.2. The cost of lifting the cap does not move, because it never used the typed columns.
+- The older app's tab follows one average itemizer per state. It takes the calculation of the site instead.
+
+**One more rounded figure.** The audit page compares a 28% corporate rate with -$1,347.0B, and the page with every
+published estimate has the same line of the Treasury's table at -$1,349.9B. The table has $1,349,941 million (report
+p. 239). `biden_corporate_28` moves through the ledger, registered in this commit and first scored in a later one.
+Its gap becomes 29.2% (29.1%). The average of the real-policy checks stays at 26.3% over 75.
