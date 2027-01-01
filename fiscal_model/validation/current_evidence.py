@@ -397,7 +397,7 @@ def out_of_sample() -> dict[str, Any] | None:
 
 
 def policy_class(slug: str | None) -> dict[str, Any] | None:
-    """One out-of-sample class (``cold_holdout.py``'s eight), or ``None``."""
+    """One out-of-sample class (``cold_holdout.py``'s nine), or ``None``."""
     if not slug:
         return None
     return _section("out_of_sample_classes", slug)

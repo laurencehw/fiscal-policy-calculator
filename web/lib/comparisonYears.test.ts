@@ -142,6 +142,7 @@ test("a page whose published figure covers another policy says so and never call
   }
   assert.deepEqual(found.sort(), [
     "amt-extend-tcja-relief",
+    "carbon-tax-50",
     "estate-exemption-3-5m",
     "insulin-cap-universal",
     "stock-buyback-tax-4pct",
@@ -157,6 +158,7 @@ test("the Audit table and the pages have the same record of a difference in poli
     [
       "biden_corporate_28",
       "biden_estate_reform",
+      "carbon_tax_50",
       "extend_tcja_amt",
       "insulin_private_2022",
       "jct2021_bbba_high_income_surcharge",
@@ -174,13 +176,15 @@ test("the Audit table and the pages have the same record of a difference in poli
 
 test("every benchmark row records the calculator's years", () => {
   // The tariff method works by calendar year, and seven of its ten checks count them as their documents do.
-  // Tax Foundation's ten years are calendar years too, so an income tax is set beside its figures on whole tax years.
+  // Tax Foundation's ten years are calendar years too, so an income tax is set beside its figures on whole tax years,
+  // and so is the carbon tax.
   const calendar = (row: { scored_window?: string | null }) => /^CY\d{4}-\d{4}$/.test(row.scored_window ?? "");
   assert.deepEqual(
     scorecardEntries().filter(calendar).map((row) => row.policy_id).sort(),
     [
       "amt_repeal_current_law",
       "auto_tariff_25",
+      "carbon_tax_50",
       "ctc_2021_current_law",
       "eitc_childless_2021_indexed",
       "eliminate_mortgage",
