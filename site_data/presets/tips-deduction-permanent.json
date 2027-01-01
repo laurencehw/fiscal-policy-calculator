@@ -152,7 +152,7 @@
         "The survey behind the score does not say who claims the deduction. The Treasury counted claims below $100,000 of income, from there to $200,000, and above. In each of these classes I give everyone who could claim it the same chance, and every claim the same size. If the chance rose in line with pay inside a class, the cost would be about 25% higher.",
         "The model leaves out pay relabeled as tips if the deduction became permanent, which would raise the cost."
       ],
-      "caption": "No error range: none of the option checks is on a deduction for tips, overtime, seniors or car-loan interest. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on a deduction for tips, overtime, seniors or car-loan interest. A range comes from how far the calculator has missed on 50 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,
@@ -322,7 +322,7 @@
         "The survey behind the score does not say who claims the deduction. The Treasury counted claims below $100,000 of income, from there to $200,000, and above. In each of these classes I give everyone who could claim it the same chance, and every claim the same size. If the chance rose in line with pay inside a class, the cost would be about 25% higher.",
         "The model leaves out pay relabeled as tips if the deduction became permanent, which would raise the cost."
       ],
-      "caption": "No error range: none of the option checks is on a deduction for tips, overtime, seniors or car-loan interest. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on a deduction for tips, overtime, seniors or car-loan interest. A range comes from how far the calculator has missed on 50 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,

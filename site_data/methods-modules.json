@@ -518,7 +518,7 @@
       "worked_example": "carbon-tax-50",
       "shortcuts": [
         "Only carbon dioxide from burning fuel is taxed. CBO's own options also reach some other gases.",
-        "Most of a year's tax arrives in the same fiscal year and the rest in the next, as in two scores that the Joint Committee on Taxation made for a tax on coal. CBO's own carbon taxes bring in less in their first year.",
+        "Three quarters of a year's tax arrive in the same fiscal year, and the rest in the next. That is an assumption of mine.",
         "Any use of the money, such as payments to households, is left out. So is a duty at the border on goods from countries without such a tax.",
         "Higher prices raise some benefits and what the government pays for its own purchases. CBO takes that off as well, and I do not.",
         "CBO says that its equations bring in several percent too much by the tenth year for a tax as high as the one in the worked example. I use them as they are."
@@ -526,8 +526,6 @@
       "drawn_from": [
         "fiscal_model/carbon_tax.py",
         "fiscal_model/data_files/energy/co2_by_group.csv",
-        "fiscal_model/data_files/energy/older_offsets.csv",
-        "fiscal_model/data_files/energy/fuel_taxes_of_one_year.csv",
         "scripts/build_energy_inputs.py",
         "fiscal_model/tariff_model.py",
         "fiscal_model/data_files/trade/income_payroll_offset_path.csv"
@@ -536,8 +534,8 @@
         {
           "id": "carbon_same_fiscal_year",
           "name": "Carbon tax that arrives in the fiscal year of the same number",
-          "display": "78%",
-          "source": "Joint Committee on Taxation, JCX-54R-19 and JCX-24-20"
+          "display": "75%",
+          "source": ""
         },
         {
           "id": "carbon_response",
@@ -550,9 +548,9 @@
         {
           "key": "carbon_tax",
           "label": "carbon tax",
-          "n": 7,
-          "mean_abs_error": 8.5,
-          "within_15pct": 7
+          "n": 3,
+          "mean_abs_error": 7.2,
+          "within_15pct": 3
         }
       ]
     },

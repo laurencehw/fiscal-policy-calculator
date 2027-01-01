@@ -156,7 +156,7 @@
         "Priced the same way, the law's own negotiation program comes to about $95B through 2031, close to CBO's $98.5B from September 2022. CBO has since lowered the price cuts it expects, so the match doesn't show that these savings are right.",
         "The President's FY2024 budget put an expansion of the negotiation at $160B over FY2024-2033, without saying how many drugs it covered. Over those years this design saves about $46B. It starts in 2029, and a law passed in 2023 could have started sooner."
       ],
-      "caption": "No error range: none of the option checks is on drug prices. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on drug prices. A range comes from how far the calculator has missed on 50 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,
@@ -346,7 +346,7 @@
         "Priced the same way, the law's own negotiation program comes to about $95B through 2031, close to CBO's $98.5B from September 2022. CBO has since lowered the price cuts it expects, so the match doesn't show that these savings are right.",
         "The President's FY2024 budget put an expansion of the negotiation at $160B over FY2024-2033, without saying how many drugs it covered. Over those years this design saves about $46B. It starts in 2029, and a law passed in 2023 could have started sooner."
       ],
-      "caption": "No error range: none of the option checks is on drug prices. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on drug prices. A range comes from how far the calculator has missed on 50 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,
