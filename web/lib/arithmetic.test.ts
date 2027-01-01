@@ -49,8 +49,8 @@ test("macroSteps identity holds for first and last years of corporate-28pct and 
     const sum = row.lines.reduce((total, line) => total + line.value, row.conventionalDeficit);
     assert.ok(Math.abs(sum - row.dynamicDeficit) <= MACRO_IDENTITY_TOLERANCE, `FY${row.year}`);
   }
-  assert.equal(formatMacroIdentity(topSteps.first), "FY2026: -$29.9B + $2.6B - $0.8B - $0.4B = -$28.6B");
-  assert.equal(formatMacroIdentity(topSteps.last), "FY2035: -$62.5B + $3.3B - $11.1B - $22.4B = -$92.7B");
+  assert.equal(formatMacroIdentity(topSteps.first), "FY2026: -$29.9B + $2.6B - $0.8B - $0.4B = -$28.5B");
+  assert.equal(formatMacroIdentity(topSteps.last), "FY2035: -$62.5B + $3.7B - $11.3B - $22.3B = -$92.4B");
 
   // CBO's estimate for tariffs gives revenue feedback and interest on existing debt as one amount.
   const tariff = macroSteps(preset("tariff-universal-10pct")!.derivation);

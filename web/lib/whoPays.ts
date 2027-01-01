@@ -46,7 +46,7 @@ const YEAR_WORDS = {
 } as const;
 
 /** A first cutoff below this many dollars gets a sentence that says why it is so low. */
-const LOW_CUTOFF = 1000;
+const LOW_CUTOFF = 5000;
 
 /** Groups moving against the total by less than this share of it are rounding. */
 const OPPOSITE_WAYS_SHARE = 0.005;
@@ -160,7 +160,7 @@ export function readingText(g: DistGrouping, key: GroupingKey): string {
   // The notes of a table made from the score's own families already say this.
   const lowCut = key !== "jct_dollar" && g.equal_count && g.engine !== "score" && g.groups[1].floor < LOW_CUTOFF;
   const why = lowCut
-    ? " The first cutoff is that low because many families have no income that counts for tax. About half of them get Social Security."
+    ? " The first cutoff is that low because many families have little or no income that counts for tax. About half of them get Social Security."
     : "";
   const rates = g.groups.some((row) => row.baseline_etr !== null && row.new_etr !== null);
   const below = rates && g.groups.some((row) => row.baseline_etr === null);

@@ -386,3 +386,11 @@ It also found two notes on pages that give the results of the checks with the Jo
 total with economic feedback by more than $0.04 billion, and no overlap at all. Today's income tax of 2026 fell by $0.08 billion. None of the 81 ranges of section 5 changes side, and the table of section 8 reads the same but for the last digit of
 a few lines. On point 2 I had the direction wrong: in the payroll tables these deductions rise by $3.3 billion, to $159.2 billion on returns, because the default file's part is the larger one. The two notes now read 20% for the SALT deduction, with
 every class of income within 3 points of the Joint Committee, and 31% for mortgage interest, within 4 points.
+
+**After the export (January 1, 2027, 00:13 UTC).** Two things that I had not expected, found by tests that read the export.
+
+- *Overlaps on Build.* Build adds the overlaps of pairs. A test holds the sum for each set of three or four proposals to within 5% of a run of the whole set, and it names the sets that miss. There are two now, where there was one. Ending the SALT
+  cap, the top rate of 39.6% and ending the deduction for mortgage interest come to -$38.7 billion together, a small rest of $2,214 billion that they move, and the pairs miss it by $2.9 billion. Both sets stay far inside the other limit of the test,
+  0.5% of what their parts move (0.13% and 0.24%).
+- *The lowest tenth of families* ends at $1,384 of income in 2026, where it ended at $19. CBO's number of returns leaves fewer families that file nothing. The page said that the limit is so low because many families have no income that
+  counts for tax. Now it says "little or no income", and it says so up to a limit of $5,000. Of the families in the lowest tenth about half get Social Security, in 2026 as in 2035.

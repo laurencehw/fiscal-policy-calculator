@@ -23,7 +23,8 @@ is ERR-2026-060.
   before), the Millionaires Surtax Act, $222.4B ($205.1B), and the surtax of S. 4083, $232.4B ($216.7B). Ending the SALT cap
   cuts their taxes by $75.2B ($69.6B), and the archived extension of the child credit by $67.6B ($73.5B). People with $1
   million and more have a larger part of nearly every change: 20.0% of the cut of every rate by 5 points (17.4% before) and
-  72.8% of ending the SALT cap (68.0%).
+  72.8% of ending the SALT cap (68.0%). The lowest tenth of families ends at $1,384 of income in 2026 ($19 before), because
+  CBO's number of returns leaves fewer families that file nothing. The sentence on the page that explains it is reworded.
 - **Totals with economic feedback.** Five pages moved by more than 0.5%: a 45% top rate to -$1,419.3B (-$1,428.3B before),
   5 points above $1 million to -$616.8B (-$620.9B), the Millionaires Surtax Act to -$1,141.8B (-$1,148.6B), the surtax of
   S. 4083 to -$1,134.6B (-$1,141.1B), and the credit for workers without children to $198.1B ($195.4B). The highest earners
