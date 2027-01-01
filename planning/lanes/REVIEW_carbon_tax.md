@@ -128,3 +128,66 @@ No other page and no other comparison moves. A package on Build that holds one o
 
 The amounts for clean-energy credits that are typed into `climate.py` (783, 200, 250, 100, 233 and 400). Three pages
 use them, all about the law before July 2025. They stay on the roadmap.
+
+## 8. Changed on 1 January 2027, 12:00 UTC, before any run
+
+CBO has put its own model on GitHub: [Carbon Price Model](https://github.com/US-CBO/carbon-price-model), with
+its code, its documents and its inputs of 2026. I found it while looking for the data behind figure 4 of the
+paper. It is the model of that paper, so it replaces my reading of the paper and the fallback in section 2. I
+read the documents, the code and the input file. I have not opened the folder with results, and no published
+score.
+
+**What changes in the method**
+
+1. **The sensitivities** come from the equation in CBO's code (`set_parameters.do`,
+   `calculate_elasticities.do`). They depend on the price of the CO2 inside the energy, on the tax and on the
+   years since the start. So their use for $50 is no longer an assumption of mine.
+2. **CBO's own warning about $50.** `methodology_notes.md` says that for a tax of $50 that rises 2% a year above
+   inflation the formula gives about 6% too much after ten years. I use the formula as it is and say this on the
+   page.
+3. **The price that counts is after income tax.** Companies deduct the tax, so CBO lowers it by 18.9% (oil and
+   gas) or 19.8% (coal) where it works out the response. The money is the full tax. I keep both rates, which CBO
+   took from the IRS's Table 5.1.
+4. **The level** is the count of emissions for 2024, times EIA's growth since 2024, as in CBO's model. The count
+   is the University of Maryland's, which took over the inventory from EPA. It replaces EPA's count of 2022.
+5. **The price inside the energy** follows `calc_embedded_cost_co2.do`. I compared the 74 lines on energy in
+   CBO's input file with EIA's spreadsheets: 68 are rows of EIA's Tables 2, 3, 6 and 18 to the last printed
+   digit, two are sums of them, three are zeros, and one (the amount of asphalt) is rounded to 1 from 2027 on.
+   So the same lines can be taken from any case and any year of EIA's outlook.
+
+**Which of EIA's cases**
+
+CBO's file holds EIA's case "Alternative Transportation", without the limits on emissions from cars and trucks
+that EPA ended in February 2026 ([91 FR, document 2026-03157](https://www.federalregister.gov/d/2026-03157)). It
+still counts the limits on power plants, which were in force then. EPA repealed most of them on 17 September
+2026 (91 FR 58954, in effect since 16 November), and on 30 September the Department of Transportation lowered
+the fuel economy standards. So **the two pages take EIA's case "Alternative Electricity and Transportation"**,
+which leaves out all three. It has more CO2 from power plants: 974 million tons in 2035, and CBO's file has 673.
+Section 2 named the "Counterfactual Baseline", in which all three still count.
+
+**Prices in general.** CBO's GDP price index turns the tax into dollars of the year before it starts, as in its
+model. The pages take the index of the projection that the site runs on.
+
+**The comparisons**
+
+1. `carbon_tax_50` stays as in section 4: the Annual Energy Outlook 2020, the count for 2019 (EPA, edition of
+   April 2024, Table 2-1) and that outlook's own price index.
+2. CBO's option of December 2026 runs on CBO's file as it is, with the parts of other gases that CBO's model
+   taxes: 78% of the CO2 that comes neither from energy nor from farms, and small parts of methane and nitrous
+   oxide from burning fuel. So `scope_differs` is no longer needed. This row says little about the method,
+   because CBO works out with the same model how much CO2 is left. It tests my use of the model, the timing and
+   the share for lower income and payroll taxes, and its record says so.
+3. CBO's option 73 of December 2024 stays as in section 4, with the same parts of other gases.
+
+**Checks of the code that are no comparisons**, in this order:
+
+1. The script that reads EIA's spreadsheets has to give CBO's file for the case CBO used.
+2. With CBO's file and the policy of CBO's sample run, the module has to give CBO's sample results. A difference
+   above 0.1% means that I have read the model wrongly.
+3. The paper's example in section 3, with its ranges.
+
+**The ranges in section 6 stay.** By hand with round numbers the new method gives about -1,690 for
+`carbon-tax-50` and about -915 for `carbon-tax-25`.
+
+Files: `scripts/build_energy_inputs.py` writes one file for each case in the layout of CBO's input file. EIA's
+spreadsheets and CBO's file are pinned by SHA-256.
