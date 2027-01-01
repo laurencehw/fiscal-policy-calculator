@@ -301,7 +301,7 @@ OLDER_CARBON_ENTERED_COMMIT = "33af6bba694ec15e47223bd7f779e4e5604f3dbd"
 OLDER_CARBON_ENTERED_DATE = "2027-01-01"
 
 #: Commit in which the four designs were first scored.
-OLDER_CARBON_FIRST_SCORED_COMMIT = "0000000000000000000000000000000000000000"
+OLDER_CARBON_FIRST_SCORED_COMMIT = "c589e91ef4af288b5719f42958083a27a6394d51"
 
 #: Commit that entered the two option checks that moved to the ten years of
 #: their own figure in December 2026 (``fra_2023_discretionary_caps.v2`` and
@@ -2416,7 +2416,7 @@ PREREGISTERED_CASES: tuple[PreregisteredCase, ...] = (
         note=(
             "Option 35 (report p. 292). The plan with the inputs and the range was "
             "committed before CBO's amount was opened. It is public and I can't rule out "
-            "having met it before."
+            "having met it before. " + FY2022_TARGET_WINDOW_RULE
         ),
     ),
     PreregisteredCase(
@@ -2435,7 +2435,8 @@ PREREGISTERED_CASES: tuple[PreregisteredCase, ...] = (
         entered_date=OLDER_CARBON_ENTERED_DATE,
         first_scoring_run_commit=OLDER_CARBON_FIRST_SCORED_COMMIT,
         note=(
-            "Option 28 (report p. 85). Entered with the option of 2018, in the same order."
+            "Option 28 (report p. 85). Entered with the option of 2018, in the same order. "
+            + FY2022_TARGET_WINDOW_RULE
         ),
     ),
     PreregisteredCase(
@@ -2456,7 +2457,7 @@ PREREGISTERED_CASES: tuple[PreregisteredCase, ...] = (
         note=(
             "Option 17, alternative 1 (report p. 88). EIA's outlook is three months younger "
             "than the volume. It is the first with the law of August 2022, which CBO's option "
-            "counts."
+            "counts. " + FY2022_TARGET_WINDOW_RULE
         ),
     ),
     PreregisteredCase(
@@ -2476,7 +2477,8 @@ PREREGISTERED_CASES: tuple[PreregisteredCase, ...] = (
         first_scoring_run_commit=OLDER_CARBON_FIRST_SCORED_COMMIT,
         note=(
             "Option 17, alternative 2 (report p. 88). Alternative 3 leaves gasoline out, which "
-            "the energy data here do not split from the rest of transportation."
+            "the energy data here do not split from the rest of transportation. "
+            + FY2022_TARGET_WINDOW_RULE
         ),
     ),
 )

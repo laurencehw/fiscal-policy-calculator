@@ -73,7 +73,7 @@ the calculator's accuracy.
 
 ## Option checks
 
-They are 43 options from five editions of CBO's *Options for Reducing the Deficit* (2018, 2020, 2022,
+They are 47 options from five editions of CBO's *Options for Reducing the Deficit* (2018, 2020, 2022,
 2024 and 2026), three Treasury proposals, a surcharge that the House passed in 2021 and parts of three
 enacted laws. What to know before quoting their average:
 

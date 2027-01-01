@@ -3,6 +3,34 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2027-01-01 — CBO's carbon tax of 2018, 2020 and 2022 joins the comparisons
+
+CBO priced a tax on greenhouse gases in its volumes of December 2018, 2020 and 2022, as in the one of 2024. The
+comparisons left those out, because the emissions and energy prices of their time were not on file.
+`scripts/build_energy_inputs.py` now writes two more sets, from the outlooks that the Energy Information Administration
+(EIA) published in February 2018 and March 2023. Each older set goes with CBO's consumer prices of its time and with the
+Joint Committee's percentages of its time for what other taxes lose. The plan is
+`planning/lanes/REVIEW_carbon_tax_older_volumes.md`. Its ranges were committed before CBO's amounts were opened, and it
+has the outcome.
+
+- **Four option checks join**, all for $25 a ton. The calculator is 6.7% below CBO for the option of 2018, 3.8% above for
+  the one of 2020, and 13.0% and 12.7% above for two designs of 2022. A third design of 2022 leaves gasoline out, which
+  the energy data here do not split from the rest of transportation, so it is not scored.
+- **Averages.** The 54 option checks are 8.8% off on average (8.8% over 50 before), their median is 6.1% (6.0%), and 49 of
+  them are within 25% (45). The seven rows on carbon taxes are 8.2% off (7.2% over three).
+- **Tax Foundation's estimate of 2019** takes the Joint Committee's percentages of February 2020 as well, where it had
+  those of 2025. The calculator comes out 6.1% below it (7.9% before), and the 75 real-policy checks are 26.3% off on
+  average (26.4%).
+- **What the gaps say.** In 2018 CBO expected 11% less taxed CO2 after ten years, where CBO's newer equations give 16%.
+  That accounts for four fifths of the gap of that row, which is just outside the range that the plan had. Since 2020
+  CBO's amounts are 26% to 34% below the tax on the CO2 that is left, and the calculator takes off 23% to 25%. No document
+  was found that names the rest.
+- **The first year.** In all seven designs of 2018 to 2024 CBO's first fiscal year brings in 64% to 67% of its second, and
+  the calculator's 72% to 75%. That three quarters of a year's tax count in the same fiscal year is an assumption, and it
+  looks too high. It stays for now, because the method is tested on these figures. A source for it is on the roadmap.
+- **Limits.** At least 48 option checks have to be within 25% (44 before).
+- **No page moved**, and no package.
+
 ## 2027-01-01 — The four temporary deductions are worked out family by family
 
 Four pages keep a deduction of the July 2025 law after 2028: for tips, for overtime, for people of 65 and over and for

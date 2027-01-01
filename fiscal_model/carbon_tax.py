@@ -313,6 +313,11 @@ class CarbonTaxPolicy(TaxPolicy):
         if self.energy not in CASES:
             raise ValueError(f"unknown set of emissions {self.energy!r}")
 
+    def own_edition(self) -> str | None:
+        """The projection of CBO's whose consumer prices the tax rises with."""
+        now = CASES[self.energy]
+        return (self.edition or now.consumer_prices_of or now.edition or None) if self.rises_with_prices else None
+
     # -- One calendar year --------------------------------------------------
 
     def tax_in(self, year: int) -> float:

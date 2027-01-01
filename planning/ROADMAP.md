@@ -12,9 +12,11 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 
 1. **The clean-energy credits.** `climate.py` holds amounts for them without a source. Three pages on the
    law before July 2025 use them.
-2. **CBO's carbon tax in its older volumes.** The options of 2018, 2020 and 2022 can join the comparisons.
-   They need EIA's outlooks of 2018 and 2022 and the other gases of their time
-   ([plan](lanes/REVIEW_carbon_tax.md), section 9).
+2. **When the money of a carbon tax arrives.** The two pages count three quarters of a calendar year's tax
+   in the same fiscal year, which is an assumption. CBO's first fiscal year holds less in all seven designs
+   of 2018 to 2024. They are what the method is tested on, so they can't set it. The Joint Committee's
+   estimate for the tax on crude oil in the law of August 2022 could give it a source
+   ([plan](lanes/REVIEW_carbon_tax_older_volumes.md), section 7).
 
 ## On a date
 

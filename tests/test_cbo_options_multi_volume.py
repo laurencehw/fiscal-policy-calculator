@@ -33,6 +33,7 @@ from fiscal_model.validation.cbo_options import (
 )
 from fiscal_model.validation.cbo_scores import KNOWN_SCORES, get_validation_targets
 from fiscal_model.validation.preregistered import (
+    OLDER_CARBON_ENTERED_COMMIT,
     PREREGISTERED_CASES,
     R3_MULTI_VOLUME_ENTERED_COMMIT,
     R3_SELECTION_RULE,
@@ -56,10 +57,11 @@ _STATUS_SUFFIX = {
 
 
 def _r3_policy_ids() -> set[str]:
+    """The rows of September 2026, and the carbon taxes that joined in January 2027."""
     return {
         case.policy_id
         for case in PREREGISTERED_CASES
-        if case.entered_commit == R3_MULTI_VOLUME_ENTERED_COMMIT and case.is_live
+        if case.entered_commit in {R3_MULTI_VOLUME_ENTERED_COMMIT, OLDER_CARBON_ENTERED_COMMIT} and case.is_live
     }
 
 
@@ -275,7 +277,7 @@ def test_the_whole_battery_reaches_the_generic_runner():
 
 
 def test_the_2018_volume_is_admitted_by_its_window_not_by_a_lowered_floor():
-    """``MIN_GENERIC_BASELINE_YEAR`` is unchanged at 2020; what admits the seven
+    """``MIN_GENERIC_BASELINE_YEAR`` is unchanged at 2020; what admits the eight
     2018-volume rows is that each states its own decade. Both halves are
     asserted, because lowering the constant would have been the easy way and it
     is the wrong one."""
@@ -295,6 +297,7 @@ def test_the_2018_volume_is_admitted_by_its_window_not_by_a_lowered_floor():
         "cbo2019_opt18_hi_payroll_1pp",
         "cbo2019_opt18_hi_payroll_2pp",
         "cbo2019_opt24_corporate_rate_1pp",
+        "cbo2019_opt35_carbon_tax_25_rising_2pct",
     }
     for score in older:
         assert score.scoring_window_first_year is not None
