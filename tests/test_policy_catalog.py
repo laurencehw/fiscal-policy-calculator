@@ -442,9 +442,13 @@ class TestValuesTags:
 
         assert measured_by("score") == {
             "american-family-act-child-credit",
+            "car-loan-interest-deduction-permanent",
             "ctc-expansion-2021",
             "eitc-childless-expansion",
             "keep-your-pay-act",
+            "overtime-deduction-permanent",
+            "senior-deduction-permanent",
+            "tips-deduction-permanent",
         }
         assert measured_by("published") == {
             "tcja-full-extension",

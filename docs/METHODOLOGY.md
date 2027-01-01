@@ -749,7 +749,7 @@ paid as a refund. The Joint Committee has $127.6B and $46.6B for fiscal 2026
 ([JCX-56-26](https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf)).
 With 50% more children on the returns of single parents, the limit costs $0.6B a year less.
 
-**The score.** The limit costs $1,522.9B over FY2026–2035. In 2026 it lowers the tax of 69.4
+**The score.** The limit costs $1,522.8B over FY2026–2035. In 2026 it lowers the tax of 69.4
 million returns. Over calendar years 2026 to 2035 it costs $1,578.5B, and that is the figure
 to set beside Tax Foundation's, which has whole calendar years. Tax Foundation has
 [$1,563.0B](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/)
@@ -819,7 +819,7 @@ the plan had allowed 15%. Two things explain it. The committee's amounts fit an 
 which the relief from the alternative minimum tax comes before the deduction, which would
 give $1,358.8B. If nobody lost any other credit either, the result would be $1,460.0B.
 
-**The score.** The bill costs $5,786.0B over FY2026–2035: $5,502.9B for the deduction,
+**The score.** The bill costs $5,786.0B over FY2026–2035: $5,502.8B for the deduction,
 $1,389.5B for the child credit and $90.8B for workers without children, less $1,197.2B from
 the higher rates. [Tax
 Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/)
@@ -840,7 +840,7 @@ credit, where Tax Foundation is 29% over the calculator and 42% over Penn Wharto
 deduction is 2.9% under Tax Foundation's, and the higher rates raise 16.1% more. More than
 half of the distance to Penn Wharton is timing. It counts most of a year's tax cut in the
 next fiscal year, when refunds are paid. On its timing the calculator's three tax cuts come
-to $6,475.6B, and Penn Wharton has $6,430.8B.
+to $6,475.5B, and Penn Wharton has $6,430.8B.
 
 **The table of who pays** adds up the families of the [household file](#the-household-file),
 before people respond. The survey does not say who itemizes, so what the deduction gives and
@@ -969,6 +969,7 @@ arrives in (`fiscal_model/receipts_timing.py`).
 | A child credit claimed on the return | 47% | the same table, row C.1 |
 | The individual AMT | 30%, and 10% in the first year of a change | the same table, row G |
 | Capital gains and dividends, and a surtax on them | 45% | CBO's [letter of February 23, 2006](https://corpora.tika.apache.org/base/docs/govdocs1/145/145858.pdf), with the tax on gains by calendar year beside the receipts by fiscal year, 1990 to 2005 |
+| Four deductions that end after 2028 | 35% for tips, 65% for overtime, 46% for car loans, 54% for older people | Joint Committee on Taxation, [JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/): fiscal 2029 beside 2028 ([how](#the-four-deductions-that-end-after-2028)) |
 | Credits that are mostly refunded | 10% | Tax Policy Center, [methodology](https://taxpolicycenter.org/resources/tpcs-methodology-model-revenue-estimates) |
 | Gains taxed at death | 0% | the last return is due on April 15 of the next year: IRS [Publication 559](https://www.irs.gov/pub/irs-prior/p559--2025.pdf), p. 5 |
 | A credit paid every month from January | 75% | nine of the calendar year's twelve months are in the fiscal year |
@@ -997,9 +998,8 @@ after people respond. What people do a year early is described with
   the investment tax on active owners' profits.
 - The Joint Committee's yearly cost of a tax break, which is for a fiscal year too. A change to it
   that begins in January loses part of the first year only.
-- Methods with a timing of their own: the four deductions of the 2025 law, the employer health limit,
-  estates, a new payroll tax on all wages, the taxes on companies, tariffs, drugs and IRS money. Their
-  chapters say how.
+- Methods with a timing of their own: the employer health limit, estates, a new payroll tax on all
+  wages, the taxes on companies, tariffs, drugs and IRS money. Their chapters say how.
 - An amount that somebody types in. It keeps its years.
 
 **A comparison uses the years of its document.** CBO, the Joint Committee, the Treasury and Penn

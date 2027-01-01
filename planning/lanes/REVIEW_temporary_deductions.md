@@ -161,8 +161,11 @@ that is inside the ranges.
 | Older people | 0% | 7.5% | 22.5% | 43.0% | 27.0% |
 | Car loans | 0% | 12.6% | 22.3% | 30.4% | 34.7% |
 
-**Two misses.** The highest fifth gets 34.7% of the tax cut for car loans, where I expected at most 34%. And the four
-deductions together come to $420.9 billion in 2026, where I expected at least $421 billion.
+**Three misses.** The highest fifth gets 34.7% of the tax cut for car loans, where I expected at most 34%. The four
+deductions together come to $420.9 billion in 2026, where I expected at least $421 billion. And I wrote that no other
+page's score moves. Two do, by less than $0.05 billion over ten years, because today's law has the same larger car
+loans until 2028: the tax cut of S. 4083 costs $1,522.8 billion ($1,522.9 billion before), and S. 4042 costs $5,786.0
+billion as before.
 
 **CBO's total of the four is the check that got worse.** CBO projects $416.3, $432.4, $449.2 and $463.9 billion for 2025
 to 2028. The calculator has $407.4, $420.9, $435.6 and $450.4 billion, 2.1% to 3.0% less. Before it was 0.5% to 2.1%

@@ -959,6 +959,10 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "Each person of 65 and over gets what the law allows at the family's income. For 2025 "
         "that comes to 5% less than the Treasury Department counted in claims, so I raise the "
         "cost of every year by that much.",
+        "The families come from Census survey data, where people report about 60% of the pension "
+        "income that CBO counts. I give the returns with pensions more weight, until each class of "
+        "income has the IRS's amount, so the saving of older filers is less certain than that of "
+        "others.",
         "The $6,000 amount and its income limits are not indexed to inflation, and the "
         "proposal keeps them as they are. More older people lose part of the deduction as "
         "incomes rise, and the score counts that.",

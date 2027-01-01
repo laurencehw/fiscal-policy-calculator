@@ -54,6 +54,7 @@ BY_TAX_YEAR = (
     "american-family-act-child-credit",
     "amt-extend-tcja-relief",
     "amt-repeal-individual",
+    "car-loan-interest-deduction-permanent",
     "charitable-deduction-cap",
     "ctc-expansion-2021",
     "ctc-extension",
@@ -63,11 +64,14 @@ BY_TAX_YEAR = (
     "middle-class-rate-cut-2pp",
     "millionaire-surtax-5pp",
     "millionaires-surtax-act",
+    "overtime-deduction-permanent",
     "salt-cap-40k-permanent",
     "salt-cap-repeal",
+    "senior-deduction-permanent",
     "step-up-basis-eliminate",
     "tcja-full-extension",
     "tcja-rates-only",
+    "tips-deduction-permanent",
     "top-rate-39-6",
     "top-rate-45",
     "ultra-millionaire-surtax-3pp",
@@ -75,7 +79,7 @@ BY_TAX_YEAR = (
     "working-americans-tax-cut",
 )
 #: What else a tax year's money can do: these answer in fiscal years by themselves.
-IN_FISCAL_YEARS = ("senior-deduction-permanent", "corporate-28pct")
+IN_FISCAL_YEARS = ("corporate-28pct",)
 
 
 @cache
