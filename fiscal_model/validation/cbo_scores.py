@@ -2557,11 +2557,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         carbon_tax_per_ton=25.0,
         carbon_tax_real_growth=0.02,
         carbon_tax_energy="eia_2018",
-        runnable=False,
-        not_runnable_reason=(
-            "Registered before its first score, which comes in the next commit "
-            "(planning/lanes/REVIEW_carbon_tax_older_volumes.md)."
-        ),
         notes="CBO Options 2019-2028 (pub. 54667), option 35 (report p. 292). The increase "
               "is adjusted for inflation. The tax starts in January 2019 and covers most CO2 "
               "from energy and some other gases from large manufacturing facilities.",
@@ -2586,11 +2581,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         carbon_tax_per_ton=25.0,
         carbon_tax_real_growth=0.05,
         carbon_tax_energy="eia_2020",
-        runnable=False,
-        not_runnable_reason=(
-            "Registered before its first score, which comes in the next commit "
-            "(planning/lanes/REVIEW_carbon_tax_older_volumes.md)."
-        ),
         notes="CBO Options 2021-2030 (pub. 56783), option 28 (report p. 85). The increase "
               "is adjusted for inflation. The tax starts in January 2021.",
     ),
@@ -2614,11 +2604,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         carbon_tax_per_ton=25.0,
         carbon_tax_real_growth=0.05,
         carbon_tax_energy="eia_2023",
-        runnable=False,
-        not_runnable_reason=(
-            "Registered before its first score, which comes in the next commit "
-            "(planning/lanes/REVIEW_carbon_tax_older_volumes.md)."
-        ),
         notes="CBO Options 2023-2032 Volume I (pub. 58164), option 17, first alternative "
               "(report p. 88). The increase is adjusted for inflation. The tax starts in "
               "January 2023 and leaves out methane that the law of August 2022 charges.",
@@ -2643,11 +2628,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         carbon_tax_per_ton=25.0,
         carbon_tax_real_growth=0.02,
         carbon_tax_energy="eia_2023",
-        runnable=False,
-        not_runnable_reason=(
-            "Registered before its first score, which comes in the next commit "
-            "(planning/lanes/REVIEW_carbon_tax_older_volumes.md)."
-        ),
         notes="CBO Options 2023-2032 Volume I (pub. 58164), option 17, second alternative "
               "(report p. 88). The third one leaves gasoline out. The energy data here do not "
               "split gasoline from the rest of transportation, so it is not scored.",

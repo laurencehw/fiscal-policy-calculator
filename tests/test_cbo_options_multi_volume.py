@@ -127,16 +127,16 @@ def test_the_selection_rule_is_recorded_rather_than_a_list():
 
 def test_registered_alternatives_are_exactly_the_lane_s_rows():
     coverage = describe_multi_volume_coverage()
-    assert coverage["registered_alternatives"] == 22
-    assert len(_r3_policy_ids()) == 22
+    assert coverage["registered_alternatives"] == 26
+    assert len(_r3_policy_ids()) == 26
 
 
 def test_no_unregistered_alternative_has_a_scored_record():
-    """The seven transcribed-but-not-registered alternatives exist so the
+    """The eight transcribed-but-not-registered alternatives exist so the
     exclusions are visible at the alternative level. None of them may be
     quietly scored."""
     unregistered = [alt for alt in load_multi_volume_alternatives() if not alt.registered]
-    assert len(unregistered) == 7
+    assert len(unregistered) == 8
     for alt in unregistered:
         assert alt.not_registered_reason.strip(), alt.alternative_id
         for score in KNOWN_SCORES.values():
@@ -168,7 +168,7 @@ def test_every_registered_target_is_cbo_s_own_printed_figure():
         for alt in load_multi_volume_alternatives()
         if alt.registered
     }
-    assert len(registered) == 22
+    assert len(registered) == 26
     by_target = {}
     for alt in registered.values():
         by_target.setdefault(
@@ -271,7 +271,7 @@ def test_the_whole_battery_reaches_the_generic_runner():
     """A pre-registration row that never scores is prose. All 22 dispatch."""
     dispatched = {score.policy_id for score in get_validation_targets()}
     assert _r3_policy_ids() <= dispatched
-    assert len(dispatched) == 50
+    assert len(dispatched) == 54
 
 
 def test_the_2018_volume_is_admitted_by_its_window_not_by_a_lowered_floor():

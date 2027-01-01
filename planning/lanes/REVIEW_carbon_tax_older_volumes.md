@@ -109,3 +109,44 @@ of each option.
 The ranges stay as they were written. So do the inputs, whatever the first score says. The ten yearly amounts that CBO
 prints for 2018 add up to 1,098.5. The design of 2022 without gasoline is in the table of the volume's options with
 CBO's amount and the reason why it is not scored.
+
+## 7. Outcome
+
+First scored on January 1, 2027, in the commit that adds this section. Ten-year amounts in billions of dollars.
+
+| Row | I expected | It gives | CBO | Gap |
+|---|--:|--:|--:|--:|
+| 2018: $25 a ton, 2% a year | -1,030 to -1,170 | -1,025.1 | -1,099.0 | 6.7% under |
+| 2020: $25 a ton, 5% a year | -1,060 to -1,210 | -1,072.2 | -1,032.5 | 3.8% over |
+| 2022: $25 a ton, 5% a year | -890 to -1,030 | -978.3 | -865.4 | 13.0% over |
+| 2022: $25 a ton, 2% a year | -795 to -920 | -866.8 | -768.9 | 12.7% over |
+| Tax Foundation 2019, $50 a ton | -1,745 to -1,780 | -1,763.2 | -1,877.0 | 6.1% under (7.9% before) |
+
+| CO2 | CBO | I expected | It gives |
+|---|--:|--:|--:|
+| 2018 volume: taxed emissions, yearly average | about 5 billion tons | 4.6 to 5.0 | 4.48 |
+| Fall in 2019 | about 4% | 3% to 7% | 7.8% |
+| Fall in 2028 | about 11% | 8% to 13% | 15.5% |
+| 2022 volume, first design: taxed emissions, yearly average | about 3.9 billion tons | 3.7 to 4.1 | 3.87 |
+| Fall at the end of 2023 | about 7% | 4% to 8% | 6.0% for the year |
+| Fall of CO2 from energy in 2032 | about 11% | 10% to 15% | 12.2% |
+
+**Missed.** All four lines on the volume of 2018. I had not worked out the response of CBO's newer equations for a
+price of 2018. They let taxed emissions fall about twice as fast in the first year as CBO expected then. With the falls
+that CBO printed in 2018, drawn in a straight line from 4% to 11%, the same emissions and percentages give -1,083.9.
+So the response accounts for four fifths of this gap.
+
+**What the gaps of 2022 are not.** The tons that are left are as many as CBO says. CBO's amounts are 34% under the tax
+on them, and the Joint Committee's percentages take off 25%. CBO's page names nothing else that is taken off. For the
+options of 2020, 2024 and 2026 it is 26% to 30%.
+
+**The first fiscal year.** In all seven designs of 2018 to 2024 CBO's first fiscal year brings in 64% to 67% of its
+second, and the calculator's 72% to 75%. Three quarters of a calendar year's tax in the same fiscal year is an
+assumption, and it looks too high. It stays, because these figures are the ones that the method is tested on. A
+published estimate of another tax on fuels, such as the one on crude oil of 2022, could give it a source. That is on
+the roadmap.
+
+**The averages.** Option checks: 8.8% over 54, 49 within 25% (8.8% over 50, 45 within 25%). The seven rows of this kind
+are 8.2% off on average, so their limit stays at 9%. The floor for option checks within 25% goes from 44 to 48, by the
+rule in the workflow. Real-policy checks: 26.3% over 75 (26.4% before), because of Tax Foundation's row. No page and
+no package moved.

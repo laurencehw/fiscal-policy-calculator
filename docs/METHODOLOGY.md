@@ -3216,17 +3216,25 @@ payroll taxes. The percentages are the ones under the tariff pages, 24.7% for th
 
 - **CBO's option of December 2024**, $25 or $15 a ton from 2025. Its three designs that the calculator
   can score come out 6.8% to 7.8% above CBO's figures. They run on the emissions that CBO projected in
-  November 2024 and on EIA's prices of March 2023, and count what CBO's tax reaches besides CO2 from
-  energy.
+  November 2024 and on EIA's prices of March 2023.
+- **CBO's options of December 2018, 2020 and 2022**, $25 a ton. They run on EIA's emissions and prices of
+  February 2018, January 2020 and March 2023, and on the consumer prices and the percentages for other
+  taxes that CBO and the Joint Committee had then. The one of 2018 comes out 6.7% below CBO's figure, the
+  one of 2020 3.8% above and the two of 2022 13% above.
 - **CBO's option of December 2026**, $25 a ton from 2027: 5.1% above. The emissions, the prices and the
   equations are CBO's own here, so this tests the timing and the share for other taxes and little else.
-- **Tax Foundation's estimate of 2019**, $50 a ton from 2020: 7.9% below. It starts from more CO2, lets
+- **Tax Foundation's estimate of 2019**, $50 a ton from 2020: 6.1% below. It starts from more CO2, lets
   it fall by a fixed share, and takes more off for other taxes. Its tax also applies at the border.
 
-Over ten years CBO's amounts are 28% to 30% under the tax on the CO2 that is left, and the calculator
-takes 24% off. CBO also counts what higher prices add to benefits and to the government's own
-purchases. No document was found that gives the parts. In the first fiscal year of its 2026 option CBO
-has about 65% of the calendar year's tax. No input is set because of these gaps.
+All of CBO's options count what its tax reaches besides CO2 from energy. For the older ones these amounts
+are those of 2024 in every year, which is an assumption.
+
+Over ten years CBO's amounts since 2020 are 26% to 34% under the tax on the CO2 that is left, and the
+calculator takes 23% to 25% off. CBO also counts what higher prices add to benefits and to the
+government's own purchases in its option of 2024. No document was found that gives the parts. In 2018 CBO
+expected a smaller response, 11% less CO2 after ten years where the calculator has 16%. CBO's first
+fiscal year brings in 64% to 67% of the second in the options of 2018 to 2024, and the calculator's 72% to
+75%. No input is set because of these gaps.
 
 ### What the score leaves out
 
