@@ -8,7 +8,12 @@ This directory contains IRS Statistics of Income (SOI) Individual Income Tax Sta
 
 **Publisher:** Internal Revenue Service, Statistics of Income Division
 
-**Update Frequency:** Annual (typically released ~2 years after tax year)
+**Update Frequency:** One tax year at a time, on no fixed day. The tables of 2022 came in
+November 2024, those of 2023 in March 2026.
+
+**When the IRS posts a new year:** add the year and the day to `IRS_TABLES_POSTED` in
+`fiscal_model/data/freshness.py` that same day, before the files are here. The health check and
+the release check then say that the tables on file are out of date until the new ones are in.
 
 ## Required Data Files
 
@@ -185,5 +190,5 @@ If you encounter:
 
 ---
 
-**Last Updated:** 2024-11-26
-**Next Update:** Check IRS website in October 2025 for 2023 data release
+**Newest tax year on file:** 2023
+**Next:** the tables of 2024, due about March 2027
