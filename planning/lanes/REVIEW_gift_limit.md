@@ -267,7 +267,7 @@ together raises 14% less than counting each dollar. Cutting the gifts into 400 p
 
 - Eight equal parts, as section 8 first meant them, were too coarse. The gifts are cut where income leaves the brackets above
   the limit, which needs three parts.
-- Section 3 says that the last dollar given costs 63 to 68 cents today. For most of those who would pay more it is 65 or 68,
+- Section 2 says that the last dollar given costs 63 to 68 cents today. For most of those who would pay more it is 65 or 68,
   because the top bracket saves 35 cents and not 37. For one in fifteen of them it is 58 to 61, where the exemption of the
   minimum tax shrinks.
 - The error ranges on the pages about ending the deductions for state and local taxes and for mortgage interest moved a
@@ -282,3 +282,32 @@ more in 2026 and 1.2% more in 2031, and ending the cap would cost 0.1% to 0.3% l
 amount that is gone. The list of corrections has ERR-2027-007. A second search on January 1, 2027, found no document with
 a score of this limit for gifts alone, but for a rough $75B over 2014 to 2023 from the Committee for a Responsible Federal
 Budget, which the page already quotes.
+
+## 11. A second reader's ten findings (January 1, 2027, 23:29 UTC, before the next run)
+
+Gemini read the branch at `2ab8ccef`, the code and the texts, and worked out 2026 with a calculation of its own: $9.160B for
+the limit, $1.807B for the response and 2.195 million returns, where this one has $9.088B, $1.800B and 2.3 million. It lists
+ten findings. I checked each against the code.
+
+| | Finding | What I do |
+|---|---|---|
+| 1 | A limit written by hand in the Python package, without naming its unit, gets the response of a limit in dollars, which makes it smaller instead of larger | Correct it. A limit on what a dollar may save is always one in that unit |
+| 2 | Ending the deduction for gifts by hand still adds up a typed $70B a year, though two comments say that no reform of gifts has a typed amount | Correct it. It is the same calculation with a limit of zero. Limits in dollars keep the amount on file, and the comments say so |
+| 3 | The household calculation cuts a family's gifts where income leaves the ordinary brackets above the limit and doesn't look at the zone of 39% to 42% in the minimum tax. That leaves out $0.02B over ten years at 28%, and a quarter of the amount at a limit of 35% | Say so in the code. No page has such a limit |
+| 4 | The response taxes gifts that save nothing: those of returns that take the standard deduction under the limit, and the part under the floor | Correct it. The tax after people give less can't be above the tax with the standard deduction, and only deducted dollars count |
+| 5 | The ceiling of 60% of income also cuts the lists of people who give nothing, and the floor and the deduction beside the standard one are averages of a group | Say so. The ending of all itemized deductions would be 0.9% higher without the first, and the second adds 45,000 returns in 2026 and 0.1% of the amount |
+| 6 | In the household file a family's gifts can be larger than what is left of its list when the deduction for mortgage interest ends too (7,300 families) | Correct it. Gifts count up to what is left |
+| 7 | The overlaps with the three pages on state and local taxes come from the household file, while the scores of both sides come from tax returns | Correct it, in the way that the page on mortgage interest has: the limit is scored again with the other change in force |
+| 8 | A helper that adds up ten years uses the first year's share of the response in every year ($0.07B) | Correct it. No page uses it |
+| 9 | The older app's list says that its second model can score this page, and the model then refuses. The pages on state and local taxes and on mortgage interest have had the same fault | Correct it for all five |
+| 10 | Twelve sentences that are old, unclear or say less than they should | Correct them |
+
+Section 8 also cites section 3 for the method, which is section 2.
+
+**What I expect.** Finding 4 takes $0.15B to $0.30B off the page over ten years: −$122.8B becomes −$122.5B to −$122.7B, and
+with economic feedback −$158.6B becomes −$158.1B to −$158.5B. The response adds 19.5% to 20.0% to the limit, `cap_charitable` ends
+38.5% to 38.9% under $200B, and no other comparison moves. The shares of who pays stay as they are. Finding 7 moves Build's
+overlaps and no page. With the end of the SALT cap the limit should raise $10B to $20B more than alone, with the end of the
+deduction for state and local taxes $5B to $20B less, and with the $40,000 cap kept up to $3B more. Ending the deduction for
+gifts should raise $690B to $730B over fiscal 2026 to 2035. The overlap with the end of the deduction for mortgage interest
+stays within 0.1 points of −1.7%.
