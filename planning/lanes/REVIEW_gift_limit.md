@@ -159,3 +159,50 @@ The Joint Committee's incomes are wider than adjusted gross income, so its class
 4. The texts: the page's limits, `docs/METHODOLOGY.md`, the gap notes, the changelog, one entry in the list of
    corrections for the page's amount, the roadmap.
 5. The export, the outcome here, and a second reader for the code.
+
+## 8. A change of the method after the first run (January 1, 2027, 21:42 UTC, before the second run)
+
+**What the first run gave.** Worked out as in section 3, the page comes to −$102.2 billion over fiscal 2026 to 2035:
+$87.0 billion from the limit and $15.1 billion because people give less. That is under my range of −112 to −155. The
+deduction itself is where I expected it: it costs the income tax $350.8 billion over fiscal 2026 to 2030, and
+$41.1 billion in calendar 2026 for people with $1 million and more, whom the Joint Committee has at $42.8 billion. So
+the gifts and what they save are not the reason. The limit is.
+
+**What was wrong with step 4.** It compared everything that a return's gifts save with 28% of all its gifts. A large
+gift takes income out of the 35% bracket first, then out of lower ones, and for people who live on gains out of
+income taxed at 20%. A gift can also stand in for the standard deduction, and that part saves nothing. In step 4 the
+dollars that save little made up for the dollars that save 35 cents.
+
+**What the limit says.** The page says 28 cents on the dollar, and the limit it takes up was proposed in the budgets
+of 2009 to 2016. It reached the deductions that would otherwise reduce income in the brackets above 28%, dollar by dollar,
+and the same way under the minimum tax (KPMG's summary of the proposals for fiscal 2017,
+https://kpmg.com/content/dam/kpmg/pdf/2016/03/fy2017-chbo-minibook-final.pdf, p. 6; the Treasury's own text is on
+p. 154 of its General Explanations for fiscal 2017). A bill of 2013 words it as deductions that may not reduce the
+tax by more than they would in the 28% bracket (S. 277, 113th Congress, sec. 204,
+https://www.govinfo.gov/bulkdata/BILLS/113/1/s/BILLS-113s277is.xml). The limit on deductions that is already law for the
+top bracket counts from the top as well, and leaves the standard deduction out (26 U.S.C. 68(a)). CBO's option is
+another design. It limits all itemized deductions to 22% "of their total value", and the two checks keep that.
+
+**Step 4 now.** For a return that itemizes, the gifts come off after the other deductions. They are cut into equal
+parts. Where a part saves more than 28% of itself, the return pays the difference, and nothing is given back for the
+parts that save less. What a part saves is worked out on the itemized return, with the gains rates, the limit in the
+top bracket and the minimum tax. The return takes the standard deduction where that is cheaper. Step 5 changes with it:
+giving gets dearer only for a return whose last dollar saves more than 28%. The household file gets the same rule.
+
+**What I expect now.**
+
+| | First run | Range before | Range now |
+|---|---|---|---|
+| The page, ten years | −102.2 | −112 to −155 | −118 to −148 |
+| With economic feedback | not run | −140 to −212 | −148 to −202 |
+| The limit in tax year 2026, before people give less | $7.7B | $8.4B to $11.4B | $8.8B to $10.8B |
+| What the response adds to it | 16% to 20% | 21% to 25% | 17% to 23% |
+| Returns that pay more in 2026 | 2.0 million | 1.0 to 1.9 million | 2.0 to 2.9 million |
+| The row beside 200 | 48.9% under | 22% to 44% under | 26% to 41% under |
+| "Who pays" in 2026: $1 million and more | not run | 82% to 93% | 80% to 92% |
+| $500,000 to $1 million | not run | 6% to 13% | 7% to 14% |
+| $200,000 to $500,000 | not run | 0.5% to 6% | 1% to 7% |
+| The household file's own amount for 2026 | not run | $7.5B to $12.5B | $8.5B to $13.5B |
+
+The other ranges stay. Two more signs of a mistake: dollar by dollar the limit raises less than on all gifts
+together, for any return, or the result moves by more than 0.5% when the gifts are cut into twice as many parts.
