@@ -52,10 +52,31 @@ class FreshnessReport:
         }[self.level]
 
 
-# Expected update cadence in days. Sources:
-# - IRS SOI: ~2-year publication lag, annual update; warn at > 2.25y.
-_IRS_FRESH_YEARS = 2
-_IRS_STALE_YEARS = 3
+# ---------------------------------------------------------------------------
+# IRS release calendar
+# ---------------------------------------------------------------------------
+#
+# The IRS posts the tables of one tax year at a time (Publication 1304), on no fixed
+# day. The rule used to count calendar years. So on January 1, 2027 it called the
+# tables of 2023 out of date, when the IRS had posted none for 2024. It now follows a
+# calendar, as the one for CBO below does:
+#
+#   **stale iff the tables of a later year are known to be posted** (as of ``now``).
+#
+# Offline fallback: a release that nobody has registered here stays unknown, so tables
+# that were posted longer ago than the IRS has ever taken for the next ones are flagged
+# as well.
+_IRS_CYCLE_DAYS = 365     # one annual cycle: the tables of the next year are due
+_IRS_OVERDUE_DAYS = 548   # 18 months. The tables of 2023 came 16 months after those of 2022
+
+# When the IRS posted the tables of each tax year. Add a year on the day it is posted,
+# before the data is on file.
+# - 2022: IRS Tax Stats Dispatch 2024-15 of November 7, 2024
+# - 2023: the page of the tables by size of income, last updated on March 27, 2026
+IRS_TABLES_POSTED: dict[int, datetime] = {
+    2022: ensure_utc(datetime(2024, 11, 7)),
+    2023: ensure_utc(datetime(2026, 3, 27)),
+}
 
 
 # ---------------------------------------------------------------------------
@@ -202,13 +223,17 @@ def evaluate_irs_soi(
     *,
     now: datetime | None = None,
 ) -> FreshnessReport:
-    """Evaluate IRS Statistics of Income freshness.
+    """Evaluate the IRS's tables against what it is known to have posted.
+
+    The newest tables there are read FRESH for a year, however long ago their tax year
+    was. They go STALE when those of a later year are posted, or, as an offline fallback,
+    when they were posted more than 18 months ago.
 
     Args:
         data_year: Tax year represented by the SOI tables the app is using.
         now: Injection point for tests.
     """
-    current = now or utc_now()
+    current = ensure_utc(now or utc_now())
     if data_year is None:
         return FreshnessReport(
             source="IRS SOI",
@@ -217,22 +242,31 @@ def evaluate_irs_soi(
             message="Unknown IRS SOI year",
         )
 
-    lag_years = current.year - data_year
-    age_days = int(lag_years * 365.25)
+    posted = IRS_TABLES_POSTED.get(data_year)
+    age_days = max((current - posted).days, 0) if posted else None
+    on_day = _format_release(posted) if posted else ""
+    later = [year for year, day in IRS_TABLES_POSTED.items() if year > data_year and day <= current]
 
-    if lag_years <= _IRS_FRESH_YEARS:
-        level = FreshnessLevel.FRESH
-        message = f"IRS SOI {data_year} (lag {lag_years}y — within expected window)"
-    elif lag_years <= _IRS_STALE_YEARS:
-        level = FreshnessLevel.AGING
-        message = (
-            f"IRS SOI {data_year} (lag {lag_years}y — new release likely available)"
-        )
-    else:
+    if later:
         level = FreshnessLevel.STALE
         message = (
-            f"IRS SOI {data_year} (lag {lag_years}y — refresh data_files/irs_soi/)"
+            f"IRS SOI {data_year} (the IRS has posted the tables of {max(later)}; "
+            "refresh data_files/irs_soi/)"
         )
+    elif age_days is not None and age_days > _IRS_OVERDUE_DAYS:
+        level = FreshnessLevel.STALE
+        message = (
+            f"IRS SOI {data_year} (posted {on_day}, and no later tables on record; "
+            "look for them and refresh data_files/irs_soi/)"
+        )
+    elif age_days is not None and age_days > _IRS_CYCLE_DAYS:
+        level = FreshnessLevel.AGING
+        message = (
+            f"IRS SOI {data_year} (posted {on_day}; the tables of {data_year + 1} are due)"
+        )
+    else:
+        level = FreshnessLevel.FRESH
+        message = f"IRS SOI {data_year} (the newest tables the IRS has posted)"
 
     return FreshnessReport(
         source="IRS SOI",
@@ -244,6 +278,7 @@ def evaluate_irs_soi(
 
 __all__ = [
     "CBO_VINTAGE_PUBLICATION_DATES",
+    "IRS_TABLES_POSTED",
     "FreshnessLevel",
     "FreshnessReport",
     "evaluate_cbo_baseline",

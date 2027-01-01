@@ -43,6 +43,9 @@ is ERR-2026-060.
 - **Still open.** Many people told the survey round incomes, so a limit between two fifths can move a million families at
   once. The payroll tables take the pay of 2023, raised with the average wage. The scores of the credits still raise all
   incomes at one rate.
+- **A false alarm at New Year.** The check on the age of the IRS's tables counted calendar years, so from January 1, 2027
+  it called those of 2023 out of date. The IRS posted them in March 2026 and has posted none for 2024. The check now goes
+  by what the IRS has posted, and the tables become stale when those of a later year come out.
 - **Found in a review of the code by Gemini 4 Neon High, and corrected before any of this was live.** A score on another
   projection than the one in use got its change in work from the families of the one in use. No page does that. The part of
   its income that a family takes off for tips, overtime and car loans depended on which file it was in, and $0.7 billion of

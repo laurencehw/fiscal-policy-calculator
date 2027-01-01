@@ -34,6 +34,10 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
   second suit is in Washington. The four pages on these credits name the rule and leave it out. Once the
   courts have ruled, its effect on today's credits needs a plan of its own
   ([plan](lanes/REVIEW_who_can_claim.md)).
+- **About March 2027.** The IRS posts its tables of returns for tax year 2024. Those of 2023 came in March
+  2026. On that day the year goes into `IRS_TABLES_POSTED` in `fiscal_model/data/freshness.py`, and a check
+  then says that the tables on file are out of date. The scores and the household file start from 2023, so
+  moving them to 2024 needs a plan of its own.
 - **Early in 2027.** CBO publishes its projections for 2027 to 2037. The steps are in
   [`docs/BASELINE_ROLLOVER.md`](../docs/BASELINE_ROLLOVER.md). Run `scripts/rehearse_new_edition.py`
   again in the weeks before.
