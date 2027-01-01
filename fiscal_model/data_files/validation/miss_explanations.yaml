@@ -207,7 +207,8 @@
 # longer holds (cbo2027_opt40_itemized_worth_22pct, pl119_21_standard_deduction and
 # tf2026_agi_surtax_5_10_12), and their old words are kept in a comment too.
 # 2027-01-01, lane REVIEW-families-in-credit-scores: the credits take CBO's people and incomes of
-# each year. eitc_childless_2021_indexed passes 15 percent for the first time and arrives as a draft.
+# each year. eitc_childless_2021_indexed passes 15 percent for the first time and arrived as a draft.
+# The owner's merge of pull request 488 approved it on 2027-01-01.
 
 schema_version: 1
 entries:
@@ -491,8 +492,8 @@ entries:
 
   eitc_childless_2021_indexed:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2027-01-01"
     needs: null
     causes:
       - code: base_definition_gap

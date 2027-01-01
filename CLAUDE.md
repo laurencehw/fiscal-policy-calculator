@@ -1,8 +1,8 @@
 # CLAUDE.md
 
-Instructions for AI sessions that work in this repository. Rules and commands belong here. Results
-belong in the plan of their piece of work (`planning/lanes/`) and in `docs/CHANGELOG.md`.
-`tests/test_instruction_file.py` keeps this file short and its paths true.
+Rules and commands for AI sessions in this repository. Results belong in the plan of their piece of work
+(`planning/lanes/`) and in `docs/CHANGELOG.md`. `tests/test_instruction_file.py` keeps this file short
+and its paths true.
 
 ## The project
 
@@ -42,10 +42,11 @@ mypy $(grep -v '^#' mypy.gate.txt | grep -v '^[[:space:]]*$')
 npm ci && npm test && npm run typecheck && npm run build
 
 # The accuracy limits, as .github/workflows/validation-dashboard.yml runs them
-python scripts/cold_holdout.py --max-mean-error 10 --min-within-25pct 42
+python scripts/cold_holdout.py --max-mean-error 10 --min-within-25pct 44
 python scripts/cold_holdout.py --max-class-mean-error \
   agi_inclusive_surtax=15 ordinary_rate_change=7 capital_gains=24 corporate=11 \
-  enacted_law_spending=6 discretionary_spending=6 payroll=7 tax_expenditure=19
+  enacted_law_spending=6 discretionary_spending=6 payroll=7 tax_expenditure=19 \
+  carbon_tax=11
 python scripts/run_loo.py --donor-matrix --max-mean-error 75
 
 # Every comparison by kind, the "Who pays" checks, and the release check
@@ -117,13 +118,13 @@ where it also writes every comparison (`scripts/validation_tables.py`).
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 47 | 8.9% | 5.6% | 40 | 42 |
-| Real-policy checks (`reconstruction`) | 73 | 27.4% | 20.1% | 32 | 44 |
-| Tuned to match (`fitted`) | 12 | 10.5% | 4.3% | 9 | 10 |
+| Option checks (`out_of_sample`) | 50 | 8.9% | 6.0% | 43 | 45 |
+| Real-policy checks (`reconstruction`) | 75 | 26.8% | 16.8% | 34 | 46 |
+| Tuned to match (`fitted`) | 11 | 10.7% | 4.0% | 8 | 9 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 37.0% over 76. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.8% over 79.
-- **Gaps above 100%.** 3 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.9%.
-- **Published figures.** Of the 132 comparisons that count, 126 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.5% (71 of them) and the tuned ones 13.3% (8).
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 36.2% over 78. Another 5 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.5% over 80.
+- **Gaps above 100%.** 3 of the 75 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.5%.
+- **Published figures.** Of the 136 comparisons that count, 130 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.9% (73 of them) and the tuned ones 14.0% (7).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 42.3% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
 - **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
@@ -133,6 +134,7 @@ where it also writes every comparison (`scripts/validation_tables.py`).
 | Changes to deductions and exclusions | 4 | 15.0% | 42.6% |
 | Income surtaxes | 5 | 11.5% | 42.5% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
+| Carbon taxes | 3 | 8.1% | 8.7% |
 | Income tax rate changes | 11 | 5.6% | 27.5% |
 | Payroll tax changes | 8 | 5.0% | 6.6% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
@@ -163,11 +165,11 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - A target moves through `validation/target_revisions.py`: registered in one commit, first scored in
   the next. A row is withdrawn for want of a document, or because another row makes the same check,
   and never for its error. The ids in `validation/holdout.py` keep their targets.
-- A row runs on the ten years of its figure, and its record names them. The carbon tax is the one
-  exception (`tests/test_comparison_years.py`). An option from before 2024 takes the wages, incomes,
-  gains and prices CBO projected when it was priced (`projections_by_date.py`). The rest can still differ:
-  check before you write that two are on the same terms. If a figure covers a slightly different policy,
-  fill in `scope_differs`. Every place that shows the gap then says so.
+- A row runs on the ten years of its figure, and its record names them
+  (`tests/test_comparison_years.py`). An option from before 2024 takes the wages, incomes, gains and
+  prices CBO projected when it was priced (`projections_by_date.py`). The rest can still differ: check
+  before you write that two are on the same terms. If a figure covers a slightly different policy, fill
+  in `scope_differs`. Every place that shows the gap then says so.
 - A design with no rate change gets no error band until three such designs in its class are tested.
 
 **Taxes on people**
@@ -184,14 +186,13 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   them out (`EARLY_SALES_RULE`).
 - A surtax on all income is priced in `surtax.py`. Gains inside it respond as to their own rates, other
   income as on the rate pages, and its threshold moves as its source says (`REVIEW_congress_surtax.md`).
-- A cut that reaches low and middle incomes starts from all of today's law, with the refund of the
-  child credit, the credits that are paid out, and the deductions beside the standard one
-  (`additional_deductions.py`, `REVIEW_congress_exemption.md`).
+- A cut that reaches low and middle incomes starts from all of today's law, with the credits paid out and the
+  deductions beside the standard one (`additional_deductions.py`, `REVIEW_congress_exemption.md`).
 - A bill that cuts some taxes and raises others can hide errors that cancel. Its page sets each part
   beside every organization that prints one (`data_files/validation/bill_parts.csv`), and the sign of
   the response is checked on the part that responds (`REVIEW_congress_keep_your_pay.md`).
-- A behavioral response has the sign of the change it shrinks. The exceptions are the ones a source
-  describes (`SWEEP_offset_sign.md`, `tests/test_offset_sign_contract.py`).
+- A behavioral response has the sign of the change it shrinks, except where a source says otherwise
+  (`SWEEP_offset_sign.md`, `tests/test_offset_sign_contract.py`).
 - Household credits, the estate tax and the AMT are scored against today's law. What CBO projects a tax
   to collect is an input. A copied score of the same policy is not (`REVIEW_todays_law.md`).
 - The household file has every family. Refundable credits and "Who pays" need the ones that file nothing
@@ -215,8 +216,8 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - Each SALT score names its own document's law, incomes and years, and adds no response, because CBO
   describes one without giving its size (`REVIEW_salt_method.md`).
 - Two rules on gifts began in 2026: a floor of 0.5% of income for people who itemize, and up to $1,000
-  for those who don't. How unequal gifts are is an assumption. With them the yearly costs of the SALT and
-  mortgage deductions are a fifth to a quarter under the official lists. No document found says why, so set
+  for those who don't. How unequal gifts are is an assumption. With them the yearly costs of the SALT
+  and mortgage deductions are a fifth to a quarter under the official lists, for no reason found, so set
   no input because of it (`REVIEW_gift_rules.md`, `REVIEW_mortgage_deduction.md`).
 
 **Taxes on companies and payrolls, tariffs, drugs, the IRS**
@@ -228,8 +229,10 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - A deduction for equipment is worth what the Joint Committee's lists of tax breaks say. The result
   for the 2025 law is a third above that committee's score, and no factor closes the gap
   (`REVIEW_congress_bonus_depreciation.md`).
-- The published scores of a 4% buyback tax are a factor of three apart. The method was fixed before any
-  was opened, and is compared with the one furthest from it (`REVIEW_congress_buyback_tax.md`).
+- The published scores of a 4% buyback tax are a factor of three apart. The method was fixed first
+  (`REVIEW_congress_buyback_tax.md`).
+- The carbon tax follows CBO's model on EIA's emissions and prices (`scripts/build_energy_inputs.py`).
+  The 75% counted in the same fiscal year is an assumption (`REVIEW_carbon_tax.md`).
 - What is already law is not a saving (`REVIEW_drug_pages_todays_law.md`).
 - IRS money is compared only with figures after the cost of the money (`REVIEW_irs_funding.md`).
 - What a payroll tax costs in other taxes depends on whose pay it is taken from (`payroll_offset.py`).
@@ -239,8 +242,8 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   table only spreads it over higher levels. CBO takes a growing part off the tax and does not say why, so
   do not close the gap with the response (`REVIEW_pay_above_maximum.md`).
 - Tax above the Social Security maximum is paid late in the year and tax below it early
-  (`payroll.arrival_between`). CBO's first years are lower still. No document found says why, so no delay
-  is added (`REVIEW_payroll_arrival.md`).
+  (`payroll.arrival_between`). CBO's first years are lower still, for no reason found, so no delay is
+  added (`REVIEW_payroll_arrival.md`).
 
 **"Who pays" and the economy**
 - A split has a published table with its address in `data_files/distribution/`, or comes from the
@@ -313,7 +316,7 @@ Paths are under `fiscal_model/` unless they start with another folder.
 | CBO's projection | `edition.py`, `projections_by_date.py`, `baseline.py`, `cbo_baseline_data.py`, `cbo_income_detail.py`, `cbo_revenue_detail.py`, `cbo_tax_parameters.py` |
 | Income taxes | `rate_base.py`, `surtax.py`, `income_classes.py`, `tax_exemption.py`, `standard_deduction.py`, `keep_your_pay.py`, `additional_deductions.py`, `tcja.py`, `law_of_2017.py`, `amt.py`, `salt_itemizers.py`, `mortgage_interest.py`, `itemized_deductions.py`, `tax_expenditures_core.py`, `temporary_deductions.py`, `data/irs_soi.py`, `data/capital_gains.py` |
 | Credits, health, drugs | `credits_core.py`, `credits_current_law.py`, `monthly_child_credit.py`, `cbo_population.py`, `ptc.py`, `employer_health_limit.py`, `pharma.py` |
-| Companies and trade | `corporate.py`, `bonus_depreciation.py`, `buyback_tax.py`, `foreign_income.py` (`international.py` has the rules before 2026), `trade.py`, `tariff_model.py`, `climate.py` |
+| Companies and trade | `corporate.py`, `bonus_depreciation.py`, `buyback_tax.py`, `foreign_income.py` (before 2026: `international.py`), `trade.py`, `tariff_model.py`, `carbon_tax.py`, `climate.py` |
 | Payroll, estates, the IRS | `payroll.py`, `payroll_offset.py`, `social_security/`, `estate.py`, `estate_receipts.py`, `enforcement.py` |
 | Spending | `spending_options.py`, `spending_outlays.py` |
 | Households | `microsim/` (above all `microsim/population.py`, `microsim/income_mix.py`, `microsim/families_by_year.py` and `microsim/year_law.py`), `data/cps_asec.py`, `pay_by_income.py`, `distribution.py`, `distribution_laws.py`, `distribution_table.py`, `published_distributions.py` |

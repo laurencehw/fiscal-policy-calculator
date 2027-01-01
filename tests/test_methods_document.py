@@ -358,3 +358,60 @@ def test_the_document_says_what_is_and_not_what_was(document):
     """A step of the past belongs in a plan or in the record. A date in a link or a table is no step."""
     history = re.compile(r"\bUntil (?:[A-Z][a-z]+ )?(?:\d{1,2}, )?20\d\d|\bWave [0-9A-Z]\b|\bPR #\d+|What (?:this|these) replaced")
     assert [line[:90] for line in document.splitlines() if history.search(line)] == []
+
+
+# --- The carbon taxes ---------------------------------------------------------
+
+
+def test_the_chapter_on_the_carbon_tax_has_todays_figures(text, monkeypatch) -> None:
+    from fiscal_model import carbon_tax
+
+    chapter = text[text.index("## Carbon Tax Two pages") : text.index("## IRS Enforcement Money")]
+    years = range(2026, 2036)
+    first, last = carbon_tax.energy_in("today", 2026), carbon_tax.energy_in("today", 2035)
+    names = dict(zip(carbon_tax.GROUPS, ("Electric power", "Transportation", "Homes, offices and industry"), strict=True))
+    for group, name in names.items():
+        row = f"| {name} | {first[group].co2:,.0f} | {last[group].co2:,.0f} | ${first[group].price:,.0f} |"
+        assert row in chapter
+    total = [sum(energy.co2 for energy in case.values()) for case in (first, last)]
+    assert f"| All three | {total[0]:,.0f} | {total[1]:,.0f} | |" in chapter
+
+    fifty, twenty_five = carbon_tax.create_carbon_tax_50(), carbon_tax.create_carbon_tax_25()
+    for policy in (fifty, twenty_five):
+        policy.start_year = 2026
+
+    def less_co2(policy, year: int) -> float:
+        return 100 * (1 - sum(policy.co2_with_tax(year).values()) / sum(policy.co2_without_tax(year).values()))
+
+    assert (
+        f"With $50 a ton {less_co2(fifty, 2026):.1f}% less CO2 comes out in 2026 and {less_co2(fifty, 2035):.1f}% "
+        f"less in 2035. With $25 it is {less_co2(twenty_five, 2026):.1f}% and {less_co2(twenty_five, 2035):.1f}%."
+    ) in chapter
+    left = {group: 100 * co2 / fifty.co2_without_tax(2035)[group] for group, co2 in fifty.co2_with_tax(2035).items()}
+    power, transport, other = carbon_tax.GROUPS
+    assert f"which has {left[power]:.0f}% of its CO2 left in 2035 with the higher tax" in chapter
+    assert f"Transportation has {left[transport]:.0f}%." in chapter
+
+    now, then = fifty.sensitivity_in(2026), fifty.sensitivity_in(2035)
+    assert (
+        f"it goes from {now[power]:.2f} in the first year to {then[power]:.2f} in the tenth for electric power, "
+        f"from {now[transport]:.2f} to {then[transport]:.2f} for transportation, and from {now[other]:.2f} to "
+        f"{then[other]:.2f} for the third group"
+    ) in chapter
+
+    def raised(policy, field: str) -> float:
+        return sum(getattr(policy.in_year(year), field) for year in years)
+
+    rows = {
+        "The tax on the CO2 there would be without it": "owed",
+        "Less CO2": "lost_to_less_co2",
+        "Lower income and payroll taxes": "lost_in_other_taxes",
+        "What the tax raises": "revenue",
+    }
+    for name, field in rows.items():
+        sign = "-" if field.startswith("lost") else ""
+        assert f"| {name} | {sign}{raised(fifty, field):,.1f} | {sign}{raised(twenty_five, field):,.1f} |" in chapter
+
+    assert carbon_tax.IN_THE_SAME_FISCAL_YEAR == 0.75 and "Three quarters of it count in the same fiscal year" in chapter
+    monkeypatch.setattr(carbon_tax, "IN_THE_SAME_FISCAL_YEAR", 0.65)
+    assert f"With 65% in the same year the $50 tax would raise ${raised(fifty, 'revenue'):,.1f}B" in chapter

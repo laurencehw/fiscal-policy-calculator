@@ -180,9 +180,9 @@ def test_every_who_pays_table_and_blind_test_is_there(tables) -> None:
 
 def test_the_sentence_on_what_the_option_checks_are_adds_up(entries, text) -> None:
     rows = in_tier(entries, "out_of_sample")
-    # December 2018, December 2020, the two volumes of December 2022, December 2024, and
-    # option 40 of December 2026.
-    volumes = ("54667", "56783", "58163", "58164", "60557", "62987")
+    # December 2018, December 2020, the two volumes of December 2022, December 2024 and its
+    # option 73, and option 40 of December 2026.
+    volumes = ("54667", "56783", "58163", "58164", "60557", "60962", "62987")
     options = [row for row in rows if row.benchmark_url.rpartition("/")[2] in volumes]
     treasury = [row for row in rows if "treasury.gov" in row.benchmark_url]
     surcharge = [row for row in rows if row.policy_id == "jct2021_bbba_high_income_surcharge"]
@@ -210,13 +210,12 @@ def test_the_first_reading_of_cbos_december_2026_volume_is_the_frozen_one(text) 
     assert f"With that corrected it was {corrected['mean_abs_error']}%." in text
 
 
-def test_the_rule_on_years_names_its_one_exception(entries, text) -> None:
-    from tests.test_comparison_years import RUN_ON_OTHER_YEARS
+def test_the_rule_on_years_has_no_exception_but_two_tables_that_open_early(text) -> None:
+    from tests.test_comparison_years import OTHER_YEARS_IN_NAME_ONLY, RUN_ON_OTHER_YEARS
 
-    assert RUN_ON_OTHER_YEARS == {"carbon_tax_50"}
-    assert "The carbon tax is the one exception. Its figure covers 2020 to 2029" in text
-    (carbon,) = (entry for entry in entries if entry.policy_id == "carbon_tax_50")
-    assert tier_of(carbon) == "fitted"
+    assert not RUN_ON_OTHER_YEARS
+    assert len(OTHER_YEARS_IN_NAME_ONLY) == 2
+    assert "Two published tables open with a year in which little or nothing happens yet" in text
 
 
 # ---------------------------------------------------------------------------

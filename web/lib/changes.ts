@@ -620,6 +620,16 @@ const CREDIT_REASONS: Record<string, string> = {
 };
 for (const [id, text] of Object.entries(CREDIT_REASONS)) CHANGE_REASONS[`${CREDITS_DAY}:${id}`] = { text, href: `${REPO}/488` };
 
+/** The two carbon taxes, worked out from emissions with CBO's own model. */
+const CARBON_DAY = "2027-01-01";
+const CARBON =
+  "The old figure had one number for carbon dioxide and one amount of money for every year, and a response to the tax that was set by hand. The score now starts from the carbon dioxide that the Energy Information Administration expects in each year, takes the response from CBO's own model and takes off what income and payroll taxes lose";
+const CARBON_REASONS: Record<string, string> = {
+  "carbon-tax-50": `${CARBON}. There is less carbon dioxide to tax this way, and less of the money is lost, so the total hardly moved. The amount now grows from year to year`,
+  "carbon-tax-25": `${CARBON}. There is less carbon dioxide to tax this way, so the tax raises less. The amount now grows from year to year`,
+};
+for (const [id, text] of Object.entries(CARBON_REASONS)) CHANGE_REASONS[`${CARBON_DAY}:${id}`] = { text, href: `${REPO}/490` };
+
 /**
  * The view with economic feedback, worked out anew. It moved the second figure of all 73 pages and no
  * score. A page whose score had moved earlier that day keeps the reason and the link for that, with a

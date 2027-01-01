@@ -259,7 +259,7 @@ Every figure came out inside its range. Ten-year figures in $ billions.
 | `carbon-tax-50`, fiscal year 2035 | -171.5 | -199.7 | -165 to -225 | |
 | Share of the tax from electric power, `carbon-tax-50` | | 18.9% | 17% to 27% | |
 | Emissions in 2035, `carbon-tax-50` | | 15.7% lower | 15% to 28% lower | |
-| Emissions in 2035, `carbon-tax-25` | | 9.0% lower | 8% to 17% lower | |
+| Emissions in 2035, `carbon-tax-25` | | 8.9% lower | 8% to 17% lower | |
 | `carbon_tax_50`, Tax Foundation | -1,714.8 | -1,729.1 | -1,480 to -1,830 | -1,877.0 (7.9% under) |
 | `carbon_tax_25_cbo_2026`, CBO | | -1,030.8 | -890 to -1,090 | -980.6 (5.1% over) |
 | Option 73, $25 a ton, 5% a year | | -991.4 | -850 to -1,030 | -919.3 (7.8% over) |
@@ -290,3 +290,16 @@ and -724.8 for $15 a ton and 8% a year (CBO -689.2).
 
 **No input is changed because of these results.** The 75% of a year and the 24% stay as they are. The first is
 an assumption, and the page says so.
+
+## 11. After the first scores, 1 January 2027
+
+- **A figure in section 10.** Its table first said that emissions in 2035 are 9.0% lower with $25 a ton. It is
+  8.9% (8.946%), and the table now says so.
+- **Tax Foundation's tax also applies at the border.** I read its [page](https://taxfoundation.org/carbon-tax/)
+  again after the first scores. Imports pay the tax and exports do not, and fuel for international ships and
+  planes is exempt. Section 4 missed that. The record of `carbon_tax_50` now says that the published figure
+  covers a slightly different policy (`scope_differs`), as the rule asks. Its target, its score and its group
+  stay as they are.
+- **The limits on accuracy.** The carbon taxes among the option checks may be 11% off on average, which is
+  8.1% times 1.25, rounded up. At least 44 of the 50 option checks have to be within 25%. It was 42 of 47, and
+  now 45 are. No limit is looser than before.

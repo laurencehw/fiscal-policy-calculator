@@ -150,6 +150,8 @@ fiscal_model/
 ├── keep_your_pay.py      # The Keep Your Pay Act, which adds up four parts
 ├── bonus_depreciation.py  # The write-off of new equipment, from what businesses buy
 ├── buyback_tax.py         # The tax on stock buybacks, from CBO's projection of its receipts
+├── carbon_tax.py          # A tax on CO2 from energy, with the method of CBO's Carbon Price Model
+├── climate.py             # The clean-energy credits of 2022, with typed-in amounts
 ├── credits_current_law.py  # Credits for families against today's, family by family
 ├── monthly_child_credit.py  # A child credit paid by the month, in place of today's
 ├── cbo_population.py     # CBO's number of children and adults by age and year
