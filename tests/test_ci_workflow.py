@@ -454,8 +454,8 @@ def test_the_tax_expenditure_ceiling_records_lane_r1s_tightening():
 
 def test_the_class_of_carbon_taxes_has_a_limit_by_the_same_rule():
     workflow = VALIDATION_DASHBOARD_WORKFLOW_PATH.read_text(encoding="utf-8")
-    assert _per_class_ceilings(workflow)["carbon_tax"] == 11
-    assert "carbon_tax            ceil(8.1 x 1.25)  = 11" in workflow
+    assert _per_class_ceilings(workflow)["carbon_tax"] == 9
+    assert "carbon_tax            ceil(7.2 x 1.25)  = 9" in workflow
 
 
 def test_the_tax_expenditure_ceiling_was_raised_by_the_owner():
