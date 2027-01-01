@@ -148,7 +148,7 @@
       "own_row_scope_differs": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "How much a point of corporate rate is worth is set from two 2024 estimates of a rise to 28%, and a cut uses the same amount. Tax Foundation's estimate of a 15% rate rose by almost two-thirds between July 2024 and July 2026, and its guide does not say why. This page sits about a sixth below the newer one.",
+        "How much a point of corporate rate is worth is set from two 2024 estimates of a rise to 28%, and a cut uses the same amount. Tax Foundation's estimate of a 15% rate rose by almost two-thirds between July 2024 and July 2026, and its guide does not say why. On the same years the calculator comes out about a sixth below the newer one.",
         "The corporate minimum tax is left out. More companies would owe it at a 15% rate, which would take back part of the cut.",
         "The score starts from the corporate taxes CBO projected in February 2026. The only response it counts is companies reporting more or less profit in the United States. Businesses that would change to or from the corporate form are left out."
       ],
@@ -318,7 +318,7 @@
       "own_row_scope_differs": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "How much a point of corporate rate is worth is set from two 2024 estimates of a rise to 28%, and a cut uses the same amount. Tax Foundation's estimate of a 15% rate rose by almost two-thirds between July 2024 and July 2026, and its guide does not say why. This page sits about a sixth below the newer one.",
+        "How much a point of corporate rate is worth is set from two 2024 estimates of a rise to 28%, and a cut uses the same amount. Tax Foundation's estimate of a 15% rate rose by almost two-thirds between July 2024 and July 2026, and its guide does not say why. On the same years the calculator comes out about a sixth below the newer one.",
         "The corporate minimum tax is left out. More companies would owe it at a 15% rate, which would take back part of the cut.",
         "The score starts from the corporate taxes CBO projected in February 2026. The only response it counts is companies reporting more or less profit in the United States. Businesses that would change to or from the corporate form are left out."
       ],

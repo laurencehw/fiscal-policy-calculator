@@ -2,7 +2,7 @@
   "id": "eitc-childless-expansion",
   "conventional": {
     "policy_name": "💼 Expand the Childless EITC ($143B)",
-    "policy_description": "Bring back the larger 2021 earned income tax credit for workers without children, with its amounts raised for prices since then. The most a worker could get would be about \\$1,880 in 2027, against \\$681 under today's law, and most workers aged 19 or over could claim it, where today's credit covers ages 25 to 64. The score is the change from today's credit. Published estimate: \\$143B over 2027-2036 (Tax Foundation, December 2026).",
+    "policy_description": "Bring back the larger 2021 earned income tax credit for workers without children, with its amounts raised for prices since then. The most a worker could get would be about \\$1,880 in 2027, against \\$685 under today's law, and most workers aged 19 or over could claim it, where today's credit covers ages 25 to 64. The score is the change from today's credit. Published estimate: \\$143B over 2027-2036 (Tax Foundation, December 2026).",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": 156.90096,
@@ -171,7 +171,7 @@
   },
   "dynamic": {
     "policy_name": "💼 Expand the Childless EITC ($143B)",
-    "policy_description": "Bring back the larger 2021 earned income tax credit for workers without children, with its amounts raised for prices since then. The most a worker could get would be about \\$1,880 in 2027, against \\$681 under today's law, and most workers aged 19 or over could claim it, where today's credit covers ages 25 to 64. The score is the change from today's credit. Published estimate: \\$143B over 2027-2036 (Tax Foundation, December 2026).",
+    "policy_description": "Bring back the larger 2021 earned income tax credit for workers without children, with its amounts raised for prices since then. The most a worker could get would be about \\$1,880 in 2027, against \\$685 under today's law, and most workers aged 19 or over could claim it, where today's credit covers ages 25 to 64. The score is the change from today's credit. Published estimate: \\$143B over 2027-2036 (Tax Foundation, December 2026).",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": 156.90096,

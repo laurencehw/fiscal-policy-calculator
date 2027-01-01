@@ -11,97 +11,94 @@
       "has_income_tax": true,
       "flat_rate": null,
       "top_rate": 0.133,
-      "std_ded_single": 5202.0,
-      "effective_salt_rate": 0.0884,
-      "pct_itemizers": 0.191,
-      "avg_salt_deduction_itemizers": 18200.0,
-      "median_household_income": 81575.0,
-      "notes": "Top rate includes 1% mental health surcharge on income above $1M",
+      "std_ded_single": 5706.0,
+      "salt_deduction_share_2022": 0.1531711929,
+      "salt_paid_per_deduction_2022": 37149.59778,
+      "median_household_income": 102159.0,
+      "notes": "The top rate includes the 1% tax on taxable income above $1 million that pays for mental health care",
       "rate_curve": [
         {
           "agi": 10000.0,
           "federal_rate": 0.0,
-          "state_rate": 0.004798,
-          "combined_rate": 0.004798
+          "state_rate": 0.0,
+          "combined_rate": 0.0
         },
         {
           "agi": 20000.0,
-          "federal_rate": 0.025,
-          "state_rate": 0.009592,
-          "combined_rate": 0.034592
+          "federal_rate": 0.02125,
+          "state_rate": 0.0011045,
+          "combined_rate": 0.0223545
         },
         {
           "agi": 30000.0,
-          "federal_rate": 0.05205,
-          "state_rate": 0.01313733333,
-          "combined_rate": 0.06518733333
+          "federal_rate": 0.04905,
+          "state_rate": 0.007403,
+          "combined_rate": 0.056453
         },
         {
           "agi": 50000.0,
-          "federal_rate": 0.07923,
-          "state_rate": 0.026218,
-          "combined_rate": 0.105448
+          "federal_rate": 0.07743,
+          "state_rate": 0.0207906,
+          "combined_rate": 0.0982206
         },
         {
           "agi": 75000.0,
-          "federal_rate": 0.1081866667,
-          "state_rate": 0.04192085333,
-          "combined_rate": 0.15010752
+          "federal_rate": 0.1059866667,
+          "state_rate": 0.03699426667,
+          "combined_rate": 0.1429809333
         },
         {
           "agi": 100000.0,
-          "federal_rate": 0.13614,
-          "state_rate": 0.05469064,
-          "combined_rate": 0.19083064
+          "federal_rate": 0.13449,
+          "state_rate": 0.0505498,
+          "combined_rate": 0.1850398
         },
         {
           "agi": 150000.0,
-          "federal_rate": 0.1683133333,
-          "state_rate": 0.06746042667,
-          "combined_rate": 0.23577376
+          "federal_rate": 0.1671133333,
+          "state_rate": 0.06469986667,
+          "combined_rate": 0.2318132
         },
         {
           "agi": 200000.0,
-          "federal_rate": 0.186235,
-          "state_rate": 0.07384532,
-          "combined_rate": 0.26008032
+          "federal_rate": 0.185335,
+          "state_rate": 0.0717749,
+          "combined_rate": 0.2571099
         },
         {
           "agi": 300000.0,
-          "federal_rate": 0.2309908333,
-          "state_rate": 0.08023021333,
-          "combined_rate": 0.3112210467
+          "federal_rate": 0.2301158333,
+          "state_rate": 0.07884993333,
+          "combined_rate": 0.3089657667
         },
         {
           "agi": 500000.0,
-          "federal_rate": 0.2785945,
-          "state_rate": 0.089768088,
-          "combined_rate": 0.368362588
+          "federal_rate": 0.2780695,
+          "state_rate": 0.08793672,
+          "combined_rate": 0.36600622
         },
         {
           "agi": 750000.0,
-          "federal_rate": 0.3052936667,
-          "state_rate": 0.09813241867,
-          "combined_rate": 0.4034260853
+          "federal_rate": 0.3049236667,
+          "state_rate": 0.09630902667,
+          "combined_rate": 0.4012326933
         },
         {
           "agi": 1000000.0,
-          "federal_rate": 0.32147025,
-          "state_rate": 0.104349314,
-          "combined_rate": 0.425819564
+          "federal_rate": 0.32119275,
+          "state_rate": 0.10298177,
+          "combined_rate": 0.42417452
         }
       ],
       "salt_cap_lift": {
         "affected_filers_millions": 0.4927746143,
         "avg_deduction_change": 119045.9766,
-        "federal_revenue_change_billions": -20.31254746,
-        "effective_rate_change_ppts": -1.706880166
+        "federal_revenue_change_billions": -20.31254746
       },
       "salt_cap_lift_reverted": {
         "affected_filers_millions": 1.967017561,
         "avg_deduction_change": 40676.92968,
-        "federal_revenue_change_billions": -24.94027461,
-        "effective_rate_change_ppts": -2.095751907
+        "federal_revenue_change_billions": -24.94027461
       }
     },
     {
@@ -111,11 +108,10 @@
       "flat_rate": null,
       "top_rate": 0.0,
       "std_ded_single": 0.0,
-      "effective_salt_rate": 0.0623,
-      "pct_itemizers": 0.097,
-      "avg_salt_deduction_itemizers": 9800.0,
-      "median_household_income": 67321.0,
-      "notes": "No state income tax",
+      "salt_deduction_share_2022": 0.0755170801,
+      "salt_paid_per_deduction_2022": 13335.24507,
+      "median_household_income": 82625.0,
+      "notes": "Texas has no state income tax",
       "rate_curve": [
         {
           "agi": 10000.0,
@@ -125,82 +121,80 @@
         },
         {
           "agi": 20000.0,
-          "federal_rate": 0.025,
+          "federal_rate": 0.02125,
           "state_rate": 0.0,
-          "combined_rate": 0.025
+          "combined_rate": 0.02125
         },
         {
           "agi": 30000.0,
-          "federal_rate": 0.05205,
+          "federal_rate": 0.04905,
           "state_rate": 0.0,
-          "combined_rate": 0.05205
+          "combined_rate": 0.04905
         },
         {
           "agi": 50000.0,
-          "federal_rate": 0.07923,
+          "federal_rate": 0.07743,
           "state_rate": 0.0,
-          "combined_rate": 0.07923
+          "combined_rate": 0.07743
         },
         {
           "agi": 75000.0,
-          "federal_rate": 0.1081866667,
+          "federal_rate": 0.1059866667,
           "state_rate": 0.0,
-          "combined_rate": 0.1081866667
+          "combined_rate": 0.1059866667
         },
         {
           "agi": 100000.0,
-          "federal_rate": 0.13614,
+          "federal_rate": 0.13449,
           "state_rate": 0.0,
-          "combined_rate": 0.13614
+          "combined_rate": 0.13449
         },
         {
           "agi": 150000.0,
-          "federal_rate": 0.1683133333,
+          "federal_rate": 0.1671133333,
           "state_rate": 0.0,
-          "combined_rate": 0.1683133333
+          "combined_rate": 0.1671133333
         },
         {
           "agi": 200000.0,
-          "federal_rate": 0.186235,
+          "federal_rate": 0.185335,
           "state_rate": 0.0,
-          "combined_rate": 0.186235
+          "combined_rate": 0.185335
         },
         {
           "agi": 300000.0,
-          "federal_rate": 0.2309908333,
+          "federal_rate": 0.2301158333,
           "state_rate": 0.0,
-          "combined_rate": 0.2309908333
+          "combined_rate": 0.2301158333
         },
         {
           "agi": 500000.0,
-          "federal_rate": 0.2785945,
+          "federal_rate": 0.2780695,
           "state_rate": 0.0,
-          "combined_rate": 0.2785945
+          "combined_rate": 0.2780695
         },
         {
           "agi": 750000.0,
-          "federal_rate": 0.3052936667,
+          "federal_rate": 0.3049236667,
           "state_rate": 0.0,
-          "combined_rate": 0.3052936667
+          "combined_rate": 0.3049236667
         },
         {
           "agi": 1000000.0,
-          "federal_rate": 0.32147025,
+          "federal_rate": 0.32119275,
           "state_rate": 0.0,
-          "combined_rate": 0.32147025
+          "combined_rate": 0.32119275
         }
       ],
       "salt_cap_lift": {
         "affected_filers_millions": 0.09166345277,
         "avg_deduction_change": 35804.84858,
-        "federal_revenue_change_billions": -1.169889747,
-        "effective_rate_change_ppts": -0.5305666466
+        "federal_revenue_change_billions": -1.169889747
       },
       "salt_cap_lift_reverted": {
         "affected_filers_millions": 0.4517047934,
         "avg_deduction_change": 12776.5237,
-        "federal_revenue_change_billions": -1.70291945,
-        "effective_rate_change_ppts": -0.7723054794
+        "federal_revenue_change_billions": -1.70291945
       }
     },
     {
@@ -210,11 +204,10 @@
       "flat_rate": null,
       "top_rate": 0.0,
       "std_ded_single": 0.0,
-      "effective_salt_rate": 0.0534,
-      "pct_itemizers": 0.082,
-      "avg_salt_deduction_itemizers": 8900.0,
-      "median_household_income": 59227.0,
-      "notes": "No state income tax",
+      "salt_deduction_share_2022": 0.07591695477,
+      "salt_paid_per_deduction_2022": 17174.31182,
+      "median_household_income": 80846.0,
+      "notes": "Florida has no state income tax",
       "rate_curve": [
         {
           "agi": 10000.0,
@@ -224,82 +217,80 @@
         },
         {
           "agi": 20000.0,
-          "federal_rate": 0.025,
+          "federal_rate": 0.02125,
           "state_rate": 0.0,
-          "combined_rate": 0.025
+          "combined_rate": 0.02125
         },
         {
           "agi": 30000.0,
-          "federal_rate": 0.05205,
+          "federal_rate": 0.04905,
           "state_rate": 0.0,
-          "combined_rate": 0.05205
+          "combined_rate": 0.04905
         },
         {
           "agi": 50000.0,
-          "federal_rate": 0.07923,
+          "federal_rate": 0.07743,
           "state_rate": 0.0,
-          "combined_rate": 0.07923
+          "combined_rate": 0.07743
         },
         {
           "agi": 75000.0,
-          "federal_rate": 0.1081866667,
+          "federal_rate": 0.1059866667,
           "state_rate": 0.0,
-          "combined_rate": 0.1081866667
+          "combined_rate": 0.1059866667
         },
         {
           "agi": 100000.0,
-          "federal_rate": 0.13614,
+          "federal_rate": 0.13449,
           "state_rate": 0.0,
-          "combined_rate": 0.13614
+          "combined_rate": 0.13449
         },
         {
           "agi": 150000.0,
-          "federal_rate": 0.1683133333,
+          "federal_rate": 0.1671133333,
           "state_rate": 0.0,
-          "combined_rate": 0.1683133333
+          "combined_rate": 0.1671133333
         },
         {
           "agi": 200000.0,
-          "federal_rate": 0.186235,
+          "federal_rate": 0.185335,
           "state_rate": 0.0,
-          "combined_rate": 0.186235
+          "combined_rate": 0.185335
         },
         {
           "agi": 300000.0,
-          "federal_rate": 0.2309908333,
+          "federal_rate": 0.2301158333,
           "state_rate": 0.0,
-          "combined_rate": 0.2309908333
+          "combined_rate": 0.2301158333
         },
         {
           "agi": 500000.0,
-          "federal_rate": 0.2785945,
+          "federal_rate": 0.2780695,
           "state_rate": 0.0,
-          "combined_rate": 0.2785945
+          "combined_rate": 0.2780695
         },
         {
           "agi": 750000.0,
-          "federal_rate": 0.3052936667,
+          "federal_rate": 0.3049236667,
           "state_rate": 0.0,
-          "combined_rate": 0.3052936667
+          "combined_rate": 0.3049236667
         },
         {
           "agi": 1000000.0,
-          "federal_rate": 0.32147025,
+          "federal_rate": 0.32119275,
           "state_rate": 0.0,
-          "combined_rate": 0.32147025
+          "combined_rate": 0.32119275
         }
       ],
       "salt_cap_lift": {
         "affected_filers_millions": 0.09050511911,
         "avg_deduction_change": 75074.76966,
-        "federal_revenue_change_billions": -2.444927022,
-        "effective_rate_change_ppts": -0.8996661577
+        "federal_revenue_change_billions": -2.444927022
       },
       "salt_cap_lift_reverted": {
         "affected_filers_millions": 0.3104772101,
         "avg_deduction_change": 28029.05887,
-        "federal_revenue_change_billions": -2.84858285,
-        "effective_rate_change_ppts": -1.048200443
+        "federal_revenue_change_billions": -2.84858285
       }
     },
     {
@@ -309,11 +300,10 @@
       "flat_rate": null,
       "top_rate": 0.109,
       "std_ded_single": 8000.0,
-      "effective_salt_rate": 0.1218,
-      "pct_itemizers": 0.215,
-      "avg_salt_deduction_itemizers": 24100.0,
-      "median_household_income": 72108.0,
-      "notes": "NYC local tax not included",
+      "salt_deduction_share_2022": 0.1020612931,
+      "salt_paid_per_deduction_2022": 52493.09324,
+      "median_household_income": 89210.0,
+      "notes": "Many high earners in New York pay their top rate on all of their taxable income. That rule is left out, and so are the income taxes of New York City and Yonkers",
       "rate_curve": [
         {
           "agi": 10000.0,
@@ -323,82 +313,80 @@
         },
         {
           "agi": 20000.0,
-          "federal_rate": 0.025,
+          "federal_rate": 0.02125,
           "state_rate": 0.0249875,
-          "combined_rate": 0.0499875
+          "combined_rate": 0.0462375
         },
         {
           "agi": 30000.0,
-          "federal_rate": 0.05205,
-          "state_rate": 0.03585833333,
-          "combined_rate": 0.08790833333
+          "federal_rate": 0.04905,
+          "state_rate": 0.03483333333,
+          "combined_rate": 0.08388333333
         },
         {
           "agi": 50000.0,
-          "federal_rate": 0.07923,
-          "state_rate": 0.046515,
-          "combined_rate": 0.125745
+          "federal_rate": 0.07743,
+          "state_rate": 0.0429,
+          "combined_rate": 0.12033
         },
         {
           "agi": 75000.0,
-          "federal_rate": 0.1081866667,
-          "state_rate": 0.05184333333,
-          "combined_rate": 0.16003
+          "federal_rate": 0.1059866667,
+          "state_rate": 0.04693333333,
+          "combined_rate": 0.15292
         },
         {
           "agi": 100000.0,
-          "federal_rate": 0.13614,
-          "state_rate": 0.0551885,
-          "combined_rate": 0.1913285
+          "federal_rate": 0.13449,
+          "state_rate": 0.0495175,
+          "combined_rate": 0.1840075
         },
         {
           "agi": 150000.0,
-          "federal_rate": 0.1683133333,
-          "state_rate": 0.05962566667,
-          "combined_rate": 0.227939
+          "federal_rate": 0.1671133333,
+          "state_rate": 0.05301166667,
+          "combined_rate": 0.220125
         },
         {
           "agi": 200000.0,
-          "federal_rate": 0.186235,
-          "state_rate": 0.06184425,
-          "combined_rate": 0.24807925
+          "federal_rate": 0.185335,
+          "state_rate": 0.05475875,
+          "combined_rate": 0.24009375
         },
         {
           "agi": 300000.0,
-          "federal_rate": 0.2309908333,
-          "state_rate": 0.07121216667,
-          "combined_rate": 0.302203
+          "federal_rate": 0.2301158333,
+          "state_rate": 0.05867616667,
+          "combined_rate": 0.288792
         },
         {
           "agi": 500000.0,
-          "federal_rate": 0.2785945,
-          "state_rate": 0.0813273,
-          "combined_rate": 0.3599218
+          "federal_rate": 0.2780695,
+          "state_rate": 0.0626057,
+          "combined_rate": 0.3406752
         },
         {
           "agi": 750000.0,
-          "federal_rate": 0.3052936667,
-          "state_rate": 0.08638486667,
-          "combined_rate": 0.3916785333
+          "federal_rate": 0.3049236667,
+          "state_rate": 0.06457046667,
+          "combined_rate": 0.3694941333
         },
         {
           "agi": 1000000.0,
-          "federal_rate": 0.32147025,
-          "state_rate": 0.08891365,
-          "combined_rate": 0.4103839
+          "federal_rate": 0.32119275,
+          "state_rate": 0.06555285,
+          "combined_rate": 0.3867456
         }
       ],
       "salt_cap_lift": {
         "affected_filers_millions": 0.1945883386,
         "avg_deduction_change": 182653.7924,
-        "federal_revenue_change_billions": -12.59543441,
-        "effective_rate_change_ppts": -2.931760307
+        "federal_revenue_change_billions": -12.59543441
       },
       "salt_cap_lift_reverted": {
         "affected_filers_millions": 0.726198203,
         "avg_deduction_change": 59585.61288,
-        "federal_revenue_change_billions": -14.23485965,
-        "effective_rate_change_ppts": -3.313359043
+        "federal_revenue_change_billions": -14.23485965
       }
     },
     {
@@ -408,11 +396,10 @@
       "flat_rate": 0.0307,
       "top_rate": 0.0307,
       "std_ded_single": 0.0,
-      "effective_salt_rate": 0.0891,
-      "pct_itemizers": 0.123,
-      "avg_salt_deduction_itemizers": 12400.0,
-      "median_household_income": 63463.0,
-      "notes": "Flat rate state; no standard deduction",
+      "salt_deduction_share_2022": 0.06928011787,
+      "salt_paid_per_deduction_2022": 20137.3571,
+      "median_household_income": 81473.0,
+      "notes": "Pennsylvania has no standard deduction and no personal exemption. Local income taxes are left out",
       "rate_curve": [
         {
           "agi": 10000.0,
@@ -422,82 +409,80 @@
         },
         {
           "agi": 20000.0,
-          "federal_rate": 0.025,
+          "federal_rate": 0.02125,
           "state_rate": 0.0307,
-          "combined_rate": 0.0557
+          "combined_rate": 0.05195
         },
         {
           "agi": 30000.0,
-          "federal_rate": 0.05205,
+          "federal_rate": 0.04905,
           "state_rate": 0.0307,
-          "combined_rate": 0.08275
+          "combined_rate": 0.07975
         },
         {
           "agi": 50000.0,
-          "federal_rate": 0.07923,
+          "federal_rate": 0.07743,
           "state_rate": 0.0307,
-          "combined_rate": 0.10993
+          "combined_rate": 0.10813
         },
         {
           "agi": 75000.0,
-          "federal_rate": 0.1081866667,
+          "federal_rate": 0.1059866667,
           "state_rate": 0.0307,
-          "combined_rate": 0.1388866667
+          "combined_rate": 0.1366866667
         },
         {
           "agi": 100000.0,
-          "federal_rate": 0.13614,
+          "federal_rate": 0.13449,
           "state_rate": 0.0307,
-          "combined_rate": 0.16684
+          "combined_rate": 0.16519
         },
         {
           "agi": 150000.0,
-          "federal_rate": 0.1683133333,
+          "federal_rate": 0.1671133333,
           "state_rate": 0.0307,
-          "combined_rate": 0.1990133333
+          "combined_rate": 0.1978133333
         },
         {
           "agi": 200000.0,
-          "federal_rate": 0.186235,
+          "federal_rate": 0.185335,
           "state_rate": 0.0307,
-          "combined_rate": 0.216935
+          "combined_rate": 0.216035
         },
         {
           "agi": 300000.0,
-          "federal_rate": 0.2309908333,
+          "federal_rate": 0.2301158333,
           "state_rate": 0.0307,
-          "combined_rate": 0.2616908333
+          "combined_rate": 0.2608158333
         },
         {
           "agi": 500000.0,
-          "federal_rate": 0.2785945,
+          "federal_rate": 0.2780695,
           "state_rate": 0.0307,
-          "combined_rate": 0.3092945
+          "combined_rate": 0.3087695
         },
         {
           "agi": 750000.0,
-          "federal_rate": 0.3052936667,
+          "federal_rate": 0.3049236667,
           "state_rate": 0.0307,
-          "combined_rate": 0.3359936667
+          "combined_rate": 0.3356236667
         },
         {
           "agi": 1000000.0,
-          "federal_rate": 0.32147025,
+          "federal_rate": 0.32119275,
           "state_rate": 0.0307,
-          "combined_rate": 0.35217025
+          "combined_rate": 0.35189275
         }
       ],
       "salt_cap_lift": {
         "affected_filers_millions": 0.04859659558,
         "avg_deduction_change": 71422.37465,
-        "federal_revenue_change_billions": -1.221421184,
-        "effective_rate_change_ppts": -1.233214367
+        "federal_revenue_change_billions": -1.221421184
       },
       "salt_cap_lift_reverted": {
         "affected_filers_millions": 0.2333850524,
         "avg_deduction_change": 22472.18897,
-        "federal_revenue_change_billions": -1.6102072,
-        "effective_rate_change_ppts": -1.625754227
+        "federal_revenue_change_billions": -1.6102072
       }
     },
     {
@@ -507,96 +492,93 @@
       "flat_rate": 0.0495,
       "top_rate": 0.0495,
       "std_ded_single": 0.0,
-      "effective_salt_rate": 0.0978,
-      "pct_itemizers": 0.134,
-      "avg_salt_deduction_itemizers": 14600.0,
-      "median_household_income": 72205.0,
-      "notes": "Flat rate; personal exemption per filer",
+      "salt_deduction_share_2022": 0.0867496172,
+      "salt_paid_per_deduction_2022": 24205.84963,
+      "median_household_income": 86676.0,
+      "notes": "The exemption of $2,850 a person ends above $250,000 of income, or $500,000 for a couple",
       "rate_curve": [
         {
           "agi": 10000.0,
           "federal_rate": 0.0,
-          "state_rate": 0.03749625,
-          "combined_rate": 0.03749625
+          "state_rate": 0.0353925,
+          "combined_rate": 0.0353925
         },
         {
           "agi": 20000.0,
-          "federal_rate": 0.025,
-          "state_rate": 0.043498125,
-          "combined_rate": 0.068498125
+          "federal_rate": 0.02125,
+          "state_rate": 0.04244625,
+          "combined_rate": 0.06369625
         },
         {
           "agi": 30000.0,
-          "federal_rate": 0.05205,
-          "state_rate": 0.04549875,
-          "combined_rate": 0.09754875
+          "federal_rate": 0.04905,
+          "state_rate": 0.0447975,
+          "combined_rate": 0.0938475
         },
         {
           "agi": 50000.0,
-          "federal_rate": 0.07923,
-          "state_rate": 0.04709925,
-          "combined_rate": 0.12632925
+          "federal_rate": 0.07743,
+          "state_rate": 0.0466785,
+          "combined_rate": 0.1241085
         },
         {
           "agi": 75000.0,
-          "federal_rate": 0.1081866667,
-          "state_rate": 0.0478995,
-          "combined_rate": 0.1560861667
+          "federal_rate": 0.1059866667,
+          "state_rate": 0.047619,
+          "combined_rate": 0.1536056667
         },
         {
           "agi": 100000.0,
-          "federal_rate": 0.13614,
-          "state_rate": 0.048299625,
-          "combined_rate": 0.184439625
+          "federal_rate": 0.13449,
+          "state_rate": 0.04808925,
+          "combined_rate": 0.18257925
         },
         {
           "agi": 150000.0,
-          "federal_rate": 0.1683133333,
-          "state_rate": 0.04869975,
-          "combined_rate": 0.2170130833
+          "federal_rate": 0.1671133333,
+          "state_rate": 0.0485595,
+          "combined_rate": 0.2156728333
         },
         {
           "agi": 200000.0,
-          "federal_rate": 0.186235,
-          "state_rate": 0.0488998125,
-          "combined_rate": 0.2351348125
+          "federal_rate": 0.185335,
+          "state_rate": 0.048794625,
+          "combined_rate": 0.234129625
         },
         {
           "agi": 300000.0,
-          "federal_rate": 0.2309908333,
-          "state_rate": 0.049099875,
-          "combined_rate": 0.2800907083
+          "federal_rate": 0.2301158333,
+          "state_rate": 0.0495,
+          "combined_rate": 0.2796158333
         },
         {
           "agi": 500000.0,
-          "federal_rate": 0.2785945,
-          "state_rate": 0.049259925,
-          "combined_rate": 0.327854425
+          "federal_rate": 0.2780695,
+          "state_rate": 0.0495,
+          "combined_rate": 0.3275695
         },
         {
           "agi": 750000.0,
-          "federal_rate": 0.3052936667,
-          "state_rate": 0.04933995,
-          "combined_rate": 0.3546336167
+          "federal_rate": 0.3049236667,
+          "state_rate": 0.0495,
+          "combined_rate": 0.3544236667
         },
         {
           "agi": 1000000.0,
-          "federal_rate": 0.32147025,
-          "state_rate": 0.0493799625,
-          "combined_rate": 0.3708502125
+          "federal_rate": 0.32119275,
+          "state_rate": 0.0495,
+          "combined_rate": 0.37069275
         }
       ],
       "salt_cap_lift": {
         "affected_filers_millions": 0.06663183361,
         "avg_deduction_change": 85303.93593,
-        "federal_revenue_change_billions": -2.00391511,
-        "effective_rate_change_ppts": -1.526807928
+        "federal_revenue_change_billions": -2.00391511
       },
       "salt_cap_lift_reverted": {
         "affected_filers_millions": 0.3177775704,
         "avg_deduction_change": 26047.16874,
-        "federal_revenue_change_billions": -2.56459896,
-        "effective_rate_change_ppts": -1.953999949
+        "federal_revenue_change_billions": -2.56459896
       }
     },
     {
@@ -604,13 +586,12 @@
       "name": "Ohio",
       "has_income_tax": true,
       "flat_rate": null,
-      "top_rate": 0.035,
+      "top_rate": 0.03125,
       "std_ded_single": 0.0,
-      "effective_salt_rate": 0.0812,
-      "pct_itemizers": 0.108,
-      "avg_salt_deduction_itemizers": 10200.0,
-      "median_household_income": 60568.0,
-      "notes": "0% on first $26050; local municipal taxes not included",
+      "salt_deduction_share_2022": 0.05148205928,
+      "salt_paid_per_deduction_2022": 20002.79143,
+      "median_household_income": 74804.0,
+      "notes": "Taxable income up to $26,050 pays nothing. Above it the tax is $342 and a share of the rest. Local income taxes are left out",
       "rate_curve": [
         {
           "agi": 10000.0,
@@ -620,195 +601,93 @@
         },
         {
           "agi": 20000.0,
-          "federal_rate": 0.025,
+          "federal_rate": 0.02125,
           "state_rate": 0.0,
-          "combined_rate": 0.025
+          "combined_rate": 0.02125
         },
         {
           "agi": 30000.0,
-          "federal_rate": 0.05205,
-          "state_rate": 0.001428583333,
-          "combined_rate": 0.05347858333
+          "federal_rate": 0.04905,
+          "state_rate": 0.01282083333,
+          "combined_rate": 0.06187083333
         },
         {
           "agi": 50000.0,
-          "federal_rate": 0.07923,
-          "state_rate": 0.01191715,
-          "combined_rate": 0.09114715
+          "federal_rate": 0.07743,
+          "state_rate": 0.0186925,
+          "combined_rate": 0.0961225
         },
         {
           "agi": 75000.0,
-          "federal_rate": 0.1081866667,
-          "state_rate": 0.01716143333,
-          "combined_rate": 0.1253481
+          "federal_rate": 0.1059866667,
+          "state_rate": 0.02162833333,
+          "combined_rate": 0.127615
         },
         {
           "agi": 100000.0,
-          "federal_rate": 0.13614,
-          "state_rate": 0.019783575,
-          "combined_rate": 0.155923575
+          "federal_rate": 0.13449,
+          "state_rate": 0.02309625,
+          "combined_rate": 0.15758625
         },
         {
           "agi": 150000.0,
-          "federal_rate": 0.1683133333,
-          "state_rate": 0.02473811667,
-          "combined_rate": 0.19305145
+          "federal_rate": 0.1671133333,
+          "state_rate": 0.02575416667,
+          "combined_rate": 0.1928675
         },
         {
           "agi": 200000.0,
-          "federal_rate": 0.186235,
-          "state_rate": 0.0273035875,
-          "combined_rate": 0.2135385875
+          "federal_rate": 0.185335,
+          "state_rate": 0.027128125,
+          "combined_rate": 0.212463125
         },
         {
           "agi": 300000.0,
-          "federal_rate": 0.2309908333,
-          "state_rate": 0.02986905833,
-          "combined_rate": 0.2608598917
+          "federal_rate": 0.2301158333,
+          "state_rate": 0.02850208333,
+          "combined_rate": 0.2586179167
         },
         {
           "agi": 500000.0,
-          "federal_rate": 0.2785945,
-          "state_rate": 0.031921435,
-          "combined_rate": 0.310515935
+          "federal_rate": 0.2780695,
+          "state_rate": 0.02960125,
+          "combined_rate": 0.30767075
         },
         {
           "agi": 750000.0,
-          "federal_rate": 0.3052936667,
-          "state_rate": 0.03294762333,
-          "combined_rate": 0.33824129
+          "federal_rate": 0.3049236667,
+          "state_rate": 0.03015083333,
+          "combined_rate": 0.3350745
         },
         {
           "agi": 1000000.0,
-          "federal_rate": 0.32147025,
-          "state_rate": 0.0334607175,
-          "combined_rate": 0.3549309675
+          "federal_rate": 0.32119275,
+          "state_rate": 0.030425625,
+          "combined_rate": 0.351618375
         }
       ],
       "salt_cap_lift": {
         "affected_filers_millions": 0.03166910975,
         "avg_deduction_change": 76166.67061,
-        "federal_revenue_change_billions": -0.8496622155,
-        "effective_rate_change_ppts": -1.177022657
+        "federal_revenue_change_billions": -0.8496622155
       },
       "salt_cap_lift_reverted": {
         "affected_filers_millions": 0.149252607,
         "avg_deduction_change": 23712.03473,
-        "federal_revenue_change_billions": -1.09694102,
-        "effective_rate_change_ppts": -1.51957379
+        "federal_revenue_change_billions": -1.09694102
       }
     },
     {
       "code": "GA",
       "name": "Georgia",
       "has_income_tax": true,
-      "flat_rate": 0.0549,
-      "top_rate": 0.0549,
-      "std_ded_single": 5400.0,
-      "effective_salt_rate": 0.0691,
-      "pct_itemizers": 0.108,
-      "avg_salt_deduction_itemizers": 10800.0,
-      "median_household_income": 65030.0,
-      "notes": "Flat rate as of 2024; scheduled to drop to 4.99% by 2029",
-      "rate_curve": [
-        {
-          "agi": 10000.0,
-          "federal_rate": 0.0,
-          "state_rate": 0.025254,
-          "combined_rate": 0.025254
-        },
-        {
-          "agi": 20000.0,
-          "federal_rate": 0.025,
-          "state_rate": 0.040077,
-          "combined_rate": 0.065077
-        },
-        {
-          "agi": 30000.0,
-          "federal_rate": 0.05205,
-          "state_rate": 0.045018,
-          "combined_rate": 0.097068
-        },
-        {
-          "agi": 50000.0,
-          "federal_rate": 0.07923,
-          "state_rate": 0.0489708,
-          "combined_rate": 0.1282008
-        },
-        {
-          "agi": 75000.0,
-          "federal_rate": 0.1081866667,
-          "state_rate": 0.0509472,
-          "combined_rate": 0.1591338667
-        },
-        {
-          "agi": 100000.0,
-          "federal_rate": 0.13614,
-          "state_rate": 0.0519354,
-          "combined_rate": 0.1880754
-        },
-        {
-          "agi": 150000.0,
-          "federal_rate": 0.1683133333,
-          "state_rate": 0.0529236,
-          "combined_rate": 0.2212369333
-        },
-        {
-          "agi": 200000.0,
-          "federal_rate": 0.186235,
-          "state_rate": 0.0534177,
-          "combined_rate": 0.2396527
-        },
-        {
-          "agi": 300000.0,
-          "federal_rate": 0.2309908333,
-          "state_rate": 0.0539118,
-          "combined_rate": 0.2849026333
-        },
-        {
-          "agi": 500000.0,
-          "federal_rate": 0.2785945,
-          "state_rate": 0.05430708,
-          "combined_rate": 0.33290158
-        },
-        {
-          "agi": 750000.0,
-          "federal_rate": 0.3052936667,
-          "state_rate": 0.05450472,
-          "combined_rate": 0.3597983867
-        },
-        {
-          "agi": 1000000.0,
-          "federal_rate": 0.32147025,
-          "state_rate": 0.05460354,
-          "combined_rate": 0.37607379
-        }
-      ],
-      "salt_cap_lift": {
-        "affected_filers_millions": 0.04814349006,
-        "avg_deduction_change": 76593.62431,
-        "federal_revenue_change_billions": -1.301948131,
-        "effective_rate_change_ppts": -0.9113041071
-      },
-      "salt_cap_lift_reverted": {
-        "affected_filers_millions": 0.2606973907,
-        "avg_deduction_change": 21569.90135,
-        "federal_revenue_change_billions": -1.72899728,
-        "effective_rate_change_ppts": -1.210218968
-      }
-    },
-    {
-      "code": "NC",
-      "name": "North Carolina",
-      "has_income_tax": true,
-      "flat_rate": 0.045,
-      "top_rate": 0.045,
-      "std_ded_single": 10750.0,
-      "effective_salt_rate": 0.0642,
-      "pct_itemizers": 0.097,
-      "avg_salt_deduction_itemizers": 9600.0,
-      "median_household_income": 62891.0,
-      "notes": "Flat rate for 2025",
+      "flat_rate": 0.0519,
+      "top_rate": 0.0519,
+      "std_ded_single": 12000.0,
+      "salt_deduction_share_2022": 0.1131616404,
+      "salt_paid_per_deduction_2022": 17688.085,
+      "median_household_income": 81847.0,
+      "notes": "A law of 2025 lowered the rate from 5.39% to 5.19% for the whole year",
       "rate_curve": [
         {
           "agi": 10000.0,
@@ -818,181 +697,272 @@
         },
         {
           "agi": 20000.0,
-          "federal_rate": 0.025,
-          "state_rate": 0.0208125,
-          "combined_rate": 0.0458125
+          "federal_rate": 0.02125,
+          "state_rate": 0.02076,
+          "combined_rate": 0.04201
         },
         {
           "agi": 30000.0,
-          "federal_rate": 0.05205,
-          "state_rate": 0.028875,
-          "combined_rate": 0.080925
+          "federal_rate": 0.04905,
+          "state_rate": 0.03114,
+          "combined_rate": 0.08019
         },
         {
           "agi": 50000.0,
-          "federal_rate": 0.07923,
-          "state_rate": 0.035325,
-          "combined_rate": 0.114555
+          "federal_rate": 0.07743,
+          "state_rate": 0.039444,
+          "combined_rate": 0.116874
         },
         {
           "agi": 75000.0,
-          "federal_rate": 0.1081866667,
-          "state_rate": 0.03855,
-          "combined_rate": 0.1467366667
+          "federal_rate": 0.1059866667,
+          "state_rate": 0.043596,
+          "combined_rate": 0.1495826667
         },
         {
           "agi": 100000.0,
-          "federal_rate": 0.13614,
-          "state_rate": 0.0401625,
-          "combined_rate": 0.1763025
+          "federal_rate": 0.13449,
+          "state_rate": 0.045672,
+          "combined_rate": 0.180162
         },
         {
           "agi": 150000.0,
-          "federal_rate": 0.1683133333,
-          "state_rate": 0.041775,
-          "combined_rate": 0.2100883333
+          "federal_rate": 0.1671133333,
+          "state_rate": 0.047748,
+          "combined_rate": 0.2148613333
         },
         {
           "agi": 200000.0,
-          "federal_rate": 0.186235,
-          "state_rate": 0.04258125,
-          "combined_rate": 0.22881625
+          "federal_rate": 0.185335,
+          "state_rate": 0.048786,
+          "combined_rate": 0.234121
         },
         {
           "agi": 300000.0,
-          "federal_rate": 0.2309908333,
-          "state_rate": 0.0433875,
-          "combined_rate": 0.2743783333
+          "federal_rate": 0.2301158333,
+          "state_rate": 0.049824,
+          "combined_rate": 0.2799398333
         },
         {
           "agi": 500000.0,
-          "federal_rate": 0.2785945,
-          "state_rate": 0.0440325,
-          "combined_rate": 0.322627
+          "federal_rate": 0.2780695,
+          "state_rate": 0.0506544,
+          "combined_rate": 0.3287239
         },
         {
           "agi": 750000.0,
-          "federal_rate": 0.3052936667,
-          "state_rate": 0.044355,
-          "combined_rate": 0.3496486667
+          "federal_rate": 0.3049236667,
+          "state_rate": 0.0510696,
+          "combined_rate": 0.3559932667
         },
         {
           "agi": 1000000.0,
-          "federal_rate": 0.32147025,
-          "state_rate": 0.04451625,
-          "combined_rate": 0.3659865
+          "federal_rate": 0.32119275,
+          "state_rate": 0.0512772,
+          "combined_rate": 0.37246995
+        }
+      ],
+      "salt_cap_lift": {
+        "affected_filers_millions": 0.04814349006,
+        "avg_deduction_change": 76593.62431,
+        "federal_revenue_change_billions": -1.301948131
+      },
+      "salt_cap_lift_reverted": {
+        "affected_filers_millions": 0.2606973907,
+        "avg_deduction_change": 21569.90135,
+        "federal_revenue_change_billions": -1.72899728
+      }
+    },
+    {
+      "code": "NC",
+      "name": "North Carolina",
+      "has_income_tax": true,
+      "flat_rate": 0.0425,
+      "top_rate": 0.0425,
+      "std_ded_single": 12750.0,
+      "salt_deduction_share_2022": 0.07949791641,
+      "salt_paid_per_deduction_2022": 19078.02489,
+      "median_household_income": 77638.0,
+      "notes": "The rate fell to 3.99% in 2026",
+      "rate_curve": [
+        {
+          "agi": 10000.0,
+          "federal_rate": 0.0,
+          "state_rate": 0.0,
+          "combined_rate": 0.0
+        },
+        {
+          "agi": 20000.0,
+          "federal_rate": 0.02125,
+          "state_rate": 0.01540625,
+          "combined_rate": 0.03665625
+        },
+        {
+          "agi": 30000.0,
+          "federal_rate": 0.04905,
+          "state_rate": 0.0244375,
+          "combined_rate": 0.0734875
+        },
+        {
+          "agi": 50000.0,
+          "federal_rate": 0.07743,
+          "state_rate": 0.0316625,
+          "combined_rate": 0.1090925
+        },
+        {
+          "agi": 75000.0,
+          "federal_rate": 0.1059866667,
+          "state_rate": 0.035275,
+          "combined_rate": 0.1412616667
+        },
+        {
+          "agi": 100000.0,
+          "federal_rate": 0.13449,
+          "state_rate": 0.03708125,
+          "combined_rate": 0.17157125
+        },
+        {
+          "agi": 150000.0,
+          "federal_rate": 0.1671133333,
+          "state_rate": 0.0388875,
+          "combined_rate": 0.2060008333
+        },
+        {
+          "agi": 200000.0,
+          "federal_rate": 0.185335,
+          "state_rate": 0.039790625,
+          "combined_rate": 0.225125625
+        },
+        {
+          "agi": 300000.0,
+          "federal_rate": 0.2301158333,
+          "state_rate": 0.04069375,
+          "combined_rate": 0.2708095833
+        },
+        {
+          "agi": 500000.0,
+          "federal_rate": 0.2780695,
+          "state_rate": 0.04141625,
+          "combined_rate": 0.31948575
+        },
+        {
+          "agi": 750000.0,
+          "federal_rate": 0.3049236667,
+          "state_rate": 0.0417775,
+          "combined_rate": 0.3467011667
+        },
+        {
+          "agi": 1000000.0,
+          "federal_rate": 0.32119275,
+          "state_rate": 0.041958125,
+          "combined_rate": 0.363150875
         }
       ],
       "salt_cap_lift": {
         "affected_filers_millions": 0.04007612458,
         "avg_deduction_change": 74851.07117,
-        "federal_revenue_change_billions": -1.058486287,
-        "effective_rate_change_ppts": -0.9063696474
+        "federal_revenue_change_billions": -1.058486287
       },
       "salt_cap_lift_reverted": {
         "affected_filers_millions": 0.1961484317,
         "avg_deduction_change": 22763.4703,
-        "federal_revenue_change_billions": -1.38351755,
-        "effective_rate_change_ppts": -1.184690184
+        "federal_revenue_change_billions": -1.38351755
       }
     },
     {
       "code": "MI",
       "name": "Michigan",
       "has_income_tax": true,
-      "flat_rate": 0.0405,
-      "top_rate": 0.0405,
+      "flat_rate": 0.0425,
+      "top_rate": 0.0425,
       "std_ded_single": 0.0,
-      "effective_salt_rate": 0.0712,
-      "pct_itemizers": 0.104,
-      "avg_salt_deduction_itemizers": 10100.0,
-      "median_household_income": 61295.0,
-      "notes": "Flat rate; personal exemption per filer",
+      "salt_deduction_share_2022": 0.05875747735,
+      "salt_paid_per_deduction_2022": 18112.14408,
+      "median_household_income": 75832.0,
+      "notes": "Each person has an exemption of $5,800. City income taxes are left out",
       "rate_curve": [
         {
           "agi": 10000.0,
           "federal_rate": 0.0,
-          "state_rate": 0.01782,
-          "combined_rate": 0.01782
+          "state_rate": 0.01785,
+          "combined_rate": 0.01785
         },
         {
           "agi": 20000.0,
-          "federal_rate": 0.025,
-          "state_rate": 0.02916,
-          "combined_rate": 0.05416
+          "federal_rate": 0.02125,
+          "state_rate": 0.030175,
+          "combined_rate": 0.051425
         },
         {
           "agi": 30000.0,
-          "federal_rate": 0.05205,
-          "state_rate": 0.03294,
-          "combined_rate": 0.08499
+          "federal_rate": 0.04905,
+          "state_rate": 0.03428333333,
+          "combined_rate": 0.08333333333
         },
         {
           "agi": 50000.0,
-          "federal_rate": 0.07923,
-          "state_rate": 0.035964,
-          "combined_rate": 0.115194
+          "federal_rate": 0.07743,
+          "state_rate": 0.03757,
+          "combined_rate": 0.115
         },
         {
           "agi": 75000.0,
-          "federal_rate": 0.1081866667,
-          "state_rate": 0.037476,
-          "combined_rate": 0.1456626667
+          "federal_rate": 0.1059866667,
+          "state_rate": 0.03921333333,
+          "combined_rate": 0.1452
         },
         {
           "agi": 100000.0,
-          "federal_rate": 0.13614,
-          "state_rate": 0.038232,
-          "combined_rate": 0.174372
+          "federal_rate": 0.13449,
+          "state_rate": 0.040035,
+          "combined_rate": 0.174525
         },
         {
           "agi": 150000.0,
-          "federal_rate": 0.1683133333,
-          "state_rate": 0.038988,
-          "combined_rate": 0.2073013333
+          "federal_rate": 0.1671133333,
+          "state_rate": 0.04085666667,
+          "combined_rate": 0.20797
         },
         {
           "agi": 200000.0,
-          "federal_rate": 0.186235,
-          "state_rate": 0.039366,
-          "combined_rate": 0.225601
+          "federal_rate": 0.185335,
+          "state_rate": 0.0412675,
+          "combined_rate": 0.2266025
         },
         {
           "agi": 300000.0,
-          "federal_rate": 0.2309908333,
-          "state_rate": 0.039744,
-          "combined_rate": 0.2707348333
+          "federal_rate": 0.2301158333,
+          "state_rate": 0.04167833333,
+          "combined_rate": 0.2717941667
         },
         {
           "agi": 500000.0,
-          "federal_rate": 0.2785945,
-          "state_rate": 0.0400464,
-          "combined_rate": 0.3186409
+          "federal_rate": 0.2780695,
+          "state_rate": 0.042007,
+          "combined_rate": 0.3200765
         },
         {
           "agi": 750000.0,
-          "federal_rate": 0.3052936667,
-          "state_rate": 0.0401976,
-          "combined_rate": 0.3454912667
+          "federal_rate": 0.3049236667,
+          "state_rate": 0.04217133333,
+          "combined_rate": 0.347095
         },
         {
           "agi": 1000000.0,
-          "federal_rate": 0.32147025,
-          "state_rate": 0.0402732,
-          "combined_rate": 0.36174345
+          "federal_rate": 0.32119275,
+          "state_rate": 0.0422535,
+          "combined_rate": 0.36344625
         }
       ],
       "salt_cap_lift": {
         "affected_filers_millions": 0.02675712401,
         "avg_deduction_change": 68384.99797,
-        "federal_revenue_change_billions": -0.6475585125,
-        "effective_rate_change_ppts": -0.8893526339
+        "federal_revenue_change_billions": -0.6475585125
       },
       "salt_cap_lift_reverted": {
         "affected_filers_millions": 0.1483003945,
         "avg_deduction_change": 19391.28354,
-        "federal_revenue_change_billions": -0.87624921,
-        "effective_rate_change_ppts": -1.203434945
+        "federal_revenue_change_billions": -0.87624921
       }
     }
   ]

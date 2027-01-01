@@ -148,7 +148,7 @@
       "own_row_scope_differs": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "How much a point of corporate rate raises is set from two 2024 estimates of a 28% rate, Tax Foundation's and the Penn Wharton Budget Model's. Tax Foundation's estimate then rose by half between June 2024 and July 2026, and its guide does not say why, so this page sits about a third below the newer one.",
+        "How much a point of corporate rate raises is set from two 2024 estimates of a 28% rate, Tax Foundation's and the Penn Wharton Budget Model's. Tax Foundation's estimate then rose by half between June 2024 and July 2026, and its guide does not say why. On the same years the calculator comes out about a third below the newer one.",
         "The corporate minimum tax is left out. Fewer companies would owe it at a 28% rate, which would lower the revenue.",
         "The score starts from the corporate taxes CBO projected in February 2026. The only response it counts is companies reporting more or less profit in the United States. Businesses that would change to or from the corporate form are left out."
       ],
@@ -318,7 +318,7 @@
       "own_row_scope_differs": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "How much a point of corporate rate raises is set from two 2024 estimates of a 28% rate, Tax Foundation's and the Penn Wharton Budget Model's. Tax Foundation's estimate then rose by half between June 2024 and July 2026, and its guide does not say why, so this page sits about a third below the newer one.",
+        "How much a point of corporate rate raises is set from two 2024 estimates of a 28% rate, Tax Foundation's and the Penn Wharton Budget Model's. Tax Foundation's estimate then rose by half between June 2024 and July 2026, and its guide does not say why. On the same years the calculator comes out about a third below the newer one.",
         "The corporate minimum tax is left out. Fewer companies would owe it at a 28% rate, which would lower the revenue.",
         "The score starts from the corporate taxes CBO projected in February 2026. The only response it counts is companies reporting more or less profit in the United States. Businesses that would change to or from the corporate form are left out."
       ],

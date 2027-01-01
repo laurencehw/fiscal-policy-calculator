@@ -150,7 +150,7 @@
     "assumptions": {
       "whose_money": "broad",
       "share_spent": 0.42,
-      "work_from": "same_pay",
+      "work_from": "not_counted",
       "hours_pct": 0.0
     }
   },

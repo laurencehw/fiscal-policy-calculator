@@ -2,7 +2,7 @@
   "id": "ss-donut-250k",
   "conventional": {
     "policy_name": "💰 SS Donut Hole $250K (-$1.43T)",
-    "policy_description": "Apply the Social Security payroll tax to wages above \\$250K (a donut hole). Published estimate: \\$1,427B over FY2025-2034 (CBO, Options for Reducing the Deficit: 2025 to 2034, Option 62 alternative 2). This calculator prices it from the pay above the cap in CBO's projection. On CBO's own window and baseline, it comes out about 9% higher.",
+    "policy_description": "Apply the Social Security payroll tax to pay above \\$250,000 as well. Pay between today's maximum, \\$184,500 in 2026, and \\$250,000 stays untaxed. This gap, the donut hole, closes over time, because the maximum rises with wages and the \\$250,000 does not. Published estimate: \\$1,427B over FY2025-2034 (CBO, Options for Reducing the Deficit: 2025 to 2034, Option 62 alternative 2). This calculator prices it from the pay above the cap in CBO's projection. On CBO's own window and baseline, it comes out about 9% higher.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -1745.759076,
@@ -134,7 +134,7 @@
       "uncertainty_high": null,
       "outer_low": null,
       "outer_high": null,
-      "no_band_reason": "the 8 option checks on payroll tax changes cover 2 distinct designs, and I show a range only when there are at least 3",
+      "no_band_reason": "the 8 option checks on payroll tax changes are versions of 2 designs, and I show a range only when there are at least 3",
       "own_row_policy_id": "ss_donut_250k",
       "own_row_tier": "reconstruction",
       "own_row_tier_label": "Real-policy check",
@@ -154,7 +154,7 @@
         "On CBO's own ten years, my amount is within 2% of CBO's in the second year and 13% to 14% larger in the last. CBO's amounts grow more slowly than the pay does here, and CBO does not say why.",
         "CBO takes something off for lower income and payroll taxes and does not print how much. I take off about 40%, from the tax rates of the people who would pay."
       ],
-      "caption": "No error range: the 8 option checks on payroll tax changes cover 2 distinct designs, and I show a range only when there are at least 3. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: the 8 option checks on payroll tax changes are versions of 2 designs, and I show a range only when there are at least 3. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "too_few_designs",
       "withheld_class": "payroll",
@@ -169,7 +169,7 @@
   },
   "dynamic": {
     "policy_name": "💰 SS Donut Hole $250K (-$1.43T)",
-    "policy_description": "Apply the Social Security payroll tax to wages above \\$250K (a donut hole). Published estimate: \\$1,427B over FY2025-2034 (CBO, Options for Reducing the Deficit: 2025 to 2034, Option 62 alternative 2). This calculator prices it from the pay above the cap in CBO's projection. On CBO's own window and baseline, it comes out about 9% higher.",
+    "policy_description": "Apply the Social Security payroll tax to pay above \\$250,000 as well. Pay between today's maximum, \\$184,500 in 2026, and \\$250,000 stays untaxed. This gap, the donut hole, closes over time, because the maximum rises with wages and the \\$250,000 does not. Published estimate: \\$1,427B over FY2025-2034 (CBO, Options for Reducing the Deficit: 2025 to 2034, Option 62 alternative 2). This calculator prices it from the pay above the cap in CBO's projection. On CBO's own window and baseline, it comes out about 9% higher.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -1745.759076,
@@ -306,7 +306,7 @@
       "uncertainty_high": null,
       "outer_low": null,
       "outer_high": null,
-      "no_band_reason": "the 8 option checks on payroll tax changes cover 2 distinct designs, and I show a range only when there are at least 3",
+      "no_band_reason": "the 8 option checks on payroll tax changes are versions of 2 designs, and I show a range only when there are at least 3",
       "own_row_policy_id": "ss_donut_250k",
       "own_row_tier": "reconstruction",
       "own_row_tier_label": "Real-policy check",
@@ -326,7 +326,7 @@
         "On CBO's own ten years, my amount is within 2% of CBO's in the second year and 13% to 14% larger in the last. CBO's amounts grow more slowly than the pay does here, and CBO does not say why.",
         "CBO takes something off for lower income and payroll taxes and does not print how much. I take off about 40%, from the tax rates of the people who would pay."
       ],
-      "caption": "No error range: the 8 option checks on payroll tax changes cover 2 distinct designs, and I show a range only when there are at least 3. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: the 8 option checks on payroll tax changes are versions of 2 designs, and I show a range only when there are at least 3. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "too_few_designs",
       "withheld_class": "payroll",

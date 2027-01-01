@@ -503,8 +503,8 @@
           "source_symbol": "sensitivity"
         },
         {
-          "text": "revenue(year) = 0.75 * net(year) + 0.25 * net(year - 1)",
-          "where": "net is the tax on the CO2 that is left in a calendar year, less the share lost in income and payroll taxes, which the Joint Committee on Taxation publishes for each year. The two weights turn calendar years into fiscal years.",
+          "text": "revenue(year) = share * net(year) + (1 - share) * net(year - 1)",
+          "where": "net is the tax on the CO2 that is left in a calendar year, less the share lost in income and payroll taxes, which the Joint Committee on Taxation publishes for each year. share is the part of a year's tax that arrives in the same fiscal year.",
           "source_symbol": "in_year"
         }
       ],

@@ -142,7 +142,7 @@
       "own_row_official_billions": 1353.5,
       "own_row_caption": "Real-policy check, 9.2% from $1.35T (Tax Policy Center) — no constant is fitted to this figure.",
       "own_row_model_billions": 1478.464101,
-      "own_row_window": "2026-2035",
+      "own_row_window": "FY2026-2035",
       "own_row_scored_window": "FY2026-2035",
       "own_row_scored_baseline": "February 2026",
       "own_row_scope_differs": null,
@@ -156,6 +156,7 @@
         "Today's credit needs a Social Security number for the child and for one parent, and the new one would not. The survey does not say who has a Social Security number. I work it out from other answers, such as citizenship and the year of arrival, and from the IRS's count of returns without one.",
         "The score leaves out a Treasury rule of 23 December 2026. From tax year 2026 it ends refunds of today's child credit and earned income credit for some immigrants who have a number. The Treasury expects it to save $0.7 to $2.6 billion a year and calls that rough. Two lawsuits ask judges to block it.",
         "The survey does not cover Puerto Rico, where families would qualify. That makes my figure too low.",
+        "The Tax Policy Center takes the bill to be law since January 2025. Run that way, the calculator gives $1,478.5B for the same years.",
         "The bill starts in 2025, which is over. I count from 2026, with the amounts it sets for each year. A new version in the next Congress would start later."
       ],
       "caption": "No error range: none of the option checks is on a refundable credit. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
@@ -318,7 +319,7 @@
       "own_row_official_billions": 1353.5,
       "own_row_caption": "Real-policy check, 9.2% from $1.35T (Tax Policy Center) — no constant is fitted to this figure.",
       "own_row_model_billions": 1478.464101,
-      "own_row_window": "2026-2035",
+      "own_row_window": "FY2026-2035",
       "own_row_scored_window": "FY2026-2035",
       "own_row_scored_baseline": "February 2026",
       "own_row_scope_differs": null,
@@ -332,6 +333,7 @@
         "Today's credit needs a Social Security number for the child and for one parent, and the new one would not. The survey does not say who has a Social Security number. I work it out from other answers, such as citizenship and the year of arrival, and from the IRS's count of returns without one.",
         "The score leaves out a Treasury rule of 23 December 2026. From tax year 2026 it ends refunds of today's child credit and earned income credit for some immigrants who have a number. The Treasury expects it to save $0.7 to $2.6 billion a year and calls that rough. Two lawsuits ask judges to block it.",
         "The survey does not cover Puerto Rico, where families would qualify. That makes my figure too low.",
+        "The Tax Policy Center takes the bill to be law since January 2025. Run that way, the calculator gives $1,478.5B for the same years.",
         "The bill starts in 2025, which is over. I count from 2026, with the amounts it sets for each year. A new version in the next Congress would start later."
       ],
       "caption": "No error range: none of the option checks is on a refundable credit. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",

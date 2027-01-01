@@ -4,7 +4,7 @@
     "available": true,
     "reason": null,
     "notes": [
-      "The split comes from how much of this deduction each IRS income class claimed in 2023, times how far its tax rate is above 28%. The score is worked out the same way. Each class takes the rate at the bottom of its income range, so nobody below $500,000 is shown paying, although some people between $200,000 and $500,000 face a higher rate than 28%."
+      "The split comes from how much of this deduction each IRS income class claimed in 2023, times how far its tax rate is above 28%. Each class takes the rate at the bottom of its income range, so nobody below $500,000 is shown paying, although some people between $200,000 and $500,000 face a higher rate than 28%."
     ],
     "groupings": {
       "quintile": {

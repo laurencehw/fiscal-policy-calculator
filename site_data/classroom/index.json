@@ -56,7 +56,7 @@
   {
     "id": "olg_generational",
     "title": "Generational Burden: Who Pays for Today's Deficits?",
-    "description": "Use the Overlapping Generations (OLG) model to analyze how today's fiscal choices affect future generations. Explore how deficit financing crowds out capital, reduces wages, and shifts the tax burden to workers who have not yet been born. Evaluate Social Security reform across generations.",
+    "description": "Use a small Overlapping Generations (OLG) model, written for the classroom, to analyze how today's fiscal choices affect future generations. Explore how deficit financing crowds out capital and lowers wages, and what a lifetime tax rate leaves out. Evaluate Social Security reform across generations.",
     "levels": [
       "undergraduate",
       "graduate",
