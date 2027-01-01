@@ -202,3 +202,72 @@ deduction for tips and 47% of the one for overtime in 2026. Here they get 12% an
 
 **A label on Build.** The deduction for older people is now "strongly progressive" and was "progressive", because the
 highest fifth gets 27% of it and no longer 46%.
+
+## 8. A second reader, January 1, 2027, 15:10 UTC, before the new run
+
+Another model went through the code and the texts of section 7. It also worked out tax year 2029 for older people and
+for overtime in a script of its own, without `temporary_deductions.py`: $27.624 and $13.100 billion, the same as the
+calculator's. I checked each of its findings in the code.
+
+**Four change a number on the site.** None of them was found by looking at a comparison.
+
+1. **Anyone can have a car loan.** The code gave claims only to returns with wages. 26 U.S.C. 163(h)(4) asks for a loan
+   and a car and for no pay, and 27 million returns have no wages. The reader has $0.04 billion less over ten years
+   without that condition.
+2. **Tips count in a business of one's own as well** (26 U.S.C. 224(c)). The code looked at wages alone. For tips, pay is
+   now wages plus the profit of a person's own business. The one for overtime is for employees only.
+3. **How much of a tax year arrives in the next fiscal year.** The share was the Joint Committee's amount for fiscal
+   2029 over the one for fiscal 2028. That is right if the last two tax years are equally large. They are not, above
+   all for car loans, which build up. The pages on rates and credits allow for that (`receipts_timing.py`), and these
+   four now use the same formula. The growth between the two tax years is the calculator's own, because the
+   committee's fiscal years 2026 and 2027 still hold the late start of 2025. The share goes from 65% to 64% for tips
+   and from 54% to 48% for car loans, and it stays at 35% for overtime. Older people have the average of the three by
+   the money of the last tax year, 44% (46% before).
+4. **Families with a car loan were counted too often.** The loans of up to seven years were averaged before the count.
+   A family that saves something on its newest loan counted for all of them. Each loan is now a claim of its own. Each
+   year's loans are also as many as those of 2025 and no longer grow in number with the returns, and the loans made in
+   December, which cost no interest before January, are counted from then on.
+
+The third one raises the cost for older people, away from the three published estimates.
+
+**What I expect.** Billions of dollars, plus adds to the deficit.
+
+| Page, fiscal 2026 to 2035 | First run | Range now | With feedback and interest, first run | Range now |
+|---|--:|---|--:|---|
+| Tips | 47.5 | 47.1 to 48.2 | 58.3 | 57.8 to 59.2 |
+| Overtime | 97.9 | 97.8 to 98.1 | 121.2 | 121.0 to 121.5 |
+| Older people | 181.9 | 182.0 to 182.6 | 226.4 | 226.5 to 227.3 |
+| Car loans | 12.5 | 12.4 to 12.7 | 15.5 | 15.4 to 15.8 |
+
+| Comparison, fiscal 2025 to 2034 | First run | Range now |
+|---|--:|---|
+| `keep_tips_deduction` | 39.1 | 38.8 to 39.8 |
+| `keep_overtime_deduction` | 81.6 | 81.5 to 81.8 |
+| `keep_senior_deduction` | 154.2 | 154.4 to 155.0 |
+| `keep_car_loan_deduction` | 10.6 | 10.5 to 10.9 |
+
+The real-policy checks stay at 26.3%. In "Who pays" no fifth's share moves by more than one point for tips and two for
+car loans, and the families that pay less because of a car loan go from 3.0% to between 2.7% and 3.1%.
+
+**Two change no number on the site.**
+
+- A scoring window that opens in fiscal 2029 took the year before as if the change were already in force. The change
+  is now in force from 2029 on, whatever year the window opens.
+- Dependents who file a return of their own, such as students with a job, get about 1% of the tax cut for tips,
+  overtime and car loans. The table of families has no row for them, so their part is spread over all groups in
+  proportion. The pages now say so.
+
+**Texts.** The draft note for older people said that the cost is raised until the number of claims matches. It is raised
+until the dollars match: the file has $249.7 billion where the Treasury counted $262.5 billion, and 33.6 million
+returns where it counted 35.0 million. `README.md` still had the old way of splitting these four, and the methods
+document spoke of fiscal years where these tables show a tax year. The methods page gets a part on these deductions.
+
+**Left as they are.**
+
+- The 5% is put on the cost and not on each family's deduction. Most of it is a number of returns, 4.3 of the 5.1
+  points, and more returns like those on the file cost in proportion. Put on each deduction, the page would cost $0.6
+  billion less.
+- The view with economic feedback counts 40 cents of each dollar as spent, CBO's figure for the middle third of
+  households. By family it would be 39 to 43 cents. That view has its own plan.
+- The file does not show couples who file separately. The law gives them none of the first three.
+- Scores that reach past 2036 stop with a message, as on the other pages that need CBO's tax brackets.
