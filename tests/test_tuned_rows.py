@@ -83,8 +83,6 @@ DESIGN_DIFFERS = {
     # The Joint Committee scored the 2025 budget, whose higher rate starts in 2024.
     # The bill would start it in 2027.
     "stock-buyback-tax-4pct": {"first_year"},
-    # CBO's option rises with prices on top of its 5% a year and reaches some other gases.
-    "carbon-tax-25": {"rises_with_prices", "taxes_other_gases"},
 }
 
 

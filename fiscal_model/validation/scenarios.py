@@ -2833,7 +2833,7 @@ CLIMATE_VALIDATION_SCENARIOS_COMPARE = {
     },
     "carbon_tax_25_cbo_2026": {
         "description": "Carbon tax of $25 a ton from 2027, rising 5% a year above inflation",
-        "preset": "\U0001f331 Carbon Tax \\$25/ton",
+        "expected_10yr": -980.6,
         "policy_factory": _carbon_tax_of_cbos_option_61,
         "window_first_year": 2027,
         "official_source": "CBO, Options for Reducing the Deficit: 2027 to 2036, Option 61",
@@ -2841,8 +2841,8 @@ CLIMATE_VALIDATION_SCENARIOS_COMPARE = {
         "benchmark_url": "https://www.cbo.gov/budget-options/63008",
         "calibrated_to_target": False,
         "notes": (
-            "CBO's own tax, years and inputs. It rises faster than the page's tax, starts a "
-            "year later and also covers some other gases. CBO works out with the same model "
+            "CBO's own tax, years and inputs. It rises faster than the tax on the $25 page, starts "
+            "a year later and also covers some other gases. CBO works out with the same model "
             "how much CO2 is left, so a small gap shows that the model is used as CBO uses "
             "it. It does not show that the method is right."
         ),

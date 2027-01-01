@@ -121,7 +121,6 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "tariff-reciprocal": "reciprocal_tariffs",
     "ira-clean-energy-repeal": "repeal_ira_credits",
     "carbon-tax-50": "carbon_tax_50",
-    "carbon-tax-25": "carbon_tax_25_cbo_2026",
     "ev-credit-repeal": "repeal_ev_credits",
 }
 
@@ -247,6 +246,13 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
         "calendar years, 2027-2036, as Tax Foundation's estimate does. The page counts "
         "fiscal years, and nine tenths of a year's credit is paid the year after, "
         "when families file. See planning/lanes/REVIEW_income_tax_timing.md.",
+    ),
+    "carbon-tax-50": (
+        "runner_shape",
+        "app -1,684.9 vs row -1,729.1 (2.6%), measured 2027-01-01: the row counts ten "
+        "calendar years, 2020-2029, with the emissions and energy prices projected in "
+        "January 2020. The page counts fiscal years 2026-2035 with today's. See "
+        "planning/lanes/REVIEW_carbon_tax.md.",
     ),
     "stock-buyback-tax-4pct": (
         "runner_shape",

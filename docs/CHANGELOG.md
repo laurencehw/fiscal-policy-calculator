@@ -26,6 +26,8 @@ gives $992.3B over ten years, and CBO has $992.2B. The plan with its ranges and 
   above it. Three designs of the same option in the volume of December 2024 are option checks, and it is 7.7% to 8.7%
   above those. The first of these two volumes shares its emissions, prices and equations with the calculator, so it
   tests the timing and the share for other taxes and little else.
+- **The $25 page.** It still has no published score of its own. CBO's tax rises by 5% a year on top of inflation and this
+  one by 5% in all, so the page names CBO's figure as the closest and points to the comparison on the Audit page.
 - **Averages.** They moved because rows joined. The 50 option checks are 8.9% off on average (8.9% over 47 before),
   and their median is 6.0% (5.6%). The 75 real-policy checks are 26.8% off (27.4% over 73), and their median is 16.8%
   (20.1%). The 11 tuned rows are 10.7% off (10.5% over 12). No comparison runs on other years than its published

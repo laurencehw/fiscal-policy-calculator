@@ -303,3 +303,9 @@ an assumption, and the page says so.
 - **The limits on accuracy.** The carbon taxes among the option checks may be 11% off on average, which is
   8.1% times 1.25, rounded up. At least 44 of the 50 option checks have to be within 25%. It was 42 of 47, and
   now 45 are. No limit is looser than before.
+- **The $25 page has no published score of its own, as before.** I had first tied it to CBO's option of December
+  2026. Build takes its options from the pages with a published figure, so it would have got a new option at CBO's
+  amount, and the starting package "Growth first" would have picked it. Section 6 says that nothing else moves, and
+  CBO's tax is another one: it rises by 5% a year on top of inflation and not in all. On CBO's tax the calculator
+  has $1,030.8 billion and on the page's $901.9 billion. So the page says that I found no score of this exact tax,
+  names CBO's as the closest and points to the Audit page, where the comparison is. Build does not change.

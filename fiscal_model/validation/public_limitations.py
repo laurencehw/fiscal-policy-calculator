@@ -1093,11 +1093,12 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "tax from 2020, with the emissions and energy prices projected at that time.",
     ),
     "carbon-tax-25": (
+        _NO_ROW,
         *_CARBON,
-        "CBO's tax rises by 5% a year on top of inflation, starts a year later and reaches "
-        "some other gases. This page's tax rises by 5% a year in all. The comparison scores "
-        "CBO's tax and not this one.",
-        "For the comparison I take CBO's own inputs, so it says little about whether the "
+        "CBO's option of December 2026 rises by 5% a year on top of inflation, starts a year "
+        "later and reaches some other gases. This page's tax rises by 5% a year in all. The "
+        "Audit page has a comparison with CBO on CBO's own tax.",
+        "That comparison takes CBO's own inputs, so it says little about whether the "
         "emissions or the response to the tax are right.",
     ),
     "ira-clean-energy-repeal": (
