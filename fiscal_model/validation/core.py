@@ -1096,8 +1096,8 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "The emissions are CBO's, of November 2024. The energy prices are those of the Energy "
         "Information Administration's outlook of March 2023. I found no document that says "
         "which prices CBO used.",
-        "Three quarters of a calendar year's tax count in the same fiscal year, which is an "
-        "assumption. CBO's first fiscal year holds less.",
+        "Of a calendar year's tax 78% counts in the same fiscal year, as in two of the Joint "
+        "Committee's scores of a tax on coal. CBO's first fiscal year holds less.",
     ],
     "cbo_opt73_carbon_tax_25_rising_2pct": [
         "Same method and inputs as the design that rises by 5% a year above inflation, so the "
@@ -1111,15 +1111,16 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "CBO expected in 2018 that taxed emissions would fall by about 4% in the first year and 11% "
         "in the tenth. With the sensitivities of CBO's model of December 2026 they fall by 8% and "
         "16% here. That accounts for four fifths of the gap.",
-        "Three quarters of a calendar year's tax count in the same fiscal year, which is an "
-        "assumption. CBO's first fiscal year holds less.",
+        "Of a calendar year's tax 78% counts in the same fiscal year, as in two of the Joint "
+        "Committee's scores of a tax on coal. CBO's first fiscal year holds less.",
     ],
     "cbo2021_opt28_carbon_tax_25_rising_5pct": [
         "From the second year on, CBO's amounts are 26% under the tax that the calculator finds on "
         "the emissions that are left. The calculator takes 23% off for lower income and payroll "
         "taxes.",
-        "Three quarters of a calendar year's tax count in the same fiscal year, which is an "
-        "assumption. CBO's first fiscal year holds less, and a quarter of the gap is there.",
+        "Of a calendar year's tax 78% counts in the same fiscal year, as in two of the Joint "
+        "Committee's scores of a tax on coal. CBO's first fiscal year holds less, and more than a "
+        "quarter of the gap is there.",
     ],
     "cbo2023_opt17_carbon_tax_25_rising_5pct": [
         "About as many tons are left as CBO says, 3.9 billion a year on average. CBO's amounts are "
@@ -1128,8 +1129,8 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "The emissions and energy prices are those of the Energy Information Administration's "
         "outlook of March 2023, three months younger than CBO's volume. It is the first outlook "
         "with the law of August 2022.",
-        "Three quarters of a calendar year's tax count in the same fiscal year, which is an "
-        "assumption. CBO's first fiscal year holds less.",
+        "Of a calendar year's tax 78% counts in the same fiscal year, as in two of the Joint "
+        "Committee's scores of a tax on coal. CBO's first fiscal year holds less.",
     ],
     "cbo2023_opt17_carbon_tax_25_rising_2pct": [
         "Same method and inputs as the design that rises by 5% a year above inflation, so the "

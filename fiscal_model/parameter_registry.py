@@ -840,13 +840,13 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         name="Carbon tax that arrives in the fiscal year of the same number",
         module="carbon_tax",
         unit="share",
-        provenance="assumption",
-        source="",
+        provenance="agency",
+        source="Joint Committee on Taxation, JCX-54R-19 and JCX-24-20",
         notes=(
-            "Companies would pay by the quarter, as they do for other taxes on goods. The tax of "
-            "October to December then falls in the next fiscal year."
+            "Of two increases in the tax on coal that ran for the calendar years 2020 and 2021, "
+            "$240 million of $309 million arrive in the fiscal year of the same number."
         ),
-        source_file="fiscal_model/carbon_tax.py",
+        source_file="fiscal_model/data_files/energy/fuel_taxes_of_one_year.csv",
         source_symbol="IN_THE_SAME_FISCAL_YEAR",
         in_methods_table=False,
         reader=_read_carbon_same_fiscal_year,

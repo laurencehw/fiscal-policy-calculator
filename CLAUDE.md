@@ -118,12 +118,12 @@ where it also writes every comparison (`scripts/validation_tables.py`).
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 54 | 8.8% | 6.1% | 47 | 49 |
+| Option checks (`out_of_sample`) | 54 | 8.9% | 6.1% | 47 | 49 |
 | Real-policy checks (`reconstruction`) | 75 | 26.3% | 16.8% | 34 | 47 |
 | Tuned to match (`fitted`) | 11 | 10.7% | 4.0% | 8 | 9 |
 
 - **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.7% over 78. Another 5 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.0% over 80.
-- **Gaps above 100%.** 3 of the 75 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 20.9%.
+- **Gaps above 100%.** 3 of the 75 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.0%.
 - **Published figures.** Of the 140 comparisons that count, 134 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.4% (73 of them) and the tuned ones 14.0% (7).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 42.3% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
 - **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
@@ -134,7 +134,7 @@ where it also writes every comparison (`scripts/validation_tables.py`).
 | Changes to deductions and exclusions | 4 | 15.0% | 42.6% |
 | Income surtaxes | 5 | 11.5% | 42.5% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
-| Carbon taxes | 7 | 8.2% | 13.0% |
+| Carbon taxes | 7 | 8.5% | 13.4% |
 | Income tax rate changes | 11 | 5.6% | 27.5% |
 | Payroll tax changes | 8 | 5.0% | 6.6% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
@@ -234,7 +234,7 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - The published scores of a 4% buyback tax are a factor of three apart. The method was fixed first
   (`REVIEW_congress_buyback_tax.md`).
 - The carbon tax follows CBO's model on EIA's emissions and prices (`scripts/build_energy_inputs.py`).
-  The 75% counted in the same fiscal year is an assumption (`REVIEW_carbon_tax.md`).
+  When it arrives follows two taxes on coal, not CBO (`REVIEW_carbon_tax_arrival.md`).
 - What is already law is not a saving (`REVIEW_drug_pages_todays_law.md`).
 - IRS money is compared only with figures after the cost of the money (`REVIEW_irs_funding.md`).
 - What a payroll tax costs in other taxes depends on whose pay it is taken from (`payroll_offset.py`).

@@ -19,12 +19,12 @@ calculator has 84.3% of the published amount.
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 54 | 8.8% | 6.1% | 47 | 49 |
+| Option checks (`out_of_sample`) | 54 | 8.9% | 6.1% | 47 | 49 |
 | Real-policy checks (`reconstruction`) | 75 | 26.3% | 16.8% | 34 | 47 |
 | Tuned to match (`fitted`) | 11 | 10.7% | 4.0% | 8 | 9 |
 
 - **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.7% over 78. Another 5 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.0% over 80.
-- **Gaps above 100%.** 3 of the 75 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 20.9%.
+- **Gaps above 100%.** 3 of the 75 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.0%.
 - **Published figures.** Of the 140 comparisons that count, 134 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.4% (73 of them) and the tuned ones 14.0% (7).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 42.3% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
 - **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
@@ -35,7 +35,7 @@ calculator has 84.3% of the published amount.
 | Changes to deductions and exclusions | 4 | 15.0% | 42.6% |
 | Income surtaxes | 5 | 11.5% | 42.5% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
-| Carbon taxes | 7 | 8.2% | 13.0% |
+| Carbon taxes | 7 | 8.5% | 13.4% |
 | Income tax rate changes | 11 | 5.6% | 27.5% |
 | Payroll tax changes | 8 | 5.0% | 6.6% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
@@ -183,13 +183,13 @@ Published for a slightly different policy:
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
-| CBO Option 73: Carbon Tax of $25 a Ton, Rising 5% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/60962) | FY2025-2034 (February 2024) | -919.3 | -982.9 | 6.9% larger |
-| CBO Option 73: Carbon Tax of $25 a Ton, Rising 2% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/60962) | FY2025-2034 (February 2024) | -813.6 | -868.9 | 6.8% larger |
-| CBO Option 73: Carbon Tax of $15 a Ton, Rising 8% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/60962) | FY2025-2034 (February 2024) | -645.4 | -695.7 | 7.8% larger |
-| CBO 2018 Option 35: Carbon Tax of $25 a Ton, Rising 2% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/54821) | FY2019-2028 (April 2018) | -1,099.0 | -1,025.1 | 6.7% smaller |
-| CBO 2020 Option 28: Carbon Tax of $25 a Ton, Rising 5% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/56873) | FY2021-2030 (September 2020) | -1,032.5 | -1,072.2 | 3.8% larger |
-| CBO 2022 Option 17: Carbon Tax of $25 a Ton, Rising 5% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/58638) | FY2023-2032 (May 2022) | -865.4 | -978.3 | 13.0% larger |
-| CBO 2022 Option 17: Carbon Tax of $25 a Ton, Rising 2% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/58638) | FY2023-2032 (May 2022) | -768.9 | -866.8 | 12.7% larger |
+| CBO Option 73: Carbon Tax of $25 a Ton, Rising 5% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/60962) | FY2025-2034 (February 2024) | -919.3 | -986.3 | 7.3% larger |
+| CBO Option 73: Carbon Tax of $25 a Ton, Rising 2% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/60962) | FY2025-2034 (February 2024) | -813.6 | -871.6 | 7.1% larger |
+| CBO Option 73: Carbon Tax of $15 a Ton, Rising 8% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/60962) | FY2025-2034 (February 2024) | -645.4 | -698.4 | 8.2% larger |
+| CBO 2018 Option 35: Carbon Tax of $25 a Ton, Rising 2% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/54821) | FY2019-2028 (April 2018) | -1,099.0 | -1,028.3 | 6.4% smaller |
+| CBO 2020 Option 28: Carbon Tax of $25 a Ton, Rising 5% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/56873) | FY2021-2030 (September 2020) | -1,032.5 | -1,075.9 | 4.2% larger |
+| CBO 2022 Option 17: Carbon Tax of $25 a Ton, Rising 5% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/58638) | FY2023-2032 (May 2022) | -865.4 | -981.6 | 13.4% larger |
+| CBO 2022 Option 17: Carbon Tax of $25 a Ton, Rising 2% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/58638) | FY2023-2032 (May 2022) | -768.9 | -869.4 | 13.1% larger |
 <!-- end of option checks -->
 
 ## Real-policy checks
@@ -209,7 +209,7 @@ Published for a slightly different policy:
 | Tariffs | 10 | 17.8% | 67.4% | 8 | 2 |
 | Drug prices | 3 | 43.5% | 80.1% | 0 | 3 |
 | Money for the IRS | 3 | 13.5% | 30.1% | 2 | 1 |
-| Energy and climate | 3 | 12.2% | 25.3% | 2 | 1 |
+| Energy and climate | 3 | 12.3% | 25.3% | 2 | 1 |
 
 All 75 have the published sign, and 67 of the 75 are within a factor of two of the published figure.
 <!-- end of real-policy checks by area -->
@@ -402,7 +402,7 @@ Published for a slightly different policy:
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
 | Carbon tax at $50/ton with a 5% escalator | [Tax Foundation (November 2019)](https://taxfoundation.org/carbon-tax/) | CY2020-2029 (February 2026) | -1,877.0 | -1,763.2 | 6.1% smaller |
-| Carbon tax of $25 a ton from 2027, rising 5% a year above inflation | [CBO, Options for Reducing the Deficit: 2027 to 2036, Option 61](https://www.cbo.gov/budget-options/63008) | FY2027-2036 (February 2026) | -980.6 | -1,030.6 | 5.1% larger |
+| Carbon tax of $25 a ton from 2027, rising 5% a year above inflation | [CBO, Options for Reducing the Deficit: 2027 to 2036, Option 61](https://www.cbo.gov/budget-options/63008) | FY2027-2036 (February 2026) | -980.6 | -1,034.2 | 5.5% larger |
 | Repeal the EV purchase tax credits | [Joint Committee on Taxation (JCX-35-25)](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (February 2026) | -182.3 | -228.4 | 25.3% larger |
 
 Published for a slightly different policy:
@@ -851,6 +851,7 @@ For 32 of these 140 comparisons, the figure has been corrected since it was firs
 | Dec 31 | The tax returns behind surtaxes, gains and deductions have the incomes that CBO projects for each year (#486) | 47 | 8.9% |
 | Jan 1, 2027 | Three designs of CBO's carbon tax of December 2024 join, because that tax now comes from emissions and energy prices (#490) | 50 | 8.8% |
 | Jan 1 | Four designs of CBO's carbon tax from its volumes of 2018, 2020 and 2022 join, on the emissions and prices of their time (#492) | 54 | 8.8% |
+| Jan 1 | How much of a carbon tax arrives in its own fiscal year comes from two taxes on coal (#493) | 54 | 8.9% |
 
 Part of this is which cases are counted. The step from 26 cases to 22 changed targets and not one
 score, and the steps to 44 and to 47 raised the average because the new cases were harder. Several

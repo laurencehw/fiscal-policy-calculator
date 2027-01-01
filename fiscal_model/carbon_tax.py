@@ -138,6 +138,7 @@ CURVES = {
     OTHER: Curve(-0.1558319, years=0.0950861, years_by_price=-0.018075, later_by_price=0.0009574),
 }
 
+
 class Energy(NamedTuple):
     """One group in one calendar year, without the tax."""
 

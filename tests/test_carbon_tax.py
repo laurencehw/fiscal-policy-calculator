@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from fiscal_model import FiscalPolicyScorer
+from fiscal_model import FiscalPolicyScorer, carbon_tax
 from fiscal_model.carbon_tax import (
     CASES,
     GROUPS,
@@ -219,11 +219,17 @@ class TestOneYear:
         assert policy.tax_in(2026) == 0
         assert policy.paid_in(2026) == (0.0, 0.0)
         assert policy.in_year(2026) == (0.0, 0.0, 0.0)
-        # Nine months of 2027 fall in fiscal year 2027.
         before, after = policy.paid_in(2027)
         first = policy.in_year(2027)
         assert first.owed == pytest.approx(IN_THE_SAME_FISCAL_YEAR * before)
         assert first.owed - first.lost_to_less_co2 == pytest.approx(IN_THE_SAME_FISCAL_YEAR * after)
+
+    def test_the_share_of_the_same_fiscal_year_comes_from_two_taxes_of_one_year(self):
+        rows = carbon_tax._rows("fuel_taxes_of_one_year.csv")
+        assert [(row["year"], row["fuel"]) for row in rows] == [("2020", "coal"), ("2021", "coal")]
+        # The totals that the two tables print, in millions of dollars.
+        assert [int(row["same_fiscal_year"]) + int(row["next_fiscal_year"]) for row in rows] == [162, 147]
+        assert pytest.approx(240 / 309) == IN_THE_SAME_FISCAL_YEAR
 
     def test_calendar_years(self):
         before, after = sample_policy().paid_in(2030)
@@ -236,10 +242,12 @@ class TestOneYear:
         policy = sample_policy()
         year = policy.in_year(2032)
         now, before = (policy.paid_in(number)[1] for number in (2032, 2031))
+        now *= IN_THE_SAME_FISCAL_YEAR
+        before *= 1 - IN_THE_SAME_FISCAL_YEAR
         assert offset_rate(2031) != offset_rate(2032)
-        lost = 0.75 * now * offset_rate(2032) + 0.25 * before * offset_rate(2031)
+        lost = now * offset_rate(2032) + before * offset_rate(2031)
         assert year.lost_in_other_taxes == pytest.approx(lost)
-        assert year.revenue == pytest.approx(0.75 * now + 0.25 * before - lost)
+        assert year.revenue == pytest.approx(now + before - lost)
 
     @pytest.mark.parametrize(
         ("case", "percent"), [("eia_2018", (0.222, 0.243)), ("eia_2020", (0.221, 0.244)), ("eia_2023", (0.239, 0.261))]
@@ -248,7 +256,7 @@ class TestOneYear:
         """All three documents have a step in 2026, when the tax cuts of 2017 were to end."""
         policy = tax(start_year=2023, energy=case)
         now, before = (policy.paid_in(number)[1] for number in (2026, 2025))
-        lost = 0.75 * now * percent[1] + 0.25 * before * percent[0]
+        lost = IN_THE_SAME_FISCAL_YEAR * now * percent[1] + (1 - IN_THE_SAME_FISCAL_YEAR) * before * percent[0]
         assert policy.in_year(2026).lost_in_other_taxes == pytest.approx(lost)
 
     def test_every_year_of_an_older_set_has_a_percentage(self):

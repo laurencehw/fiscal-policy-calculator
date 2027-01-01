@@ -3,6 +3,24 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2027-01-01 — When a carbon tax's money arrives has a source
+
+Both carbon tax pages counted three quarters of a calendar year's tax in the same fiscal year, which was an
+assumption. CBO's carbon taxes bring in less in their first year, so it looked too high. The Joint Committee on
+Taxation twice scored a larger tax on coal that ran for exactly one calendar year, 2020 and 2021. Of both together 78%
+arrives in the first of the two fiscal years, and the pages now use that share. The rule for the source was committed
+before its tables were opened. The plan and the outcome are in `planning/lanes/REVIEW_carbon_tax_arrival.md`.
+
+- **Scores.** Over ten years the $50 tax raises $1,689.5B ($1,684.1B before) and the one of $25 $904.5B ($901.6B). With
+  economic feedback and interest they lower the deficit by $2,227.4B ($2,219.0B) and $1,190.9B ($1,186.4B). No other page
+  and no package moved.
+- **The plan expected the opposite.** It had a share between 65% and 75%. The two years of coal have 75% and 81%, and the
+  committee's estimate for the tax on crude oil of 2023 points to 75%. So three quarters was not too high, and CBO's low
+  first years stay unexplained.
+- **Comparisons.** Of the seven option checks on carbon taxes, the one of 2018 is a little closer to CBO and the other
+  six are a little further off. They are 8.5% off on average (8.2% before), and the 54 option checks 8.9% (8.8%). CBO's
+  tax of December 2026 is missed by 5.5% (5.1%).
+
 ## 2027-01-01 — CBO's carbon tax of 2018, 2020 and 2022 joins the comparisons
 
 CBO priced a tax on greenhouse gases in its volumes of December 2018, 2020 and 2022, as in the one of 2024. The
