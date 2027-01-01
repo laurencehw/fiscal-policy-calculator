@@ -942,12 +942,12 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "Everybody in a class has the same share of capital gains. Somebody who lives on gains "
         "alone saves 20 cents on a dollar of gifts and would pay nothing more, so the score may "
         "be too high.",
-        "Other estimates of a limit on all itemized deductions lie on both sides. On the same "
-        "tax returns I have a third less than CBO for a limit of 22%, and a third more than Tax "
-        "Foundation for one of 28%.",
+        "Other estimates of a limit on all itemized deductions lie on both sides of mine. On the "
+        "same tax returns I have a third less than CBO for a limit of 22%, and a third more than "
+        "Tax Foundation for one of 28%.",
         "People give less when it costs them more. I take the middle value of a range from the "
-        "Congressional Research Service. With its low and high values the score would be $106.5B "
-        "and $134.6B.",
+        "Congressional Research Service. With its low and high values the score would be $106.4B "
+        "and $134.2B.",
     ),
     "tips-deduction-permanent": (
         _CLAIMS,

@@ -136,10 +136,11 @@ def test_pairwise_overlaps_stand_in_for_the_joint_run():
 #: those of the household file. The three of the mortgage deduction with the deduction for state
 #: and local taxes moved again with planning/lanes/REVIEW_incomes_of_each_year.md, whose plan had
 #: no range for them. REVIEW_families_of_each_year.md there gave new ranges for those of the
-#: household file, and REVIEW_gift_limit.md the last ones for the five of the limit on gifts.
+#: household file, and REVIEW_gift_limit.md the last ones for the five of the limit on gifts. Its
+#: section 11 moved three of those from the household file to the tax returns.
 NEW_SHARES = {
     ("charitable-deduction-cap", "top-rate-39-6"): 0.0470,
-    ("charitable-deduction-cap", "salt-cap-repeal"): -0.0079,
+    ("charitable-deduction-cap", "salt-cap-repeal"): -0.1137,
     ("corporate-28pct", "fdii-repeal"): 0.244,
     ("corporate-15pct", "fdii-repeal"): -0.245,
     ("corporate-28pct", "gilti-reform"): 0.394,
@@ -150,9 +151,9 @@ NEW_SHARES = {
     ("mortgage-deduction-eliminate", "top-rate-39-6"): 0.0096,
     ("salt-deduction-eliminate", "top-rate-39-6"): 0.0043,
     ("charitable-deduction-cap", "mortgage-deduction-eliminate"): -0.0172,
-    ("charitable-deduction-cap", "salt-deduction-eliminate"): -0.0085,
+    ("charitable-deduction-cap", "salt-deduction-eliminate"): -0.0267,
     ("salt-cap-40k-permanent", "top-rate-39-6"): -0.0001,
-    ("charitable-deduction-cap", "salt-cap-40k-permanent"): 0.0000,
+    ("charitable-deduction-cap", "salt-cap-40k-permanent"): 0.0006,
 }
 
 

@@ -422,7 +422,7 @@ The range for taxable income is the one in Saez, Slemrod and Giertz (2012). The 
 ### When NOT to use this model
 
 - **Official scoring** — Use CBO/JCT for legislative budget estimates
-- **Precise distributional analysis** — The "Who pays" tables for income taxes add up returns made from a Census survey and matched to IRS totals. The returns above \$1 million are built from IRS averages, and a few proposals are shared out by income class with no households behind them
+- **Precise distributional analysis** — The "Who pays" tables for income taxes add up returns made from a Census survey and matched to IRS totals. The returns above \$1 million are built from IRS averages, and a few proposals show a published table instead
 - **State-level precision** — Ten states only, with local taxes, state credits and many state rules left out
 - **Effects on the economy** — The view with economic feedback puts published responses one after another. It is no model of the whole economy, and it leaves out inflation, saving and most changes in productivity
 

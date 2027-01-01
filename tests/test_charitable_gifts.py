@@ -7,6 +7,7 @@ The method, the ranges set before the first run and what came out are in
 from __future__ import annotations
 
 from dataclasses import replace
+from functools import partial
 from typing import NamedTuple
 
 import numpy as np
@@ -23,6 +24,7 @@ from fiscal_model.charitable_gifts import (
     part_that_is_gifts,
 )
 from fiscal_model.itemized_deductions import raised_in
+from fiscal_model.policies import PolicyType
 from fiscal_model.receipts_timing import ITEMIZED_DEDUCTIONS
 from fiscal_model.salt_itemizers import (
     RestOfLaw,
@@ -37,7 +39,12 @@ from fiscal_model.salt_itemizers import (
 )
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.tax_expenditure_distributions import load_deduction_distribution
-from fiscal_model.tax_expenditures_core import OffsetDirection, salt_cap_schedule
+from fiscal_model.tax_expenditures_core import (
+    OffsetDirection,
+    TaxExpenditurePolicy,
+    TaxExpenditureType,
+    salt_cap_schedule,
+)
 from fiscal_model.tax_expenditures_factory import create_cap_charitable_deduction
 
 pytestmark = pytest.mark.usefixtures("february_2026")
@@ -154,13 +161,15 @@ def _simulated(year: int, limit: float, *, gifts_of_their_own: bool = False) -> 
     )
     last = (before - tax(rest + deducted + 100.0)) / 100.0
     dearer = np.where(taken > 1.0, np.maximum(last - limit, 0.0) / (1.0 - last), 0.0)
+    less = GIVING_FALLS_BY * dearer * gifts
+    in_all = np.minimum(above + limit * np.minimum(less, deducted), to_standard)
 
     def add_up(amount: np.ndarray) -> float:
         return float((drawn.each * amount).sum()) / 1e9
 
     return {
         "taken": add_up(taken),
-        "response": add_up(limit * GIVING_FALLS_BY * dearer * gifts),
+        "response": add_up(drawn.itemizes * in_all - taken),
         "returns": add_up(1e3 * (taken > 1.0)),
         "given": add_up(drawn.itemizes * gifts),
         "deducted": add_up(drawn.itemizes * deducted),
@@ -276,15 +285,16 @@ def _page(start_year: int = 2026):
 
 def test_the_score_is_the_limit_of_each_year_and_what_people_no_longer_give():
     policy, result = _page()
-    assert result.final_deficit_effect.sum() == pytest.approx(-122.8, abs=0.05)
+    assert result.final_deficit_effect.sum() == pytest.approx(-122.55, abs=0.05)
     assert policy.annual_revenue_change_billions is None
     assert policy.resolved_offset_direction() is OffsetDirection.MAGNIFY
     for year in (2026, 2030, 2035):
         gifts = _in_year(year, 0.28)
         static = policy.estimate_static_revenue_effect(0.0, year=year)
         assert static == pytest.approx(gifts.taken)
-        # A dollar that is not given is taxed at the 28 cents that it would have saved.
-        assert gifts.response == pytest.approx(0.28 * gifts.less_given)
+        # A dollar that is not given is taxed at the 28 cents that it would have saved. One in a
+        # hundred would have saved nothing.
+        assert gifts.response == pytest.approx(0.989 * 0.28 * gifts.less_given, rel=2e-3)
         assert policy.estimate_behavioral_offset_for_year(static, year) == pytest.approx(
             -gifts.response
         )
@@ -292,7 +302,40 @@ def test_the_score_is_the_limit_of_each_year_and_what_people_no_longer_give():
     assert _in_year(2026, 0.28).returns == pytest.approx(2.3, abs=0.05)
 
 
-@pytest.mark.parametrize(("response", "ten_years"), [(0.1, -106.5), (0.79, -134.6)])
+def test_giving_less_never_takes_more_than_the_deduction_is_worth(monkeypatch):
+    """Gifts under the floor save nothing, nor do any where the standard deduction is cheaper."""
+    monkeypatch.setattr(charitable_gifts, "GIVING_FALLS_BY", 50.0)
+    charitable_gifts._gift_deduction.cache_clear()
+    try:
+        for limit in (0.15, 0.28):
+            gifts = _in_year(2026, limit)
+            assert gifts.taken < gifts.taken + gifts.response < 66.8
+    finally:
+        charitable_gifts._gift_deduction.cache_clear()
+
+
+def test_a_limit_and_an_end_written_by_hand():
+    """The first got the response of a limit in dollars, and the second added up $70B a year."""
+    by_hand = partial(
+        TaxExpenditurePolicy,
+        name="Gifts",
+        description="Written without the factory",
+        policy_type=PolicyType.TAX_DEDUCTION,
+        expenditure_type=TaxExpenditureType.CHARITABLE,
+        start_year=2026,
+    )
+    scorer = FiscalPolicyScorer(start_year=2026)
+    limit = scorer.score_policy(by_hand(action="cap", cap_rate=0.28))
+    assert limit.final_deficit_effect.sum() == pytest.approx(-122.55, abs=0.05)
+
+    ended = by_hand(action="eliminate")
+    assert ended.resolved_offset_magnitude() == 0.0
+    result = scorer.score_policy(ended)
+    assert result.final_deficit_effect.sum() == pytest.approx(-709.8, abs=0.05)
+    assert ended.estimate_static_revenue_effect(0.0, year=2030) == _in_year(2030).taken
+
+
+@pytest.mark.parametrize(("response", "ten_years"), [(0.1, -106.4), (0.79, -134.2)])
 def test_the_score_with_the_low_and_the_high_response(monkeypatch, response, ten_years):
     """The page names both. They are the ends of CRS's range, in table 3 of R40518."""
     monkeypatch.setattr(charitable_gifts, "GIVING_FALLS_BY", response)

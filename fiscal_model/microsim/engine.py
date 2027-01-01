@@ -715,11 +715,20 @@ class MicroTaxCalculator:
         the brackets above the limit saves the limit's rate at most. ``today`` and ``owed`` are
         the families and their tax before credits without the limit. A family takes the standard
         deduction where that is cheaper.
+
+        The brackets here are the ordinary ones. Where the exemption of the minimum tax shrinks a
+        dollar saves 39 to 42 cents below them too. With a limit of 28% that is next to nothing,
+        and with one of 35% it is a quarter of the amount, which this leaves out.
         """
         limit, more = float(self.charitable_value_cap or 0.0), np.zeros(len(pop))
         if 'itemized_after_salt_cap' not in today.columns:
             return more
         status, counted = filing_status(pop), self._gifts_that_count(pop)[0]
+        if self.mortgage_interest_limit is not None:
+            # A family's interest and gifts are drawn apart and can add up to more than its list.
+            interest = np.maximum(pop['mortgage_interest'] - self.mortgage_interest_limit, 0.0)
+            others = pop['itemized_deductions'] - pop['state_and_local_taxes']
+            counted = np.clip(others - interest, 0.0, counted).to_numpy(dtype=float)
         line = np.full(len(pop), np.inf)
         for which in (SINGLE, MARRIED, HEAD_OF_HOUSEHOLD):
             above = [low for low, _, rate in self._ordinary_schedule(which) if rate > limit]

@@ -72,12 +72,12 @@ def test_the_response_to_a_limit_on_gifts_is_worked_out_and_not_a_constant():
     at_28 = create_cap_charitable_deduction(cap_rate=0.28, start_year=2026)
     at_15 = create_cap_charitable_deduction(cap_rate=0.15, start_year=2026)
 
-    assert at_28.resolved_offset_magnitude() == pytest.approx(0.1984, abs=5e-4)
-    assert at_15.resolved_offset_magnitude() == pytest.approx(0.1108, abs=5e-4)
+    assert at_28.resolved_offset_magnitude() == pytest.approx(0.1962, abs=5e-4)
+    assert at_15.resolved_offset_magnitude() == pytest.approx(0.1071, abs=5e-4)
     shares = [-at_28.estimate_behavioral_offset_for_year(1.0, y) for y in range(2026, 2036)]
     assert shares[0] == pytest.approx(at_28.resolved_offset_magnitude())
-    assert min(shares) > 0.197
-    assert max(shares) < 0.201
+    assert min(shares) > 0.195
+    assert max(shares) < 0.199
 
 
 def test_the_share_comes_from_the_gifts_behind_the_score():
@@ -85,7 +85,7 @@ def test_the_share_comes_from_the_gifts_behind_the_score():
     policy = create_cap_charitable_deduction(start_year=2026)
     gifts = gift_deduction_in(2026, salt_cap_schedule(2026), worth_at_most=0.28)
     assert policy.resolved_offset_magnitude() == pytest.approx(
-        0.28 * gifts.less_given / gifts.taken, abs=1e-12
+        gifts.response / gifts.taken, abs=1e-12
     )
     rule = OFFSET_MAGNITUDES[(TaxExpenditureType.CHARITABLE, "cap")]
     assert rule.price_elasticity == GIVING_FALLS_BY
@@ -236,7 +236,7 @@ def test_the_two_movers_are_the_only_reforms_whose_offset_changed():
         "create_eliminate_salt_deduction": 0.0,
         "create_cap_retirement_contributions": 30.0,
         "create_eliminate_step_up_basis": 0.0,
-        "create_cap_charitable_deduction": -19.835754,
+        "create_cap_charitable_deduction": -19.620543,
         "create_eliminate_mortgage_deduction": 14.502762,
     }
     factories = {

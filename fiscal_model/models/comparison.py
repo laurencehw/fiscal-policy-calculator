@@ -31,7 +31,7 @@ from .base import (
     build_scorer_for_start_year,
     policy_start_year,
 )
-from .capabilities import missing_from_the_data, tpc_support
+from .capabilities import tpc_support
 
 
 class UnsupportedModelPolicyError(ValueError):
@@ -254,7 +254,7 @@ class TPCMicrosimModel(BaseScoringModel):
     def score(self, policy: Any, **kwargs: Any) -> ModelResult:
         del kwargs
         year = int(getattr(policy, "start_year", 2025) or 2025)
-        support = tpc_support(policy, year=year)
+        support = tpc_support(policy, year=year, has_deductions=True)
         if not support.supported:
             raise UnsupportedModelPolicyError(support.reason)
 
@@ -264,22 +264,9 @@ class TPCMicrosimModel(BaseScoringModel):
             augmentation_year=int(getattr(policy, "data_year", year) or year),
         )
         has_deductions = population is not None and "itemized_deductions" in population.columns
-        levers = {*law.baseline, *law.reform}
-        deductions = {
-            "mortgage_interest_limit": "mortgage interest",
-            "charitable_value_cap": "charitable gifts",
-            "salt_cap": "state and local taxes",
-        }
-        if levers & deductions.keys() and not has_deductions:
-            # The survey has no itemized deductions. In the "Who pays" table they come from
-            # the IRS's tables that the score itself uses, so a second estimate from them
-            # would be the first one again. Without them a change to the SALT cap scores
-            # exactly $0, which reads as total disagreement.
-            raise UnsupportedModelPolicyError(
-                missing_from_the_data(
-                    next(name for lever, name in deductions.items() if lever in levers)
-                )
-            )
+        support = tpc_support(policy, year=year, has_deductions=has_deductions)
+        if not support.supported:
+            raise UnsupportedModelPolicyError(support.reason)
         if population is not None and not has_deductions:
             # Nothing is filled in for families that were given.
             population = population.assign(itemized_deductions=0.0, state_and_local_taxes=0.0)

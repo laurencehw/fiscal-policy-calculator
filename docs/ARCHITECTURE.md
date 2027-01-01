@@ -12,7 +12,7 @@ Near-term reality:
 
 - One scoring engine powers the public site, the API and the older Streamlit app
 - Three pilot models (a CBO-style one, a household microsimulation and a generational one) can be shown beside it. They are experiments and carry no accuracy claim
-- The "Who pays" tables run on a household file by default: the Census Bureau's March 2024 survey, matched to IRS totals for each kind of income in 2023 and given CBO's people, returns and incomes of the year a table shows. Proposals it cannot represent are split with IRS statistics by income group, or show a published table
+- The "Who pays" tables run on a household file by default: the Census Bureau's March 2024 survey, matched to IRS totals for each kind of income in 2023 and given CBO's people, returns and incomes of the year a table shows. Proposals it cannot represent show a published table, or none
 
 Target architecture:
 

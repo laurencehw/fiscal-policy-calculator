@@ -293,7 +293,7 @@ Close because larger gaps cancel:
 | Eliminate mortgage interest deduction | [Tax Foundation, Options 3.0, Option 25 (range anchor)](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-home-mortgage-interest-deduction/) | CY2027-2036 (February 2026) | -367.9 (published from -495.0 to -367.9) | -316.2 | 14.0% smaller, $51.7B outside the range |
 | Repeal SALT $10K cap | [Penn Wharton Budget Model, Table 3 (Feb 2024)](https://budgetmodel.wharton.upenn.edu/issues/2024/2/8/lifting-the-salt-cap-budget-effect) | FY2025-2034 (February 2024) | +1,169.0 | +1,198.7 | 2.5% larger |
 | Eliminate SALT deduction entirely | [CBO pub. 60557, Option 49 (report p. 59)](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -1,621.0 | -1,672.8 | 3.2% larger |
-| Cap charitable deduction at 28% | Reference figure, no published score | FY2026-2035 (February 2026) | -200.0 | -122.8 | 38.6% smaller |
+| Cap charitable deduction at 28% | Reference figure, no published score | FY2026-2035 (February 2026) | -200.0 | -122.6 | 38.7% smaller |
 | Limit the employer health exclusion to the median premium | [CBO, Options 2027-2036, Option 41, third alternative](https://www.cbo.gov/budget-options/62988) | FY2027-2036 (February 2026) | -825.7 | -656.0 | 20.6% smaller |
 | Tax gains at death with no exemption | [CBO, Options 2027-2036, Option 47, second alternative](https://www.cbo.gov/budget-options/62994) | FY2027-2036 (February 2026) | -757.5 | -340.6 | 55.0% smaller |
 | Repeal the SALT cap in force today | [Tax Foundation, Options 3.0, Option 28](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/) | CY2027-2036 (February 2026) | +916.3 | +1,243.1 | 35.7% larger |
@@ -457,7 +457,7 @@ the figure is the same as above, and only the ones with a star show what this te
 | Estate tax | 3 | 15.5% | Extend TCJA estate exemption (~$14M) 22.3%; 2021 estate tax bill ($3.5M exemption, rates of 45% to 65%) 22.9%; Eliminate the estate and gift taxes 1.1% |
 | Minimum tax | 2 | 71.1% | Extend TCJA AMT relief 50.7%; Repeal individual AMT (post-2025) 91.5%* |
 | Tax credits | 3 | 10.6% | Biden 2021 ARP-style CTC (permanent) 19.8%*; Extend current CTC beyond 2025 7.6%; Biden childless EITC expansion 4.6% |
-| Tax breaks | 5 | 30.3% | Cap employer health exclusion at $50K 93.2%*; Eliminate mortgage interest deduction 14.0%; Repeal SALT $10K cap 2.5%; Eliminate SALT deduction entirely 3.2%; Cap charitable deduction at 28% 38.6% |
+| Tax breaks | 5 | 30.3% | Cap employer health exclusion at $50K 93.2%*; Eliminate mortgage interest deduction 14.0%; Repeal SALT $10K cap 2.5%; Eliminate SALT deduction entirely 3.2%; Cap charitable deduction at 28% 38.7% |
 | Capital gains | 2 | 175.5% | 39.6% capital gains rate with step-up at death (Penn Wharton) 235.9%; 39.6% capital gains rate without step-up (Penn Wharton) 115.0% |
 
 \* These had a typed-in amount to take away.

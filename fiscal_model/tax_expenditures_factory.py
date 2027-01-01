@@ -1,9 +1,10 @@
 """
 Factory functions for tax expenditure reform policies.
 
-There are two kinds. The SALT and mortgage factories carry no typed-in amount,
-whichever ``mode`` is asked for. ``salt_itemizers`` and ``mortgage_interest`` work
-their scores out from who would itemize.
+There are two kinds. The factories for state and local taxes, mortgage interest and
+gifts to charity carry no typed-in amount, whichever ``mode`` is asked for.
+``salt_itemizers``, ``mortgage_interest`` and ``charitable_gifts`` work their scores
+out from who would itemize.
 
 The others carry an ``annual_revenue_change_billions`` that was set by hand to
 reach an outside figure. They default to

@@ -1,5 +1,5 @@
 """
-The eight published tables that test the "Who pays" calculation, and the arithmetic.
+The nine published tables that test the "Who pays" calculation, and the arithmetic.
 
 The figures come from the documents. ``test_benchmark_runners.py`` holds what the
 calculator gets on each of them.

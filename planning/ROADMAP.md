@@ -95,7 +95,9 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   ([working paper 2026-06](https://www.cbo.gov/publication/62267), pp. 6 and 7). `law_of_2017.py` has
   that law's amounts too, and nothing compares the two yet.
 - **A limit on deductions.** From a limit of 22% on all itemized deductions the calculator raises a third
-  less than CBO, and from one of 28% a third more than Tax Foundation. No table was found of how unequal gifts
+  less than CBO ($471 billion and $711 billion over fiscal 2027 to 2036), and from one of 28% a third more than
+  Tax Foundation. How much people with the highest incomes deduct after 2023 is the first thing to look at
+  ([plan](lanes/REVIEW_end_two_deductions.md), section 11). No table was found of how unequal gifts
   are inside a class of income, or of how many people have both large gifts and large gains. Both matter for
   the page on gifts ([plan](lanes/REVIEW_gift_limit.md)).
 - **The ceiling on gifts in the older scores.** Nobody may deduct gifts of more than 60% of income. The page on
@@ -201,13 +203,11 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   credits is 0.4% to 1.1% over CBO's projection in every year from 2023 to 2036. Why has not been worked
   out ([plan](lanes/REVIEW_incomes_of_each_year.md), section 9).
 - **Estates and trusts.** Surtaxes reach them, and the calculator reads the returns of people only.
-- **Gifts on the SALT pages.** Their fitted deductions go past the law's limit of 60% of income on a few
-  returns, above all at very high incomes. The household file stops there, and those pages do not yet.
 - **The American Family Act's page.** It is 9.2% over the Tax Policy Center, which also pays families
   without a Social Security number. A run for 2021 comes within 2% of what the IRS paid, so the
   families in the file don't explain it ([plan](lanes/REVIEW_children_on_returns.md)).
-- **What the two largest itemized deductions cost.** The calculator is 21% under the Joint Committee for
-  state and local taxes and 23% under it for mortgage interest, both for fiscal 2026 to 2030, and 23% under
+- **What the two largest itemized deductions cost.** The calculator is 19% under the Joint Committee for
+  state and local taxes and 22% under it for mortgage interest, both for fiscal 2026 to 2030, and 24% under
   the Treasury for state and local taxes in 2031 to 2035. CBO projects 22.6 million returns that itemize in
   2030 and 28.0 million in 2035, and the calculator has 12.3 and 13.3 million. No document was found that
   says why ([plan](lanes/REVIEW_gift_rules.md)). It is not the method in general. With the 2017 law
@@ -215,12 +215,6 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   billion here and $323 billion at Yale's Budget Lab. On today's law the published figures are higher, and
   the difference is in the years with the larger cap ([plan](lanes/REVIEW_end_two_deductions.md), section
   16).
-- **A limit on what itemized deductions are worth.** The calculator has $408 billion for CBO's limit of
-  22%, and CBO has $711 billion. The people such a limit reaches have the highest incomes. How much they
-  deduct after 2023 is the first thing to look at ([plan](lanes/REVIEW_end_two_deductions.md), section 11).
-- **The limit on what a gift is worth.** The page on a 28% limit repeats an amount that was set from a
-  figure nobody has traced. The tax returns behind the pages on state and local taxes know gifts now, so
-  the limit can be worked out on them. The household file gives about half of the page's amount.
 - **Corporate credits.** One factor set from published estimates stands for them. A calculation from
   the limit in the law (section 38(c)) could replace it.
 - **Spending.** CBO's own rates for how fast money is spent, account by account, have not been compared

@@ -111,14 +111,13 @@ def _mortgage_law(policy: Any, year: int) -> MicrosimLaw:
 
 def _gift_limit_law(policy: Any, year: int) -> MicrosimLaw:
     """A limit on what a deducted dollar of gifts may save, under one cap on state taxes."""
-    law = _starting_cap(policy.salt_baseline, year)
+    law, most = _starting_cap(policy.salt_baseline, year), policy.most_a_gift_may_save()
     return MicrosimLaw(
         baseline=law,
-        reform={**law, "charitable_value_cap": float(policy.cap_rate)},
+        reform={**law, "charitable_value_cap": float(most)},
         note=(
             "A family that itemizes pays what each deducted dollar of its gifts saves today above "
-            f"{policy.cap_rate * 100:.0f} cents. Both sides have the {year} cap on state and local "
-            "taxes."
+            f"{most * 100:.0f} cents. Both sides have the {year} cap on state and local taxes."
         ),
     )
 

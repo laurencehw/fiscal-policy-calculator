@@ -215,9 +215,10 @@ EXPENDITURE_MODES = (EXPENDITURE_MODE_REPORTED, EXPENDITURE_MODE_DERIVED)
 #: ===========================  ===========  ==========  =========
 #:
 #: No document prints either target, and each amount was set to reach its target,
-#: so the reported column says nothing about accuracy. The reforms of SALT, of
-#: mortgage interest and of gifts to charity carry no amount and are worked out in
-#: either mode.
+#: so the reported column says nothing about accuracy. No amount is typed in for a
+#: reform of SALT, for the end of the deductions for mortgage interest and for gifts
+#: to charity, for a cap on interest, or for a limit on what a dollar of gifts may
+#: save. Those are worked out on tax returns in either mode.
 EXPENDITURE_APP_MODE = EXPENDITURE_MODE_REPORTED
 
 #: What the *held-out* validation path scores. ``validation/loo.py``'s
@@ -968,6 +969,8 @@ class TaxExpenditurePolicy(TaxPolicy):
             raise ValueError(f"cap_amount must not be negative, got {self.cap_amount}")
         if self.cap_rate is not None and not 0.0 <= self.cap_rate <= 1.0:
             raise ValueError(f"cap_rate must be a rate in [0, 1], got {self.cap_rate}")
+        if self.cap_rate is not None:
+            self.cap_unit = CapUnit.BENEFIT_RATE
         super().__post_init__()
 
     def get_expenditure_data(self) -> dict:
@@ -1174,13 +1177,21 @@ class TaxExpenditurePolicy(TaxPolicy):
             law=self.salt_rest_of_law,
         ).cost
 
+    def most_a_gift_may_save(self) -> float | None:
+        """What a deducted dollar of gifts to charity may save, where this reform limits it.
+
+        Nothing, where the deduction ends. A cap in dollars of gifts is another reform and
+        reads the yearly amount on file.
+        """
+        if self.expenditure_type is not TaxExpenditureType.CHARITABLE:
+            return None
+        if self.action == "eliminate":
+            return 0.0
+        return self.cap_rate if self.action == "cap" else None
+
     def limits_worth_of_gifts(self) -> bool:
         """Whether this reform limits what a dollar of gifts to charity may save."""
-        return (
-            self.expenditure_type is TaxExpenditureType.CHARITABLE
-            and self.action == "cap"
-            and self.cap_rate is not None
-        )
+        return self.most_a_gift_may_save() is not None
 
     def _gifts_in(self, year: int | None) -> GiftYear:
         """What the limit on gifts raises in one tax year, and what giving less adds."""
@@ -1188,7 +1199,7 @@ class TaxExpenditurePolicy(TaxPolicy):
         return gift_deduction_in(
             tax_year,
             salt_cap_in_year(self.salt_baseline, tax_year),
-            worth_at_most=float(self.cap_rate or 0.0),
+            worth_at_most=float(self.most_a_gift_may_save() or 0.0),
             incomes=self.salt_incomes,
             law=self.salt_rest_of_law,
         )
@@ -1301,12 +1312,11 @@ class TaxExpenditurePolicy(TaxPolicy):
         the returns at the limit differ from year to year. A score takes each
         year's own share (:meth:`estimate_behavioral_offset_for_year`).
         """
+        if self.limits_worth_of_gifts():
+            return self._response_share_of_gifts(None)
         rule = self.offset_magnitude_rule()
-        if rule is not None:
-            if rule.kind is OffsetMagnitudeKind.PUBLISHED_SHARE:
-                return float(rule.share or 0.0)
-            if self.limits_worth_of_gifts():
-                return self._response_share_of_gifts(None)
+        if rule is not None and rule.kind is OffsetMagnitudeKind.PUBLISHED_SHARE:
+            return float(rule.share or 0.0)
         return BEHAVIORAL_ELASTICITIES.get(
             self.expenditure_type,
             self.behavioral_elasticity,
@@ -1382,21 +1392,19 @@ def estimate_expenditure_revenue(policy: TaxExpenditurePolicy) -> dict:
     finding 6.
     """
     annual_static = policy.estimate_static_revenue_effect(0)
+    years = range(policy.start_year, policy.start_year + 10)
     if policy.scores_by_year():
         annual_effects = np.array(
-            [
-                policy.estimate_static_revenue_effect_for_year(0, year=year)
-                for year in range(policy.start_year, policy.start_year + 10)
-            ]
+            [policy.estimate_static_revenue_effect_for_year(0, year=year) for year in years]
         )
     else:
         growth_rate = policy.get_expenditure_data().get("growth_rate", 0.03)
         annual_effects = annual_static * ((1 + growth_rate) ** np.arange(10))
 
     ten_year_static = np.sum(annual_effects)
-    # The response is a fixed share of each year's effect.
     ten_year_behavioral = sum(
-        policy.estimate_behavioral_offset(float(effect)) for effect in annual_effects
+        policy.estimate_behavioral_offset_for_year(float(effect), year)
+        for effect, year in zip(annual_effects, years, strict=True)
     )
 
     return {

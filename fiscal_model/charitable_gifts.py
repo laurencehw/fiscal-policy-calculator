@@ -19,7 +19,8 @@ How it works
    return's income leaves the brackets above the limit, and the part that saves less gives nothing
    back. A return switches to the standard deduction where that is cheaper then.
 5. Where the last dollar saves more than the limit it costs more to give than today, and people
-   give less. Each dollar that is not given is taxed at the limit's rate.
+   give less. Each deducted dollar that is not given is taxed at the limit's rate, and nobody pays
+   more than with the standard deduction.
 
 What it leaves out
 ------------------
@@ -27,6 +28,10 @@ What it leaves out
   cents on a dollar of gifts, and a limit above that takes nothing from them.
 * The lower limits on gifts of shares and on gifts to private foundations.
 * The deduction for gifts of people who take the standard deduction stays as it is.
+* A group of returns has one average for the floor under gifts and for the gifts that count beside
+  the standard deduction. That adds 45,000 returns in 2026, and 0.1% to the amount.
+* The ceiling also cuts the lists of the people who give nothing. Without that, ending all itemized
+  deductions would raise 0.9% more.
 
 The plan, the ranges, and the check against the Joint Committee's costs are in
 ``planning/lanes/REVIEW_gift_limit.md``.
@@ -205,12 +210,16 @@ def price_gifts(
             in_reach, today = tax(without_gifts + up_to)
             above += np.maximum(before - today - worth_at_most * (up_to - so_far), 0.0)
             so_far = up_to
-        taken = np.minimum(above, np.maximum(with_standard - today, 0.0))
+        at_most = np.maximum(with_standard - today, 0.0)
+        taken = np.minimum(above, at_most)
         last_dollar = (today - tax(others + 100.0)[1]) / 100.0
         dearer = np.maximum(last_dollar - worth_at_most, 0.0) / (1.0 - last_dollar)
         less = GIVING_FALLS_BY * np.where(taken > 1.0, dearer, 0.0) * given
+        # Gifts under the floor save nothing, nor do any where the standard deduction is cheaper.
+        on_less = worth_at_most * np.minimum(less, deducted)
+        response = np.minimum(above + on_less, at_most) - taken
         for i, each in enumerate(
-            (taken, worth_at_most * less, 1e3 * (taken > 1.0), given, deducted, less)
+            (taken, response, 1e3 * (taken > 1.0), given, deducted, less)
         ):
             sums[i] += float((group * each).sum())
     return GiftYear(*(sums / 1e9))

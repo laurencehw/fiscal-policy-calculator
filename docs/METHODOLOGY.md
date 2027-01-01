@@ -1268,8 +1268,8 @@ and [`planning/lanes/REVIEW_who_pays_year.md`](../planning/lanes/REVIEW_who_pays
    archived pages. `fiscal_model/distribution_laws.py` says what a proposal changes in it.
    Repealing the SALT cap, for example, compares no cap with the cap in law that
    year ($40,400 in 2026).
-2. **One split, with a source.** Every split is one of three kinds. A proposal
-   that fits none of them has no table, and its page says why.
+2. **One split, with a source.** Every split is one of two kinds. A proposal
+   that fits neither has no table, and its page says why.
    - *Published.* Extending the whole 2017 law uses the Treasury's table. The
      version without the SALT cap adds the Joint Committee on Taxation's table for
      ending that cap. A corporate rate change uses the Joint Committee's. These
@@ -1293,11 +1293,9 @@ and [`planning/lanes/REVIEW_who_pays_year.md`](../planning/lanes/REVIEW_who_pays
    says so.
 4. **The year** is the first one whose effect is at least 90% of the next
    year's. That is the last year of the window for a change still phasing in.
-5. **Averages** divide by every family in the group, whether or not it files a return, or by
-   every return where the table rests on IRS classes. Families, incomes and the cutoffs
-   between groups are those of the table's year. A table made from IRS classes carries the
-   number of returns and their income to its year with CBO's projections, and its cutoffs
-   stay in the dollars of 2022. A threshold that a bill fixes in dollars is the bill's own.
+5. **Averages** divide by every family in the group, whether or not it files a return.
+   Families, incomes and the cutoffs between groups are those of the table's year. A
+   threshold that a bill fixes in dollars is the bill's own.
    One that a page types in the dollars of 2023 rises with income per return, as in its score.
 6. **Counts** of who pays more or less appear only where families are counted one
    by one.
@@ -1450,7 +1448,7 @@ its result are in
 
 `MicroTaxCalculator` (`fiscal_model/microsim/engine.py`) works out the federal income tax of
 every return in a file, once under one set of rules and once under another. It is behind the
-"Who pays" tables for income tax rates, surtaxes, credits and two deductions, the scores of the
+"Who pays" tables for income tax rates, surtaxes, credits and itemized deductions, the scores of the
 child credit and childless earned income credit proposals, the change in work behind the view
 with [economic feedback](#work), and most of the overlaps that Build measures. A proposal's page
 also shows the total of its table's calculation over ten years, as a second estimate beside the
@@ -2697,7 +2695,7 @@ Research Service has [−$495B](https://www.everycrsreport.com/reports/IF13190.h
 −$315.5B for those years, and Yale's Budget Lab has
 [−$323B](https://budgetlab.yale.edu/research/mortgage-interest-deduction-options-reform). So most of
 what is not explained lies in the years when the cap on state and local taxes is higher. The
-calculator is about a quarter under the Joint Committee's cost for 2026 to 2029 and 10% under it for
+calculator is a quarter under the Joint Committee's cost for 2026 to 2029 and 5% under it for
 2030.
 
 **Beside a change to the deduction for state and local taxes** this one is worth more or less,
@@ -2728,17 +2726,23 @@ The page limits what a deducted dollar of gifts to charity may save in income ta
 3. **What a gift saves.** Gifts come off after all other deductions, and since 2026 only the part above 0.5%
    of income counts. What a dollar of them saves includes the AMT, the lower rates on gains and the limit in
    the top bracket.
-4. **The limit** counts each dollar for itself, as in the budget proposals of 2010 to 2017 for all itemized
-   deductions. A dollar that saves more than 28 cents pays the difference. One that saves less gives nothing
-   back. A return takes the standard deduction where that is cheaper then.
+4. **The limit** counts each dollar for itself, as the President's budgets for fiscal 2010 to 2017 proposed for all
+   itemized deductions. A dollar that saves more than 28 cents pays the difference. One that saves less gives
+   nothing back. A return takes the standard deduction where that is cheaper then.
 5. **People give less.** At the limit the last dollar given costs 72 cents. Today it costs most of the people who
-   would pay more 65 or 68. Giving falls by 0.5% for each percent that it gets dearer. Each dollar that is not given is taxed at the 28 cents that it
-   would have saved.
+   would pay more 65 or 68. Giving falls by 0.5% for each percent that it gets dearer. Each dollar that is not given
+   is taxed at the 28 cents that it would have saved. One under the floor would have saved nothing, and no return
+   pays more than it would with the standard deduction.
 
 In 2026 the limit takes $9.1B from 2.3 million returns, and the gifts that are no longer made add 20% to that.
 60% of a tax year's amount counts in its own fiscal year and 40% in the next, as for other itemized deductions. Over fiscal
-2026 to 2035 the score is −$122.8B. A second calculation that draws every return at random agrees with the first
+2026 to 2035 the score is −$122.6B. A second calculation that draws every return at random agrees with the first
 one within 1% (`tests/test_charitable_gifts.py`).
+
+**Beside a change to the deduction for state and local taxes** the limit raises less, and Build works it out again
+under the other cap, as it does for mortgage interest. Without any cap it raises 11% less, mostly because more of
+the people it reaches then pay the minimum tax, where a dollar saves 26 or 28 cents. Without that deduction it
+raises 3% less, because fewer people itemize.
 
 No document was found that prints a score of this limit for gifts alone. The gifts themselves can be checked against the Joint
 Committee's list of tax breaks, which sets nothing here:
@@ -2758,9 +2762,11 @@ The Joint Committee measures income more widely, so its classes hold more people
 - Everybody in a class has the class's share of capital gains. Somebody who lives on gains alone saves 20 cents on a
   dollar of gifts and would pay nothing more. The score may be too high by what they give.
 - The response of 0.5 is the middle value in CRS R40518. With its low and high values, 0.1 and 0.79, the
-  score would be −$106.5B and −$134.6B.
+  score would be −$106.4B and −$134.2B.
 - The deduction of up to $1,000 for people who don't itemize stays as it is. Giving more in the year before the
   limit, and the lower limits on gifts of shares and to private foundations, are left out.
+- The ceiling of 60% also cuts the lists of people who give nothing. Without that, ending all itemized deductions
+  would raise 0.9% more. The floor under gifts is an average of a group of returns, which adds 0.1% to the limit.
 
 The ranges written down before the first run, the outcome and the checks are in
 [`planning/lanes/REVIEW_gift_limit.md`](../planning/lanes/REVIEW_gift_limit.md).
@@ -2791,7 +2797,7 @@ highest incomes, and what they deduct comes from the IRS's table for 2023 and ke
 are also about a third above the calculator's, and its table for the one of 24% puts the difference in the top 5%
 of incomes. For [a limit of
 28%](https://taxfoundation.org/tax-reform-guide/option/tighten-the-limitation-on-itemized-deductions/)
-Tax Foundation's estimate is 26% below the calculator's.
+Tax Foundation has $169.0B over calendar 2027 to 2036, 26% below the calculator's $227.7B.
 
 CBO projects that itemized deductions grow faster than incomes, and here they grow with those of each class. With
 CBO's amounts the first score would be −$2,012.4B and the second −$642.4B. The designs, the ranges
