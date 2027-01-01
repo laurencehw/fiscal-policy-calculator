@@ -15,9 +15,10 @@ Information Administration (EIA) projects.
 What the tax does to it
 -----------------------
 Buyers already pay something for the energy that a ton of CO2 comes from: about $230 in
-electricity and $340 in gasoline. The tax raises that price, and CO2 falls by the rise
-times a sensitivity, which CBO drew from a study of 2018 with more than a dozen models of the
-energy system. It is largest for electric power and grows with the years since the start.
+electricity and $340 in gasoline. The tax raises that price. The CO2 that is left is the new
+price over the old one, to the power of a sensitivity below zero, which CBO drew from a study
+of 2018 with more than a dozen models of the energy system. It is largest for electric power
+and grows with the years since the start.
 Companies deduct the tax from their income, so its size after income tax is what counts.
 
 The money
