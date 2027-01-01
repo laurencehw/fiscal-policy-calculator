@@ -1,0 +1,70 @@
+PAGE /explore/ira-clean-energy-repeal
+Repeal IRA Clean Energy Credits · Fiscal Policy Calculator
+Archived proposal · FY2026-2035 · scored against pre-2025 law, not the CBO February 2026 baseline
+# Repeal IRA Clean Energy Credits
+End all of the clean-energy tax credits in the Inflation Reduction Act of 2022.
+Part of this is already law under P.L. 119-21, and the rest is not scored against today's baseline. The figures below measure it against pre-2025 law.
+Scored against pre-2025 law The July 2025 law (P.L. 119-21) ended or cut back most of the clean-energy credits in the Inflation Reduction Act of 2022. This score is a full repeal, measured against the law before July 2025. Status as of 17 November 2026.
+Tuned (not a test)
+(I set the calculator's number from an existing figure for the policy, so how close it comes says nothing about accuracy. Glossary).
+Against current law (CBO February 2026 baseline, which includes P.L. 119-21)Not scoredPart of this is already law; the rest is not scored
+P.L. 119-21 already ended or cut back many of these credits. JCT puts those terminations at $542.7 billion of revenue over FY2025-2034 (JCX-35-25 chapter 5, subchapter A). Repealing what is left would save less than the full-repeal figure, but this model has not scored the remainder. Subtracting JCT's number from Tax Foundation's would mix two estimators, so it is not done here. Source: JCT JCX-35-25 (1 July 2025).
+The figures below score this proposal against pre-2025 law, the question it was built to answer.
+Against pre-2025 law: ten-year deficit effect, conventional-$783.0BTuned (not a test) This calculator · conventional · FY2026-2035 · against pre-2025 lawReduces the deficit, 0.20% of GDP over FY2026-2035
+Published score-$851.0BTax Foundation (McBride, House Oversight testimony) · published · 2025-2034May 2025Published for 2025-2034. The calculator's figure is for FY2026-2035.Read the source
+How it was checkedTuned (not a test)Its number is set from an existing figure.The check in fullIts row on Audit
+## The check
+Tax Foundation (McBride, House Oversight testimony) · published · 2025-2034
+Published score -$851.0B; this estimate is 8.0% away (tuned to match, not a test). The amount was set from an existing figure for this policy, so the gap is not a test of the calculator.
+Published estimate: raises about $851B over FY2025-2034 (Tax Foundation, House Oversight testimony, May 2025).
+No error range: none of the option checks is on an energy credit. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+About $78.3B a year in deficit reduction: 7.5% of net interest in FY2026 and 9.6% of the primary deficit.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T
+Optional scenario, with economic feedback and interest on the debt: -$1,066.5B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · against pre-2025 law
+| Conventional estimate | -$783.0B | The main result. The calculator reports it as one figure.
+| Revenue feedback | +$12.2B | A smaller economy brings in less.
+| Interest on existing debt | -$115.7B | Lower interest rates make the debt that is there anyway cost less.
+| Interest on added debt | -$180.1B | Less borrowing saves interest.
+| With economic feedback | -$1,066.5B | A separate scenario, outside my comparisons.
+## Year by year
+Tuned (not a test) This calculator · conventional · FY2026-2035 · against pre-2025 law
+The calculator works out one yearly amount for this proposal and repeats it in all ten years, so this chart says nothing about timing.
+| | Deficit (+ adds to the deficit)
+| Fiscal year | Conventional | Revenue feedback | Interest on existing debt | Interest on added debt | With economic feedback
+The calculator reports this effect on the deficit as one figure a year, so there are no revenue columns. The last column adds revenue feedback and interest to the conventional deficit.
+## Show the working
+These steps start from the ten-year score. A plus sign adds to the deficit.
+### Conventional
+Conventional deficit -$783.0B (reduces the deficit)
+The calculator reports this proposal's effect on the deficit as one figure. It is not split into a static and a behavioral part.
+### With economic feedback
+Conventional deficit -$783.0B + Revenue feedback $12.2B - Interest on existing debt $115.7B - Interest on added debt $180.1B = -$1,066.5B (reduces the deficit)
+- Share spent: benefits and grants: 70%
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by -$783.0B.
+This score is measured against pre-2025 law. The baseline already includes the July 2025 law (P.L. 119-21), so the gap between the lines is not what this proposal would change today.
+## Who pays
+I cannot yet split this kind of proposal by income, so there is no table here. Social Security benefits, drug prices and clean-energy credits are examples.
+## Economic effects
+difference the proposal makesThis calculator · with economic feedback · FY2026-2035 · against pre-2025 law
+GDP, average over the ten years-0.03%
+Jobs, in the year with the largest change-221,000
+10-year interest rate, at its largest change-0.04percentage points
+Revenue feedback (effect on the deficit)+$12.2BA smaller economy brings in less.
+Interest on existing debt (effect on the deficit)-$115.7BLower interest rates make the debt that is there anyway cost less.
+Interest on added debt (effect on the deficit)-$180.1BLess borrowing saves interest.
+I count 70 cents of each dollar as money that would be spent, CBO's figure for benefits and subsidies. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: -$783.0B + $12.2B - $115.7B - $180.1B = -$1,066.5B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: -$78.3B + $10.7B - $2.5B - $1.0B = -$71.1B
+- FY2035: -$78.3B - $2.8B - $16.5B - $37.8B = -$135.3B
+## Other scoring models
+| This calculator (CBO-style) | -$783.0B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | These credits depend on energy projects, equipment and vehicles, which the household data does not record.
+## Limitations
+- The calculator does not work this score out. It spreads one typed-in total, $783B, evenly over the ten years. That is an older reference figure that I could not find in any CBO or Joint Committee on Taxation document. So the distance from Tax Foundation's $851B is not a test.
+- What the credits cost has been revised a great deal. The same Tax Foundation testimony puts it at about $1.2 trillion over the same years, on the Treasury's and the Joint Committee's newest estimates then.
+Wilse-Samson, Laurence. "Repeal IRA Clean Energy Credits." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · against pre-2025 law · Tuned to match (not a test). Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/ira-clean-energy-repeal?v=2027-01-01-562ff6798246
+Measured against the tax law in force before July 2025, the Fiscal Policy Calculator estimates that the proposal "Repeal IRA Clean Energy Credits" would reduce federal deficits by $783.0B over FY2026-2035. The calculator's number here was set from an existing figure, so quote Tax Foundation's published score of -$851.0B over 2025-2034 as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/ira-clean-energy-repeal?v=2027-01-01-562ff6798246
+- Do not cite how close the two figures are as a test of the calculator. I set its number from an existing figure for the policy.
+- Do not quote this as the cost of enacting the proposal today. It is measured against the tax law in force before July 2025.
+

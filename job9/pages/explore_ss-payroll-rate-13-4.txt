@@ -1,0 +1,80 @@
+PAGE /explore/ss-payroll-rate-13-4
+Raise the Payroll Tax Rate to 13.4% by 2037 · Fiscal Policy Calculator
+# Raise the Payroll Tax Rate to 13.4% by 2037
+Raise the Social Security payroll tax rate from 12.4% to 13.4%, 0.1 point a year from 2028 through 2037, split between workers and employers.
+The calculator estimates a $395.7B reduction in federal deficits over FY2026-2035. There is no published score on file to check it against.
+Proposed, not enacted Social Security's actuaries analyze this change among their options for the program's finances. Status as of 25 December 2026.
+No benchmark
+(No published score is on file for this exact policy. Glossary).
+Ten-year deficit effect, conventional-$395.7BNo benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineReduces the deficit, 0.10% of GDP over FY2026-2035
+Published scoreNone for this exact policy.
+How it was checkedNo benchmarkThe check in full
+This proposal is not in Build's list, so it cannot be added to a package there.
+## The check
+No published score for this exact policy is on file.
+No error range: the 8 option checks on payroll tax changes cover 2 distinct designs, and I show a range only when there are at least 3. See the option checks by kind of policy.
+About $39.6B a year in deficit reduction, averaged over all ten years although the deficit does not change before FY2028: 3.8% of net interest in FY2026, 4.9% of the primary deficit, and 2.2% of payroll tax receipts.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T · Payroll $1.83T
+Optional scenario, with economic feedback and interest on the debt: -$457.2B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | -$484.5B | Higher tax payments reduce deficits.
+| Behavioral response | +$88.8B | Responses offset part of the direct effect.
+| Conventional estimate | -$395.7B | The main result.
+| Revenue feedback | +$17.9B | A smaller economy brings in less.
+| Interest on existing debt | -$35.1B | Lower interest rates make the debt that is there anyway cost less.
+| Interest on added debt | -$44.4B | Less borrowing saves interest.
+| With economic feedback | -$457.2B | A separate scenario, outside my comparisons.
+## Year by year
+No benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline
+## Show the working
+### Static
+Calendar years 2026 to 2035 +$511.2B - Arrives after September 2035 $26.7B = +$484.5B (reduces the deficit)
+The new tax for each calendar year, with pay held fixed. Employers send it in as they pay wages, so the tax on pay from October to December counts in the next fiscal year. For 2035 that part falls outside the ten fiscal years. This page does not yet show how the amount for the calendar years is built up from its inputs; Methods covers that.
+- Part of a year's pay that is paid by the end of September: 75%
+### Behavior
+Behavioral response -$88.8B (adds to the deficit)
+Employers cover their half of the new tax with lower pay, and some pay moves into benefits that are not taxed. Income tax and other payroll taxes then bring in less.
+### Conventional
+Static revenue (deficit effect) -$484.5B + Behavioral response $88.8B = -$395.7B (reduces the deficit)
+### With economic feedback
+Conventional deficit -$395.7B + Revenue feedback $17.9B - Interest on existing debt $35.1B - Interest on added debt $44.4B = -$457.2B (reduces the deficit)
+- Share spent: the lowest third of households: 85%
+- Response of hours, lowest tenth of earners: 0.31
+- Response of hours, highest tenth: 0.22
+- Response of hours, second earners: 0.32
+- Response of hours to income: -0.05
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by -$395.7B.
+## Who pays
+Total tax change, tax year 2035+$125.3Bpeople pay more
+Families paying more77.3%
+Families paying less0.0%
+This total is the score's estimate for tax year 2035, when the phase-in has gone furthest, before any change in behavior. Part of that money reaches the Treasury in the next fiscal year. Shares are of that one year, not of the ten-year figure.
+| Income group | Families | Average change | As % of after-tax income | Share of total | Paying more | Paying less | Tax rate before | Tax rate after
+| Lowest Quintile | 37.2M | +$40 | 0.58% | 1.2% | 40.8% | 0.0% | -9.3% | -8.7%
+| Second Quintile | 37.8M | +$265 | 0.73% | 8.0% | 89.2% | 0.0% | -2.9% | -2.1%
+| Middle Quintile | 38.3M | +$504 | 0.76% | 15.4% | 87.1% | 0.0% | 5.3% | 6.0%
+| Fourth Quintile | 37.8M | +$825 | 0.73% | 24.9% | 83.9% | 0.0% | 9.1% | 9.7%
+| Top Quintile | 37.8M | +$1,677 | 0.46% | 50.6% | 85.1% | 0.0% | 20.3% | 20.7%
+The split comes from a separate calculation on a file of families, built from Census survey data for 2023 and adjusted to match IRS totals. It includes families who file no tax return. I raise their incomes to 2035 with the Congressional Budget Office's projection and use the tax law of 2035. On its own, that calculation gives +$122.8B. I scale every group by the same factor so the table adds up to the score. The survey has too much pay at high incomes. For this table I therefore weight its families again, until each class of income above $10,000 has the wages, the self-employment tax and the high pay taxed by Medicare that the IRS counted for 2023. I assume workers bear both halves of the payroll tax, including the half their employers send in, as published tables usually do. I checked this calculation against the Treasury's table of who pays today's payroll taxes. In every tenth of families its share of the tax is within 2 points of the Treasury's.
+Each group holds a fifth of families, ranked by adjusted gross income, with cutoffs at $20K, $52K, $92K and $168K in 2035 dollars. The average counts every family in the group, including those whose tax does not change. A plus sign means the group pays more tax. Tax rates are income tax as a share of adjusted gross income, with this change added in the last column.
+## Economic effects
+GDP, average over the ten years-0.03%
+Jobs, in the year with the largest change-141,000
+10-year interest rate, at its largest change-0.02percentage points
+Revenue feedback (effect on the deficit)+$17.9BA smaller economy brings in less.
+Interest on existing debt (effect on the deficit)-$35.1BLower interest rates make the debt that is there anyway cost less.
+Interest on added debt (effect on the deficit)-$44.4BLess borrowing saves interest.
+I count 37 cents of each dollar as money that people would spend, worked out from the incomes of those whose taxes change. From what each worker keeps of another dollar of pay, and from the change in income, I get 0.11% fewer hours of work in 2035.
+With economic feedback, the score is the conventional one plus these effects on the deficit: -$395.7B + $17.9B - $35.1B - $44.4B = -$457.2B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: $0.0B + $0.0B - $0.3B + $0.0B = -$0.3B
+- FY2035: -$98.8B + $3.9B - $7.6B - $15.1B = -$117.6B
+## Other scoring models
+| This calculator (CBO-style) | -$395.7B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | This is a payroll tax, and the pilot works out only the income tax that households pay.
+## Limitations
+- Dollars are the Social Security actuaries' 2026 rates times the Trustees' taxable payroll, with scheduled benefits paid in full.
+- The rate is still rising when the ten years end, so the first decade understates the full effect. No published ten-year score is on file.
+Wilse-Samson, Laurence. "Raise the Payroll Tax Rate to 13.4% by 2037." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · no published benchmark. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/ss-payroll-rate-13-4?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Raise the Payroll Tax Rate to 13.4% by 2037" would reduce federal deficits by $395.7B over FY2026-2035, on the CBO Feb 2026 baseline. This figure has not been checked against a published score. Source: https://fiscal.lwilsesamson.com/explore/ss-payroll-rate-13-4?v=2027-01-01-562ff6798246
+- Do not describe this figure as checked against a published score. It has not been.
+

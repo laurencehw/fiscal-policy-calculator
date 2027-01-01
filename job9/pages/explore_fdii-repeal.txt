@@ -1,0 +1,62 @@
+PAGE /explore/fdii-repeal
+End the FDII Export Deduction · Fiscal Policy Calculator
+# End the FDII Export Deduction
+End the 33.34% deduction for what American companies earn at home from foreign customers. That income would face the full 21% corporate rate, up from 14%. The deduction used to be called FDII.
+The calculator estimates a $211.8B reduction in federal deficits over FY2026-2035. Tax Foundation's published score is -$166.6B. Run on its terms (calendar 2027-2036), the calculator is about 34% from it; the figure below, on FY2026-2035, is 27% from it.
+Proposed, not enacted The July 2025 law (P.L. 119-21) set this deduction at 33.34% from 2026, where the earlier law would have cut it to 21.875%, and the score is measured against that. A bill of the 119th Congress (2025–2026), the No Tax Breaks for Outsourcing Act (H.R. 995 and S. 409), would end it. Status as of 23 December 2026.
+Ten-year deficit effect, conventional-$211.8BReal-policy check This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineReduces the deficit, 0.06% of GDP over FY2026-2035
+Published score-$166.6BTax Foundation · published · calendar 2027-2036July 2026Published for calendar 2027-2036. The calculator's figure is for FY2026-2035.Read the source
+How it was checkedReal-policy check33.6% from the published score, on that score's own terms.The check in fullIts row on Audit
+## Why the estimates differ
+As printed, this page's figure is 27.2% from Tax Foundation's, but the two answer different questions. Asked the same question, the calculator is 33.6% from it.
+| This page: FY2026-2035, CBO February 2026 baselineThe calculator's conventional score against current law. | -$211.8B | starting point |
+| Calculator on the published estimate's terms: calendar 2027-2036The same model, set to the published estimate's terms: its years, the law it starts from and, where the calculator can, the same people and provisions. Which terms to use is a judgment, and neither choice is an error. | -$222.6B | -$10.7B | Values and judgment
+| Published: Tax FoundationThis calculator leaves out the corporate minimum tax and the BEAT. A company that pays either would owe less of it once the deduction ends, so the change would raise less than shown. This calculator assumes 0.8% less profit reported at home for each point of tax. Profit from patents and brands is easier to move than other profit, so the response could be larger and the estimate lower. | -$166.6B | +$56.0B | ModelingValues and judgment
+Published estimate: raises about $167B over 2027-2036 (Tax Foundation, Options for Reforming America's Tax Code 3.0, Option 64). No constant is fitted to this figure.
+No error range: none of the option checks is on the tax on foreign income. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+Build leads with the calculator's own total. Beside it is a sum of list prices, which counts this policy at -$166.6B, Tax Foundation's published score, not the calculator's -$211.8B.
+About $21.2B a year in deficit reduction: 2.0% of net interest in FY2026, 2.6% of the primary deficit, and 5.2% of corporate income tax receipts.
+Marks on the bar, per year in FY2026: Corporate income $404.0B · Primary deficit $813.7B · Net interest $1.04T
+Optional scenario, with economic feedback and interest on the debt: -$277.9B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | -$254.6B | Higher tax payments reduce deficits.
+| Behavioral response | +$42.8B | Responses offset part of the direct effect.
+| Conventional estimate | -$211.8B | The main result.
+| Revenue feedback | -$0.3B | A larger economy brings in more.
+| Interest on existing debt | -$20.8B | Lower interest rates make the debt that is there anyway cost less.
+| Interest on added debt | -$45.0B | Less borrowing saves interest.
+| With economic feedback | -$277.9B | A separate scenario, outside my comparisons.
+## Year by year
+## Show the working
+### Static
+Static revenue +$254.6B (reduces the deficit)
+The direct change in revenue, with behavior held fixed. This page does not yet show how it is built up from its inputs; Methods covers that for most kinds of proposal.
+### Behavior
+Behavioral response -$42.8B (adds to the deficit)
+This kind of proposal has its own behavioral response, and this page does not yet show how it is worked out.
+### Conventional
+Static revenue (deficit effect) -$254.6B + Behavioral response $42.8B = -$211.8B (reduces the deficit)
+### With economic feedback
+Conventional deficit -$211.8B - Revenue feedback $0.3B - Interest on existing debt $20.8B - Interest on added debt $45.0B = -$277.9B (reduces the deficit)
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by -$211.8B.
+## Who pays
+## Economic effects
+Jobs, in the year with the largest change-18,000
+10-year interest rate, at its largest change-0.01percentage points
+Revenue feedback (effect on the deficit)-$0.3BA larger economy brings in more.
+Interest on existing debt (effect on the deficit)-$20.8BLower interest rates make the debt that is there anyway cost less.
+Interest on added debt (effect on the deficit)-$45.0BLess borrowing saves interest.
+I count 29 cents of each dollar as money that people would spend, CBO's figure for the third of households with the highest incomes. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: -$211.8B - $0.3B - $20.8B - $45.0B = -$277.9B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: -$14.5B + $0.8B - $0.3B - $0.2B = -$14.2B
+- FY2035: -$24.2B - $0.6B - $3.7B - $9.8B = -$38.4B
+## Other scoring models
+| This calculator (CBO-style) | -$211.8B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | Corporations pay this tax, and the pilot works out only the income tax that households pay.
+## Limitations
+- The score starts from what the Joint Committee on Taxation says the deduction costs each year. Treasury's figure for 2026 to 2030 is 28% higher.
+- Published estimates of this change are far apart. Tax Foundation has about $167 billion over 2027 to 2036. An estimate made with the Penn Wharton Budget Model has $710 billion over 2030 to 2039, as part of a plan that first raises the corporate rate to 27% or more for large companies, which makes the deduction worth more.
+- The calculator takes 17% off for profits that companies would then report in other countries, based on a review of 27 studies. Income from patents and brands moves more easily than most, so the score may be too high. It also leaves out the corporate minimum tax and the minimum tax on payments abroad (BEAT).
+Wilse-Samson, Laurence. "End the FDII Export Deduction." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · Real-policy check. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/fdii-repeal?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "End the FDII Export Deduction" would reduce federal deficits by $211.8B over FY2026-2035, on the CBO Feb 2026 baseline. Tax Foundation's published score is -$166.6B over calendar 2027-2036. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/fdii-repeal?v=2027-01-01-562ff6798246
+

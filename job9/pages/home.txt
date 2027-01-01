@@ -1,0 +1,98 @@
+PAGE /
+Fiscal Policy Calculator
+Skip to content
+Open workbench for public economics · FY2026-2035, CBO February 2026 baseline
+# Transparent budget scoring, checked against published estimates
+Pick one of 75 U.S. tax and spending proposals and see what it would add to or cut from the federal deficit over ten years, worked out year by year. Where a published score exists, it sits beside this calculator's figure.
+Two proposals side by side.
+Why these two?
+Every proposal you can pick here has a published score that I did not tune the calculator to match, so the gap on its card is a test. Top Rate to 39.6% (Biden FY2025) is an option check, and Raise the Corporate Rate to 28% is a real-policy check; each card says what that means. Rows whose number I set from an existing figure are left out, because they test nothing.
+Compare with
+Raise the Corporate Rate to 28%
+Cut the Corporate Rate to 15%
+4% Tax on Stock Buybacks
+Restore the 2021 Child Tax Credit
+American Family Act (Monthly Child Credit)
+Expand the Childless EITC
+Lower the Estate Exemption to $3.5M
+Eliminate Estate Tax
+SS Cap to 90%
+SS Donut Hole $250K
+Eliminate SS Cap
+Social Security COLA on the Chained CPI
+Cover New State and Local Workers
+Repeal Individual AMT
+Limit the Employer Health Exclusion
+Repeal SALT Cap
+Eliminate SALT Deduction
+Eliminate Mortgage Deduction
+Tax Gains at Death
+Keep No Tax on Tips After 2028
+Keep No Tax on Overtime After 2028
+Keep the Senior Deduction After 2028
+Keep the Car-Loan Interest Deduction After 2028
+Millionaires Surtax Act (10 Points)
+Working Americans' Tax Cut Act (Tax Cut Only)
+Working Americans' Tax Cut Act (Surtax Only)
+Keep Your Pay Act
+Tax Foreign Profits at the Full Rate
+End the FDII Export Deduction
+Insulin Cap for Private Insurance (Illustrative)
+End the Tariffs Added Since January 2025
+End the July 2026 Tariffs on 60 Economies
+End the Metals Tariffs Added Since 2025
+End the Car, Truck and Parts Tariffs
+Raise Tariffs on All Imports by 2 Points
+Carbon Tax $50/ton
+Show
+## Top Rate to 39.6% (Biden FY2025)
+Ten-year deficit effect, conventional-$513.8BOption check This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineReduces the deficit, 0.13% of GDP over FY2026-2035
+-$150B-$100B-$50B$0B
+FY2026: -$29.9BFY2027: -$44.8BFY2028: -$47.1BFY2029: -$49.7BFY2030: -$52.1BFY2031: -$53.9BFY2032: -$55.8BFY2033: -$58.0BFY2034: -$60.1BFY2035: -$62.5B
+FY2026FY2035
+Published
+-$245.9B Treasury · published · FY2025-2034 March 2024 · reduces the deficit
+Checked as
+Option check. Checked against a published score for this option, not tuned to match. I studied the misses on option checks to improve the model.
+Why the gap
+Calculator limit, different scoring rules and different economics: tax base simplified; timing or phase-in; different behavioral response. On the published figure's own terms (FY2025-2034) and CBO's February 2024 projection, the calculator scores -$178.4B, 27.5% from it. See its row on Audit.
+The explanation
+- Tax base simplified. In FY2027-2034 I have $117.3B where Treasury has $139.3B. The alternative minimum tax takes back $30.5B in my estimate, which works it out for groups of returns and not for each one. Treasury prints no figure for it.
+- Timing or phase-in. Treasury's proposal reached back to the start of tax year 2024, so Treasury books $106.6B in FY2025-2026. I count nothing from 2024 and book $61.1B in those two years.
+- Different behavioral response. People's response to the higher rates takes another $2.9B off in those years. Treasury does not print its own.
+Who paysDynamic estimate
+## Raise the Corporate Rate to 28%
+Ten-year deficit effect, conventional-$899.6BReal-policy check This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineReduces the deficit, 0.24% of GDP over FY2026-2035
+-$150B-$100B-$50B$0B
+FY2026: -$58.4BFY2027: -$80.1BFY2028: -$82.7BFY2029: -$86.1BFY2030: -$90.8BFY2031: -$94.3BFY2032: -$97.5BFY2033: -$100.6BFY2034: -$103.3BFY2035: -$105.8B
+FY2026FY2035
+Published
+-$1,410.0B Tax Foundation · published · calendar 2027-2036 July 2026 · reduces the deficit
+Checked as
+Real-policy check. Checked against a published score for a real proposal, tariff or enacted law, not tuned to match.
+Why the gap
+Calculator limit: tax base simplified. On the published figure's own terms (calendar 2027-2036), the calculator scores -$959.2B, 32.0% from it. See its row on Audit.
+The explanation
+- Tax base simplified. This calculator has no model of individual companies. It works out what a point of corporate rate raises from CBO's forecast and two 2024 estimates of a 28% rate. One was Tax Foundation's, at $935.8B over 2025-2034. Its new estimate is $1,410.0B over 2027-2036. Tax Foundation's guide does not say why its estimate rose. CBO's forecast of corporate taxes fell by 6.3% over 2027-2034, the years both estimates cover.
+Who paysDynamic estimate
+Over FY2026-2035, "Raise the Corporate Rate to 28%" leaves the deficit $385.8B lower than "Top Rate to 39.6% (Biden FY2025)" does. Each is scored on its own, so this is the gap between two separate scores, not the effect of doing both. Put both in one package in Build.
+Checked against 130 published scores from CBO, JCT, Treasury and independent scorers, in groups I keep apart. On standard options the average gap is 8.7%, smallest for spending laws and largest for capital gains changes. On real proposals, including tariffs and tax cuts, it is 26.3%, or 26.4% over those with a published score. See every check · Frozen data and API
+## Start with what you need
+Student
+Trace a tax change from the rate to the ten-year score, or work a problem set that checks your answers.
+Open ClassroomTrace an example
+Instructor
+Assign problem sets by level, or pin one policy and baseline for a whole class.
+Browse assignmentsMake a class link in Tailor
+Journalist
+Compare proposals side by side, and see each estimate beside its published score, the largest proposals first.
+Compare proposalsPublished scores, largest proposals first
+Economist
+Read every benchmark row and its gap, or pull the frozen snapshots and the JSON API.
+Open the auditData and API
+## Or start from a question
+Which policies reduce the deficit?Every proposal that cuts the deficit, largest first.What would it take to pay for a proposal?A package built toward a deficit target, with the gap still to close.Which Social Security changes close the gap?The actuaries' options, and how far each goes toward 75-year solvency.Where does federal money come from and go?One year of revenues, borrowing and spending from CBO's data, to size any proposal against.
+## How to read a figure
+Figures are billions of dollars over FY2026-2035, against CBO's February 2026 baseline; positive adds to the deficit and negative reduces it. Where a card shows two figures, the first is this calculator's estimate and the second is the published score for the same policy, and I do not retune the calculator to close the gap.
+Three worked examples and how the gaps are read
+

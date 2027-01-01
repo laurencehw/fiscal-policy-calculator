@@ -1,0 +1,90 @@
+PAGE /classroom/saving_social_security
+How Should We Save Social Security? Taxes, Benefit Cuts or Both · Fiscal Policy Calculator
+Skip to content
+Classroom · about 60 minutes
+# How Should We Save Social Security? Taxes, Benefit Cuts or Both
+An exercise on a public exchange from December 2026. Jessica Riedl argued in The New York Times (December 26, 2026) that taxing all wages, or cutting defense, would not be enough to put Social Security and Medicare on a sound footing, and that full benefits for retirees who are well off may not be the best use of the money. The op-ed summarizes her Brookings report "The Progressive Case for Social Security and Medicare Reform" (October 2026), which argues that closing the gap will take both lower scheduled benefits and new broad-based taxes. Matt Bruenig replied for the People's Policy Project (December 28, 2026) that taxing all wages keeps full benefits paid until 2058. The two disagree less about the numbers than about which number matters, and about who should bear the cost. You will use the calculator's Social Security page, which runs the Trustees' 2026 projection with the options that the program's actuaries have priced, to sort what is a fact, what is a choice of measure and what is a value judgment, and then to say plainly what you would do and why. Read the report and the reply in full before you start. Quotes from the op-ed are as Bruenig's reply gives them.
+What you will learn
+- Tell apart three measures of Social Security's finances: the yearly cash balance, the year the trust funds run out, and the 75-year actuarial balance
+- Show that a plan can look better or worse depending on which of the three measures you choose
+- Sort claims in a policy debate into facts, choices of measure and value judgments
+- Compare closing the gap with higher taxes, with lower benefits, and with both, and say who bears each
+- State the values behind your own plan before you defend it
+Undergraduate
+Graduate
+Advanced
+0 of 3 exercises complete at the undergraduate level. Saved in this browser.
+Undergraduate · Name: ________________________ · Course: ________________
+## 1. One Plan, Three Measures
+Estimate
+Open /social-security?options=E2.1. It applies the 12.4% Social Security tax to all wages from 2027, with no benefits for the newly taxed wages. This is the plan both authors argue about.
+Record the four figures the page shows: the year the funds run out, the share of the 75-year shortfall closed, the 75-year balance, and the benefit cut when the funds run out. Then open the actuaries' own table for the same option (https://www.ssa.gov/OACT/solvency/provisions/tables/table_run137.html) and record the yearly balance, in percent of taxable payroll, in 2027, 2035, 2050 and 2075.
+Say which of these figures supports Riedl's sentence that the change "would still leave the system running annual cash deficits", and which supports Bruenig's that it pays full benefits until 2058. Can both be true at once?
+Riedl's report adds that, "according to the Social Security Trustees, the system would return to deficit within just three years". Her source is an earlier table for the same option (https://www.ssa.gov/oact/solvency/provisions/tables/table_run415.html). Compare its first years with the newer table. Which projection is each one built on, and in which year does each start the change?
+Enter the share of the 75-year shortfall that the plan closes, in percent.
+Settings: Share of the 75-year shortfall closed (%): 50
+Your answer, percent:
+Share of the 75-year shortfall closed (%): 50
+Show hint 1 of 3
+Your answer, percent
+Check my answer
+## 2. The Mirror Image: A Plan of Benefit Cuts
+Comparison
+Open /social-security?options=A3,B1.2,C1.4. This plan raises no tax. It uses the chained CPI for the cost-of-living adjustment, slows the growth of initial benefits for workers above the 30th percentile of earnings, and raises the full retirement age to 69 before tying it to longevity.
+Record the same four figures as in the last exercise. Then put the two plans side by side. Which plan looks better if you judge by the year the funds run out? Which looks better if you judge by the 75-year balance? Who gives something up under each plan: today's retirees, workers who retire later, or workers with high pay?
+Enter the share of the 75-year shortfall that the plan of cuts closes, in percent.
+Settings: Share of the 75-year shortfall closed (%): 50
+Your answer, percent:
+Share of the 75-year shortfall closed (%): 50
+Show hint 1 of 2
+Your answer, percent
+Check my answer
+## 3. Fact, Measure or Value?
+Write-up
+Sort each claim below into one of three kinds. A fact can be checked against a source and would be true whatever you want the policy to be. A choice of measure picks one way to count among several that are each correct. A value judgment says what ought to happen, or whose interest counts more.
+- (a)
+"The tax that feeds the Social Security system is restricted to the first $192,300 of annual wages" (Riedl), against Bruenig's reply that the limit is $184,500.
+- (b)
+"Washington already spends $6 on seniors for every $1 on Americans under 26" (Riedl, from the Penn Wharton Budget Model), against Bruenig's reply that adding state and local spending on schools makes it about $2 to $1.
+- (c)
+Taxing all wages is "insufficient" (Riedl).
+- (d)
+Taxing all wages means Social Security "is solved for 32 years" (Bruenig).
+- (e)
+Full benefits for retirees, "many of whom are financially comfortable, may not be the best use of this money" (Riedl).
+- (f)
+Benefits have never been fixed forever, so adjusting the program every few decades is normal (Bruenig).
+- (g)
+The title of Bruenig's reply, which calls Riedl a hack.
+- (h)
+Social Security's trust fund "is projected to become insolvent by 2032" (Riedl's report), against 2034 on the calculator's page.
+Then rewrite each author's case in three sentences that begin with the values behind it, for example "I think the people who should bear the cost are..." or "I care most about...". Riedl states her values as six principles in Part 3 of her report, so start from those. Bruenig's reply states fewer, so you will have to infer some of his, and say which ones you inferred. Finish with one piece of evidence that would change each author's mind, and one that would change yours.
+Your write-up, on a separate page
+Show hint 1 of 2
+Your write-up
+Mark complete
+## Submission
+Undergraduate · 0 of 3 complete
+Your name
+Course
+Name not given · How Should We Save Social Security? Taxes, Benefit Cuts or Both
+### 1. One Plan, Three Measures Not attempted
+### 2. The Mirror Image: A Plan of Benefit Cuts Not attempted
+### 3. Fact, Measure or Value? Not attempted
+Checked against the figures of 1 January 2027 (2027-01-01-562ff6798246), CBO Feb 2026 baseline.
+Answers are checked against the Fiscal Policy Calculator at the settings shown.
+Print or save as PDF
+Start this level over
+For instructors
+This link opens the problem set at one level with the level switch hidden, and records the figures it was made on (2027-01-01-562ff6798246, CBO Feb 2026 baseline). If I recompute the numbers later, the page tells the student. Answers are always checked against the calculator as it stands that day.
+Level
+Undergraduate
+Graduate
+Advanced
+Course label (optional)
+The label is added after the # in the link, so it is never sent to the site. It fills in the Course line on the student's sheet.
+Make an assignment link
+You can also copy a short text for a course page, with the title, the link, the level and the time to allow, or print this level's questions as a blank worksheet.
+Copy the text
+Print the worksheet
+

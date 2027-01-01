@@ -1,0 +1,61 @@
+PAGE /explore/ss-retirement-age-68
+Raise the Full Retirement Age to 68 · Fiscal Policy Calculator
+# Raise the Full Retirement Age to 68
+Raise Social Security's full retirement age from 67 to 68, 2 months a year for people turning 62 in 2027 through 2032.
+The calculator estimates a $128.0B reduction in federal deficits over FY2026-2035. There is no published score on file to check it against.
+Proposed, not enacted Social Security's actuaries analyze this change among their options for the program's finances. Status as of 25 December 2026.
+No benchmark
+(No published score is on file for this exact policy. Glossary).
+Ten-year deficit effect, conventional-$128.0BNo benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineReduces the deficit, 0.03% of GDP over FY2026-2035
+Published scoreNone for this exact policy.
+How it was checkedNo benchmarkThe check in full
+This proposal is not in Build's list, so it cannot be added to a package there.
+## The check
+No published score for this exact policy is on file.
+No error range: the one option check on Social Security benefits starts from CBO's own yearly cost, so it does not test how this score is worked out. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+About $12.8B a year in deficit reduction, averaged over all ten years although the deficit does not change before FY2027: 1.2% of net interest in FY2026, 1.6% of the primary deficit, and 0.8% of Social Security outlays.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T · Social Security $1.67T
+Optional scenario, with economic feedback and interest on the debt: -$154.4B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Change in spending | -$128.0B | Less spending reduces deficits.
+| Conventional estimate | -$128.0B | The main result.
+| Revenue feedback | +$0.7B | A smaller economy brings in less.
+| Interest on existing debt | -$10.9B | Lower interest rates make the debt that is there anyway cost less.
+| Interest on added debt | -$16.1B | Less borrowing saves interest.
+| With economic feedback | -$154.4B | A separate scenario, outside my comparisons.
+## Year by year
+No benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline
+| | Deficit (+ adds to the deficit)
+| Fiscal year | Conventional | Revenue feedback | Interest on existing debt | Interest on added debt | With economic feedback
+The calculator reports this effect on the deficit as one figure a year, so there are no revenue columns. The last column adds revenue feedback and interest to the conventional deficit.
+## Show the working
+These steps start from the ten-year score. A plus sign adds to the deficit.
+### Spending
+Outlays -$128.0B (reduces the deficit)
+This policy changes spending, so there is no revenue or behavioral step.
+### With economic feedback
+Conventional deficit -$128.0B + Revenue feedback $0.7B - Interest on existing debt $10.9B - Interest on added debt $16.1B = -$154.4B (reduces the deficit)
+- Share spent: benefits and grants: 70%
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by -$128.0B.
+## Who pays
+I cannot yet split this kind of proposal by income, so there is no table here. Social Security benefits, drug prices and clean-energy credits are examples.
+## Economic effects
+Jobs, in the year with the largest change-10,000
+10-year interest rate, at its largest change-0.01percentage points
+Revenue feedback (effect on the deficit)+$0.7BA smaller economy brings in less.
+Interest on existing debt (effect on the deficit)-$10.9BLower interest rates make the debt that is there anyway cost less.
+Interest on added debt (effect on the deficit)-$16.1BLess borrowing saves interest.
+I count 70 cents of each dollar as money that would be spent, CBO's figure for benefits and subsidies. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: -$128.0B + $0.7B - $10.9B - $16.1B = -$154.4B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: $0.0B + $0.0B - $0.1B + $0.0B = -$0.1B
+- FY2035: -$31.1B - $0.3B - $2.0B - $5.1B = -$38.5B
+## Other scoring models
+| This calculator (CBO-style) | -$128.0B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | This changes benefits, and the pilot works out only the income tax that households pay.
+## Limitations
+- Dollars are the Social Security actuaries' 2026 rates times the Trustees' taxable payroll, with scheduled benefits paid in full.
+- The age is still taking effect when the ten years end, so most of the saving comes later. No published ten-year score is on file.
+Wilse-Samson, Laurence. "Raise the Full Retirement Age to 68." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · no published benchmark. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/ss-retirement-age-68?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Raise the Full Retirement Age to 68" would reduce federal deficits by $128.0B over FY2026-2035, on the CBO Feb 2026 baseline. This figure has not been checked against a published score. Source: https://fiscal.lwilsesamson.com/explore/ss-retirement-age-68?v=2027-01-01-562ff6798246
+- Do not describe this figure as checked against a published score. It has not been.
+

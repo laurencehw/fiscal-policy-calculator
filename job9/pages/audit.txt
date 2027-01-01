@@ -1,0 +1,546 @@
+PAGE /audit
+Benchmark audit · Fiscal Policy Calculator
+Skip to content
+Audit
+# How close the calculator comes to published scores
+I compare my estimates with scores published by CBO, JCT, Treasury, OMB, the Penn Wharton Budget Model, Tax Foundation, the Tax Policy Center, the Committee for a Responsible Federal Budget and the Budget Lab at Yale. I keep three kinds of check apart, because each answers a different question. For 8 of the 143 rows listed below I found no published score, and each of them says so.
+Figures dated 1 January 2027, CBO February 2026 baseline, snapshot 2027-01-01-562ff6798246.
+## Three kinds of check, never averaged together
+### Option checks
+8.7% average gap
+- This covers 54 published options (26 distinct reforms), and I never tuned a number to their answers.
+- None of them is a tax cut.
+### Real-policy checks
+26.3% average gap
+- This covers 75 real proposals, tariffs and enacted laws, and I never tuned a number to their answers.
+- It includes 36 rows that add to the deficit, most of them tax cuts. The set is more varied than the options, so its gaps are wider.
+- 3 of the 75 miss by more than their whole published figure and raise the average a lot. Without them it is 21.0%.
+- 2 of the 75 have no published score, only an older reference figure. Over the other 73, the average gap is 26.4%.
+(a part on blind tests left out)
+(a part on blind tests left out)
+## How to read a figure
+Billions of dollars over the budget window; positive increases the deficit, negative reduces it.
+The baseline is CBO's February 2026 projection, and the budget window is FY2026-2035.
+On each line below, the first figure is this calculator's conventional ten-year estimate and the second is the published score of the same policy. I do not retune the calculator to make the two match, so a gap tells us something about the model. The three lines are option checks, which are standard published options that I never tuned the model to. A row I tuned to match, when I show one, says so.
+- Fiscal Responsibility Act 2023: discretionary caps (outlays): calculator -$1,299.0B; published -$1,331.8B (Congressional Budget Office). Option check, 2.5% from the published score.
+- CBO 2022 Option 13: Top Four Brackets +2pp: calculator -$532.0B; published -$501.9B (Joint Committee on Taxation). Option check, 6.0% from the published score.
+- CBO Option 51: Tax Accrued Gains at Death: calculator -$301.0B; published -$536.1B (Congressional Budget Office). Option check, 43.9% from the published score.
+## How to read a gap
+A note that explains a gap carries one or more of the four tags below, and a calculator limit is always listed first.
+Calculator limit
+Something this calculator simplifies or leaves out. These are the gaps a better model could close.
+Different scoring rules
+The two estimates answer slightly different questions: a different window, starting law, scope or effective date. Neither is wrong.
+Different economics
+The two estimates assume different responses by taxpayers or markets. Experts disagree here too.
+Different data
+The two estimates rest on different numbers going in, such as an older or newer baseline projection. Newer data would move the published figure too.
+Of the 53 gaps with a note, 28 involve a calculator limit, 11 a difference in scoring rules, 27 a disputed economic response and 5 different data (17 involve more than one).
+## How the checks shaped the tool
+- Tuning first. I built the early modules to reproduce existing figures, most of them from CBO and JCT, so how close those rows come says nothing about accuracy. 11 rows are marked that way today.
+- A practice set. I then wrote down 54 standard options before scoring them and never tuned a number to their answers. When they missed, I studied why and fixed the model, and I wrote down the change I expected before each fix. So the 8.7% is what the model does on cases it has learned from.
+- Real-policy checks. I also score 75 real proposals and laws without tuning. They are more varied and miss by more, 26.3% on average.
+## Where outside scorers disagree
+Where two or more organizations have scored the same policy, the distance between their figures is a yardstick for my own gap. I say so when a score covers other years than mine, because part of the distance then comes from the years and not from a disagreement about the economics.
+- TCJA Full Extension · Real-policy check: Outside scores range from +$3,388.0B (Penn Wharton Budget Model) to +$4,600.0B (CBO). CBO's figure counts $605B of interest and $550B of business provisions, which the calculator leaves out. My estimate for FY2025-2034 is +$2,903.1B, outside that range.
+- Raise the Corporate Rate to 28% · Real-policy check: Outside scores range from -$1,410.0B (Tax Foundation) to -$730.0B (Tax Policy Center, for FY2021-2030). 2 more scores cover different years. My estimate for calendar 2027-2036 is -$959.2B, inside that range.
+- Cut the Corporate Rate to 15% · Real-policy check: Outside scores range from +$595.0B (Penn Wharton Budget Model) to +$673.1B (Tax Foundation), both for FY2025-2034. My estimate for calendar 2027-2036 is +$932.4B, outside that range. The range leaves out Tax Foundation's +$1,104.6B for calendar 2027-2036, the figure this proposal is compared with, because I have not yet checked it against its source.
+- Trump Universal 10% Tariff · Real-policy check: Outside scores range from -$2,171.1B (Tax Foundation) to -$1,800.0B (Committee for a Responsible Federal Budget, for FY2026-2035). My estimate for FY2025-2034 is -$2,376.6B, outside that range.
+- Reciprocal Tariffs · Real-policy check: Outside scores range from -$1,800.0B (Committee for a Responsible Federal Budget) to -$1,400.0B (Budget Lab at Yale). My estimate for FY2025-2034 is -$2,309.5B, outside that range.
+Every published estimate lists each score with its source.
+## Plain names and technical names
+| On this site | Technical name | What it means
+| Option checks | Pre-registered predictions | Registered before they were first scored, with no number tuned to their targets. I later studied their misses to improve the model.
+| Real-policy checks | Unfitted reconstructions | Compared with figures I never tuned a number to, nearly all of them published scores.
+| Tuned to match | Calibrated references (fitted) | The calculator's number is set from an existing figure for the policy, either by choosing an amount to reach it or by using the published amounts themselves. Some of those figures have since been replaced, so a gap can be wide, and it is still not a test.
+| Tuning stress test | Leave-one-out | Each number that is still tuned is worked out again from shared data, without its own target, and compared with that target.
+## Full detail
+The rest of this page is the full record. It has every group with its own figures, the split by kind of policy, every comparison with its note, and the tuned rows with the stress test.
+## Every group in detail
+(a part on blind tests left out)
+### Option checks
+8.7% average gap54 cases · median 5.5%47 of 54 within 15%49 of 54 within 25%
+- The corporate rows are not fully independent, because their credit factor (0.739) is tuned to Tax Foundation and Penn Wharton estimates of other corporate rate changes. Without the factor, this group averages 11.0% (46 of 54 within 25%).
+- The 54 rows cover 26 distinct reforms, because some were priced in several editions or at several rates. Rows of the same reform are not independent tests. Counting each reform once, the average gap is 10.8% (22 of 26 within 25%).
+- None of these rows is a tax cut. CBO's Options volumes list policies that reduce the deficit, so every tax row raises revenue.
+### Real-policy checks
+26.3% average gap75 cases · median 16.8%34 of 75 within 15%47 of 75 within 25%
+No number is tuned to the figures these rows are compared with, so a miss here tells us something about the model. This is the fairer guide for policies unlike the standard rate and spending options above.
+- 3 of the 75 miss by more than their whole published figure and raise the average a lot. Without them it is 21.0%. They are: 39.6% capital gains rate with step-up at death (Penn Wharton); Tax on stock buybacks from 1% to 4%, in the 2025 budget; 39.6% capital gains rate without step-up (Penn Wharton).
+- 2 of the 75 have no published score, only an older reference figure. Over the other 73, the average gap is 26.4%.
+- With the 3 withdrawn comparisons put back at the gaps they had when I withdrew them, the average is 35.7% over 78.
+- 5 rows are no longer tests, because I had set their amount from an existing figure for the policy. With them put back at the gaps they last had, the average is 26.0% over 80.
+### Tuned to match
+10.7% average gap11 cases · median 4.0%8 of 11 within 15%9 of 11 within 25%
+I set each number from an existing figure for the policy, either by choosing an amount in the module to reach it or by using the published amounts themselves. The gaps here say nothing about accuracy.
+- 4 of the 11 have no published score, only an older reference figure. Over the other 7, the average gap is 14.0%.
+### Tuning stress test
+42.3% average gap18 cases · median 21.0%8 of 18 within 15%
+This test takes a tuned amount away and lets the module work it out from shared base data, without using any of the targets. It shows how much of a tuned row's closeness comes from the tuning.
+- Only 4 of the 18 rows still have a tuned amount to take away, and their average gap is 57.8%. The other 14 are worked out from data already and count at their ordinary gaps.
+- A further 12 rows are left out, because there is no tuned amount to take away or because the only data to work it out from is the target itself.
+## By kind of policy
+The option-check average hides large differences by kind of policy. I show an error range for a kind of policy only when its checks cover at least 3 distinct designs that move the deficit the same way.
+| Kind of policy | Cases | Designs | Average gap | Within 15% | Range shown
+| Spending laws | 3 | 3 | 4.2% | 3 | No (1 deficit-reducing, 2 deficit-increasing)
+| Discretionary spending changes | 5 | 5 | 4.6% | 5 | Yes, for deficit-reducing reforms
+| Payroll tax changes | 8 | 2 | 5.0% | 8 | No
+| Income tax rate changes | 11 | 4 | 5.6% | 10 | Yes, for deficit-reducing reforms
+| Carbon taxes | 7 | 1 | 7.2% | 7 | No
+| Corporate rate changes | 4 | 1 | 8.7% | 4 | No
+| Income surtaxes | 5 | 3 | 11.5% | 4 | Yes, for deficit-reducing reforms
+| Changes to deductions and exclusions | 4 | 3 | 15.0% | 3 | Yes, for deficit-reducing reforms
+| Capital gains changes | 7 | 4 | 18.6% | 3 | Yes, for deficit-reducing reforms
+## By direction, size and publisher
+The average over 54 option checks does not say how the calculator does on a tax cut or on a trillion-dollar package. So here I split each group's rows three ways, which shows where coverage is thin. Each cell gives the average gap and then its count, because a cell with few rows says little.
+### By direction
+| Reduces the deficit | 8.8%52 rows, 24 designs: by design 11.2%, median 5.5%, worst 43.9% | 24.1%39 rows, 39 designs: median 20.6%, worst 115.6% | 26.1%, 101.8%2 rows
+| Adds to the deficit | 5.1%2 rows, 2 designs: worst 9.8% | 28.7%36 rows, 36 designs: median 15.4%, worst 235.9% | 50.2%1 row
+### By ten-year size
+| Under $200B | 9.1%15 rows, 8 designs: by design 7.2%, median 8.1%, worst 29.3% | 43.5%22 rows, 22 designs: median 24.4%, worst 235.9% | None
+| $200B to $1,000B | 11.0%24 rows, 14 designs: by design 14.6%, median 4.8%, worst 43.9% | 21.8%28 rows, 28 designs: median 20.4%, worst 72.5% | 50.2%, 101.8%2 rows
+| Over $1,000B | 4.7%15 rows, 8 designs: by design 4.3%, median 5.4%, worst 6.7% | 16.3%25 rows, 25 designs: median 9.5%, worst 54.0% | 26.1%1 row
+### By publisher
+| CBO | 7.7%25 rows, 17 designs: by design 8.1%, median 5.6%, worst 43.9% | 26.0%23 rows, 23 designs: median 20.1%, worst 83.9% | None
+| JCT | 8.9%26 rows, 12 designs: by design 11.3%, median 4.8%, worst 42.6% | 19.9%13 rows, 13 designs: median 3.7%, worst 115.6% | None
+| Treasury | 15.3%3 rows, 3 designs: median 15.0%, worst 27.5% | 21.9%4 rows, 4 designs: median 26.5%, worst 29.9% | None
+| Other publishers | None | 29.8%33 rows, 33 designs: median 14.0%, worst 235.9% | 50.2%, 26.1%, 101.8%3 rows
+| No published score | None | 23.6%2 rows, 2 designs: worst 23.6% | None
+## Each option check beside its published score
+Each point is one option check, and the further it sits from the dashed line, the larger its gap.
+The calculator's score beside the published score for 54 option checksBoth axes show the size of a ten-year score on a log scale. On the diagonal the two scores are equal. 47 of 54 sit inside the inner band (within 15%) and 49 inside the outer band (within 25%).$10B$10B$100B$100B$1T$1T$10T$10TSize of the published score, ten yearsSize of the calculator's score, ten yearsBiden Capital Gains at Ordinary Rates (FY2025 Green Book): calculator -$331.9B, published -$288.6B, 15.0% apartTreasury: Top Rate to 39.6% (on 2024 Law): calculator -$178.4B, published -$245.9B, 27.5% apartCBO 2018 Option 18: Medicare HI Payroll Rate +1pp: calculator -$858.3B, published -$898.3B, 4.4% apartCBO 2018 Option 18: Medicare HI Payroll Rate +2pp: calculator -$1,700.6B, published -$1,786.5B, 4.8% apartCBO 2018 Option 1: All Ordinary Rates +1pp: calculator -$915.4B, published -$905.4B, 1.1% apartCBO 2018 Option 1: Top Two Brackets +1pp: calculator -$124.5B, published -$123.4B, 0.9% apartCBO 2018 Option 1: Top Four Brackets +1pp: calculator -$237.1B, published -$222.9B, 6.4% apartCBO 2018 Option 24: Corporate Rate +1pp: calculator -$109.2B, published -$96.3B, 13.4% apartCBO 2018 Option 2: LTCG and Qualified Dividends +2pp: calculator -$68.1B, published -$69.6B, 2.1% apartCBO 2018 Option 35: Carbon Tax of $25 a Ton, Rising 2% a Year: calculator -$1,025.9B, published -$1,099.0B, 6.7% apartCBO 2020 Option 15: Medicare HI Payroll Rate +1pp: calculator -$850.1B, published -$877.5B, 3.1% apartCBO 2020 Option 15: Medicare HI Payroll Rate +2pp: calculator -$1,684.1B, published -$1,736.3B, 3.0% apartCBO 2020 Option 19: Corporate Rate +1pp: calculator -$89.4B, published -$99.3B, 10.0% apartCBO 2020 Option 1: All Ordinary Rates +1pp: calculator -$883.3B, published -$884.0B, 0.1% apartCBO 2020 Option 1: Top Two Brackets +1pp: calculator -$114.4B, published -$113.8B, 0.6% apartCBO 2020 Option 1: Top Four Brackets +1pp: calculator -$216.8B, published -$203.3B, 6.6% apartCBO 2020 Option 28: Carbon Tax of $25 a Ton, Rising 5% a Year: calculator -$1,069.6B, published -$1,032.5B, 3.6% apartCBO 2020 Option 2: LTCG and Qualified Dividends +2pp: calculator -$59.5B, published -$75.2B, 20.9% apartCBO 2022 Option 13: 1pp AGI Surtax Above the Standard Deduction: calculator -$1,333.4B, published -$1,329.1B, 0.3% apartCBO 2022 Option 13: 2pp AGI Surtax Above the Fourth Bracket: calculator -$793.2B, published -$773.8B, 2.5% apartCBO 2022 Option 13: Top Four Brackets +2pp: calculator -$532.0B, published -$501.9B, 6.0% apartCBO 2022 Option 15: New 1% Payroll Tax on Earnings: calculator -$1,205.9B, published -$1,135.7B, 6.2% apartCBO 2022 Option 15: New 2% Payroll Tax on Earnings: calculator -$2,402.0B, published -$2,252.7B, 6.6% apartCBO 2022 Option 17: Carbon Tax of $25 a Ton, Rising 2% a Year: calculator -$867.9B, published -$768.9B, 12.9% apartCBO 2022 Option 17: Carbon Tax of $25 a Ton, Rising 5% a Year: calculator -$979.7B, published -$865.4B, 13.2% apartCBO 2022 Option 37: LTCG and Qualified Dividends +2pp: calculator -$72.2B, published -$102.1B, 29.3% apartCBO 2022 Option 50: Corporate Rate +1pp: calculator -$135.3B, published -$129.3B, 4.7% apartCBO 2022 Option 6: Limit the Income-Tax Exclusion for Employer Health Benefits: calculator -$659.9B, published -$651.4B, 1.3% apartCBO 2026 Option 40: End All Itemized Deductions: calculator -$1,203.8B, published -$1,242.1B, 3.1% apartCBO 2026 Option 40: Limit What Itemized Deductions Are Worth to 22%: calculator -$408.4B, published -$711.2B, 42.6% apartCBO Option 37: Cut International Affairs Funding 25%: calculator -$186.9B, published -$187.0B, 0.0% apartCBO Option 38: End National Community Service Funding: calculator -$10.6B, published -$10.3B, 2.6% apartCBO Option 39: Tighten Pell Grant Eligibility: calculator -$20.3B, published -$22.1B, 8.1% apartCBO Option 42: Cut Selected Nondefense Discretionary Spending: calculator -$333.3B, published -$339.0B, 1.7% apartCBO Option 43: Cut Certain State and Local Grants: calculator -$73.9B, published -$66.7B, 10.8% apartCBO Option 45: All Ordinary Rates +1pp: calculator -$1,109.5B, published -$1,185.3B, 6.4% apartCBO Option 45: Top Four Brackets +2pp: calculator -$552.4B, published -$569.5B, 3.0% apartCBO Option 46: 1pp AGI Surtax Above $20K: calculator -$1,345.4B, published -$1,440.1B, 6.6% apartCBO Option 46: 2pp AGI Surtax Above $100K: calculator -$994.0B, published -$1,051.0B, 5.4% apartCBO Option 47: LTCG and Qualified Dividends +2pp: calculator -$86.8B, published -$103.3B, 16.0% apartCBO Option 51: Tax Accrued Gains at Death: calculator -$301.0B, published -$536.1B, 43.9% apartCBO Option 56: Limit the Income-Tax Exclusion for Employer Health Benefits: calculator -$608.1B, published -$697.0B, 12.8% apartCBO Option 61: New 1% Payroll Tax on All Earnings: calculator -$1,353.1B, published -$1,281.5B, 5.6% apartCBO Option 61: New 2% Payroll Tax on All Earnings: calculator -$2,695.1B, published -$2,540.0B, 6.1% apartCBO Option 64: Corporate Rate +1pp: calculator -$144.9B, published -$135.7B, 6.8% apartCBO Option 73: Carbon Tax of $15 a Ton, Rising 8% a Year: calculator -$679.3B, published -$645.4B, 5.3% apartCBO Option 73: Carbon Tax of $25 a Ton, Rising 2% a Year: calculator -$848.3B, published -$813.6B, 4.3% apartCBO Option 73: Carbon Tax of $25 a Ton, Rising 5% a Year: calculator -$959.7B, published -$919.3B, 4.4% apartFiscal Responsibility Act 2023: discretionary caps (outlays): calculator -$1,299.0B, published -$1,331.8B, 2.5% apartIIJA 2021: discretionary spending component (outlays): calculator +$414.3B, published +$415.4B, 0.3% apart1pp Rate Increase (All Brackets): calculator -$1,047.2B, published -$1,081.3B, 3.2% apart2021 House Bill: 5% Surtax Above $10 Million, 8% Above $25 Million: calculator -$131.0B, published -$227.8B, 42.5% apartSocial Security Fairness Act: WEP/GPO repeal (direct spending): calculator +$214.8B, published +$195.7B, 9.8% apartTreasury: 39.6% + Eliminate Step-Up: calculator -$332.8B, published -$322.0B, 3.3% apart
+- Income tax rate changes (11)
+- Corporate rate changes (4)
+- Payroll tax changes (8)
+- Capital gains changes (7)
+- Income surtaxes (5)
+- Changes to deductions and exclusions (4)
+- Carbon taxes (7)
+- Discretionary spending changes (5)
+- Spending laws (3)
+On the dashed line the two scores are equal. The shaded bands show gaps within 15% (darker) and within 25%. I registered each option before I first scored it. Source: the calculator's validation report.
+(a part on blind tests left out)
+(a part on blind tests left out)
+## Beside two open-source models
+On 30 July 2026 the Congressional Research Service published a report that runs eleven options through two tax models whose code is public: Tax-Simulator, from the Yale Budget Lab, and Tax-Calculator, from the Policy Simulation Library. My calculator can express five of the eleven. I fixed how it would score them and recorded its answers before I read the report's results. Only those for the first option in the table I had read earlier.
+This is a comparison between models. Neither gives an official score, so these rows are in none of the averages on this page, and I set nothing in the calculator from them.
+The table has the change in the deficit over ten years from 2026, and plus adds to the deficit. Tax-Simulator counts fiscal years and Tax-Calculator calendar years. Under each model's figure is mine on the same years, and how much smaller or larger it is.
+| Option | Tax-Simulator | Tax-Calculator
+| Raise the top rate from 37% to 39.6% | -$459.4Bmine -$489.0B, 6.4% larger | -$465.0Bmine -$507.6B, 9.2% larger
+| Lower all seven ordinary rates by 2 points | +$2,893.7Bmine +$2,900.2B, 0.2% larger | +$2,926.7Bmine +$3,008.2B, 2.8% larger
+| Lower the top rate on long-term gains and qualified dividends from 20% to 18% | +$220.2Bmine +$50.4B after responses, 77.1% smaller | +$122.3Bmine +$219.3B, 79.4% larger
+| Hold the SALT cap at $10,000 in 2026 to 2029 | -$155.4Bmine -$129.5B, 16.7% smaller | -$163.9Bmine -$129.5B, 21.0% smaller
+| Subject all earnings to the 12.4% Social Security tax | -$2,402.4Bmine -$2,005.1B after responses, 16.5% smaller | -$2,862.0Bmine -$3,514.9B, 22.8% larger
+My figure is the one before responses, except in the two cells that say "after responses". There Tax-Simulator has a response of its own: more sales of assets when the rate on gains falls, and lower wages when employers pay more payroll tax. A proposal's page shows the figure after responses.
+- On two of the five options the calculator, before its responses, is within 10% of both models.
+- On the lower capital gains rate the two models are 80% apart from each other. The report's likely explanation is the age of their data on gains, which each has to bring up to date.
+- There, on calendar years 2026 to 2035, the calculator gives +$219.3B before its response, between the two. The response then takes back 83% of the cost, because people sell more when the rate falls. With that response the calculator is 16.0% from CBO's figure for raising every gains rate by 2 points, one of the option checks above.
+- On the Social Security option the calculator has 19% to 21% more new payroll tax than the two models. It takes the pay above the cap from CBO's projection, and they work it out from their own data. Each then counts a different loss as taxed pay falls: 40% of the new tax in the calculator, 15% in Tax-Simulator and 1% in Tax-Calculator. CBO counts such a loss too and does not print its size.
+- I wrote down a range for each of the eight new gaps before I looked. Six are inside it. Both misses are on the lower capital gains rate. Read the plan and the outcome.
+The six options the calculator can't score, and why
+- Tax long-term gains and qualified dividends as ordinary income: The calculator changes a gains rate by the same number of points in every bracket it reaches, and here the number differs by bracket.
+- Raise the deduction for business income (section 199A) from 20% to 25%: The calculator has only CBO's amount for the deduction as it is.
+- Double the SALT cap for married couples and keep the cap of 2029: The calculator's cap is one amount for single filers and couples.
+- Raise the income thresholds of the net investment income tax: The calculator does not count that tax's base by threshold.
+- Extend the net investment income tax to active business income: The calculator repeats CBO's published amount, so a comparison would test CBO.
+- Make the child and dependent care credit refundable: The calculator does not model this credit.
+## Every benchmark
+Option checks (54)
+I work each row out from IRS filer counts, the CBO baseline and each module's revenue arithmetic. No number is tuned to these targets, and I registered each row before it was first scored. The four corporate rows are an exception, because their credit factor is tuned to Tax Foundation and Penn Wharton estimates of other corporate rate changes (see above).
+| Policy | Years | Published | Calculator | Gap | Gap in dollars
+| CBO Option 37: Cut International Affairs Funding 25%Congressional Budget Office, December 2024 | FY2025-2034 | -$187.0B | -$186.9B | 0.0% | $0.1B
+| CBO 2020 Option 1: All Ordinary Rates +1ppJoint Committee on Taxation, December 2020 | FY2021-2030 | -$884.0B | -$883.3B | 0.1% | $0.7B
+| IIJA 2021: discretionary spending component (outlays)Congressional Budget Office, August 2021 | FY2022-2031 | +$415.4B | +$414.3B | 0.3% | $1.2B
+| CBO 2022 Option 13: 1pp AGI Surtax Above the Standard DeductionJoint Committee on Taxation, December 2022 | FY2023-2032 | -$1,329.1B | -$1,333.4B | 0.3% | $4.3B
+| CBO 2020 Option 1: Top Two Brackets +1ppJoint Committee on Taxation, December 2020 | FY2021-2030 | -$113.8B | -$114.4B | 0.6% | $0.6B
+| CBO 2018 Option 1: Top Two Brackets +1ppJoint Committee on Taxation, December 2018 | FY2019-2028 | -$123.4B | -$124.5B | 0.9% | $1.1B
+| CBO 2018 Option 1: All Ordinary Rates +1ppJoint Committee on Taxation, December 2018 | FY2019-2028 | -$905.4B | -$915.4B | 1.1% | $10.0B
+| CBO 2022 Option 6: Limit the Income-Tax Exclusion for Employer Health BenefitsCongressional Budget Office, December 2022 | FY2023-2032 | -$651.4B | -$659.9B | 1.3% | $8.5B
+| CBO Option 42: Cut Selected Nondefense Discretionary SpendingCongressional Budget Office, December 2024 | FY2025-2034 | -$339.0B | -$333.3B | 1.7% | $5.7B
+| CBO 2018 Option 2: LTCG and Qualified Dividends +2ppJoint Committee on Taxation, December 2018 | FY2019-2028 | -$69.6B | -$68.1B | 2.1% | $1.5B
+| Fiscal Responsibility Act 2023: discretionary caps (outlays)Congressional Budget Office, May 2023 | FY2024-2033 | -$1,331.8B | -$1,299.0B | 2.5% | $32.8B
+| CBO 2022 Option 13: 2pp AGI Surtax Above the Fourth BracketJoint Committee on Taxation, December 2022 | FY2023-2032 | -$773.8B | -$793.2B | 2.5% | $19.4B
+| CBO Option 38: End National Community Service FundingCongressional Budget Office, December 2024 | FY2025-2034 | -$10.3B | -$10.6B | 2.6% | $0.3B
+| CBO Option 45: Top Four Brackets +2ppCongressional Budget Office, December 2024 | FY2025-2034 | -$569.5B | -$552.4B | 3.0% | $17.1B
+| CBO 2020 Option 15: Medicare HI Payroll Rate +2ppJoint Committee on Taxation, December 2020 | FY2021-2030 | -$1,736.3B | -$1,684.1B | 3.0% | $52.2B
+| CBO 2026 Option 40: End All Itemized DeductionsJoint Committee on Taxation, December 2026 | FY2027-2036 | -$1,242.1B | -$1,203.8B | 3.1% | $38.3B
+| CBO 2020 Option 15: Medicare HI Payroll Rate +1ppJoint Committee on Taxation, December 2020 | FY2021-2030 | -$877.5B | -$850.1B | 3.1% | $27.4B
+| 1pp Rate Increase (All Brackets)Joint Committee on Taxation, December 2022 | FY2023-2032 | -$1,081.3B | -$1,047.2B | 3.2% | $34.1B
+| Treasury: 39.6% + Eliminate Step-UpU.S. Treasury, May 2021 | FY2022-2031 | -$322.0B | -$332.8B | 3.3% | $10.8B
+| CBO 2020 Option 28: Carbon Tax of $25 a Ton, Rising 5% a YearCongressional Budget Office, December 2020 | FY2021-2030 | -$1,032.5B | -$1,069.6B | 3.6% | $37.1B
+| CBO Option 73: Carbon Tax of $25 a Ton, Rising 2% a YearCongressional Budget Office, December 2024 | FY2025-2034 | -$813.6B | -$848.3B | 4.3% | $34.7B
+| CBO Option 73: Carbon Tax of $25 a Ton, Rising 5% a YearCongressional Budget Office, December 2024 | FY2025-2034 | -$919.3B | -$959.7B | 4.4% | $40.4B
+| CBO 2018 Option 18: Medicare HI Payroll Rate +1ppJoint Committee on Taxation, December 2018 | FY2019-2028 | -$898.3B | -$858.3B | 4.4% | $40.0B
+| CBO 2022 Option 50: Corporate Rate +1ppJoint Committee on Taxation, December 2022 | FY2023-2032 | -$129.3B | -$135.3B | 4.7% | $6.0B
+| CBO 2018 Option 18: Medicare HI Payroll Rate +2ppJoint Committee on Taxation, December 2018 | FY2019-2028 | -$1,786.5B | -$1,700.6B | 4.8% | $85.9B
+| CBO Option 73: Carbon Tax of $15 a Ton, Rising 8% a YearCongressional Budget Office, December 2024 | FY2025-2034 | -$645.4B | -$679.3B | 5.3% | $33.9B
+| CBO Option 46: 2pp AGI Surtax Above $100KCongressional Budget Office, December 2024 | FY2025-2034 | -$1,051.0B | -$994.0B | 5.4% | $57.0B
+| CBO Option 61: New 1% Payroll Tax on All EarningsCongressional Budget Office, December 2024 | FY2025-2034 | -$1,281.5B | -$1,353.1B | 5.6% | $71.6B
+| CBO 2022 Option 13: Top Four Brackets +2ppJoint Committee on Taxation, December 2022 | FY2023-2032 | -$501.9B | -$532.0B | 6.0% | $30.1B
+| CBO Option 61: New 2% Payroll Tax on All EarningsCongressional Budget Office, December 2024 | FY2025-2034 | -$2,540.0B | -$2,695.1B | 6.1% | $155.1B
+| CBO 2022 Option 15: New 1% Payroll Tax on EarningsJoint Committee on Taxation, December 2022 | FY2023-2032 | -$1,135.7B | -$1,205.9B | 6.2% | $70.2B
+| CBO 2018 Option 1: Top Four Brackets +1ppJoint Committee on Taxation, December 2018 | FY2019-2028 | -$222.9B | -$237.1B | 6.4% | $14.2B
+| CBO Option 45: All Ordinary Rates +1ppCongressional Budget Office, December 2024 | FY2025-2034 | -$1,185.3B | -$1,109.5B | 6.4% | $75.8B
+| CBO Option 46: 1pp AGI Surtax Above $20KCongressional Budget Office, December 2024 | FY2025-2034 | -$1,440.1B | -$1,345.4B | 6.6% | $94.7B
+| CBO 2022 Option 15: New 2% Payroll Tax on EarningsJoint Committee on Taxation, December 2022 | FY2023-2032 | -$2,252.7B | -$2,402.0B | 6.6% | $149.3B
+| CBO 2020 Option 1: Top Four Brackets +1ppJoint Committee on Taxation, December 2020 | FY2021-2030 | -$203.3B | -$216.8B | 6.6% | $13.5B
+| CBO 2018 Option 35: Carbon Tax of $25 a Ton, Rising 2% a YearCongressional Budget Office, December 2018 | FY2019-2028 | -$1,099.0B | -$1,025.9B | 6.7% | $73.1B
+| CBO Option 64: Corporate Rate +1ppJoint Committee on Taxation, December 2024 | FY2025-2034 | -$135.7B | -$144.9B | 6.8% | $9.2B
+| CBO Option 39: Tighten Pell Grant EligibilityCongressional Budget Office, December 2024 | FY2025-2034 | -$22.1B | -$20.3B | 8.1% | $1.8B
+| Social Security Fairness Act: WEP/GPO repeal (direct spending)Congressional Budget Office, September 2024 | FY2024-2034Calculator: FY2025-2034 | +$195.7B | +$214.8B | 9.8% | $19.2B
+| CBO 2020 Option 19: Corporate Rate +1ppJoint Committee on Taxation, December 2020 | FY2021-2030 | -$99.3B | -$89.4B | 10.0% | $9.9B
+| CBO Option 43: Cut Certain State and Local GrantsCongressional Budget Office, December 2024 | FY2025-2034 | -$66.7B | -$73.9B | 10.8% | $7.2B
+| CBO Option 56: Limit the Income-Tax Exclusion for Employer Health BenefitsCongressional Budget Office, December 2024 | FY2025-2034 | -$697.0B | -$608.1B | 12.8% | $88.9B
+| CBO 2022 Option 17: Carbon Tax of $25 a Ton, Rising 2% a YearCongressional Budget Office, December 2022 | FY2023-2032 | -$768.9B | -$867.9B | 12.9% | $99.0B
+| CBO 2022 Option 17: Carbon Tax of $25 a Ton, Rising 5% a YearCongressional Budget Office, December 2022 | FY2023-2032 | -$865.4B | -$979.7B | 13.2% | $114.3B
+| CBO 2018 Option 24: Corporate Rate +1ppJoint Committee on Taxation, December 2018 | FY2019-2028 | -$96.3B | -$109.2B | 13.4% | $12.9B
+| Biden Capital Gains at Ordinary Rates (FY2025 Green Book)U.S. Treasury, March 2024 | FY2025-2034 | -$288.6B | -$331.9B | 15.0% | $43.3B
+| CBO Option 47: LTCG and Qualified Dividends +2ppCongressional Budget Office, December 2024
+Why the gap? Different economics
+- Different economics · Different behavioral response. I expect many people to sell a year early, before the higher rate. That loses $8.8B in fiscal 2026, where CBO gains $8.3B. For the same option in 2018 CBO said that its estimate leaves no time to sell early. Its page on this one says nothing about it. Without early sales my score would be 0.8% under CBO's.
+Checked 31 December 2026.
+| FY2025-2034 | -$103.3B | -$86.8B | 16.0% | $16.5B
+| CBO 2020 Option 2: LTCG and Qualified Dividends +2ppJoint Committee on Taxation, December 2020
+Why the gap? Different economics
+- Different economics · Different behavioral response. I expect many people to sell a year early, before the higher rate. That loses $1.3B in the first two years, where CBO gains $7.8B. For the same option in 2018 CBO said that its estimate leaves no time to sell early. The volume of 2020 does not say it. Without early sales my score would be 8.9% under CBO's.
+Checked 29 December 2026.
+| FY2021-2030 | -$75.2B | -$59.5B | 20.9% | $15.7B
+| Treasury: Top Rate to 39.6% (on 2024 Law)U.S. Treasury, March 2024
+Why the gap? Calculator limit, different scoring rules and different economics
+- Calculator limit · Tax base simplified. In FY2027-2034 I have $117.3B where Treasury has $139.3B. The alternative minimum tax takes back $30.5B in my estimate, which works it out for groups of returns and not for each one. Treasury prints no figure for it.
+- Different scoring rules · Timing or phase-in. Treasury's proposal reached back to the start of tax year 2024, so Treasury books $106.6B in FY2025-2026. I count nothing from 2024 and book $61.1B in those two years.
+- Different economics · Different behavioral response. People's response to the higher rates takes another $2.9B off in those years. Treasury does not print its own.
+Checked 22 December 2026.
+| FY2025-2034 | -$245.9B | -$178.4B | 27.5% | $67.5B
+| CBO 2022 Option 37: LTCG and Qualified Dividends +2ppJoint Committee on Taxation, December 2022
+Why the gap? Different economics
+- Different economics · Different behavioral response. I expect many people to sell a year early, before the higher rate. That loses $3.4B in the first two years, where CBO gains $14.4B. For the same option in 2018 CBO said that its estimate leaves no time to sell early. The volume of 2022 does not say it. Without early sales my score would be 14.6% under CBO's.
+Checked 29 December 2026.
+| FY2023-2032 | -$102.1B | -$72.2B | 29.3% | $29.9B
+| 2021 House Bill: 5% Surtax Above $10 Million, 8% Above $25 MillionJoint Committee on Taxation, November 2021The two do not cover exactly the same policy.
+Why the gap? Different scoring rules and different economics
+- Different economics · Different behavioral response. Most of the gap is the response, which takes 76 percent of what the calculator says the surcharge would bring in. The Joint Committee on Taxation does not print its own.
+- Different scoring rules · Timing or phase-in. People would have sold gains in 2021, before the surcharge began. The published figure expects far more of that. It has $40.0B more in fiscal 2022 and $18.7B less in 2023, and the calculator has $8.9B more and $7.8B less.
+- Different scoring rules · Different policy scope. The published figure includes estates and trusts, which would have paid from $200,000 of income. The calculator reads the returns of people only.
+Checked 27 December 2026.
+| FY2022-2031 | -$227.8B | -$131.0B | 42.5% | $96.7B
+| CBO 2026 Option 40: Limit What Itemized Deductions Are Worth to 22%Joint Committee on Taxation, December 2026
+Why the gap? Calculator limit
+- Calculator limit · Tax base simplified. The limit takes most from people with the highest incomes. What they deduct comes from the IRS's table for 2023 here and keeps its share of their income. Penn Wharton's estimates of two such limits are also far above this calculator's, and its table for the one of 24% puts the difference in the top 5% of incomes. I found no document that says why the Joint Committee on Taxation's amount is so much higher.
+Checked 29 December 2026.
+| FY2027-2036 | -$711.2B | -$408.4B | 42.6% | $302.8B
+| CBO Option 51: Tax Accrued Gains at DeathCongressional Budget Office, December 2024
+Why the gap? Calculator limit and different economics
+- Calculator limit · Tax base simplified. This calculator estimates gains transferred at death from a Poterba and Weisbenner flow of $196.2 billion in 2025 spread across 3.38 million annual decedents, so each decedent's gain is small relative to the carve-outs and statutory rate brackets.
+- Different economics · Different behavioral response. Taxing gains at death removes the incentive to hold appreciated assets until death and raises lifetime realizations, a lock-in unwind this calculator leaves inert when no tax rate changes.
+Checked 7 December 2026.
+| FY2025-2034 | -$536.1B | -$301.0B | 43.9% | $235.1B
+Real-policy checks (75)
+No number is tuned to the figures these rows are compared with, so a miss here tells us something about the model.
+| Policy | Years | Compared with | Calculator | Gap | Gap in dollars
+| P.L. 119-21: Extension and enhancement of increased child tax creditJoint Committee on Taxation, July 2025 | FY2025-2034 | +$816.8B | +$814.2B | 0.3% | $2.6B
+| P.L. 119-21: Extension and enhancement of deduction for qualified business incomeJoint Committee on Taxation, July 2025The two do not cover exactly the same policy. | FY2025-2034 | +$736.5B | +$733.8B | 0.4% | $2.7B
+| Cover newly hired state and local workersCBO/JCT (pub. 60557), Option 63, December 2024 | FY2025-2034 | -$148.8B | -$148.0B | 0.6% | $0.8B
+| Restore the 2021 child credit, against today's lawTax Foundation (4 December 2026), Table 1, December 2026 | 2027-2036 | +$553.2B | +$558.6B | 1.0% | $5.4B
+| No income tax below $46,000 and a limit above it, S. 4083Tax Foundation, March 2026 | 2026-2035 | +$1,563.0B | +$1,578.5B | 1.0% | $15.5B
+| P.L. 119-21: 0.5 percent floor on deduction of contributions made by individualsJoint Committee on Taxation, July 2025The small gap says less than it seems to. The calculator is 21% higher than the Joint Committee for fiscal 2026 to 2029 and 14% lower for 2030 to 2034, so errors of both signs cancel over the ten years. | FY2025-2034 | -$63.1B | -$62.4B | 1.1% | $0.7B
+| Eliminate the estate and gift taxesTax Foundation, Options 3.0, Option 83, July 2026 | calendar 2027-2036 | +$407.2B | +$402.7B | 1.1% | $4.5B
+| 25% tariff on cars and parts, as announcedTax Foundation, March 2025 | Not statedCalculator: calendar 2025-2034 | -$404.7B | -$413.0B | 2.0% | $8.3B
+| P.L. 119-21: Extension of increased alternative minimum tax exemption amounts, modification of phaseout thresholds, and increased threshold phaseout rateJoint Committee on Taxation, July 2025 | FY2025-2034 | +$1,362.8B | +$1,393.0B | 2.2% | $30.2B
+| Repeal SALT $10K capPenn Wharton Budget Model, Table 3 (Feb 2024), February 2024 | FY2025-2034, against an extended-TCJA baseline | +$1,169.0B | +$1,198.7B | 2.5% | $29.7B
+| Raise tariffs on all imports by 2 pointsCBO, Options for Reducing the Deficit: 2027 to 2036, Option 63, December 2026 | FY2027-2036 | -$470.7B | -$457.1B | 2.9% | $13.6B
+| P.L. 119-21: Termination of deduction for personal exemptions other than temporary senior deductionJoint Committee on Taxation, July 2025 | FY2025-2034 | -$1,807.1B | -$1,752.7B | 3.0% | $54.4B
+| P.L. 119-21: Extension and limited enhancement of reduced ratesJoint Committee on Taxation, July 2025 | FY2025-2034 | +$2,193.4B | +$2,125.0B | 3.1% | $68.4B
+| Eliminate SALT deduction entirelyCBO pub. 60557, Option 49 (report p. 59), December 2024 | FY2025-2034 | -$1,621.0B | -$1,672.8B | 3.2% | $51.8B
+| End the car, truck and parts tariffsTax Foundation (tariff tracker, Table 5), November 2026 | 2026-2035 | +$362.0B | +$350.0B | 3.3% | $12.0B
+| P.L. 119-21: Limitation on individual deductions for certain State and local taxesJoint Committee on Taxation, July 2025 | FY2025-2034 | -$946.2B | -$911.7B | 3.7% | $34.5B
+| Give the IRS $83.7B again, over FY2027-2032Committee for a Responsible Federal Budget, May 2026 | Not statedCalculator: FY2026-2035 | -$100.0B to -$200.0BGap measured from -$100.0B | -$103.7B | 3.7% | $3.7B
+| Medicare drug negotiation in the 2022 lawCBO, estimate of Public Law 117-169 (September 2022), September 2022 | FY2022-2031 | -$98.5B | -$94.9B | 3.7% | $3.6B
+| 60% tariff on ChinaCommittee for a Responsible Federal Budget, December 2024 | FY2026-2035 | -$650.0B | -$677.0B | 4.1% | $27.0B
+| Biden childless EITC expansionTreasury FY2025 Green Book (report p. 242), March 2024 | FY2025-2034 | +$162.6B | +$170.1B | 4.6% | $7.5B
+| Carbon tax of $25 a ton from 2027, rising 5% a year above inflationCBO, Options for Reducing the Deficit: 2027 to 2036, Option 61, December 2026 | FY2027-2036 | -$980.6B | -$1,034.2B | 5.5% | $53.6B
+| Carbon tax at $50/ton with a 5% escalatorTax Foundation (November 2019), November 2019The two do not cover exactly the same policy. | 2020-2029 | -$1,877.0B | -$1,763.2B | 6.1% | $113.8B
+| The 2022 law's $80B for the IRSCBO, estimate of Public Law 117-169 (September 2022), September 2022 | FY2022-2031 | -$100.8B | -$107.5B | 6.7% | $6.7B
+| TCJA extension without SALT capCommittee for a Responsible Federal Budget, August 2024 | FY2026-2035 | +$5,100.0B | +$4,736.9B | 7.1% | $363.1B
+| Extend current CTC beyond 2025Tax Policy Center, May 2025 | FY2025-2034 | +$692.8B | +$640.3B | 7.6% | $52.5B
+| Extend rate cuts only (no other provisions)CBO, November 2024 | FY2025-2034 | +$2,158.7B | +$1,971.0B | 8.7% | $187.7B
+| End the tariffs added since January 2025Tax Foundation (tariff tracker, Table 5), November 2026The two do not cover exactly the same policy. | 2026-2035 | +$1,426.1B | +$1,550.5B | 8.7% | $124.4B
+| SS tax on wages above $250KCBO, Options 2025-2034, Option 62 alternative 2, December 2024 | FY2025-2034 | -$1,426.8B | -$1,552.9B | 8.8% | $126.1B
+| End the July 2026 tariffs on 60 economiesTax Foundation (tariff tracker, Table 5), November 2026 | 2026-2035 | +$571.6B | +$623.7B | 9.1% | $52.1B
+| Monthly child credit of the American Family Act, H.R. 2763Tax Policy Center (17 December 2026), Table 1, December 2026 | 2026-2035 | +$1,353.5B | +$1,478.5B | 9.2% | $125.0B
+| 10% tariff on all importsTax Foundation (Fiscal Fact 861), April 2025 | FY2025-2034 | -$2,171.1B | -$2,376.6B | 9.5% | $205.5B
+| Eliminate SS wage capCBO, Options 2027-2036, Option 49 (no additional benefits), December 2026 | FY2027-2036 | -$1,893.3B | -$2,091.9B | 10.5% | $198.6B
+| $75,000 standard deduction, larger credits and higher top rates, S. 4042Tax Foundation, March 2026 | 2026-2035 | +$6,712.5B | +$5,950.7B | 11.3% | $761.8B
+| Eliminate mortgage interest deductionTax Foundation, Options 3.0, Option 25 (range anchor), July 2026 | calendar 2027-2036 | -$367.9B to -$495.0BGap measured from -$367.9B | -$316.2B | 14.0% | $51.7B
+| Full TCJA extension (individual and estate provisions)Congressional Budget Office, May 2024The two do not cover exactly the same policy.
+Why the gap? Calculator limit and different scoring rules
+- Calculator limit · Tax base simplified. This calculator works out the tax under both laws on the same tax returns, with incomes that grow as CBO projects. The Budget Lab at Yale also works from tax returns and gets about the same total. I found no document that says why CBO's estimate is higher.
+- Different scoring rules · Different policy scope. CBO's figure also covers a few smaller provisions for individuals, which this calculator leaves out. The parts that the Congressional Research Service lists add up to $32B less without them.
+Checked 29 December 2026.
+| FY2025-2034 | +$3,423.0B | +$2,903.1B | 15.2% | $519.9B
+| Cut the corporate rate to 15%Tax Foundation, Options 3.0, Option 48, July 2026
+Why the gap? Calculator limit
+- Calculator limit · Tax base simplified. This calculator has no model of individual companies. It works out what a point of corporate rate is worth from CBO's forecast and two 2024 estimates of a 28% rate. Tax Foundation's estimate of a 15% rate has since risen from $673.1B over 2025-2034 to $1,104.6B over 2027-2036. Tax Foundation's guide does not say why its estimate rose. CBO's forecast of corporate taxes fell by 6.3% over 2027-2034, the years both estimates cover.
+Checked 23 December 2026.
+| calendar 2027-2036 | +$1,104.6B | +$932.4B | 15.6% | $172.2B
+| P.L. 119-21: Extension and enhancement of increased standard deductionJoint Committee on Taxation, July 2025
+Why the gap? Calculator limit
+- Calculator limit · Tax base simplified. This calculator leaves out tax returns with less than $15,000 of income. That makes a larger deduction a little cheaper than in JCT's table.
+- Calculator limit · Interaction left out. JCT counts the parts of the law one on top of the other, and its table does not say in which order. How many people itemize or pay the AMT when the deduction's turn comes changes its cost. This calculator uses the order that fits the sizes of JCT's lines, and JCT's own may differ.
+Checked 29 December 2026.
+| FY2025-2034 | +$1,424.7B | +$1,202.1B | 15.6% | $222.6B
+| 25% tariff on steel and aluminum, as announcedTax Foundation, March 2025
+Why the gap? Different economics
+- Different economics · Different behavioral response. The two estimates count about the same imports: $98 billion here, from CBO's list for March 2025, and $97 billion at Tax Foundation. They use different responses by buyers. This calculator's comes from CBO, differs by industry and takes ten years to build up. Tax Foundation's figure comes from a copy of a page that has since been rewritten, and it may be a misprint. About $143B instead of $123.9B would fit the rest of its list.
+Checked 27 December 2026.
+| Not statedCalculator: calendar 2025-2034 | -$123.9B | -$144.7B | 16.8% | $20.8B
+| Keep the senior deduction after 2028CBO/JCT (pub. 61466, cost of extension), August 2025 | FY2025-2034 | +$129.0B | +$154.7B | 19.9% | $25.7B
+| Social Security COLA on the chained CPICBO (pub. 60557), Option 27, Social Security line, December 2024
+Why the gap? Different data
+- Different data · Older or newer baseline data. I use the Social Security actuaries' 2026 figures, which have the chained index running further below today's index than CBO expected in 2024.
+Checked 21 December 2026.
+| FY2025-2034 | -$204.2B | -$245.3B | 20.1% | $41.1B
+| Limit the employer health exclusion to the median premiumCBO, Options 2027-2036, Option 41, third alternative, December 2026
+Why the gap? Calculator limit
+- Calculator limit · Tax base simplified. CBO counts contributions to health savings, flexible spending and health reimbursement accounts toward the limits. This calculator counts premiums only, so it finds less pay above them.
+- Calculator limit · Interaction left out. Employers would shift some pay from health coverage into wages, and those wages would owe payroll tax. This calculator leaves that revenue out.
+Checked 23 December 2026.
+| FY2027-2036 | -$825.7B | -$656.0B | 20.6% | $169.7B
+| Bring back the 2021 credit for workers without childrenTax Foundation (15 December 2026), Table 1, December 2026
+Why the gap? Calculator limit
+- Calculator limit · Tax base simplified. I count everyone who qualifies as claiming the credit. For the credit that was paid in 2021 I get $14.7B, where the IRS paid $12.4B, so my figure may be too high. One reason for that gap is unemployment pay, which many people had in 2021 and which lowers this credit. Published figures differ too. Treasury has $162.6B for the same credit over fiscal 2025 to 2034, where I have $170.1B.
+Checked 1 January 2027.
+| 2027-2036 | +$143.2B | +$174.9B | 22.2% | $31.7B
+| Extend TCJA estate exemption (~$14M)CBO, November 2024
+Why the gap? Calculator limit
+- Calculator limit · Tax base simplified. This calculator starts from the estate tax that CBO projects and takes off what the larger exemption loses, from counts of taxable estates by size. Those counts probably have too little wealth between $7 million and $15 million, so the exemption costs less here than in CBO's estimate.
+Checked 29 December 2026.
+| FY2025-2034 | +$167.0B | +$129.7B | 22.3% | $37.3B
+| 2021 estate tax bill ($3.5M exemption, rates of 45% to 65%)JCT letter on the 'For the 99.5 Percent Act' (24 March 2021), March 2021The two do not cover exactly the same policy.
+Why the gap? Different scoring rules
+- Different scoring rules · Different policy scope. JCT's total covers the whole 2021 bill, which also limits valuation discounts and tightens the rules for trusts and gifts. This calculator scores the $3.5M exemption and the higher rates alone, and JCT prints no line for those two. For scale, Treasury put its own package of trust rules at $83.8B and its valuation rules at $12.2B over FY2025-2034.
+Checked 23 December 2026.
+| FY2021-2031Calculator: FY2022-2031 | -$429.6B | -$331.0B | 22.9% | $98.6B
+| Adopt OECD Pillar Two (15% global minimum)Not a published score
+Why the gap? Calculator limit
+- Calculator limit · Interaction left out. This calculator tops up a $120 billion undertaxed-profit pool with a 60 percent substance carve-out and leaves out foreign adoption timing, transitional safe harbors, and US GILTI receipts reassigned abroad under foreign undertaxed profits rules. JCT publishes two scenarios for this design over FY2023-2033 spanning -$102.6 billion to +$56.5 billion depending on whether the rest of the world enacts.
+Checked 7 December 2026.
+| FY2023-2033Calculator: FY2025-2034 | +$56.5B to -$102.6BGap measured from -$80.0B | -$61.2B | 23.5% | $18.8B
+| Repeal premium tax creditsNot a published score
+Why the gap? Different economics and different data
+- Different data · Older or newer baseline data. The -$1,100 billion target traces to CBO's June 2024 baseline projection over FY2025-2034, while I score repeal on CBO's February 2026 baseline over FY2026-2035 after the temporary subsidy enhancements have lapsed. CBO's gross credit path is $959 billion over FY2026-2035 on the February 2026 baseline versus $1,143 billion over FY2025-2034 on the June 2024 baseline.
+- Different economics · Different behavioral response. The target is CBO's projection of what the credits cost, so it counts nobody moving to other coverage. I found no CBO or JCT score of ending the credits on their own. This calculator takes off what that move would cost, at rates from CBO's letter on extending the credits.
+Checked 7 December 2026.
+| FY2025-2034Calculator: FY2026-2035 | -$1,100.0B | -$840.8B | 23.6% | $259.2B
+| Biden Corporate Rate to 28% (FY2022 Green Book)U.S. Treasury, Office of Tax Analysis, May 2021
+Why the gap? Calculator limit and different data
+- Calculator limit · Tax base simplified. This calculator has no model of individual companies. Of what seven more points would bring in on all taxed profit, it keeps 56%, after tax credits and the profit that companies would move, a share set from two 2024 estimates of the same rate. Treasury's figure is 74% of it.
+- Different data · Older or newer baseline data. Treasury used the administration's forecast of 2021, which its book doesn't print. This calculator uses CBO's of February 2021, the last before the book. On CBO's next one, of July 2021, the gap would be 15.6% instead of 23.8%.
+Checked 29 December 2026.
+| FY2022-2031 | -$857.8B | -$653.9B | 23.8% | $203.9B
+| Repeal the EV purchase tax creditsJoint Committee on Taxation (JCX-35-25), July 2025
+Why the gap? Calculator limit and different economics
+- Calculator limit · Tax base simplified. JCT scores repealing the clean vehicle credit (section 30D) and commercial clean vehicle credit (section 45W) separately, while I apply a flat $7,500 credit to a 1.5 million vehicle base growing 15 percent per year without income caps, vehicle-price caps, or a separate commercial credit base. JCT scores section 30D at $77,829 million and section 45W at $104,516 million over FY2025-2034.
+- Different economics · Different behavioral response. This calculator also omits the demand response to withdrawing the electric-vehicle subsidy.
+Checked 7 December 2026.
+| FY2025-2034 | -$182.3B | -$228.4B | 25.3% | $46.1B
+| Keep the tips deduction after 2028CBO/JCT (pub. 61466, cost of extension), August 2025
+Why the gap? Different economics
+- Different economics · Different behavioral response. I price the tips filers claimed and leave out employers and workers relabeling pay as tips under a permanent rule, which would raise the cost.
+Checked 21 December 2026.
+| FY2025-2034 | +$52.0B | +$38.4B | 26.1% | $13.6B
+| Biden Corporate Rate to 28%U.S. Treasury, March 2024The two do not cover exactly the same policy.
+Why the gap? Different scoring rules
+- Different scoring rules · Different policy scope. Treasury's FY2025 Green Book row raises both the corporate rate to 28 percent and the effective GILTI rate to 14 percent, while I score the statutory rate increase alone with no international changes. Treasury prints no separate GILTI figure. On FY2025-2034, Tax Foundation scores the rate rise alone at -$935.8B (31% less revenue than Treasury) and PWBM at -$1,093.0B (19% less); mine falls between.
+Checked 7 December 2026.
+| FY2025-2034 | -$1,347.0B | -$955.3B | 29.1% | $391.7B
+| Repeal the FDII deductionU.S. Treasury, General Explanations of the Administration's FY2025 Revenue Proposals (Green Book), March 2024
+Why the gap? Different scoring rules and different economics
+- Different scoring rules · Different law in the baseline. Treasury scores repealing the FDII deduction on a Green Book baseline that already includes a 28 percent corporate rate, while I infer the FDII income base from Treasury's tax expenditure for the deduction. Treasury's $157,993 million gross repeal row sits 21 percent above its $130,230 million ten-year tax expenditure.
+- Different economics · Different behavioral response. This calculator also omits behavioral relocation of intangible property and interaction with the GILTI rate change.
+Checked 7 December 2026.
+| FY2025-2034 | -$158.0B | -$110.7B | 29.9% | $47.3B
+| The 2025 budget's extra money for the IRSPresident's budget for fiscal 2025, Table S-6, March 2024
+Why the gap? Different economics
+- Different economics · Different behavioral response. The Treasury expected more tax from each dollar for the IRS than CBO does, and this calculator follows CBO. The same budget has taking back $20.2B of the 2022 law's money lose $126.6B of tax through 2034. CBO had $20B lose $43.6B. On the budget's $104.3B of new money, it expects $3.27 of tax for each dollar where this calculator has $2.59.
+Checked 24 December 2026.
+| FY2025-2034 | -$236.7B | -$165.5B | 30.1% | $71.2B
+| P.L. 119-21: Extension and enhancement of increased estate and gift tax exemption amountsJoint Committee on Taxation, July 2025
+Why the gap? Calculator limit
+- Calculator limit · Tax base simplified. This calculator starts from the estate tax that CBO projects and takes off what the $15 million exemption loses, from counts of taxable estates by size. Those counts probably have too little wealth between $7 million and $15 million, so the exemption costs less here than in JCT's table.
+Checked 23 December 2026.
+| FY2025-2034 | +$211.7B | +$146.2B | 30.9% | $65.5B
+| SS cap to cover 90% of wagesCBO, Options 2025-2034, Option 62 alternative 1, December 2024
+Why the gap? Different scoring rules and different economics
+- Different economics · Different behavioral response. The new tax lowers taxed pay and moves some of it into untaxed benefits, so other taxes bring in less. The calculator keeps 72% to 75% of the new tax after that. On the same pay CBO's amounts are 62.6% of it in 2026 and 51.1% in 2034, and CBO does not say why that falls. The nine years after the first hold almost nine tenths of the gap.
+- Different scoring rules · Timing or phase-in. Pay passes the maximum late in the year, so I count 56% of a year's tax in its own fiscal year. That makes $47.5B in the first one, where CBO has $22.5B and gives no reason. That is about a tenth of the gap.
+- Different scoring rules · Different policy scope. Workers who pay on more earnings would later collect higher benefits. CBO takes that cost off its figure, and I leave it out. In CBO's volume of 2018 it was $19.8B of $804.9B.
+Checked 29 December 2026.
+| FY2025-2034 | -$727.6B | -$955.8B | 31.4% | $228.2B
+| Raise the corporate rate to 28%Tax Foundation, Options 3.0, Option 49, July 2026
+Why the gap? Calculator limit
+- Calculator limit · Tax base simplified. This calculator has no model of individual companies. It works out what a point of corporate rate raises from CBO's forecast and two 2024 estimates of a 28% rate. One was Tax Foundation's, at $935.8B over 2025-2034. Its new estimate is $1,410.0B over 2027-2036. Tax Foundation's guide does not say why its estimate rose. CBO's forecast of corporate taxes fell by 6.3% over 2027-2034, the years both estimates cover.
+Checked 23 December 2026.
+| calendar 2027-2036 | -$1,410.0B | -$959.2B | 32.0% | $450.8B
+| End the FDII export deductionTax Foundation, Options 3.0, Option 64, July 2026
+Why the gap? Calculator limit and different economics
+- Calculator limit · Interaction left out. This calculator leaves out the corporate minimum tax and the BEAT. A company that pays either would owe less of it once the deduction ends, so the change would raise less than shown.
+- Different economics · Different behavioral response. This calculator assumes 0.8% less profit reported at home for each point of tax. Profit from patents and brands is easier to move than other profit, so the response could be larger and the estimate lower. Published estimates are far apart too: the Penn Wharton Budget Model has $710B over 2030-2039, in a plan that first raises the corporate rate.
+Checked 23 December 2026.
+| calendar 2027-2036 | -$166.6B | -$222.6B | 33.6% | $56.0B
+| P.L. 119-21: Full expensing for certain business propertyJoint Committee on Taxation, July 2025
+Why the gap? Calculator limit
+- Calculator limit · Tax base simplified. This calculator has no company tax returns. It takes the tax that a dollar of deductions saves from JCT's yearly lists of tax breaks. For 2026 to 2028 those lists rise by $292.4 billion after the 2025 law, and JCT's own estimate of the write-off is $187.8 billion. I found no document that says why.
+Checked 27 December 2026.
+| FY2025-2034 | +$362.7B | +$487.3B | 34.4% | $124.7B
+| Repeal the SALT cap in force todayTax Foundation, Options 3.0, Option 28, July 2026
+Why the gap? Calculator limit
+- Calculator limit · Tax base simplified. Tax Foundation finds less money under this cap than others do. For what the cap in the July 2025 law raises, its figure is 14% below the Joint Committee on Taxation's, and this calculator is within 4% of the Joint Committee. That is part of the gap, and I found no reason for the rest.
+Checked 26 December 2026.
+Worked comparison | calendar 2027-2036 | +$916.3B | +$1,243.1B | 35.7% | $326.8B
+| Tax foreign profits at the full corporate rateCBO, Options 2027-2036, Option 52 (estimated by JCT), December 2026
+Why the gap? Calculator limit
+- Calculator limit · Tax base simplified. This calculator treats American companies as one, so one company's unused foreign tax credits cover another's tax, which holds its estimate down. It also starts from what the Joint Committee on Taxation says the deduction costs, $33.1B in 2028. The committee puts this option at $45.5B in 2028, more than the deduction it ends, although companies could also credit more foreign tax. CBO's page does not say why.
+Checked 23 December 2026.
+| FY2027-2036 | -$467.6B | -$298.7B | 36.1% | $168.9B
+| End the SALT deduction on today's lawTax Foundation, Options 3.0, Option 27, July 2026
+Why the gap? Calculator limit
+- Calculator limit · Tax base simplified. Tax Foundation finds less money in this deduction than the Joint Committee on Taxation does. What the deduction costs in fiscal 2027 to 2030 alone is $221.7B on the Joint Committee's list, more than Tax Foundation has for all ten years. This calculator is 21% under that list. I found no document that says why Tax Foundation is so much lower.
+Checked 29 December 2026.
+| calendar 2027-2036 | -$207.2B | -$282.9B | 36.6% | $75.7B
+| Trump Corporate Rate to 15%Tax Foundation / Penn Wharton Budget Model, July 2024
+Why the gap? Calculator limit
+- Calculator limit · Tax base simplified. This calculator sets what a point of corporate rate is worth from two published estimates of a rise to 28 percent. It then has a point of cut cost about 13 percent more than a point of rise brings in, because companies respond less at a lower rate. In both published estimates of this cut, a point costs less. A point comes to $133.7 billion and $156.1 billion in the two estimates of a rise, and to $112.2 billion and $99.2 billion in the two estimates of this cut.
+Checked 7 December 2026.
+| FY2025-2034 | +$595.0B to +$673.1BGap measured from +$673.1B | +$928.6B | 38.0% | $255.5B
+| Surtax of 5% to 12% on income above $1 million, S. 4083Tax Foundation, March 2026
+Why the gap? Different economics
+- Different economics · Different behavioral response. The calculator expects people to respond more to the surtax. With the response of capital gains in the public code of the Budget Lab at Yale in place of its own, and none of other income, it gives $1,692 billion, more than Tax Foundation's figure. This accounts for all of the gap and more.
+Checked 27 December 2026.
+| 2026-2035 | -$1,476.7B | -$912.0B | 38.2% | $564.7B
+| 10% surtax on income above $1 million, as the Budget Lab priced itThe Budget Lab at Yale, May 2025
+Why the gap? Different economics
+- Different economics · Different behavioral response. The calculator expects people to respond more. The Budget Lab names a weaker response of capital gains and none of other income. With the response from its public code in place of its own, the calculator gives $1,587 billion. This accounts for all of the gap and more.
+Checked 27 December 2026.
+| 2026-2035 | -$1,500.0B | -$926.0B | 38.3% | $574.0B
+| Keep the overtime deduction after 2028CBO/JCT (pub. 61466, cost of extension), August 2025
+Why the gap? Different economics
+- Different economics · Different behavioral response. I price the overtime premium filers claimed and leave out workers and employers relabeling pay as overtime under a permanent rule, which would raise the cost.
+Checked 21 December 2026.
+| FY2025-2034 | +$137.0B | +$81.6B | 40.4% | $55.4B
+| A $35 insulin cap for Medicare and private insurance, as in the House's 2022 billCBO, estimate of H.R. 6833 (March 2022), March 2022
+Why the gap? Calculator limit and different economics
+- Calculator limit · Tax base simplified. I hold ASPE's $734 million Part D out-of-pocket relief figure flat at its 2020 level across the ten-year window rather than modeling growth in insulin costs and enrollment.
+- Different economics · Different behavioral response. This calculator leaves out induced utilization when insulin cost sharing is capped at $35 per month.
+Checked 7 December 2026.
+| FY2022-2031 | +$11.4B | +$6.1B | 46.6% | $5.3B
+| Extend TCJA AMT reliefCRS R48286 Table 1 (transcribing CBO 60114/60271), November 2024The two do not cover exactly the same policy.
+Why the gap? Calculator limit
+- Calculator limit · Interaction left out. CBO scores the higher exemptions inside a full extension of the 2017 law, where lower regular tax rates push more filers into the AMT. This calculator scores the exemptions on their own. On the Tax Policy Center's projection the AMT collects $824.7B from 2026 to 2034 without the extension, so extending the relief alone cannot cost $1,357.1B.
+Checked 25 December 2026.
+| FY2025-2034 | +$1,357.1B | +$669.1B | 50.7% | $688.0B
+| April 2025 tariffs by country, as announcedCRFB, 'How Much Will Trump's New Tariffs Raise?' (a published range across three modelers), April 2025
+Why the gap? Different economics
+- Different economics · Different behavioral response. The announced rates average 27 points on half of all imports, and models differ most on how buyers respond to tariffs that large. This calculator uses CBO's response, which differs by industry and takes ten years to build up. The three published estimates each use their own. The three published estimates run from $1.4 trillion to $1.8 trillion, and this one is above them all. The figure in this comparison is Tax Foundation's, $1.5 trillion.
+Checked 27 December 2026.
+| FY2025-2034 | -$1,400.0B to -$1,800.0BGap measured from -$1,500.0B | -$2,309.5B | 54.0% | $809.5B
+| Tax gains at death with no exemptionCBO, Options 2027-2036, Option 47, second alternative, December 2026
+Why the gap? Calculator limit and different economics
+- Calculator limit · Tax base simplified. Estimates of how much gain there is to tax at death are far apart. For fiscal 2026 the Joint Committee on Taxation, which estimated this option, puts the income tax lost on those gains at $77.6B. This calculator has $38.4B, worked out from the wealth of people who die. Treasury puts the same loss at $40.3B, close to this calculator's.
+- Different economics · Different behavioral response. People would sell more during their lives if waiting until death no longer avoided the tax. This calculator adds nothing for that.
+Checked 23 December 2026.
+| FY2027-2036 | -$757.5B | -$340.6B | 55.0% | $416.9B
+| End the metals tariffs added since 2025Tax Foundation (tariff tracker, Table 5), November 2026
+Why the gap? Different economics
+- Different economics · Different behavioral response. The two count about the same imports, $320 billion in 2026. Once buyers respond, Tax Foundation has $459 billion of duties left over ten years and this calculator $688 billion. Tax Foundation's buyers import much less at a rate of 50 percent, and it takes off 10 percent for goods that avoid the tariff. Those two explain about four fifths of the gap. The rest is what comes off for lost income and payroll taxes and for how tariffs act on each other: 32 percent there and 24 percent here.
+Checked 27 December 2026.
+| 2026-2035 | +$311.0B | +$520.5B | 67.4% | $209.5B
+| Repeal the individual AMT, against today's lawTax Foundation, Options 3.0, Option 38, July 2026
+Why the gap? Different data
+- Different data · Older or newer baseline data. Repealing a tax costs about what the tax would have raised. CBO expects the AMT to raise $74.6 billion over 2027-2036, and this calculator uses that. Tax Foundation's estimate is 3.6 times as large, and its page does not explain the difference.
+Checked 23 December 2026.
+| calendar 2027-2036 | +$271.1B | +$74.6B | 72.5% | $196.5B
+| A $35 insulin cap for private insurance, as in the Senate's 2022 billCBO, estimate of the Senate's INSULIN Act of 2022 (July 2022), July 2022The two do not cover exactly the same policy.
+Why the gap? Calculator limit and different scoring rules
+- Calculator limit · Tax base simplified. The calculator has no figure for what people with private insurance would save under a cap. It takes the $734 million that Medicare patients would have saved in 2020, scales it by the number of insulin users in each group, and holds it flat, so more use of insulin and higher spending are left out.
+- Different scoring rules · Different policy scope. CBO's figure is for a bill that also certified insulins and barred rebates on them, which CBO said would raise premiums. This calculator scores the $35 cap alone.
+Checked 26 December 2026.
+| FY2023-2032 | +$7.3B | +$1.5B | 80.1% | $5.8B
+| Keep the car-loan interest deduction after 2028CBO/JCT (pub. 61466, cost of extension), August 2025
+Why the gap? Different data
+- Different data · Older or newer baseline data. I start from the returns that claimed the deduction for 2025, far fewer than CBO and JCT's 2025 estimates imply.
+Checked 21 December 2026.
+| FY2025-2034 | +$66.0B | +$10.6B | 83.9% | $55.4B
+| 39.6% capital gains rate without step-up (Penn Wharton)Penn Wharton Budget Model, April 2021
+Why the gap? Different economics
+- Different economics · Different behavioral response. PWBM's score for raising the capital gains rate without step-up embeds threshold timing and business-form shifting that survive step-up repeal, while this calculator leaves both out and relies on a 1.44 lock-in price wedge. From fiscal 2024 on this calculator raises between $30.9B and $40.2B a year, and Penn Wharton between $11B and $16B.
+Checked 7 December 2026.
+| FY2022-2031 | -$113.0B | -$243.0B | 115.0% | $130.0B
+| Tax on stock buybacks from 1% to 4%, in the 2025 budgetJoint Committee on Taxation, October 2024The two do not cover exactly the same policy.
+Why the gap? Different economics
+- Different economics · Different behavioral response. In 2022 the Joint Committee expected the first point of tax to bring $8.6B a year. It has $7.9B a year for three more, so it seems to expect a much stronger reaction, or fewer buybacks to begin with. It does not say which. This calculator lets companies buy back 21% less, and would need 54% to reach that figure.
+Checked 27 December 2026.
+| FY2025-2034 | -$79.0B | -$170.3B | 115.6% | $91.3B
+| 39.6% capital gains rate with step-up at death (Penn Wharton)Penn Wharton Budget Model, April 2021
+Why the gap? Different economics
+- Different economics · Different behavioral response. When the rate rises, people first hold back the sales that they can time, and this calculator expects more of that than Penn Wharton. In fiscal 2022 and 2023 it loses $91.6B, and Penn Wharton $22B. In the eight years after that it loses $19.2B, and Penn Wharton about $12B. The published $33B is a small difference between two large amounts, so the gap is large in percent and $77.8B in dollars.
+Checked 7 December 2026.
+| FY2022-2031 | +$33.0B | +$110.8B | 235.9% | $77.8B
+Tuned to match (11)
+I set the calculator's number from an existing figure for the policy, so the gap here says nothing about accuracy. For nearly all of these rows I chose an amount in the module to reach that figure. Some of those figures have since been replaced by better ones, so a row can show a wide gap. For the investment tax on business owners I repeat CBO's estimate for each year.
+| Policy | Years | Target | Calculator | Gap | Gap in dollars
+| Biden 2021 ARP-style CTC (permanent)CBO/JCT 2021, December 2021 | FY2022-2031 | +$1,600.0B | +$1,600.0B | 0.0% | $0.0B
+| Expand NIIT to pass-through incomeCBO, Options 2027-2036, Option 56, December 2026 | FY2027-2036 | -$342.2B | -$342.2B | 0.0% | $0.0B
+| Cap employer health exclusion at $50KNot a published score | FY2009-2018Calculator: FY2026-2035 | -$450.0B | -$449.5B | 0.1% | $0.5B
+| Repeal individual AMT (post-2025)Not a published score | FY2026-2035 | +$450.0B | +$450.9B | 0.2% | $0.9B
+| Repeal corporate AMT (CAMT)Joint Committee on Taxation (JCX-18-22), August 2022 | FY2022-2031 | +$220.0B | +$226.6B | 3.0% | $6.6B
+| Eliminate step-up in basisNot a published score | FY2022-2031Calculator: FY2026-2035 | -$500.0B | -$479.9B | 4.0% | $20.1B
+| Extend enhanced PTCs (ARPA/IRA)CBO/JCT pub. 61734 (September 2025), September 2025 | FY2026-2035 | +$350.0B | +$365.7B | 4.5% | $15.7B
+| Repeal IRA clean-energy tax creditsTax Foundation (May 2025 testimony), May 2025 | 2025-2034 | -$851.0B | -$783.0B | 8.0% | $68.0B
+| Cap charitable deduction at 28%Not a published score
+Why the gap? Different scoring rules and different economics
+- Different economics · Different behavioral response. The yearly amount was set by hand so that the score would land on $200B with a response of 40 percent. The response is now 22 percent, from the Congressional Research Service's review of studies of giving.
+- Different scoring rules · Timing or phase-in. Since then 40 percent of each year's tax arrives in the next fiscal year, so part of the last year's falls outside the ten years. The $200B figure has no document behind it that I could find.
+Checked 29 December 2026.
+| FY2017-2026Calculator: FY2026-2035 | -$200.0B | -$168.8B | 15.6% | $31.2B
+| Biden GILTI reform (country-by-country, 21%)U.S. Treasury, General Explanations of the Administration's FY2025 Revenue Proposals (Green Book), March 2024
+Why the gap? Calculator limit and different scoring rules
+- Calculator limit · Tax base simplified. This calculator scores GILTI as an aggregate rate change on a single controlled foreign corporation income pool and leaves out per-jurisdiction blending, loss ring-fencing, and the foreign tax credit haircut.
+- Different scoring rules · Different policy scope. Treasury's $373,919 million row also bundles provisions to limit inversions and make related reforms that this calculator does not implement, and Treasury does not publish a split.
+Checked 7 December 2026.
+| FY2025-2034 | -$373.9B | -$230.3B | 38.4% | $143.6B
+| Biden international package (GILTI + FDII + UTPR)U.S. Treasury, General Explanations of the Administration's FY2025 Revenue Proposals (Green Book), March 2024
+Why the gap? Calculator limit and different scoring rules
+- Calculator limit · Tax base simplified. For the undertaxed profits rule, this calculator measures profits booked in the United States rather than allocating global low-taxed profits by employees and tangible assets as JCT does. Treasury scores the undertaxed profits rule at $136,313 million and JCT's scenario difference puts it at $133.9 billion.
+- Different scoring rules · Different policy scope. Treasury's $632,200 million international subtotal covers anti-inversion and other base-protection rules I leave out, and nets FDII repeal to $0 against research and development support I do not score. The three provisions this calculator models sum to $510,232 million inside Treasury's $632,200 million subtotal, leaving about a fifth outside scope.
+Checked 7 December 2026.
+| FY2025-2034 | -$632.2B | -$353.7B | 44.1% | $278.5B
+Withdrawn comparisons (3)
+On closer reading, the published figure turned out not to be a score of the policy, or another comparison already makes the same check. I keep the row on the record, with the gap it had when I withdrew it.
+| Policy | Years | Compared with | Calculator | Gap | Gap in dollars
+| Two more points on capital gains and dividends (CBO, 2018)Joint Committee on Taxation, December 2018
+Why the gap? Comparison withdrawn
+- Comparison withdrawn · Same check as another comparison. This row and an option check compared the calculator with the same CBO option of 2018. The option check reads the IRS's gains by tax rate on CBO's own ten years and gives $68.1B, where CBO has $69.6B. This row had a typed-in amount of gains, so I withdrew it. It was 16.9% over CBO's figure.
+Checked 29 December 2026.
+| FY2019-2028Calculator: FY2025-2034 | -$70.0B | -$81.8B | 16.9% | $11.8B
+| Expand Medicare drug negotiation to 50 drugsNot a published score: this repository's own estimate
+Why the gap? Comparison withdrawn
+- Comparison withdrawn · Published target withdrawn. The -$500 billion figure was withdrawn because I found no published score of expanding Medicare drug negotiation to 50 drugs. It was an extrapolation from CBO's -$237 billion total for the entire IRA drug-pricing title rather than a published score of this policy. CBO scored the existing IRA negotiation program at -$98,521 million over FY2022-2031, and the FY2025 Budget bundled expansion with commercial-market reforms at -$200,000 million.
+Checked 7 December 2026.
+| Not statedCalculator: FY2025-2034 | -$500.0B | -$60.8B | 87.8% | $439.2B
+| International reference pricing for Medicare drugsNot a published score: this repository's own estimate
+Why the gap? Comparison withdrawn
+- Comparison withdrawn · Published target withdrawn. The -$100 billion figure was withdrawn because it was derived from a RAND price-comparison statistic rather than a published budget score. I found no ten-year federal score, made since the Inflation Reduction Act, of a reference price for all of Medicare. CBO scored a narrower selected-drug cap in H.R. 3 at about $456 billion in direct-spending savings over 2020-2029 before the IRA was enacted.
+Checked 7 December 2026.
+| Not statedCalculator: FY2025-2034 | -$100.0B | -$612.9B | 512.9% | $512.9B
+## The tuned rows and the stress test
+For 11 policies I set the calculator's number from an existing figure, so their average gap of 10.7% says nothing about accuracy. For 10 of them I chose an amount in the module to reach the figure, and some of those figures have since been replaced by better ones. For the other one, the investment tax on business owners, I repeat CBO's estimate for each year. 4 of the 11 have no published score, only an older reference figure. Over the other 7, the average gap is 14.0%.
+The tuning stress test (leave-one-out) takes a tuned amount away and lets the module work it out from shared base data, without using any of the targets. Across 18 rows, the average gap is 42.3%. Only 4 of the 18 rows still have a tuned amount to take away, and their average gap is 57.8%. The other 14 are worked out from data already and count at their ordinary gaps. A further 12 rows are left out, because there is no tuned amount to take away or because the only data to work it out from is the target itself.
+## What these checks cannot tell you
+- Not an official score. Every estimate here is my own, and most are checked against scores published by agencies and research groups. I would treat each one as an estimate with a stated source.
+- Conventional ten-year scores only. Every check here is of the conventional ten-year estimate. For the view with economic feedback, Methods sets the calculation beside CBO's own estimates for three laws. It is off by large amounts there, and those gaps enter no average.
+- The who-pays check is narrow. I compare my own split of a tax change with a few published tables (see Methods). The tables for a limit on the deduction for gifts and for the investment income of active owners rest on IRS totals by income class, and I have not compared those with published tables.
+## Cite and download
+Wilse-Samson, Laurence. "Benchmark audit." Fiscal Policy Calculator. This calculator · benchmark audit · CBO Feb 2026 baseline · groups kept separate. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/audit?v=2027-01-01-562ff6798246
+Machine-readable validation summary: /api/v1/validation. See Data and citation for frozen snapshots and Methods for how the calculator scores a policy.
+

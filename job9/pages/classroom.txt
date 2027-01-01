@@ -1,0 +1,62 @@
+PAGE /classroom
+Classroom · Fiscal Policy Calculator
+Skip to content
+Classroom
+# Problem sets that check against the model
+Each assignment asks you to estimate something by hand, then checks your answer. Where an answer depends on the model, the site checks it against a fresh run at your settings, so the problem sets stay current when I update the baseline. Unless its entry says otherwise, an assignment asks about current law.
+## Start here
+- Guided lab: score a proposalBuild a score step by step, check it against a published one and quote it.15 min
+- Worked comparison: why two estimates of ending the SALT cap differPredict whether a gap comes from modeling, values or data, then see what is left of it once both cover the same years.
+## Problem sets
+- Deficit Financing: Crowding Out, Multipliers, and SustainabilityUndergraduate (2) · Graduate (1) · Advanced (1)55 min
+- Tax Incidence: Who Bears the Burden?Undergraduate (2) · Graduate (1) · Advanced (1)55 min
+- The Laffer Curve: Revenue and IncentivesUndergraduate (2) · Graduate (1) · Advanced (1)50 min
+- Generational Burden: Who Pays for Today's Deficits?Undergraduate (2) · Graduate (1) · Advanced (1)60 min
+- Progressive vs. Flat Tax: Trade-offs in Tax DesignUndergraduate (2) · Graduate (1) · Advanced (1)50 min
+- How Should We Save Social Security? Taxes, Benefit Cuts or BothUndergraduate (3) · Graduate (3) · Advanced (1)60 min
+- The 2017 Tax Cuts and Jobs Act: Revenue and Distributional EffectsUndergraduate (3) · Graduate (1) · Advanced (1)Asks about: Archived pre-2025 law60 min
+- Tariffs and Trade Policy: Revenue, Prices, and RetaliationUndergraduate (2) · Graduate (1) · Advanced (1)50 min
+- Build a Budget From Your Philosophy, Then Defend ItUndergraduate (2) · Graduate (1) · Advanced (1)50 min
+The number after a level is how many exercises it has. Progress is saved in this browser only. When you finish, print the submission page or save it as a PDF to hand in. The glossary defines the public-finance terms used in these problem sets.
+## For instructors
+Teaching with this? The instructor page has rubrics, links for a class and figures for slides.
+Map to your syllabus
+Standard course topics, with the problem sets and pages of this site that fit each.
+Map to your syllabus
+| Topic | Problem sets | Pages to use in class
+| Taxation, efficiency and behavioral responses |
+- The Laffer Curve: Revenue and Incentives
+- Progressive vs. Flat Tax: Trade-offs in Tax Design
+- Tailor
+- Methods
+- Parameters
+- Top Rate to 39.6% (Biden FY2025)
+| Tax incidence and distribution |
+- Tax Incidence: Who Bears the Burden?
+- Compare
+| Deficits, multipliers and dynamic scoring |
+- Deficit Financing: Crowding Out, Multipliers, and Sustainability
+- Methods
+- Raise the Corporate Rate to 28%
+| Social insurance and trust funds |
+- How Should We Save Social Security? Taxes, Benefit Cuts or Both
+- Generational Burden: Who Pays for Today's Deficits?
+- Social Security
+| Generational accounting and overlapping-generations models |
+- Generational Burden: Who Pays for Today's Deficits?
+- Generations
+| Fiscal federalism and state taxes | None yet |
+- States
+| Values and the budget constraint |
+- Build a Budget From Your Philosophy, Then Defend It
+- Build
+| Trade and tariffs |
+- Tariffs and Trade Policy: Revenue, Prices, and Retaliation
+- Parameters
+- End the Tariffs Added Since January 2025
+- Raise Tariffs on All Imports by 2 Points
+| Tax reform case study |
+- The 2017 Tax Cuts and Jobs Act: Revenue and Distributional Effects
+- Audit
+- Published estimates
+

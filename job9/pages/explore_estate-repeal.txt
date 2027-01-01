@@ -1,0 +1,61 @@
+PAGE /explore/estate-repeal
+Eliminate Estate Tax · Fiscal Policy Calculator
+# Eliminate Estate Tax
+End the federal estate and gift taxes, starting with deaths and gifts in 2026.
+The calculator estimates that this would add $352.0B to federal deficits over FY2026-2035. Tax Foundation's published score is +$407.2B. Run on its terms (calendar 2027-2036), the calculator is about 1% from it; the figure below, on FY2026-2035, is 14% from it.
+Proposed, not enacted The July 2025 law (P.L. 119-21) kept the estate tax and raised its exemption to $15M a person from 2026, and the score is measured against that. The closest bill of the 119th Congress (2025–2026), the Death Tax Repeal Act (H.R. 1301), would end the estate tax but keep a gift tax with a top rate of 35%. Status as of 23 December 2026.
+Ten-year deficit effect, conventional+$352.0BReal-policy check This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineAdds to the deficit, 0.09% of GDP over FY2026-2035
+Published score+$407.2BTax Foundation (Options 3.0, Option 83) · published · calendar 2027-2036July 2026Published for calendar 2027-2036. The calculator's figure is for FY2026-2035.Read the source
+How it was checkedReal-policy check1.1% from the published score, on that score's own terms.The check in fullIts row on Audit
+## Why the estimates differ
+As printed, this page's figure is 13.5% from Tax Foundation's, but the two answer different questions. Asked the same question, the calculator is 1.1% from it.
+| This page: FY2026-2035, CBO February 2026 baselineThe calculator's conventional score against current law. | +$352.0B | starting point |
+| Calculator on the published estimate's terms: calendar 2027-2036The same model, set to the published estimate's terms: its years, the law it starts from and, where the calculator can, the same people and provisions. Which terms to use is a judgment, and neither choice is an error. | +$402.7B | +$50.7B | Values and judgment
+| Published: Tax Foundation (Options 3.0, Option 83)What is left once the question matches: 1.1%. Gaps this small have no separate note; they come from how each model is built and the data each reads. | +$407.2B | +$4.5B | ModelingData
+Data
+Which numbers go in: an older or newer baseline projection, a different year of tax returns, a different survey.
+Published estimate: $407B over 2027-2036 (Tax Foundation, Options 3.0, Option 83). No constant is fitted to this figure.
+No error range: none of the option checks is on the estate tax. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+Build leads with the calculator's own total. Beside it is a sum of list prices, which counts this policy at +$407.2B, Tax Foundation's published score, not the calculator's +$352.0B.
+About $35.2B a year in added deficits, averaged over all ten years although the deficit does not change before FY2027: 3.4% of net interest in FY2026, 4.3% of the primary deficit, and 17.9% of other revenue.
+Marks on the bar, per year in FY2026: Other revenue $196.7B · Primary deficit $813.7B · Net interest $1.04T
+Optional scenario, with economic feedback and interest on the debt: +$452.9B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | +$352.0B | Lower tax payments add to deficits.
+| Conventional estimate | +$352.0B | The main result.
+| Revenue feedback | -$0.1B | A larger economy brings in more.
+| Interest on existing debt | +$33.7B | Higher interest rates make the debt that is there anyway cost more.
+| Interest on added debt | +$67.2B | More borrowing adds interest.
+| With economic feedback | +$452.9B | A separate scenario, outside my comparisons.
+## Year by year
+## Show the working
+### Static
+Static revenue -$352.0B (adds to the deficit)
+The direct change in revenue, with behavior held fixed. This page does not yet show how it is built up from its inputs; Methods covers that for most kinds of proposal.
+### Behavior
+### Conventional
+Static revenue (deficit effect) +$352.0B = +$352.0B (adds to the deficit)
+### With economic feedback
+Conventional deficit +$352.0B - Revenue feedback $0.1B + Interest on existing debt $33.7B + Interest on added debt $67.2B = +$452.9B (adds to the deficit)
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by +$352.0B.
+## Who pays
+## Economic effects
+Jobs, in the year with the largest change+40,000
+10-year interest rate, at its largest change+0.02percentage points
+Revenue feedback (effect on the deficit)-$0.1BA larger economy brings in more.
+Interest on existing debt (effect on the deficit)+$33.7BHigher interest rates make the debt that is there anyway cost more.
+Interest on added debt (effect on the deficit)+$67.2BMore borrowing adds interest.
+I count 29 cents of each dollar as money that people would spend, CBO's figure for the third of households with the highest incomes. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: +$352.0B - $0.1B + $33.7B + $67.2B = +$452.9B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: $0.0B + $0.0B + $0.3B + $0.0B = +$0.4B
+- FY2035: +$47.2B + $1.0B + $6.2B + $15.8B = +$70.2B
+## Other scoring models
+| This calculator (CBO-style) | +$352.0B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | This tax is paid when someone dies, and the pilot works out only the income tax that households pay each year.
+## Limitations
+- The cost is what CBO projects the estate and gift taxes will collect in each year, so a close match with Tax Foundation's estimate compares two projections and says little about the calculator.
+- Without a gift tax, people could move investments to relatives who pay less income tax on them. The calculator leaves that loss out.
+- Tax Foundation's estimate covers 2027 to 2036, one year later than this page.
+Wilse-Samson, Laurence. "Eliminate Estate Tax." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · Real-policy check. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/estate-repeal?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Eliminate Estate Tax" would add $352.0B to federal deficits over FY2026-2035, on the CBO Feb 2026 baseline. Tax Foundation's published score is +$407.2B over calendar 2027-2036. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/estate-repeal?v=2027-01-01-562ff6798246
+

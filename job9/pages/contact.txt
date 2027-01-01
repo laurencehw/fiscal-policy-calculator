@@ -1,0 +1,14 @@
+PAGE /contact
+Contact · Fiscal Policy Calculator
+Skip to content
+Contact
+# Get in touch
+Email laurence@lwilsesamson.com.
+I maintain the Fiscal Policy Calculator alone, as a personal research project alongside teaching. Please write if a score looks wrong, if there is a published figure I should check against, or if you have a question about a classroom assignment or the methods. If a number on the site disagrees with a published document, it helps if you name both the page and the document.
+The figures here are not official scores from the Congressional Budget Office, the Joint Committee on Taxation or the Treasury, and an email reply is not one either.
+The site has no comment form and no accounts. The project is not a business, takes no payments, and has no office or postal address.
+About describes the project, and Privacy covers questions sent through Ask. The code and the record of checks are on GitHub, and my other work is on my own site.
+## Reporting an error
+To report a wrong figure, source, sign or caveat, email laurence@lwilsesamson.com with the subject “[Error]”, or open a GitHub issue with the error report template. Please include the page's address, its snapshot id if it shows one, the figure, and the source you compared it with.
+I fix every error that I can verify, and I log it in the list of corrections.
+

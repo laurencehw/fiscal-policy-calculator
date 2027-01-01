@@ -1,0 +1,70 @@
+PAGE /explore/tips-deduction-permanent
+Keep No Tax on Tips After 2028 · Fiscal Policy Calculator
+# Keep No Tax on Tips After 2028
+Keep the deduction for up to $25,000 of qualified tips a year after 2028, when it is due to end. The July 2025 law created it for 2025 through 2028. CBO and JCT put the cost at $52B over FY2025-2034 (pub. 61466). This calculator starts from what filers claimed for 2025 (Treasury: more than 7.5 million returns, averaging more than $7,000) and works out the tax it saves them in each later year.
+The calculator estimates that this would add $46.7B to federal deficits over FY2026-2035. CBO and JCT's published score is +$52.0B. Run on its terms (FY2025-2034), the calculator is about 26% from it; the figure below, on FY2026-2035, is 10% from it.
+Proposed, not enacted The July 2025 law (P.L. 119-21) gives this deduction for 2025 through 2028, so keeping it would take another law. A bill of the 119th Congress (2025–2026), the TIP Improvement Act (H.R. 7577), would remove the end date and double the limit for couples. Status as of 25 December 2026.
+Ten-year deficit effect, conventional+$46.7BReal-policy check This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineAdds to the deficit, 0.01% of GDP over FY2026-2035
+Published score+$52.0BCBO/JCT (pub. 61466) · published · FY2025-2034August 2025Published for FY2025-2034. The calculator's figure is for FY2026-2035.Read the source
+How it was checkedReal-policy check26.1% from the published score, on that score's own terms.The check in fullIts row on Audit
+## Why the estimates differ
+As printed, this page's figure is 10.2% from CBO and JCT's, but the two answer different questions. Asked the same question, the calculator is 26.1% from it.
+| This page: FY2026-2035, CBO February 2026 baselineThe calculator's conventional score against current law. | +$46.7B | starting point |
+| Calculator on the published estimate's terms: FY2025-2034The same model, set to the published estimate's terms: its years, the law it starts from and, where the calculator can, the same people and provisions. Which terms to use is a judgment, and neither choice is an error. | +$38.4B | -$8.3B | Values and judgment
+| Published: CBO/JCT (pub. 61466)I price the tips filers claimed and leave out employers and workers relabeling pay as tips under a permanent rule, which would raise the cost. | +$52.0B | +$13.6B | Values and judgment
+No constant is fitted to this figure.
+No error range: none of the option checks is on a deduction for tips, overtime, seniors or car-loan interest. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+Build leads with the calculator's own total. Beside it is a sum of list prices, which counts this policy at +$52.0B, CBO and JCT's published score, not the calculator's +$46.7B.
+About $4.7B a year in added deficits, averaged over all ten years although the deficit does not change before FY2029: 0.4% of net interest in FY2026, 0.6% of the primary deficit, and 0.2% of individual income tax receipts.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T · Individual income $2.75T
+Optional scenario, with economic feedback and interest on the debt: +$57.3B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | +$46.7B | Lower tax payments add to deficits.
+| Conventional estimate | +$46.7B | The main result.
+| Revenue feedback | -$0.5B | A larger economy brings in more.
+| Interest on existing debt | +$4.8B | Higher interest rates make the debt that is there anyway cost more.
+| Interest on added debt | +$6.3B | More borrowing adds interest.
+| With economic feedback | +$57.3B | A separate scenario, outside my comparisons.
+## Year by year
+## Show the working
+### Static
+Tax years 2026 to 2035 -$52.0B + Arrives after September 2035 $5.3B = -$46.7B (adds to the deficit)
+### Behavior
+### Conventional
+Static revenue (deficit effect) +$46.7B = +$46.7B (adds to the deficit)
+### With economic feedback
+Conventional deficit +$46.7B - Revenue feedback $0.5B + Interest on existing debt $4.8B + Interest on added debt $6.3B = +$57.3B (adds to the deficit)
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by +$46.7B.
+## Who pays
+Total tax change, tax year 2029-$6.4Bpeople pay less
+Families paying more0.0%
+Families paying less3.3%
+This total is the score's estimate for tax year 2029, the first year the proposal applies, before any change in behavior. Part of that money reaches the Treasury in the next fiscal year. Shares are of that one year, not of the ten-year figure.
+| Income group | Families | Average change | Share of total | Paying more | Paying less
+| Lowest Quintile | 36.1M | $0 | 0.0% | 0.0% | 0.0%
+| Second Quintile | 36.7M | -$29 | 16.7% | 0.0% | 4.2%
+| Middle Quintile | 36.7M | -$59 | 33.7% | 0.0% | 6.2%
+| Fourth Quintile | 36.5M | -$66 | 37.5% | 0.0% | 4.8%
+| Top Quintile | 36.5M | -$21 | 12.1% | 0.0% | 1.4%
+The score adds up families one by one, so this table is the score itself, split by income. The survey does not say who claims this deduction. The Treasury counted the claims for 2025 below $100,000 of income, from $100,000 to $200,000, and above. Inside each of these classes I assume that a family's income changes neither its chance of claiming nor the amount. The families come from the Census Bureau's survey of 2023 incomes. For 2029 they have the number of people and the incomes that the Congressional Budget Office projects. Dependents who file their own return, such as students with a job, are not families here. They get about 1% of this tax cut, and the table spreads it over all groups in proportion. The Tax Policy Center's table for 2026 gives 21% of this tax cut to the fifth of families with the highest incomes, by a broader measure of income. This one gives them 12%, so the share here for the highest fifth may be too low.
+Each group holds a fifth of families, ranked by adjusted gross income, with cutoffs at $17K, $43K, $76K and $140K in 2029 dollars. The average counts every family in the group, including those whose tax does not change. A plus sign means the group pays more tax.
+## Economic effects
+Jobs, in the year with the largest change+8,000
+10-year interest rate, at its largest change0.00percentage points
+Revenue feedback (effect on the deficit)-$0.5BA larger economy brings in more.
+Interest on existing debt (effect on the deficit)+$4.8BHigher interest rates make the debt that is there anyway cost more.
+Interest on added debt (effect on the deficit)+$6.3BMore borrowing adds interest.
+I count 40 cents of each dollar as money that people would spend, CBO's figure for the middle third of households. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: +$46.7B - $0.5B + $4.8B + $6.3B = +$57.3B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: $0.0B + $0.0B + $0.0B + $0.0B = +$0.1B
+- FY2035: +$8.3B + $0.1B + $0.9B + $2.0B = +$11.3B
+## Other scoring models
+| This calculator (CBO-style) | +$46.7B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | This proposal changes nothing before 2029, and the pilot looks only at 2026.
+## Limitations
+- The base is what filers claimed for 2025, as the Treasury Department counted returns through the April 2026 deadline. Treasury prints those counts as minimums, so late-filed returns are missing.
+- The survey behind the score does not say who claims the deduction. The Treasury counted claims below $100,000 of income, from there to $200,000, and above. In each of these classes I give everyone who could claim it the same chance, and every claim the same size. If the chance rose in line with pay inside a class, the cost would be about 25% higher.
+- The model leaves out pay relabeled as tips if the deduction became permanent, which would raise the cost.
+Wilse-Samson, Laurence. "Keep No Tax on Tips After 2028." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · Real-policy check. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/tips-deduction-permanent?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Keep No Tax on Tips After 2028" would add $46.7B to federal deficits over FY2026-2035, on the CBO Feb 2026 baseline. CBO and JCT's published score is +$52.0B over FY2025-2034. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/tips-deduction-permanent?v=2027-01-01-562ff6798246
+

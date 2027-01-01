@@ -1,0 +1,102 @@
+PAGE /explore/keep-your-pay-act
+Keep Your Pay Act · Fiscal Policy Calculator
+# Keep Your Pay Act
+The standard deduction would be $37,500 for a single person, $75,000 for a couple and $56,250 for a head of household. For 2026 the standard deduction is $16,100, $32,200 and $24,150. A child credit of $300 a month for each child aged 6 to 17 and $360 for a child under 6 would replace today's. Families with no income would get all of it, and it would shrink at high incomes. Workers without children would get an earned income credit of up to $1,502 for 2026, against $664 under today's law, from age 19 and with no upper age limit. The two highest income tax rates would go from 35% to 41% and from 37% to 43%, which pays for a small part. It would start in 2026. The larger deduction and the higher rates would end after 2035.
+The calculator estimates that this would add $5,786.0B to federal deficits over FY2026-2035. Tax Foundation's published score is +$6,712.5B. Run on its terms (2026-2035), the calculator is about 11% from it; the figure below, on this page's own terms, is 14% from it.
+Proposed, not enacted A bill of the 119th Congress (2025–2026), S. 4042. Senator Cory Booker introduced it on March 10, 2026. It was sent to the Senate Finance Committee and has had no vote. When announcing it the senator also spoke of higher taxes on companies. They are not in the bill, and the score leaves them out. Status as of 27 December 2026.
+Ten-year deficit effect, conventional+$5,786.0BReal-policy check This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineAdds to the deficit, 1.5% of GDP over FY2026-2035
+Published score+$6,712.5BTax Foundation · published · 2026-2035March 2026Published for 2026-2035. The calculator's figure is for FY2026-2035.Read the source
+How it was checkedReal-policy check11.3% from the published score, on that score's own terms.The check in fullIts row on Audit
+## Why the estimates differ
+As printed, this page's figure is 13.8% from Tax Foundation's, but the two answer different questions. Asked the same question, the calculator is 11.3% from it.
+| This page: FY2026-2035, CBO February 2026 baselineThe calculator's conventional score against current law. | +$5,786.0B | starting point |
+| Calculator on the published estimate's terms: 2026-2035The same model, set to the published estimate's terms: its years, the law it starts from and, where the calculator can, the same people and provisions. Which terms to use is a judgment, and neither choice is an error. | +$5,950.7B | +$164.7B | Values and judgment
+| Published: Tax FoundationWhat is left once the question matches: 11.3%. Gaps this small have no separate note; they come from how each model is built and the data each reads. | +$6,712.5B | +$761.8B | ModelingData
+Data
+Which numbers go in: an older or newer baseline projection, a different year of tax returns, a different survey.
+No constant is fitted to this figure.
+No error range: none of the option checks is on a larger standard deduction. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+Build leads with the calculator's own total. Beside it is a sum of list prices, which counts this policy at +$6,712.5B, Tax Foundation's published score, not the calculator's +$5,786.0B.
+About $578.6B a year in added deficits: 55.7% of net interest in FY2026 and 71.1% of the primary deficit.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T
+Optional scenario, with economic feedback and interest on the debt: +$7,580.2B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | +$5,522.0B | Lower tax payments add to deficits.
+| Behavioral response | +$263.9B | Responses add to the direct effect.
+| Conventional estimate | +$5,786.0B | The main result.
+| Revenue feedback | -$74.5B | A larger economy brings in more.
+| Interest on existing debt | +$660.4B | Higher interest rates make the debt that is there anyway cost more.
+| Interest on added debt | +$1,208.4B | More borrowing adds interest.
+| With economic feedback | +$7,580.2B | A separate scenario, outside my comparisons.
+## Year by year
+## Part by part
+The ten-year score, part by part, beside what Tax Foundation and the Penn Wharton Budget Model have for the same parts.
+| Part of the bill | Calculator | Tax Foundation | Penn Wharton Budget Model
+| Larger standard deduction | +$5,502.8B | +$5,875.4B | +$5,105.4B
+| Monthly child credit | +$1,389.5B | +$1,795.4B | +$1,261.6B
+| Credit for workers without children | +$90.8B | +$111.9B | +$63.8B
+| Higher top rates | -$1,197.2B | -$1,070.2B | -$1,445.8B
+| The whole bill | +$5,786.0B | +$6,712.5B | +$4,985.0B
+Tax Foundation's figures are from 16 March 2026. The Penn Wharton Budget Model's figures are from 11 March 2026. Plus adds to the deficit. The split depends on the order. I end today's child credit first and work out the larger deduction after it. Penn Wharton does it the other way around. In its order $127B of my deduction would move to the child credit, and the total would be the same. My figures and Penn Wharton's count money in the fiscal year it arrives in. Tax Foundation counts calendar years, so all of the last year's tax is in its figures.
+## Show the working
+### Static
+Tax years 2026 to 2035 -$5,676.7B + Arrives after September 2035 $154.6B = -$5,522.0B (adds to the deficit)
+- Share of immigrants without a sign of legal residence who have no Social Security number: 64%
+- Paid in the same fiscal year: tax rates and the standard deduction: 70%
+- Paid in the same fiscal year: a credit paid every month: 75%
+- Paid in the same fiscal year: a child credit claimed on the return: 47%
+- Paid in the same fiscal year: credits that are mostly refunded: 10%
+### Behavior
+Behavioral response -$263.9B (adds to the deficit)
+This kind of proposal has its own behavioral response, and this page does not yet show how it is worked out.
+### Conventional
+Static revenue (deficit effect) +$5,522.0B + Behavioral response $263.9B = +$5,786.0B (adds to the deficit)
+### With economic feedback
+Conventional deficit +$5,786.0B - Revenue feedback $74.5B + Interest on existing debt $660.4B + Interest on added debt $1,208.4B = +$7,580.2B (adds to the deficit)
+- Share spent: the lowest third of households: 85%
+- Response of hours, lowest tenth of earners: 0.31
+- Response of hours, highest tenth: 0.22
+- Response of hours, second earners: 0.32
+- Response of hours to income: -0.05
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by +$5,786.0B.
+## Who pays
+Total tax change, tax year 2026-$486.5Bpeople pay less
+Families paying more1.0%
+Families paying less84.2%
+This total is the score's estimate for tax year 2026, the first year the proposal applies, before any change in behavior. Part of that money reaches the Treasury in the next fiscal year. Shares are of that one year, not of the ten-year figure.
+| Income group | Families | Average change | Share of total | Paying more | Paying less
+| Lowest Quintile | 35.5M | -$761 | 5.6% | 0.0% | 34.0%
+| Second Quintile | 35.9M | -$1,741 | 12.8% | 0.0% | 91.8%
+| Middle Quintile | 36.1M | -$2,833 | 21.0% | 0.0% | 100.0%
+| Fourth Quintile | 35.8M | -$4,732 | 34.9% | 0.0% | 100.0%
+| Top Quintile | 35.8M | -$3,496 | 25.8% | 5.1% | 94.9%
+The score adds up families one by one, so this table is the score itself, split by income. This compares the bill with today's law in 2026. The survey says nothing about who itemizes. So I scale what families gain from the larger deduction, and what they pay because of the higher rates, to the amounts on tax returns, one income class at a time. The families come from the Census Bureau's survey of 2023 incomes. For 2026 they have the number of people and the incomes that the Congressional Budget Office projects. They include people who do not file a tax return today, because a credit that is paid out can reach them too. About 12 million of the families have no income that counts for tax, many of them living on Social Security, and they make up about a third of the lowest fifth.
+Each group holds a fifth of families, ranked by adjusted gross income, with cutoffs at $15K, $38K, $70K and $129K in 2026 dollars. The average counts every family in the group, including those whose tax does not change. A plus sign means the group pays more tax.
+## Economic effects
+GDP, average over the ten years+0.14%
+Jobs, in the year with the largest change+818,000
+10-year interest rate, at its largest change+0.32percentage points
+Revenue feedback (effect on the deficit)-$74.5BA larger economy brings in more.
+Interest on existing debt (effect on the deficit)+$660.4BHigher interest rates make the debt that is there anyway cost more.
+Interest on added debt (effect on the deficit)+$1,208.4BMore borrowing adds interest.
+I count 45 cents of each dollar as money that people would spend, worked out from the incomes of those whose taxes change. From what each worker keeps of another dollar of pay, and from the change in income, I get 0.15% more hours of work in 2035.
+With economic feedback, the score is the conventional one plus these effects on the deficit: +$5,786.0B - $74.5B + $660.4B + $1,208.4B = +$7,580.2B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: +$389.8B - $35.1B + $10.5B + $5.3B = +$370.5B
+- FY2035: +$671.8B + $11.6B + $110.0B + $266.5B = +$1,059.9B
+## Other scoring models
+| This calculator (CBO-style) | +$5,786.0B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | +$4,871.4B | Works out one year's income tax for each household in the Census Bureau's survey under both laws, assumes that nobody changes what they do, and counts that year's difference for every year of the window. The survey is adjusted to match the IRS's counts of returns and income for 2023, and then raised to 2026 with the Congressional Budget Office's projection. Families that file no return are in it too. The headline uses this survey only for the two credits. It works out the deduction and the rates on the IRS's tables of 2023 tax returns.
+The first row is the headline above. The static microsimulation is a pilot, and it is not the Tax Policy Center's model. Here it gives a smaller effect than the headline. Where the two disagree, the gap gives a sense of how much the answer depends on method, though it is not an official range.
+## Limitations
+- The Budget Lab at Yale has a cost of about $5.4 trillion and Penn Wharton one of $5.0 trillion, both below mine.
+- More than half of the distance to Penn Wharton is timing. It counts nearly all of a year's tax cut in the year after, when families file: $71B in fiscal 2026 and $579B in 2027 for the three tax cuts. I count 70% of the larger deduction in the same fiscal year, because people would have less tax taken out of their pay, and nine months of the monthly credit. That makes $458B and $619B. On Penn Wharton's timing my three tax cuts would come to $6.48 trillion over the ten years, and Penn Wharton has $6.43 trillion.
+- People respond to the higher rates as on the pages about tax rates, which takes $264B off what the rates would raise. Penn Wharton names no response and has more. I count no response to the larger deduction. The Joint Committee on Taxation puts it close to zero at the incomes it reaches.
+- Credits such as those for education and child care are worth nothing to a family that owes no tax. I let them shrink in line with the tax that is left. If nobody lost any of them, the larger deduction would cost 3.9% more.
+- The returns behind the deduction and the rates are the IRS's of 2023, with incomes that grow as CBO projects. The two highest brackets hold the income that CBO projects for them. Returns with less than $15,000 of income are left out, and so are estates and trusts, which also pay the two highest rates.
+- The credits are worked out for each family in the Census Bureau's survey. Over the ten years it has 1% less of today's child credit than CBO projects.
+- Today's child credit needs a Social Security number for the child and for one parent, and the new one would not. The survey does not say who has a Social Security number. I work it out from other answers, such as citizenship and the year of arrival, and from the IRS's count of returns without one.
+- The score leaves out a Treasury rule of 23 December 2026. From tax year 2026 it ends refunds of today's child credit and earned income credit for some immigrants who have a number. The Treasury expects it to save $0.7 to $2.6 billion a year and calls that rough. Two lawsuits ask judges to block it.
+- The bill also helps Puerto Rico and the other territories pay for credits of their own, and lets a family whose earnings fell use the year before's. Neither is in the score. The survey does not cover Puerto Rico, whose families would get the child credit.
+Wilse-Samson, Laurence. "Keep Your Pay Act." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · Real-policy check. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/keep-your-pay-act?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Keep Your Pay Act" would add $5,786.0B to federal deficits over FY2026-2035, on the CBO Feb 2026 baseline. Tax Foundation's published score is +$6,712.5B over 2026-2035. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/keep-your-pay-act?v=2027-01-01-562ff6798246
+

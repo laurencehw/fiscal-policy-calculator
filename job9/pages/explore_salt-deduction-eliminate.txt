@@ -1,0 +1,78 @@
+PAGE /explore/salt-deduction-eliminate
+Eliminate SALT Deduction · Fiscal Policy Calculator
+# Eliminate SALT Deduction
+End the deduction for state and local taxes for people who itemize. Today's law caps it at $40,400 for 2026, with less for incomes above $505,000, raises the cap 1% a year through 2029 and returns it to $10,000 in 2030. The score is measured against that law. Businesses would still deduct the taxes they pay.
+The calculator estimates a $301.2B reduction in federal deficits over FY2026-2035. In tax year 2026, families with adjusted gross income of at least $100K would pay about 91% of the added tax. Tax Foundation's published score is -$207.2B. Run on its terms (calendar 2027-2036), the calculator is about 37% from it; the figure below, on FY2026-2035, is 45% from it.
+Proposed, not enacted An end to this deduction was among the options that the House Budget Committee circulated in January 2025. The July 2025 law (P.L. 119-21) kept the deduction and raised its cap to $40,000 for 2025, with 1% more each year through 2029 and $10,000 from 2030. The score is measured against that. Status as of 29 December 2026.
+Ten-year deficit effect, conventional-$301.2BReal-policy check This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineReduces the deficit, 0.08% of GDP over FY2026-2035
+Published score-$207.2BTax Foundation (Options 3.0, Option 27, calendar 2027-2036) · published · calendar 2027-2036July 2026Published for calendar 2027-2036. The calculator's figure is for FY2026-2035.Read the source
+How it was checkedReal-policy check36.6% from the published score, on that score's own terms.The check in fullIts row on Audit
+## Why the estimates differ
+As printed, this page's figure is 45.4% from Tax Foundation's, but the two answer different questions. Asked the same question, the calculator is 36.6% from it.
+| This page: FY2026-2035, CBO February 2026 baselineThe calculator's conventional score against current law. | -$301.2B | starting point |
+| Calculator on the published estimate's terms: calendar 2027-2036The same model, set to the published estimate's terms: its years, the law it starts from and, where the calculator can, the same people and provisions. Which terms to use is a judgment, and neither choice is an error. | -$282.9B | +$18.3B | Values and judgment
+| Published: Tax Foundation (Options 3.0, Option 27, calendar 2027-2036)Tax Foundation finds less money in this deduction than the Joint Committee on Taxation does. What the deduction costs in fiscal 2027 to 2030 alone is $221.7B on the Joint Committee's list, more than Tax Foundation has for all ten years. This calculator is 21% under that list. | -$207.2B | +$75.7B | Modeling
+Published estimate: raises $207B over 2027-2036 (Tax Foundation, July 2026). No constant is fitted to this figure.
+Error range: -$346.4B to -$256.0B. The 4 option checks on changes to deductions and exclusions missed their published scores by 15.0% on average, and the range applies that miss to the figure above. The worst check missed by 42.6%, which would mean -$429.5B to -$172.9B. This is not a statistical interval.
+Build leads with the calculator's own total. Beside it is a sum of list prices, which counts this policy at -$207.2B, Tax Foundation's published score, not the calculator's -$301.2B.
+About $30.1B a year in deficit reduction: 2.9% of net interest in FY2026, 3.7% of the primary deficit, and 1.1% of individual income tax receipts.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T · Individual income $2.75T
+Optional scenario, with economic feedback and interest on the debt: -$428.6B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | -$301.2B | Higher tax payments reduce deficits.
+| Conventional estimate | -$301.2B | The main result.
+| Revenue feedback | -$7.9B | A larger economy brings in more.
+| Interest on existing debt | -$36.7B | Lower interest rates make the debt that is there anyway cost less.
+| Interest on added debt | -$82.8B | Less borrowing saves interest.
+| With economic feedback | -$428.6B | A separate scenario, outside my comparisons.
+## Year by year
+## Show the working
+### Static
+Tax years 2026 to 2035 +$309.2B - Arrives after September 2035 $8.0B = +$301.2B (reduces the deficit)
+- Paid in the same fiscal year: itemized deductions: 60%
+### Behavior
+### Conventional
+Static revenue (deficit effect) -$301.2B = -$301.2B (reduces the deficit)
+### With economic feedback
+Conventional deficit -$301.2B - Revenue feedback $7.9B - Interest on existing debt $36.7B - Interest on added debt $82.8B = -$428.6B (reduces the deficit)
+- Share spent: the lowest third of households: 85%
+- Response of hours, lowest tenth of earners: 0.31
+- Response of hours, highest tenth: 0.22
+- Response of hours, second earners: 0.32
+- Response of hours to income: -0.05
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by -$301.2B.
+## Who pays
+Total tax change, tax year 2026+$46.9Bpeople pay more
+Families paying more10.9%
+Families paying less0.0%
+This total is the score's estimate for tax year 2026, the first year the proposal applies, before any change in behavior. Part of that money reaches the Treasury in the next fiscal year. Shares are of that one year, not of the ten-year figure.
+| Income group | Families | Average change | As % of after-tax income | Share of total | Paying more | Paying less | Tax rate before | Tax rate after
+| Lowest Quintile | 35.5M | $0 | 0.00% | 0.0% | 0.0% | 0.0% | -9.8% | -9.8%
+| Second Quintile | 35.9M | +$6 | 0.02% | 0.5% | 1.6% | 0.0% | -5.2% | -5.2%
+| Middle Quintile | 36.1M | +$30 | 0.06% | 2.3% | 4.9% | 0.0% | 3.4% | 3.5%
+| Fourth Quintile | 35.8M | +$148 | 0.17% | 11.3% | 12.1% | 0.0% | 7.6% | 7.7%
+| Top Quintile | 35.8M | +$1,125 | 0.40% | 85.9% | 35.6% | 0.0% | 19.2% | 19.5%
+The split comes from a separate calculation on a file of families, built from Census survey data for 2023 and adjusted to match IRS totals. It includes families who file no tax return. I raise their incomes to 2026 with the Congressional Budget Office's projection and use the tax law of 2026. On its own, that calculation gives +$44.6B. I scale every group by the same factor so the table adds up to the score. This compares no deduction at all with a 2026 cap of $40,400 that shrinks to $10,000 at high incomes. I checked this calculation against the Joint Committee on Taxation's table for 2026. It puts 20% of this tax on the 4 million families with the highest incomes, from about $460,000, and the Joint Committee puts 20% on them. In every class of income the two shares are within 3 points of each other.
+Each group holds a fifth of families, ranked by adjusted gross income, with cutoffs at $15K, $38K, $70K and $129K in 2026 dollars. The average counts every family in the group, including those whose tax does not change. A plus sign means the group pays more tax. Tax rates are income tax as a share of adjusted gross income, with this change added in the last column.
+## Economic effects
+GDP, average over the ten years+0.01%
+Jobs, in the year with the largest change+32,000
+10-year interest rate, at its largest change-0.02percentage points
+Revenue feedback (effect on the deficit)-$7.9BA larger economy brings in more.
+Interest on existing debt (effect on the deficit)-$36.7BLower interest rates make the debt that is there anyway cost less.
+Interest on added debt (effect on the deficit)-$82.8BLess borrowing saves interest.
+I count 30 cents of each dollar as money that people would spend, worked out from the incomes of those whose taxes change. From what each worker keeps of another dollar of pay, and from the change in income, I get 0.03% more hours of work in 2035.
+With economic feedback, the score is the conventional one plus these effects on the deficit: -$301.2B - $7.9B - $36.7B - $82.8B = -$428.6B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: -$28.2B + $1.4B - $0.6B - $0.4B = -$27.7B
+- FY2035: -$19.8B - $2.2B - $5.9B - $15.4B = -$43.3B
+## Other scoring models
+| This calculator (CBO-style) | -$301.2B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | The household data does not record state and local taxes.
+## Limitations
+- The published estimates for today's law are far apart, and the calculator is between them. Tax Foundation has $207B over 2027 to 2036, and for those years the calculator gives $283B. The Committee for a Responsible Federal Budget has $350B over ten years, from the Joint Committee on Taxation's list of what the deduction costs each year. That list has $222B for fiscal 2027 to 2030 alone. I found no document that explains why Tax Foundation is so much lower.
+- After 2029, when the cap falls back to $10,000, the calculator has far fewer people itemizing than CBO expects: 12.3 million in 2030 against 22.6 million. It puts the cost of today's deduction at $223B for fiscal 2026 to 2030, where the Joint Committee on Taxation has $281B, and at $94B for 2031 to 2035, where the Treasury has $123B. If other deductions rose as CBO expects, this score would be about 19% larger.
+- States might move taxes from people, who could no longer deduct them, to businesses, which still could. In many states the owners of a partnership can already have the business pay their state income tax and deduct it. The score counts no such move, so it may be too high.
+- Since 2026 people who itemize may deduct only gifts to charity above 0.5% of income. The IRS counts how much they give. How unequal those gifts are is an assumption, and it moves this score by about 1% at most.
+Wilse-Samson, Laurence. "Eliminate SALT Deduction." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · Real-policy check. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/salt-deduction-eliminate?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Eliminate SALT Deduction" would reduce federal deficits by $301.2B over FY2026-2035, on the CBO Feb 2026 baseline. Tax Foundation's published score is -$207.2B over calendar 2027-2036. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/salt-deduction-eliminate?v=2027-01-01-562ff6798246
+

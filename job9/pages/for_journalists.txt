@@ -1,0 +1,62 @@
+PAGE /for/journalists
+For journalists · Fiscal Policy Calculator
+Skip to content
+For journalists
+# Reading and quoting a figure
+Use this site to check the size and sign of a proposal's ten-year cost, see what agencies and research groups published for the same proposal, and see why the figures differ. Official scores come from CBO, JCT and Treasury. Please treat every figure here as an estimate with a stated source.
+## Four checks before you quote a figure
+### 1. Law and baseline
+Current proposals are scored over FY2026-2035 on the CBO Feb 2026 baseline. The rest are in an archived group. Most of these were 2024-25 proposals to extend or repeal parts of the 2017 and 2022 laws, which the July 2025 law (P.L. 119-21) has since enacted or ended. Five are tariffs as they were first announced. Their scores start from an older law, or from the tariffs of 2024. Each page also says what the proposal scores on current law, or that it is not scored there.
+### 2. The badge
+Each scored figure carries a badge that says how I checked it. The benchmark audit reports each group on its own and never averages them together.
+| Badge | What it means
+| Real-policy check | Real proposals, tariffs and enacted laws, never tuned to their answers. This set is more varied than the option checks and includes most of the tax cuts. A few of its rows have no published score, and they say so.
+| Tuned (not a test) | I set the calculator's number from an existing figure for the policy, so how close it comes says nothing about accuracy.
+| No benchmark | No published score is on file for this exact policy.
+### 3. Conventional versus dynamic
+The headline figure is the conventional ten-year estimate, which counts how people respond to a change but leaves out effects on the size of the economy. The optional view with economic feedback adds what a changed economy brings in or costs, and interest on the debt. My comparisons leave that view out, and beside CBO's own estimates for three laws it is off by large amounts (see Methods), so I would not quote it as a score.
+### 4. Published estimates
+A proposal page shows the published score I compare it with, the years it covers and a link to the document, or says that I found none. Where I have collected several published figures, a chart on the page shows each of them. Nothing is rescaled, averaged or ranked. Published estimates lists them all in one place.
+## How to quote it
+Each proposal page has a sentence to copy, a list of what not to say and a dated link. These are examples from today's figures.
+### Top Rate to 39.6% (Biden FY2025)Option check
+To quote this figure
+The Fiscal Policy Calculator estimates that the proposal "Top Rate to 39.6% (Biden FY2025)" would reduce federal deficits by $513.8B over FY2026-2035, on the CBO Feb 2026 baseline. Treasury's published score is -$245.9B over FY2025-2034. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/top-rate-39-6?v=2027-01-01-562ff6798246
+What not to say
+- Do not call this an official score. It does not come from CBO, JCT or the Treasury.
+- Do not quote the gap between the two figures without saying that they cover different years.
+- This is a conventional score, which leaves out the proposal's effect on the size of the economy. Do not set it beside a dynamic score without saying so.
+### Expand NIITTuned (not a test)
+To quote this figure
+The Fiscal Policy Calculator estimates that the proposal "Expand NIIT" would reduce federal deficits by $300.3B over FY2026-2035, on the CBO Feb 2026 baseline. The calculator's number here was set from an existing figure, so quote CBO's published score of -$342.2B over FY2027-2036 as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/niit-expand?v=2027-01-01-562ff6798246
+What not to say
+- Do not call this an official score. It does not come from CBO, JCT or the Treasury.
+- Do not cite how close the two figures are as a test of the calculator. I set its number from an existing figure for the policy.
+- Do not quote the gap between the two figures without saying that they cover different years.
+- This is a conventional score, which leaves out the proposal's effect on the size of the economy. Do not set it beside a dynamic score without saying so.
+### TCJA Full ExtensionReal-policy checkSuperseded by P.L. 119-21
+To quote this figure
+Measured against the tax law in force before July 2025, the Fiscal Policy Calculator estimates that the proposal "TCJA Full Extension" would add $3,385.9B to federal deficits over FY2026-2035. CBO's published score is +$3,423.0B over FY2025-2034. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/tcja-full-extension?v=2027-01-01-562ff6798246
+What not to say
+- Do not call this an official score. It does not come from CBO, JCT or the Treasury.
+- Do not quote this as the cost of enacting the proposal today. It is measured against the tax law in force before July 2025.
+- Do not quote the gap between the two figures without saying that they cover different years.
+- This is a conventional score, which leaves out the proposal's effect on the size of the economy. Do not set it beside a dynamic score without saying so.
+## Where to look
+Explore
+Every proposal, with its ten-year score beside a published one where it exists.
+Published estimates
+What agencies and research groups published for the same proposals, beside this calculator's own figure.
+Audit
+How far the scores are from published ones, group by group, with every comparison listed.
+Compare
+Up to three proposals side by side, year by year on one axis, with their published scores.
+Bill tracker
+What CBO says bills in Congress would do to the deficit, from its own documents.
+Data and API
+Frozen snapshots of every scored figure, a read-only JSON API, and how to cite the calculator.
+What changed
+Every correction to the site, and the scores, bills and baselines that changed in the last thirty days.
+## Contact
+If you have a question about a figure, please write to me.
+

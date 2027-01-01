@@ -1,0 +1,99 @@
+PAGE /tracker
+Bill tracker · Fiscal Policy Calculator
+Skip to content
+Bill tracker
+# What CBO says bills would do to the deficit
+These are 21 cost estimates by the Congressional Budget Office (CBO) for bills of the 119th Congress, largest first. I read each amount in CBO's own document. A positive figure adds to the deficit and a negative one reduces it. The list is not complete, and CBO's own list has the rest.
+Until 26 December 2026, this page credited CBO with amounts for 147 bills, and most of them belonged to other bills. Please don't use a figure you copied from it before then. What was wrong
+| Bill | Status | CBO's estimate | Effect on the deficit
+| H.R. 1 2025 reconciliation act |
+EnactedP.L. 119-21, 4 July 2025
+21 July 2025As enacted on July 4, 2025
++$3,394B2025–2034
+| S. 3385 Lower Health Care Costs Act |
+On the Senate calendarLast step 11 December 2025
+10 December 2025As introduced in the Senate on December 8, 2025
++$82.9B2026–2035
+| H.R. 1834 Bill to extend the enhanced premium tax credits through 2028 |
+Passed HouseLast step 10 February 2026
+8 January 2026As amended by amendment no. 1, printed in the Congressional Record of November 12, 2025
++$80.6B2026–2035
+| S. 2 Secure America Act |
+EnactedP.L. 119-98, 10 June 2026
+10 June 2026As cleared by the Congress on June 9, 2026
++$67.7B2026–2035
+| H.R. 1968 Full-Year Continuing Appropriations and Extensions Act, 2025 |
+EnactedP.L. 119-4, 15 March 2025
+19 March 2026As enacted on March 15, 2025
++$66B2025–2034
+| H.R. 2102 Major Richard Star ActCongress passed this change as part of H.R. 9237, a package of veterans' bills, on December 16, 2026. Source |
+Passed HouseLast step 12 November 2026
+27 October 2026As modified by H. Res. 1247
++$12.8B2027–2036, and $7.5B that needs later appropriations
+| H.J.Res. 25 Repeal of the IRS rule on reporting by digital asset brokers |
+EnactedP.L. 119-5, 10 April 2025
+7 March 2025As reported by the House Committee on Ways and Means on February 28, 2025
++$4.5B2025–2035
+| H.R. 2528 Association Health Plans Act |
+Approved in committeeLast step 15 December 2025
+28 May 2026As reported by the House Committee on Education and Workforce on December 15, 2025
++$4.4B2026–2036
+| H.R. 8883 Protecting Seniors and Stopping Fraudsters Act |
+Approved in committeeLast step 21 May 2026
+14 December 2026As ordered reported by the House Committee on Ways and Means on May 21, 2026
+-$3.7B2027–2036
+| S. 564 Zuni Indian Tribe Water Rights Settlement Act of 2025 |
+Approved in committeeLast step 4 June 2026
+1 April 2026As ordered reported by the Senate Committee on Indian Affairs on March 5, 2025
++$944M2026–2036
+| H.R. 5343 Ensuring Patient Access to Critical Breakthrough Products Act |
+Approved in committeeLast step 17 September 2025
+19 November 2025As ordered reported by the House Committee on Ways and Means on September 17, 2025
++$906M2026–2035
+| S. 1582 GENIUS Act |
+EnactedP.L. 119-27, 18 July 2025
+11 July 2025As passed by the Senate on June 17, 2025
++$120M2025–2035
+| H.R. 5346 Fair and Accountable IRS Reviews Act |
+Passed HouseLast step 2 December 2025
+19 November 2025As reported by the House Committee on Ways and Means on September 30, 2025
+-$117M2026–2035
+| S. 1533 Permanent use of contract physicians for veterans' disability examinationsThe June 2026 text of H.R. 9237, the package of veterans' bills that Congress passed on December 16, 2026, included a version of this one. Source |
+Approved in committeeLast step 30 July 2025
+7 October 2025As ordered reported by the Senate Committee on Veterans' Affairs on July 30, 2025
++$50M2026–2035, and $10M that needs later appropriations
+| H.R. 2701 Fallen Servicemembers Religious Heritage Restoration ActThe June 2026 text of H.R. 9237, the package of veterans' bills that Congress passed on December 16, 2026, included a version of this one. Source |
+Passed HouseLast step 9 December 2025
+8 August 2025As ordered reported by the House Committee on Veterans' Affairs on July 23, 2025
+-$8M2025–2035, and $3M that needs later appropriations
+| S. 1657 Review Every Veteran's Claim Act of 2025The June 2026 text of H.R. 9237, the package of veterans' bills that Congress passed on December 16, 2026, included a version of this one. Source |
+Approved in committeeLast step 18 March 2026
+27 March 2026As ordered reported by the Senate Committee on Veterans' Affairs on March 18, 2026
++$6M2026–2036, and $10M that needs later appropriations
+| S. 3119 Fisher House Availability Act of 2025The June 2026 text of H.R. 9237, the package of veterans' bills that Congress passed on December 16, 2026, included a version of this one. Source |
+Approved in committeeLast step 18 March 2026
+30 March 2026As ordered reported by the Senate Committee on Veterans' Affairs on March 18, 2026
++$2M2026–2036, and $4M that needs later appropriations
+| H.R. 11321 Health Care Extenders and Improvement Act |
+In committeeLast step 10 December 2026
+15 December 2026As passed by the House of Representatives on December 14, 2026
+No net change2027–2036
+| H.R. 3633 Digital Asset Market Clarity Act |
+Passed HouseLast step 15 September 2026
+10 July 2025As posted on the website of the House Committee on Rules on July 2, 2025
+No net change2025–2035
+| H.R. 6644 21st Century ROAD to Housing Act |
+EnactedP.L. 119-101, 11 July 2026
+14 July 2026As enacted on July 11, 2026
+No net change2026–2036
+| H.R. 7567 Farm, Food, and National Security Act of 2026The final farm bill is H.R. 11270, which became law on December 23, 2026. I found no CBO estimate of it. Source |
+Passed HouseLast step 19 May 2026
+24 April 2026As reported by the House Committee on Agriculture on April 21, 2026
+No net change2026–2036, and $21.4B that needs later appropriations
+## How to read the list
+Each estimate covers the fiscal years shown and the version of the bill named beside it. Where CBO has estimated a bill more than once, I list its newest estimate. A bill can change after CBO writes, so check that the version is the one you mean.
+Some bills only authorize spending, and Congress would still have to approve the money in a later appropriation. CBO leaves that spending out of the effect on the deficit. Where it gives an amount, I print it beside the effect.
+The status is a bill's last step in its record on congress.gov, which this site reads every night. The last reading was on 1 January 2027, and a row with an older one gives its date. A bill's number links to the record itself. What a bill would do can also pass inside another bill, and a note says so where I know of it.
+A bill lapses when its Congress ends, unless it is law by then or both chambers have passed it and the President still signs it. A lapsed bill has to be introduced again. The 119th Congress ends on 3 January 2027.
+I do not publish automated readings of the bills CBO has not scored, because a bill summary rarely holds the detail a score needs.
+

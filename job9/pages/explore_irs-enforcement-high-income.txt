@@ -1,0 +1,66 @@
+PAGE /explore/irs-enforcement-high-income
+Add $5B a Year for IRS Audits · Fiscal Policy Calculator
+# Add $5B a Year for IRS Audits
+Give the IRS $5B more a year for enforcement from FY2027, on top of what CBO projects it will have. The score is the extra tax collected, less the money. It uses CBO's method, which assumes the IRS looks mainly at people with high incomes and at corporations. The figure shown is this calculator's own estimate. The closest published ones are CBO's from July 2020: $20B more over 2021-2030 would lower the deficit by $41B, and $40B more by $63B.
+The calculator estimates an $84.8B reduction in federal deficits over FY2026-2035. There is no published score on file to check it against.
+Hypothetical This amount was chosen for the calculator. A bill to restore the IRS's money is scored on the Restore IRS Funding page. Status as of 25 December 2026.
+No benchmark
+(No published score is on file for this exact policy. Glossary).
+Ten-year deficit effect, conventional-$84.8BNo benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineReduces the deficit, 0.02% of GDP over FY2026-2035
+Published scoreNone for this exact policy.
+How it was checkedNo benchmarkThe check in full
+This proposal is not in Build's list, so it cannot be added to a package there.
+## The check
+No published score for this exact policy is on file.
+No error range: none of the option checks is on money for the IRS. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+About $8.5B a year in deficit reduction, averaged over all ten years although the deficit does not change before FY2027: 0.8% of net interest in FY2026 and 1.0% of the primary deficit.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T
+Optional scenario, with economic feedback and interest on the debt: -$96.4B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | -$129.8B | Higher tax payments reduce deficits.
+| Change in spending | +$45.0B | More spending adds to deficits.
+| Conventional estimate | -$84.8B | The main result.
+| Revenue feedback | -$1.7B | A larger economy brings in more.
+| Interest on existing debt | -$0.7B | Lower interest rates make the debt that is there anyway cost less.
+| Interest on added debt | -$9.2B | Less borrowing saves interest.
+| With economic feedback | -$96.4B | A separate scenario, outside my comparisons.
+## Year by year
+No benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline
+| Fiscal year | Static | Behavioral response | Spending | Conventional | Revenue feedback | Interest on existing debt | Interest on added debt | With economic feedback
+The conventional deficit is minus the sum of the two revenue columns, plus spending. The last column adds revenue feedback and interest to the conventional deficit.
+## Show the working
+### Static
+Static revenue +$129.8B (reduces the deficit)
+The direct change in revenue, with behavior held fixed. This page does not yet show how it is built up from its inputs; Methods covers that for most kinds of proposal.
+### Behavior
+### Conventional
+Static revenue (deficit effect) -$129.8B + Outlays $45.0B = -$84.8B (reduces the deficit)
+### With economic feedback
+Conventional deficit -$84.8B - Revenue feedback $1.7B - Interest on existing debt $0.7B - Interest on added debt $9.2B = -$96.4B (reduces the deficit)
+- Share spent: the government's own purchases: 100%
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by -$84.8B.
+## Who pays
+## Economic effects
+Jobs, in the year with the largest change+18,000
+10-year interest rate, at its largest change0.00percentage points
+Revenue feedback (effect on the deficit)-$1.7BA larger economy brings in more.
+Interest on existing debt (effect on the deficit)-$0.7BLower interest rates make the debt that is there anyway cost less.
+Interest on added debt (effect on the deficit)-$9.2BLess borrowing saves interest.
+I count the money for the IRS as spent in full. The taxes that it brings in come mostly from high incomes, so I count a small part of them as money that people would have spent. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: -$84.8B - $1.7B - $0.7B - $9.2B = -$96.4B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: $0.0B + $0.0B + $0.0B + $0.0B = $0.0B
+- FY2035: -$16.5B - $0.1B - $0.8B - $3.3B = -$20.7B
+## Other scoring models
+| This calculator (CBO-style) | -$84.8B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | Money for the IRS is scored in total. There is no estimate for each tax return, which the pilot needs.
+## Limitations
+- No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.
+- The closest published figures are CBO's from July 2020, when $20B over ten years would bring in $60.6B of tax and $40B would bring in $103.1B. The calculator's extra tax for those two is 19% and 27% higher. One reason is that CBO then left out what people pay because others are audited. The method it described in 2024 includes a modest amount.
+- CBO's report leaves three points of its method open, and I settled them with the report's three worked examples. The other choices would put this score between $65B and $80B.
+- Some of the extra tax comes from work already begun. In CBO's projection the last of the 2022 law's money is spent in FY2031, and about half of what its earlier work would still bring in is then lost. The $5B a year keeps that work going, which is most of the reason why the extra tax rises from $14.4B in FY2031 to $21.4B in FY2032.
+- The score starts from CBO's February 2026 projection of what the IRS will spend, which counts laws passed by January 14, 2026. On February 3 Congress took back another $11.7B of the 2022 law's money. Counting that would put this score between about $91B and $101B, depending on which years lose the money.
+- Some studies put what people pay because others are audited much higher than CBO does.
+Wilse-Samson, Laurence. "Add $5B a Year for IRS Audits." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · no published benchmark. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/irs-enforcement-high-income?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Add $5B a Year for IRS Audits" would reduce federal deficits by $84.8B over FY2026-2035, on the CBO Feb 2026 baseline. This figure has not been checked against a published score. Source: https://fiscal.lwilsesamson.com/explore/irs-enforcement-high-income?v=2027-01-01-562ff6798246
+- Do not describe this figure as checked against a published score. It has not been.
+

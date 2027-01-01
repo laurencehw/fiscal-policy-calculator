@@ -1,0 +1,80 @@
+PAGE /classroom/deficit_financing
+Deficit Financing: Crowding Out, Multipliers, and Sustainability · Fiscal Policy Calculator
+Skip to content
+Classroom · about 55 minutes
+# Deficit Financing: Crowding Out, Multipliers, and Sustainability
+Explore how government borrowing affects the economy. Compare deficit-financed spending with tax-financed spending, examine crowding out of private investment, and assess long-run debt sustainability using the primary balance rule.
+What you will learn
+- Compute fiscal multipliers for spending vs. tax changes
+- Apply the crowding-out framework to estimate private investment displacement
+- Use the debt dynamics equation to assess sustainability
+- Compare Keynesian and Ricardian views of deficit finance
+Undergraduate
+Graduate
+Advanced
+0 of 2 exercises complete at the undergraduate level. Saved in this browser.
+Undergraduate · Name: ________________________ · Course: ________________
+## 1. Spending Multiplier: $100B Infrastructure Package
+Estimate
+The government proposes a $100 billion per year infrastructure investment package, deficit-financed (no offsetting tax increases).
+The spending multiplier is the extra GDP from each dollar of spending:
+ΔGDP = Multiplier × ΔSpending
+CBO's published estimates (working paper 2026-01, table 1):
+-
+A dollar of extra demand adds about 97 cents to output in the quarter it is spent. The range is 50 cents to $1.43.
+-
+Over two years the sum is only about 50 cents, because the Federal Reserve raises interest rates in response.
+In this exercise the multiplier applies to the year the money is spent. A year later 70% of an effect is left, and the total shrinks by another 35% with every year that passes. Each extra dollar of GDP brings in 17 cents of revenue.
+Using the spending and multiplier sliders below, estimate how much of the cost that extra revenue covers.
+Enter the package's 10-year cost after the extra revenue (conventional spending cost minus revenue from the larger economy, without interest on the debt), in billions of dollars (a positive number, since the deficit rises).
+Settings: Annual spending change ($B, positive = increase): 100; Fiscal multiplier: 1.0
+Your answer, billions of dollars, with the sign the question asks for:
+Annual spending change ($B, positive = increase): 100
+Fiscal multiplier: 1.0
+Show hint 1 of 2
+Your answer, billions of dollars, with the sign the question asks for
+Check my answer
+## 2. Crowding Out: Does Government Borrowing Displace Investment?
+Estimate
+When the government borrows, it competes with private borrowers for loanable funds, potentially "crowding out" private investment.
+CBO assumes a "crowding out coefficient" of ~$0.33: each dollar of deficit reduces private capital by $0.33 in the long run.
+Given:
+-
+US private investment is ~$4.5T/year
+-
+Current deficit is ~$1.8T/year (6% of $30T GDP)
+-
+Proposed policy adds $200B/year in new borrowing
+Using the $0.33 coefficient, estimate how much private investment the new $200B/year in borrowing displaces.
+Enter the displaced private investment, in billions of dollars a year (a positive number).
+Settings: New annual deficit ($B): 200; Crowding-out coefficient ($ capital per $ debt): 0.33
+Your answer, billions of dollars, with the sign the question asks for:
+New annual deficit ($B): 200
+Crowding-out coefficient ($ capital per $ debt): 0.33
+Show hint 1 of 1
+Your answer, billions of dollars, with the sign the question asks for
+Check my answer
+## Submission
+Undergraduate · 0 of 2 complete
+Your name
+Course
+Name not given · Deficit Financing: Crowding Out, Multipliers, and Sustainability
+### 1. Spending Multiplier: $100B Infrastructure Package Not attempted
+### 2. Crowding Out: Does Government Borrowing Displace Investment? Not attempted
+Checked against the figures of 1 January 2027 (2027-01-01-562ff6798246), CBO Feb 2026 baseline.
+Answers are checked against the Fiscal Policy Calculator at the settings shown.
+Print or save as PDF
+Start this level over
+For instructors
+This link opens the problem set at one level with the level switch hidden, and records the figures it was made on (2027-01-01-562ff6798246, CBO Feb 2026 baseline). If I recompute the numbers later, the page tells the student. Answers are always checked against the calculator as it stands that day.
+Level
+Undergraduate
+Graduate
+Advanced
+Course label (optional)
+The label is added after the # in the link, so it is never sent to the site. It fills in the Course line on the student's sheet.
+Make an assignment link
+You can also copy a short text for a course page, with the title, the link, the level and the time to allow, or print this level's questions as a blank worksheet.
+Copy the text
+Print the worksheet
+

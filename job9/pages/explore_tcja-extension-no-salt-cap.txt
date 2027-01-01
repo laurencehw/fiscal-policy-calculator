@@ -1,0 +1,99 @@
+PAGE /explore/tcja-extension-no-salt-cap
+TCJA Extension (No SALT Cap) · Fiscal Policy Calculator
+Archived proposal · FY2026-2035 · scored against pre-2025 law, not the CBO February 2026 baseline
+# TCJA Extension (No SALT Cap)
+Keep the 2017 tax law's individual and estate provisions after 2025, but without its $10,000 cap on the deduction for state and local taxes. That costs more, because people in states with high taxes could deduct all of them again.
+Against today's baseline, which includes P.L. 119-21, it adds about $1.1T to the deficit over ten years. The figures below measure it against pre-2025 law.
+Superseded by P.L. 119-21 The July 2025 law (H.R. 1, P.L. 119-21) extended what the 2017 tax law did for individuals and estates. This score is the extension measured against the law as it stood before that. The law kept a cap on the deduction for state and local taxes (SALT), which this version lets lapse. Status as of 17 November 2026.
+Against current law (CBO February 2026 baseline, which includes P.L. 119-21)+$1,085.9BThe same question as Repeal SALT Cap
+TCJA is already permanent, so on current law this proposal is a repeal of the SALT cap. Another page, Repeal SALT Cap, scores that against the current-law cap path: $40,000 rising 1% a year through 2029, then $10,000 (P.L. 119-21 sec. 70120). The figure is that page's score. See Repeal SALT Cap.
+The figures below score this proposal against pre-2025 law, the question it was built to answer.
+Against pre-2025 law: ten-year deficit effect, conventional+$4,737.3BReal-policy check This calculator · conventional · FY2026-2035 · against pre-2025 lawAdds to the deficit, 1.2% of GDP over FY2026-2035
+Published score+$5,100.0BCommittee for a Responsible Federal Budget · published · FY2026-2035August 2024Read the source
+How it was checkedReal-policy check7.1% from the published score, on that score's own terms.The check in fullIts row on Audit
+## The check
+Committee for a Responsible Federal Budget · published · FY2026-2035
+Published score +$5,100.0B; this estimate is 7.1% away (real-policy check). No constant is fitted to this figure.
+No error range: none of the option checks is on a bundle of rates, brackets, the standard deduction, the child credit, the AMT and the pass-through deduction together. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+About $473.7B a year in added deficits: 45.6% of net interest in FY2026 and 58.2% of the primary deficit.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T
+Optional scenario, with economic feedback and interest on the debt: +$6,071.9B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · against pre-2025 law
+| Direct change in receipts | +$4,862.6B | Lower tax payments add to deficits.
+| Behavioral response | -$125.2B | Responses offset part of the direct effect.
+| Conventional estimate | +$4,737.3B | The main result.
+| Revenue feedback | -$167.1B | A larger economy brings in more.
+| Interest on existing debt | +$555.4B | Higher interest rates make the debt that is there anyway cost more.
+| Interest on added debt | +$946.2B | More borrowing adds interest.
+| With economic feedback | +$6,071.9B | A separate scenario, outside my comparisons.
+## Year by year
+Real-policy check This calculator · conventional · FY2026-2035 · against pre-2025 law
+## Part by part
+The ten-year score, part by part.
+| Part of the extension | Calculator
+| Lower tax rates | +$2,328.7B
+| Larger child credit | +$737.8B
+| Smaller minimum tax | +$1,569.4B
+| Larger standard deduction | +$1,140.1B
+| Limits on itemized deductions | -$1,264.9B
+| No personal exemptions | -$2,134.3B
+| Deduction for business income | +$850.8B
+| Larger estate tax exemption | +$158.3B
+| No SALT cap | +$1,351.4B
+| The whole extension | +$4,737.3B
+Plus adds to the deficit. Each part is counted on top of the ones above it, in the order CBO used, so another order would split the total differently. The part for the minimum tax is the least certain. In 2026 the older tax comes to $59B on the tax returns I use and to $76B in CBO's projection of January 2025.
+## Show the working
+### Static
+Tax years 2026 to 2035 -$5,155.7B + Arrives after September 2035 $293.2B = -$4,862.6B (adds to the deficit)
+- Share of immigrants without a sign of legal residence who have no Social Security number: 64%
+- Paid in the same fiscal year: tax rates and the standard deduction: 70%
+- Paid in the same fiscal year: itemized deductions: 60%
+- Paid in the same fiscal year: a child credit claimed on the return: 47%
+- Paid in the same fiscal year: the alternative minimum tax: 30%
+### Behavior
+Behavioral response +$125.2B (reduces the deficit)
+This kind of proposal has its own behavioral response, and this page does not yet show how it is worked out.
+### Conventional
+Static revenue (deficit effect) +$4,862.6B - Behavioral response $125.2B = +$4,737.3B (adds to the deficit)
+### With economic feedback
+Conventional deficit +$4,737.3B - Revenue feedback $167.1B + Interest on existing debt $555.4B + Interest on added debt $946.2B = +$6,071.9B (adds to the deficit)
+- Share spent: a broad change: 42%
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by +$4,737.3B.
+This score is measured against pre-2025 law. The baseline already includes the July 2025 law (P.L. 119-21), so the gap between the lines is not what this proposal would change today.
+## Who pays
+one year, by income groupThis calculator · conventional · FY2026-2035 · against pre-2025 law
+Total tax change, tax year 2026-$428.8Bpeople pay less
+This total is the score's estimate for tax year 2026, the first year the proposal applies, before any change in behavior. Part of that money reaches the Treasury in the next fiscal year. Shares are of that one year, not of the ten-year figure.
+| Income group | Families | Average change | As % of after-tax income | Share of total | Tax rate before | Tax rate after
+| Lowest Quintile | 37.1M | -$106 | -0.65% | 0.9% | -2.9% | -3.5%
+| Second Quintile | 38.1M | -$348 | -0.86% | 3.1% | 6.8% | 5.9%
+| Middle Quintile | 38.1M | -$541 | -0.88% | 4.8% | 12.4% | 11.7%
+| Fourth Quintile | 38.1M | -$1,329 | -1.31% | 11.8% | 17.5% | 16.4%
+| Top Quintile | 38.1M | -$8,895 | -3.20% | 79.2% | 27.5% | 25.2%
+This split joins two published tables; I did not calculate either. The U.S. Treasury's, from January 2025, is for extending the law with its $10,000 SALT cap. The Joint Committee on Taxation's, from June 2019, is for ending that cap. I match them by counting down from the highest incomes, and scale every group by the same factor so the table adds up to the score. The Treasury adjusts income for family size and the Joint Committee does not, so the match is approximate. It gives the 1% of families with the highest incomes 41% of the tax cut.
+Each group holds a fifth of families, including those that do not file a return, ranked by cash income adjusted for family size. For a family of two, the highest fifth starts at $157,722 in 2025. Families with negative income are in the total and in no group. Tax rates cover all federal taxes, as a share of cash income. A plus sign means the group pays more tax.
+Sources: U.S. Treasury, Office of Tax Analysis, The Cost and Distribution of Extending Expiring Provisions of the Tax Cuts and Jobs Act of 2017, Table 2, Scenario A, January 10, 2025; Joint Committee on Taxation, Background on the Itemized Deduction for State and Local Taxes (JCX-35-19), Table 4, June 24, 2019; Joint Committee on Taxation, Distributional Effects of Public Law 115-97 (JCX-10-19), Tables 3 and 4, March 25, 2019.
+## Economic effects
+difference the proposal makesThis calculator · with economic feedback · FY2026-2035 · against pre-2025 law
+GDP, average over the ten years+0.27%
+Jobs, in the year with the largest change+1.0 million
+10-year interest rate, at its largest change+0.28percentage points
+Revenue feedback (effect on the deficit)-$167.1BA larger economy brings in more.
+Interest on existing debt (effect on the deficit)+$555.4BHigher interest rates make the debt that is there anyway cost more.
+Interest on added debt (effect on the deficit)+$946.2BMore borrowing adds interest.
+I count 42 cents of each dollar as money that people would spend, the middle of CBO's range for the tax changes and benefits in the 2025 law. For work I use what CBO found for this law, 0.45% more hours with it than without it.
+With economic feedback, the score is the conventional one plus these effects on the deficit: +$4,737.3B - $167.1B + $555.4B + $946.2B = +$6,071.9B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: +$178.9B - $18.0B + $7.2B + $2.5B = +$170.6B
+- FY2035: +$574.3B - $5.2B + $95.1B + $213.0B = +$877.1B
+## Other scoring models
+| This calculator (CBO-style) | +$4,737.3B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | This extends many parts of the 2017 tax law at once, and the pilot covers only some of them.
+## Limitations
+- The law before July 2025 is in none of CBO's projections after January 2025, so the score starts from that one.
+- What people would deduct without the SALT cap comes from the state and local taxes on the returns of 2023.
+- The tax returns I use leave out people with less than $15,000 of income, which makes the extension a little cheaper than it would be.
+- Only the lower tax rates change how much income people report. The other parts are scored without a behavioral response.
+Wilse-Samson, Laurence. "TCJA Extension (No SALT Cap)." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · against pre-2025 law · Real-policy check. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/tcja-extension-no-salt-cap?v=2027-01-01-562ff6798246
+Measured against the tax law in force before July 2025, the Fiscal Policy Calculator estimates that the proposal "TCJA Extension (No SALT Cap)" would add $4,737.3B to federal deficits over FY2026-2035. The Committee for a Responsible Federal Budget's published score is +$5,100.0B over FY2026-2035. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/tcja-extension-no-salt-cap?v=2027-01-01-562ff6798246
+- Do not quote this as the cost of enacting the proposal today. It is measured against the tax law in force before July 2025.
+

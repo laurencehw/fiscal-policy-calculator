@@ -1,0 +1,88 @@
+PAGE /explore/american-family-act-child-credit
+American Family Act (Monthly Child Credit) · Fiscal Policy Calculator
+# American Family Act (Monthly Child Credit)
+A child credit paid every month in place of today's child tax credit. The bill sets $300 a month for each child aged 6 to 17, $360 for a child under 6 and $2,400 for the month of birth, and raises them with prices. In 2026 that makes $310, $372 and $2,480. All of it would be paid out, whatever the parents earn. It would shrink to $2,000 a year for each child for couples with incomes above $170,000 and single parents above $127,500, and then to nothing for incomes above $400,000 and $300,000. Today's credit is $2,200 a child in 2026, and families that owe little tax get only part of it. It also needs a Social Security number for the child and for one parent. The bill asks for none.
+The calculator estimates that this would add $1,476.0B to federal deficits over FY2026-2035. This calculator's figure is about 9% off the Tax Policy Center's published score of +$1,353.5B.
+Proposed, not enacted A bill of the 119th Congress (2025–2026), H.R. 2763 and S. 1393. Representative Rosa DeLauro and Senator Michael Bennet introduced it on April 9, 2025. It was sent to the tax committees and has had no vote. It would end today's child credit, which the July 2025 law (P.L. 119-21) raised to $2,200 a child, and the score is measured against that. Status as of 27 December 2026.
+Ten-year deficit effect, conventional+$1,476.0BReal-policy check This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineAdds to the deficit, 0.39% of GDP over FY2026-2035
+Published score+$1,353.5BTax Policy Center · published · 2026-2035December 2026Read the source
+How it was checkedReal-policy check9.2% from the published score, on that score's own terms.The check in fullIts row on Audit
+## Why the estimates differ
+As printed, this page's figure is 9.0% from the Tax Policy Center's, but the two answer different questions. Asked the same question, the calculator is 9.2% from it.
+| This page: FY2026-2035, CBO February 2026 baselineThe calculator's conventional score against current law. | +$1,476.0B | starting point |
+| Calculator on the published estimate's terms: 2026-2035The same model, set to the published estimate's terms: its years, the law it starts from and, where the calculator can, the same people and provisions. Which terms to use is a judgment, and neither choice is an error. | +$1,478.5B | +$2.5B | Values and judgment
+| Published: Tax Policy CenterWhat is left once the question matches: 9.2%. Gaps this small have no separate note; they come from how each model is built and the data each reads. | +$1,353.5B | -$125.0B | ModelingData
+Data
+Which numbers go in: an older or newer baseline projection, a different year of tax returns, a different survey.
+No constant is fitted to this figure.
+No error range: none of the option checks is on a refundable credit. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+Build leads with the calculator's own total. Beside it is a sum of list prices, which counts this policy at +$1,353.5B, the Tax Policy Center's published score, not the calculator's +$1,476.0B.
+About $147.6B a year in added deficits: 14.2% of net interest in FY2026 and 18.1% of the primary deficit.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T
+Optional scenario, with economic feedback and interest on the debt: +$2,039.7B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | +$1,476.0B | Lower tax payments add to deficits.
+| Conventional estimate | +$1,476.0B | The main result.
+| Revenue feedback | +$46.6B | A smaller economy brings in less.
+| Interest on existing debt | +$175.8B | Higher interest rates make the debt that is there anyway cost more.
+| Interest on added debt | +$341.4B | More borrowing adds interest.
+| With economic feedback | +$2,039.7B | A separate scenario, outside my comparisons.
+## Year by year
+## Show the working
+### Static
+Tax years 2026 to 2035 -$1,477.1B + Arrives after September 2035 $1.2B = -$1,476.0B (adds to the deficit)
+- Share of immigrants without a sign of legal residence who have no Social Security number: 64%
+- Paid in the same fiscal year: a credit paid every month: 75%
+- Paid in the same fiscal year: a child credit claimed on the return: 47%
+### Behavior
+### Conventional
+Static revenue (deficit effect) +$1,476.0B = +$1,476.0B (adds to the deficit)
+### With economic feedback
+Conventional deficit +$1,476.0B + Revenue feedback $46.6B + Interest on existing debt $175.8B + Interest on added debt $341.4B = +$2,039.7B (adds to the deficit)
+- Share spent: the lowest third of households: 85%
+- Response of hours, lowest tenth of earners: 0.31
+- Response of hours, highest tenth: 0.22
+- Response of hours, second earners: 0.32
+- Response of hours to income: -0.05
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by +$1,476.0B.
+## Who pays
+Total tax change, tax year 2026-$143.1Bpeople pay less
+Families paying more1.2%
+Families paying less20.4%
+This total is the score's estimate for tax year 2026, the first year the proposal applies, before any change in behavior. Part of that money reaches the Treasury in the next fiscal year. Shares are of that one year, not of the ten-year figure.
+| Income group | Families | Average change | Share of total | Paying more | Paying less
+| Lowest Quintile | 35.5M | -$593 | 14.7% | 0.0% | 9.7%
+| Second Quintile | 35.9M | -$1,178 | 29.5% | 0.0% | 24.8%
+| Middle Quintile | 36.1M | -$810 | 20.4% | 0.0% | 22.1%
+| Fourth Quintile | 35.8M | -$863 | 21.6% | 0.0% | 22.4%
+| Top Quintile | 35.8M | -$547 | 13.7% | 6.1% | 22.9%
+The score adds up families one by one, so this table is the score itself, split by income. This compares the proposal with today's child credit, which is $2,200 a child in 2026. The families come from the Census Bureau's survey of 2023 incomes. For 2026 they have the number of people and the incomes that the Congressional Budget Office projects. They include people who do not file a tax return today, because a credit that is paid out can reach them too. About 12 million of the families have no income that counts for tax, many of them living on Social Security, and they make up about a third of the lowest fifth.
+Each group holds a fifth of families, ranked by adjusted gross income, with cutoffs at $15K, $38K, $70K and $129K in 2026 dollars. The average counts every family in the group, including those whose tax does not change. A plus sign means the group pays more tax.
+## Economic effects
+GDP, average over the ten years-0.06%
+Jobs, in the year with the largest change+275,000
+10-year interest rate, at its largest change+0.08percentage points
+Revenue feedback (effect on the deficit)+$46.6BA smaller economy brings in less.
+Interest on existing debt (effect on the deficit)+$175.8BHigher interest rates make the debt that is there anyway cost more.
+Interest on added debt (effect on the deficit)+$341.4BMore borrowing adds interest.
+I count 58 cents of each dollar as money that people would spend, worked out from the incomes of those whose taxes change. From what each worker keeps of another dollar of pay, and from the change in income, I get 0.18% fewer hours of work in 2035.
+With economic feedback, the score is the conventional one plus these effects on the deficit: +$1,476.0B + $46.6B + $175.8B + $341.4B = +$2,039.7B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: +$140.6B - $14.5B + $3.6B + $1.9B = +$131.6B
+- FY2035: +$153.5B + $13.0B + $25.9B + $72.1B = +$264.6B
+## Other scoring models
+| This calculator (CBO-style) | +$1,476.0B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | +$1,455.1B | Works out one year's income tax for each household in the Census Bureau's survey under both laws, assumes that nobody changes what they do, and counts that year's difference for every year of the window. The survey is adjusted to match the IRS's counts of returns and income for 2023, and then raised to 2026 with the Congressional Budget Office's projection. Families that file no return are in it too. This compares the proposal with today's child credit, which is $2,200 a child in 2026.
+The first row is the headline above. The static microsimulation is a pilot, and it is not the Tax Policy Center's model. Here it gives a smaller effect than the headline. Where the two disagree, the gap gives a sense of how much the answer depends on method, though it is not an official range.
+## Limitations
+- I work the credit out for each family in the Census Bureau's survey of 2023 incomes, with the number of children and adults and the incomes that CBO projects for each year. Today's credit comes to $1,331B over the ten years this way, and CBO projects $1,345B. With CBO's amount the cost would be about $15B lower, and 8% above the Tax Policy Center's.
+- The score assumes that nobody works more or less because of the credit, and that every family that qualifies claims it. In 2026 about 3% of the money goes to families that file no tax return today. The Tax Policy Center's brief does not say how many of them it counts.
+- I also worked out 2021, when families got a credit like this one. That gives $216 billion, and the IRS's early count has $212 billion. Every income group is within 6% of the IRS's.
+- Some families would get less than today. The bill leaves $2,000 a child to couples and parents with high incomes. Today's credit is $2,200 in 2026 and rises with prices. In 2026 about 2.2 million families would get less, by $282 on average.
+- The table of who pays ranks families by the income that counts for tax. The Tax Policy Center counts more kinds of income, allows for the size of the family, and puts the same number of people in each fifth. With Social Security counted and the same two rules, my figures give the lowest fifth 40% and the top fifth 2% of the money. The center has 33% and 1%.
+- Today's credit needs a Social Security number for the child and for one parent, and the new one would not. The survey does not say who has a Social Security number. I work it out from other answers, such as citizenship and the year of arrival, and from the IRS's count of returns without one.
+- The score leaves out a Treasury rule of 23 December 2026. From tax year 2026 it ends refunds of today's child credit and earned income credit for some immigrants who have a number. The Treasury expects it to save $0.7 to $2.6 billion a year and calls that rough. Two lawsuits ask judges to block it.
+- The survey does not cover Puerto Rico, where families would qualify. That makes my figure too low.
+- The bill starts in 2025, which is over. I count from 2026, with the amounts it sets for each year. A new version in the next Congress would start later.
+Wilse-Samson, Laurence. "American Family Act (Monthly Child Credit)." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · Real-policy check. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/american-family-act-child-credit?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "American Family Act (Monthly Child Credit)" would add $1,476.0B to federal deficits over FY2026-2035, on the CBO Feb 2026 baseline. The Tax Policy Center's published score is +$1,353.5B over 2026-2035. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/american-family-act-child-credit?v=2027-01-01-562ff6798246
+

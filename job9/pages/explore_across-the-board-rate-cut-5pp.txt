@@ -1,0 +1,86 @@
+PAGE /explore/across-the-board-rate-cut-5pp
+Across-the-Board Rate Cut (5pp) · Fiscal Policy Calculator
+# Across-the-Board Rate Cut (5pp)
+Lower every ordinary income tax rate by 5 points, so that the 10% bracket becomes 5% and the top bracket 32%. The rates on long-term capital gains and qualified dividends stay as they are.
+The calculator estimates that this would add $6,125.1B to federal deficits over FY2026-2035. In tax year 2026, families with adjusted gross income of at least $100K would get about 79% of the tax cut. There is no published score on file to check it against.
+Hypothetical This design was made for the calculator. It shows what a cut in every rate costs. Status as of 25 December 2026.
+No benchmark
+(No published score is on file for this exact policy. Glossary).
+Ten-year deficit effect, conventional+$6,125.1BNo benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineAdds to the deficit, 1.6% of GDP over FY2026-2035
+Published scoreNone for this exact policy.
+How it was checkedNo benchmarkThe check in full
+This proposal is not in Build's list, so it cannot be added to a package there.
+## The check
+No published score for this exact policy is on file.
+No error range: the 11 option checks on income tax rate changes include no rate cut, and this one is a cut. See the option checks by kind of policy.
+About $612.5B a year in added deficits: 59.0% of net interest in FY2026, 75.3% of the primary deficit, and 22.3% of individual income tax receipts.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T · Individual income $2.75T
+Optional scenario, with economic feedback and interest on the debt: +$7,698.8B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | +$6,363.0B | Lower tax payments add to deficits.
+| Behavioral response | -$237.9B | Responses offset part of the direct effect.
+| Conventional estimate | +$6,125.1B | The main result.
+| Revenue feedback | -$343.4B | A larger economy brings in more.
+| Interest on existing debt | +$712.1B | Higher interest rates make the debt that is there anyway cost more.
+| Interest on added debt | +$1,205.0B | More borrowing adds interest.
+| With economic feedback | +$7,698.8B | A separate scenario, outside my comparisons.
+## Year by year
+No benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline
+## Show the working
+### Static
+Tax years 2026 to 2035 -$7,656.9B + Offset by the minimum tax $1,056.5B + Arrives after September 2035 $237.3B = -$6,363.0B (adds to the deficit)
+The direct change in what people owe, with behavior held fixed. What is paid or refunded for 2035 after that September falls outside the ten fiscal years. People who owe the alternative minimum tax (AMT) pay the higher of two taxes, so they feel only part of a change in the ordinary rates. In 2026, 134.5 million tax returns have taxable income besides long-term gains and most dividends, $12,400.4B in all. 5 points of the income is $620.0B. CBO projects how much income each tax bracket holds, and tax returns say how it is spread inside a bracket.
+- Paid in the same fiscal year: tax rates and the standard deduction: 70%
+### Behavior
+0.25 × 0.15 = 3.7% of the static change given back
+Static revenue -$6,363.0B + Behavioral response $237.9B = -$6,125.1B (adds to the deficit)
+- Elasticity of taxable income: 0.25
+- Weight on the elasticity, rate changes: old rate / (1 − old rate) × all income of the people above the threshold / their income above it
+- Elasticity of taxable income below the top bracket: 0.03
+### Conventional
+Static revenue (deficit effect) +$6,363.0B - Behavioral response $237.9B = +$6,125.1B (adds to the deficit)
+### With economic feedback
+Conventional deficit +$6,125.1B - Revenue feedback $343.4B + Interest on existing debt $712.1B + Interest on added debt $1,205.0B = +$7,698.8B (adds to the deficit)
+- Share spent: the lowest third of households: 85%
+- Response of hours, lowest tenth of earners: 0.31
+- Response of hours, highest tenth: 0.22
+- Response of hours, second earners: 0.32
+- Response of hours to income: -0.05
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by +$6,125.1B.
+## Who pays
+Total tax change, tax year 2026-$530.2Bpeople pay less
+Families paying more0.0%
+Families paying less69.9%
+This total is the score's estimate for tax year 2026, the first year the proposal applies, before any change in behavior. Part of that money reaches the Treasury in the next fiscal year. Shares are of that one year, not of the ten-year figure.
+| Income group | Families | Average change | As % of after-tax income | Share of total | Paying more | Paying less | Tax rate before | Tax rate after
+| Lowest Quintile | 35.5M | $0 | 0.00% | 0.0% | 0.0% | 0.0% | -9.8% | -9.8%
+| Second Quintile | 35.9M | -$265 | -0.97% | 1.8% | 0.0% | 55.7% | -5.2% | -6.3%
+| Middle Quintile | 36.1M | -$1,298 | -2.57% | 8.8% | 0.0% | 94.4% | 3.4% | 1.0%
+| Fourth Quintile | 35.8M | -$3,083 | -3.51% | 20.8% | 0.0% | 99.4% | 7.6% | 4.3%
+| Top Quintile | 35.8M | -$10,142 | -3.58% | 68.5% | 0.0% | 99.2% | 19.2% | 16.3%
+The split comes from a separate calculation on a file of families, built from Census survey data for 2023 and adjusted to match IRS totals. It includes families who file no tax return. I raise their incomes to 2026 with the Congressional Budget Office's projection and use the tax law of 2026. On its own, that calculation gives -$535.8B. I scale every group by the same factor so the table adds up to the score.
+Each group holds a fifth of families, ranked by adjusted gross income, with cutoffs at $15K, $38K, $70K and $129K in 2026 dollars. The average counts every family in the group, including those whose tax does not change. A plus sign means the group pays more tax. Tax rates are income tax as a share of adjusted gross income, with this change added in the last column.
+## Economic effects
+GDP, average over the ten years+0.53%
+Jobs, in the year with the largest change+1.5 million
+10-year interest rate, at its largest change+0.37percentage points
+Revenue feedback (effect on the deficit)-$343.4BA larger economy brings in more.
+Interest on existing debt (effect on the deficit)+$712.1BHigher interest rates make the debt that is there anyway cost more.
+Interest on added debt (effect on the deficit)+$1,205.0BMore borrowing adds interest.
+I count 33 cents of each dollar as money that people would spend, worked out from the incomes of those whose taxes change. From what each worker keeps of another dollar of pay, and from the change in income, I get 1.01% more hours of work in 2035.
+With economic feedback, the score is the conventional one plus these effects on the deficit: +$6,125.1B - $343.4B + $712.1B + $1,205.0B = +$7,698.8B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: +$357.7B - $30.8B + $9.7B + $4.9B = +$341.4B
+- FY2035: +$751.8B - $26.3B + $127.4B + $269.8B = +$1,122.7B
+## Other scoring models
+| This calculator (CBO-style) | +$6,125.1B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | +$5,357.9B | Works out one year's income tax for each household in the Census Bureau's survey under both laws, assumes that nobody changes what they do, and counts that year's difference for every year of the window. The survey is adjusted to match the IRS's counts of returns and income for 2023, and then raised to 2026 with the Congressional Budget Office's projection. Families that file no return are in it too. The rate change applies to all ordinary taxable income.
+The first row is the headline above. The static microsimulation is a pilot, and it is not the Tax Policy Center's model. Here it gives a smaller effect than the headline. Where the two disagree, the gap gives a sense of how much the answer depends on method, though it is not an official range.
+## Limitations
+- No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.
+- The alternative minimum tax takes back part of this cut, because more people owe it when their regular tax falls. Over the ten years that comes to $1,057B. I work it out from IRS tables of returns by income, which show almost nobody who owes the tax today. CBO expects it from about 0.6 million people, so the true amount could be larger.
+- Some credits only lower the income tax, so a family can lose part of them when its tax falls. The score leaves that out, which makes the cost too high. In the file of families behind "Who pays", the child credit loses $1.7B that way in 2026, out of a cut of $536B. Other credits of this kind are not in the file.
+- The income people report responds to the rate with an elasticity of 0.25 for people in the top tax bracket and 0.03 for everybody else. The Joint Committee on Taxation measured a response that small at ordinary incomes. The score leaves out income that moves between the individual and the corporate tax, and responses that take several years to appear.
+Wilse-Samson, Laurence. "Across-the-Board Rate Cut (5pp)." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · no published benchmark. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/across-the-board-rate-cut-5pp?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Across-the-Board Rate Cut (5pp)" would add $6,125.1B to federal deficits over FY2026-2035, on the CBO Feb 2026 baseline. This figure has not been checked against a published score. Source: https://fiscal.lwilsesamson.com/explore/across-the-board-rate-cut-5pp?v=2027-01-01-562ff6798246
+- Do not describe this figure as checked against a published score. It has not been.
+

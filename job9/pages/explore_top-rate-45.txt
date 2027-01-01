@@ -1,0 +1,86 @@
+PAGE /explore/top-rate-45
+Top Rate to 45% · Fiscal Policy Calculator
+# Top Rate to 45%
+Raise the tax rate on taxable income above $609,350 by 8 points, from 37% to 45%. That is where the 37% bracket started for a single person in 2024, and the calculator uses the same line for couples, whose bracket starts higher. No official score of it was found, so the figure shown is this calculator's own estimate.
+The calculator estimates a $1,142.0B reduction in federal deficits over FY2026-2035. In tax year 2026, families with adjusted gross income of at least $1M would pay nearly all of the added tax. There is no published score on file to check it against.
+Hypothetical This design was made for the calculator. The July 2025 law (P.L. 119-21) made the 37% top rate permanent, and the score is measured against that. Status as of 25 December 2026.
+No benchmark
+(No published score is on file for this exact policy. Glossary).
+Ten-year deficit effect, conventional-$1,142.0BNo benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineReduces the deficit, 0.30% of GDP over FY2026-2035
+Published scoreNone for this exact policy.
+How it was checkedNo benchmarkThe check in full
+This proposal is not in Build's list, so it cannot be added to a package there.
+## The check
+No published score for this exact policy is on file.
+No error range: the 11 option checks on income tax rate changes test changes of up to 2.6 points, and this one is 8 points. See the option checks by kind of policy.
+About $114.2B a year in deficit reduction: 11.0% of net interest in FY2026, 14.0% of the primary deficit, and 4.2% of individual income tax receipts.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T · Individual income $2.75T
+Optional scenario, with economic feedback and interest on the debt: -$1,419.3B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | -$1,494.0B | Higher tax payments reduce deficits.
+| Behavioral response | +$352.1B | Responses offset part of the direct effect.
+| Conventional estimate | -$1,142.0B | The main result.
+| Revenue feedback | +$84.0B | A smaller economy brings in less.
+| Interest on existing debt | -$137.7B | Lower interest rates make the debt that is there anyway cost less.
+| Interest on added debt | -$223.7B | Less borrowing saves interest.
+| With economic feedback | -$1,419.3B | A separate scenario, outside my comparisons.
+## Year by year
+No benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline
+## Show the working
+### Static
+Tax years 2026 to 2035 +$1,549.1B - Arrives after September 2035 $55.1B = +$1,494.0B (reduces the deficit)
+The direct change in what people owe, with behavior held fixed. What is paid or refunded for 2035 after that September falls outside the ten fiscal years. In 2026, 1.3 million tax returns have more than $726,000 of taxable income besides long-term gains and most dividends, and $1,556.7B of it lies above. That is the threshold after incomes have grown since 2023. 8 points of the income is $124.5B. CBO projects how much income each tax bracket holds, and tax returns say how it is spread inside a bracket.
+- Paid in the same fiscal year: tax rates and the standard deduction: 70%
+### Behavior
+0.25 × 0.943 = 23.6% of the static change given back
+Static revenue +$1,494.0B - Behavioral response $352.1B = +$1,142.0B (reduces the deficit)
+- Elasticity of taxable income: 0.25
+- Weight on the elasticity, rate changes: old rate / (1 − old rate) × all income of the people above the threshold / their income above it
+- Elasticity of taxable income below the top bracket: 0.03
+### Conventional
+Static revenue (deficit effect) -$1,494.0B + Behavioral response $352.1B = -$1,142.0B (reduces the deficit)
+### With economic feedback
+Conventional deficit -$1,142.0B + Revenue feedback $84.0B - Interest on existing debt $137.7B - Interest on added debt $223.7B = -$1,419.3B (reduces the deficit)
+- Share spent: the lowest third of households: 85%
+- Response of hours, lowest tenth of earners: 0.31
+- Response of hours, highest tenth: 0.22
+- Response of hours, second earners: 0.32
+- Response of hours to income: -0.05
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by -$1,142.0B.
+## Who pays
+Total tax change, tax year 2026+$124.5Bpeople pay more
+Families paying more0.8%
+Families paying less0.0%
+This total is the score's estimate for tax year 2026, the first year the proposal applies, before any change in behavior. Part of that money reaches the Treasury in the next fiscal year. Shares are of that one year, not of the ten-year figure.
+| Income group | Families | Average change | As % of after-tax income | Share of total | Paying more | Paying less | Tax rate before | Tax rate after
+| Lowest Quintile | 35.5M | $0 | 0.00% | 0.0% | 0.0% | 0.0% | -9.8% | -9.8%
+| Second Quintile | 35.9M | $0 | 0.00% | 0.0% | 0.0% | 0.0% | -5.2% | -5.2%
+| Middle Quintile | 36.1M | $0 | 0.00% | 0.0% | 0.0% | 0.0% | 3.4% | 3.4%
+| Fourth Quintile | 35.8M | $0 | 0.00% | 0.0% | 0.0% | 0.0% | 7.6% | 7.6%
+| Top Quintile | 35.8M | +$3,476 | 1.23% | 100.0% | 4.1% | 0.0% | 19.2% | 20.2%
+The split comes from a separate calculation on a file of families, built from Census survey data for 2023 and adjusted to match IRS totals. It includes families who file no tax return. I raise their incomes to 2026 with the Congressional Budget Office's projection and use the tax law of 2026. On its own, that calculation gives +$129.7B. I scale every group by the same factor so the table adds up to the score. The threshold rises with incomes, as in the score, and is about $726,000 in 2026.
+Each group holds a fifth of families, ranked by adjusted gross income, with cutoffs at $15K, $38K, $70K and $129K in 2026 dollars. The average counts every family in the group, including those whose tax does not change. A plus sign means the group pays more tax. Tax rates are income tax as a share of adjusted gross income, with this change added in the last column.
+## Economic effects
+GDP, average over the ten years-0.13%
+Jobs, in the year with the largest change-347,000
+10-year interest rate, at its largest change-0.07percentage points
+Revenue feedback (effect on the deficit)+$84.0BA smaller economy brings in less.
+Interest on existing debt (effect on the deficit)-$137.7BLower interest rates make the debt that is there anyway cost less.
+Interest on added debt (effect on the deficit)-$223.7BLess borrowing saves interest.
+I count 29 cents of each dollar as money that people would spend, worked out from the incomes of those whose taxes change. From what each worker keeps of another dollar of pay, and from the change in income, I get 0.25% fewer hours of work in 2035.
+With economic feedback, the score is the conventional one plus these effects on the deficit: -$1,142.0B + $84.0B - $137.7B - $223.7B = -$1,419.3B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: -$67.0B + $5.8B - $1.8B - $0.9B = -$64.0B
+- FY2035: -$137.8B + $7.7B - $25.0B - $49.8B = -$204.9B
+## Other scoring models
+| This calculator (CBO-style) | -$1,142.0B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | -$1,297.1B | Works out one year's income tax for each household in the Census Bureau's survey under both laws, assumes that nobody changes what they do, and counts that year's difference for every year of the window. The survey is adjusted to match the IRS's counts of returns and income for 2023, and then raised to 2026 with the Congressional Budget Office's projection. Families that file no return are in it too. The rate change applies to ordinary taxable income above about $726,000 in 2026.
+The first row is the headline above. The static microsimulation is a pilot, and it is not the Tax Policy Center's model. Here it gives a larger effect than the headline. Where the two disagree, the gap gives a sense of how much the answer depends on method, though it is not an official range.
+## Limitations
+- No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.
+- CBO's volume of December 2026 has two more points on the two highest brackets raising $353B over 2027 to 2036. The calculator has $447B for the same change, 26% more. For one more point in CBO's volumes of 2018 and 2020 the two are within 2% of each other. CBO's page on the option does not say what changed. Estimates for the top brackets may be too high.
+- The threshold is on taxable income without capital gains and dividends. CBO projects how much of that income each tax bracket holds, and IRS returns of 2023 say how it is spread inside a bracket. The model reads the threshold in 2023 dollars and lets it rise with incomes, so the change reaches about the same share of people every year. A threshold fixed in dollars would reach more people each year, and the estimate would be larger.
+- The income people report responds to the rate with an elasticity of 0.25 for people in the top tax bracket and 0.03 for everybody else. The Joint Committee on Taxation measured a response that small at ordinary incomes. The score leaves out income that moves between the individual and the corporate tax, and responses that take several years to appear.
+Wilse-Samson, Laurence. "Top Rate to 45%." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · no published benchmark. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/top-rate-45?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Top Rate to 45%" would reduce federal deficits by $1,142.0B over FY2026-2035, on the CBO Feb 2026 baseline. This figure has not been checked against a published score. Source: https://fiscal.lwilsesamson.com/explore/top-rate-45?v=2027-01-01-562ff6798246
+- Do not describe this figure as checked against a published score. It has not been.
+

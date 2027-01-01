@@ -1,0 +1,86 @@
+PAGE /explore/tcja-rates-only
+TCJA Rates Only · Fiscal Policy Calculator
+Archived proposal · FY2026-2035 · scored against pre-2025 law, not the CBO February 2026 baseline
+# TCJA Rates Only
+Keep only the 2017 tax law's cuts in individual tax rates after 2025, and let its other individual provisions expire.
+This is already law under P.L. 119-21, so against today's baseline it changes nothing. The figures below measure it against pre-2025 law.
+Superseded by P.L. 119-21 The July 2025 law (H.R. 1, P.L. 119-21) extended what the 2017 tax law did for individuals and estates. This score is the extension measured against the law as it stood before that. Status as of 17 November 2026.
+Against current law (CBO February 2026 baseline, which includes P.L. 119-21)$0Already law, so nothing to add
+P.L. 119-21 made the TCJA rate schedule permanent (JCX-35-25 chapter 1, item 1). Source: JCT JCX-35-25 (1 July 2025).
+The figures below score this proposal against pre-2025 law, the question it was built to answer.
+Against pre-2025 law: ten-year deficit effect, conventional+$2,328.7BReal-policy check This calculator · conventional · FY2026-2035 · against pre-2025 lawAdds to the deficit, 0.61% of GDP over FY2026-2035
+Published score+$2,158.7BCongressional Research Service · published · FY2025-2034November 2024Published for FY2025-2034. The calculator's figure is for FY2026-2035.Read the source
+How it was checkedReal-policy check8.7% from the published score, on that score's own terms.The check in fullIts row on Audit
+## The check
+Congressional Research Service · published · FY2025-2034
+Published score +$2,158.7B (real-policy check). Run on the published estimate's own years (FY2025-2034) and terms, the calculator gives +$1,971.0B, 8.7% away from it. The figure above is scored on FY2026-2035 against pre-2025 law, so it sits 7.9% from the published number. No constant is fitted to this figure.
+Published estimate: costs $2,159B over FY2025-2034 (CBO and the Joint Committee on Taxation, as printed in CRS report R48286).
+No error range: none of the option checks is on a bundle of rates, brackets, the standard deduction, the child credit, the AMT and the pass-through deduction together. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+About $232.9B a year in added deficits: 22.4% of net interest in FY2026, 28.6% of the primary deficit, and 8.5% of individual income tax receipts.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T · Individual income $2.75T
+Optional scenario, with economic feedback and interest on the debt: +$2,812.0B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · against pre-2025 law
+| Direct change in receipts | +$2,453.9B | Lower tax payments add to deficits.
+| Behavioral response | -$125.2B | Responses offset part of the direct effect.
+| Conventional estimate | +$2,328.7B | The main result.
+| Revenue feedback | -$282.0B | A larger economy brings in more.
+| Interest on existing debt | +$321.9B | Higher interest rates make the debt that is there anyway cost more.
+| Interest on added debt | +$443.3B | More borrowing adds interest.
+| With economic feedback | +$2,812.0B | A separate scenario, outside my comparisons.
+## Year by year
+Real-policy check This calculator · conventional · FY2026-2035 · against pre-2025 law
+## Show the working
+### Static
+Tax years 2026 to 2035 -$2,544.4B + Arrives after September 2035 $90.4B = -$2,453.9B (adds to the deficit)
+- Paid in the same fiscal year: tax rates and the standard deduction: 70%
+### Behavior
+Behavioral response +$125.2B (reduces the deficit)
+This kind of proposal has its own behavioral response, and this page does not yet show how it is worked out.
+### Conventional
+Static revenue (deficit effect) +$2,453.9B - Behavioral response $125.2B = +$2,328.7B (adds to the deficit)
+### With economic feedback
+Conventional deficit +$2,328.7B - Revenue feedback $282.0B + Interest on existing debt $321.9B + Interest on added debt $443.3B = +$2,812.0B (adds to the deficit)
+- Share spent: the lowest third of households: 85%
+- Response of hours, lowest tenth of earners: 0.31
+- Response of hours, highest tenth: 0.22
+- Response of hours, second earners: 0.32
+- Response of hours to income: -0.05
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by +$2,328.7B.
+This score is measured against pre-2025 law. The baseline already includes the July 2025 law (P.L. 119-21), so the gap between the lines is not what this proposal would change today.
+## Who pays
+one year, by income groupThis calculator · conventional · FY2026-2035 · against pre-2025 law
+Total tax change, tax year 2026-$211.5Bpeople pay less
+Families paying more0.1%
+Families paying less58.6%
+This total is the score's estimate for tax year 2026, the first year the proposal applies, before any change in behavior. Part of that money reaches the Treasury in the next fiscal year. Shares are of that one year, not of the ten-year figure.
+| Income group | Families | Average change | As % of after-tax income | Share of total | Paying more | Paying less | Tax rate before | Tax rate after
+| Lowest Quintile | 35.5M | $0 | 0.00% | 0.0% | 0.0% | 0.0% | -9.8% | -9.8%
+| Second Quintile | 35.9M | -$16 | -0.06% | 0.3% | 0.0% | 19.9% | -5.1% | -5.2%
+| Middle Quintile | 36.1M | -$272 | -0.54% | 4.6% | 0.0% | 76.4% | 4.2% | 3.7%
+| Fourth Quintile | 35.8M | -$913 | -1.06% | 15.5% | 0.0% | 97.7% | 9.0% | 8.1%
+| Top Quintile | 35.8M | -$4,700 | -1.70% | 79.6% | 0.6% | 98.3% | 21.2% | 19.8%
+The split comes from a separate calculation on a file of families, built from Census survey data for 2023 and adjusted to match IRS totals. It includes families who file no tax return. I raise their incomes to 2026 with the Congressional Budget Office's projection and use the tax law of 2026. On its own, that calculation gives -$319.0B. I scale every group by the same factor so the table adds up to the score. This compares today's rates and brackets with the pre-2018 ones. Deductions and credits are today's on both sides.
+Each group holds a fifth of families, ranked by adjusted gross income, with cutoffs at $15K, $38K, $70K and $129K in 2026 dollars. The average counts every family in the group, including those whose tax does not change. A plus sign means the group pays more tax. Tax rates are income tax as a share of adjusted gross income, with this change added in the last column.
+## Economic effects
+difference the proposal makesThis calculator · with economic feedback · FY2026-2035 · against pre-2025 law
+GDP, average over the ten years+0.42%
+Jobs, in the year with the largest change+1.1 million
+10-year interest rate, at its largest change+0.16percentage points
+Revenue feedback (effect on the deficit)-$282.0BA larger economy brings in more.
+Interest on existing debt (effect on the deficit)+$321.9BHigher interest rates make the debt that is there anyway cost more.
+Interest on added debt (effect on the deficit)+$443.3BMore borrowing adds interest.
+I count 31 cents of each dollar as money that people would spend, worked out from the incomes of those whose taxes change. From what each worker keeps of another dollar of pay, and from the change in income, I get 0.83% more hours of work in 2035.
+With economic feedback, the score is the conventional one plus these effects on the deficit: +$2,328.7B - $282.0B + $321.9B + $443.3B = +$2,812.0B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: +$140.5B - $15.2B + $4.3B + $1.9B = +$131.5B
+- FY2035: +$282.7B - $29.7B + $57.6B + $98.6B = +$409.3B
+## Other scoring models
+| This calculator (CBO-style) | +$2,328.7B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | +$3,189.9B | Works out one year's income tax for each household in the Census Bureau's survey under both laws, assumes that nobody changes what they do, and counts that year's difference for every year of the window. The survey is adjusted to match the IRS's counts of returns and income for 2023, and then raised to 2026 with the Congressional Budget Office's projection. Families that file no return are in it too. This compares today's rates and brackets with the pre-2018 ones. Deductions and credits are today's on both sides.
+The first row is the headline above. The static microsimulation is a pilot, and it is not the Tax Policy Center's model. Here it gives a larger effect than the headline. Where the two disagree, the gap gives a sense of how much the answer depends on method, though it is not an official range.
+## Limitations
+- The law before July 2025 is in none of CBO's projections after January 2025, so the score starts from that one.
+- The parts of the law affect each other, so what the rate cuts cost depends on whether they are counted before or after the other parts. Here they come first, with the older minimum tax still in place. On the returns I use, that tax is smaller than in CBO's projection, which makes the rate cuts cost a little more.
+Wilse-Samson, Laurence. "TCJA Rates Only." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · against pre-2025 law · Real-policy check. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/tcja-rates-only?v=2027-01-01-562ff6798246
+Measured against the tax law in force before July 2025, the Fiscal Policy Calculator estimates that the proposal "TCJA Rates Only" would add $2,328.7B to federal deficits over FY2026-2035. The Congressional Research Service's published score is +$2,158.7B over FY2025-2034. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/tcja-rates-only?v=2027-01-01-562ff6798246
+- Do not quote this as the cost of enacting the proposal today. It is measured against the tax law in force before July 2025.
+

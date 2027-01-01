@@ -1,0 +1,116 @@
+PAGE /explore/corporate-15pct
+Cut the Corporate Rate to 15% · Fiscal Policy Calculator
+# Cut the Corporate Rate to 15%
+Cut the federal corporate income tax rate from 21% to 15% for every company, with no other change. Companies can already write off new equipment in full under the July 2025 law, so that is not part of the score.
+The calculator estimates that this would add $874.4B to federal deficits over FY2026-2035. In FY2027, its first full year, tax filers with income of at least $100K (in 2021 dollars) would get about 84% of the tax cut. The split is from the Joint Committee on Taxation. Tax Foundation's published score is +$1,104.6B. Run on its terms (calendar 2027-2036), the calculator is about 16% from it; the figure below, on FY2026-2035, is 21% from it.
+Proposed, not enacted In September 2024, Donald Trump proposed a 15% rate for companies that make their products in the United States. This score gives it to every company. The July 2025 law (P.L. 119-21) left the rate at 21%, and the score is measured against that. Status as of 23 December 2026.
+Ten-year deficit effect, conventional+$874.4BReal-policy check This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineAdds to the deficit, 0.23% of GDP over FY2026-2035
+Published score+$1,104.6BTax Foundation · published · calendar 2027-2036July 2026Published for calendar 2027-2036. The calculator's figure is for FY2026-2035.Read the source
+How it was checkedReal-policy check15.6% from the published score, on that score's own terms.The check in fullIts row on Audit
+## Why the estimates differ
+As printed, this page's figure is 20.8% from Tax Foundation's, but the two answer different questions. Asked the same question, the calculator is 15.6% from it.
+| This page: FY2026-2035, CBO February 2026 baselineThe calculator's conventional score against current law. | +$874.4B | starting point |
+| Calculator on the published estimate's terms: calendar 2027-2036The same model, set to the published estimate's terms: its years, the law it starts from and, where the calculator can, the same people and provisions. Which terms to use is a judgment, and neither choice is an error. | +$932.4B | +$58.0B | Values and judgment
+| Published: Tax FoundationThis calculator has no model of individual companies. It works out what a point of corporate rate is worth from CBO's forecast and two 2024 estimates of a 28% rate. Tax Foundation's estimate of a 15% rate has since risen from $673.1B over 2025-2034 to $1,104.6B over 2027-2036. | +$1,104.6B | +$172.2B | Modeling
+Published estimate: costs about $1,105B over 2027-2036 (Tax Foundation, Options for Reforming America's Tax Code 3.0, Option 48). No constant is fitted to this figure.
+No error range: the 4 option checks on corporate rate changes include no rate cut, and this one is a cut. See the option checks by kind of policy.
+Build leads with the calculator's own total. Beside it is a sum of list prices, which counts this policy at +$1,104.6B, Tax Foundation's published score, not the calculator's +$874.4B.
+About $87.4B a year in added deficits: 8.4% of net interest in FY2026, 10.7% of the primary deficit, and 21.6% of corporate income tax receipts.
+Marks on the bar, per year in FY2026: Corporate income $404.0B · Primary deficit $813.7B · Net interest $1.04T
+Optional scenario, with economic feedback and interest on the debt: +$1,014.4B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | +$993.6B | Lower tax payments add to deficits.
+| Behavioral response | -$119.2B | Responses offset part of the direct effect.
+| Conventional estimate | +$874.4B | The main result.
+| Revenue feedback | -$97.7B | A larger economy brings in more.
+| Interest on existing debt | +$71.0B | Higher interest rates make the debt that is there anyway cost more.
+| Interest on added debt | +$166.8B | More borrowing adds interest.
+| With economic feedback | +$1,014.4B | A separate scenario, outside my comparisons.
+## Year by year
+## Show the working
+### Static
+Static revenue -$993.6B (adds to the deficit)
+The direct change in revenue, with behavior held fixed. This page does not yet show how it is built up from its inputs; Methods covers that for most kinds of proposal.
+- Corporate base: CBO's corporate receipts path × 4.80 base per dollar of receipts
+- Corporate marginal credit factor: 0.739
+- Corporate estimated-payment share in same fiscal year: 75%
+### Behavior
+Behavioral response +$119.2B (reduces the deficit)
+This kind of proposal has its own behavioral response, and this page does not yet show how it is worked out.
+- Corporate profit-shifting semi-elasticity: 0.8
+### Conventional
+Static revenue (deficit effect) +$993.6B - Behavioral response $119.2B = +$874.4B (adds to the deficit)
+### With economic feedback
+Conventional deficit +$874.4B - Revenue feedback $97.7B + Interest on existing debt $71.0B + Interest on added debt $166.8B = +$1,014.4B (adds to the deficit)
+- Capital share: 0.35
+- Corporate capital depreciation rate: 5%
+- Corporate capital-to-output ratio: 3.0
+- C-corporation share of capital: Read back from CBO's marginal tax rates
+## Among other estimates
+2 published figures from 2 organizations, shown as published. Nothing is rescaled to this calculator's years.
+Penn Wharton Budget ModelFY2025-2034+$595.0B
+Tax FoundationFY2025-2034+$673.1B
+This calculator Real-policy checkFY2026-2035+$874.4B
+Each row is from that organization's most recent publication on file, with the years it covers. Positive figures add to the deficit, and negative ones reduce it. Earlier editions are in the table.
+This page is compared with Tax Foundation's +$1,104.6B for calendar 2027-2036. That figure is not in this table because I have not yet checked it against its source.
+How much a point of corporate rate raises is set here from two 2024 estimates of a 28% rate, Tax Foundation's and Penn Wharton's, so part of the agreement with those two is built in. CBO's four estimates of a one-point rise, from 2018 to 2024, were not used.
+Every published figure on file for this proposal
+| Organization | Published score | Years and law | Basis | Why it differs from this calculator's figure | Source
+| Penn Wharton Budget Model | +$595.0B | FY2025-2034Before the July 2025 tax law | Conventional |
+- Budget window. Covers FY2025-2034. This calculator covers FY2026-2035.
+- Law in the baseline. Scored before the July 2025 tax law (P.L. 119-21), which this calculator's baseline includes.
+| Penn Wharton Budget Model, 'The 2024 Trump Campaign Policy Proposals: Budgetary, Economic and Distributional Effects' (26 August 2024)Table 1
+| Tax Foundation | +$673.1B | FY2025-2034Before the July 2025 tax law | Conventional |
+- Budget window. Covers FY2025-2034. This calculator covers FY2026-2035.
+- Law in the baseline. Scored before the July 2025 tax law (P.L. 119-21), which this calculator's baseline includes.
+| Garrett Watson and Erica York, 'A Lower Corporate Tax Rate Can Be Part of Broader Tax Reform', Tax Foundation (17 July 2024, updated 23 October 2024)Table 2 (the post's only revenue table)
+What the reasons mean
+Budget window
+The two scores cover different years, so growth in the tax base or a different first year shifts the total.
+Law in the baseline
+The law in the baseline changed between the estimates, most often with the July 2025 tax law (P.L. 119-21).
+These figures come from this site's earlier records, which they still match. I have not yet re-read them against the source tables.
+All published estimates
+Know of a newer or missing published score? Tell me.
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by +$874.4B.
+## Who pays
+Total tax change, FY2027-$88.5Bpeople pay less
+This total is the score's estimate for FY2027, the proposal's first full year, before any change in behavior. Shares are of that one year, not of the ten-year figure.
+| Income group | Tax returns | Average change | Share of total
+| Less than $10K | 9.8M | -$19 | 0.2%
+| $10K-$20K | 14.0M | -$36 | 0.6%
+| $20K-$30K | 15.4M | -$58 | 1.0%
+| $30K-$40K | 14.1M | -$80 | 1.3%
+| $40K-$50K | 12.8M | -$110 | 1.6%
+| $50K-$75K | 28.1M | -$166 | 5.3%
+| $75K-$100K | 19.9M | -$273 | 6.2%
+| $100K-$200K | 36.3M | -$579 | 23.8%
+| $200K-$500K | 14.2M | -$1,646 | 26.4%
+| $500K-$1M | 1.8M | -$5,100 | 10.6%
+| $1M and over | 0.8M | -$26,092 | 23.1%
+The Joint Committee on Taxation published this split in August 2021 for a 28% rate; I did not calculate it. I use its shares for 2031, when part of the tax falls on workers. Its own total for that year, $68.0B, was projected in 2021, so I scale every group by the same factor to make the table add up to the score. For 2022 the Joint Committee puts the whole tax on owners of capital, because pay has not had time to change. Returns above $1 million then bear 32% of it, against 23% in 2031. The Joint Committee has no table for a rate cut, so I use the same shares.
+The groups are ranges of income at 2021 levels. Income here is adjusted gross income plus items such as tax-exempt interest, employer-paid health insurance and untaxed Social Security. The Joint Committee counts only returns whose tax changes, so each average is per return that pays less. A plus sign means the group pays more tax.
+Source: Joint Committee on Taxation, Revenue Estimates and Distributional Analyses, Table 4, August 3, 2021.
+## Economic effects
+GDP, average over the ten years+0.14%
+Jobs, in the year with the largest change+70,000
+10-year interest rate, at its largest change+0.04percentage points
+Revenue feedback (effect on the deficit)-$97.7BA larger economy brings in more.
+Interest on existing debt (effect on the deficit)+$71.0BHigher interest rates make the debt that is there anyway cost more.
+Interest on added debt (effect on the deficit)+$166.8BMore borrowing adds interest.
+I count 29 cents of each dollar as money that people would spend, CBO's figure for the third of households with the highest incomes. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+| Fiscal year | From demand | From interest rates and investment | From the cost of capital for companies | GDP
+With economic feedback, the score is the conventional one plus these effects on the deficit: +$874.4B - $97.7B + $71.0B + $166.8B = +$1,014.4B. The responses of the economy are ones that CBO has published, except for what a different cost of capital does to companies. That part is my own calculation. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+A change in the corporate rate also changes what capital costs companies, and that moves output on its own.
+- FY2026: +$56.8B - $4.5B + $1.1B + $0.8B = +$54.1B
+- FY2035: +$102.8B - $17.3B + $12.2B + $35.8B = +$133.6B
+## Other scoring models
+| This calculator (CBO-style) | +$874.4B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | Corporations pay this tax, and the pilot works out only the income tax that households pay.
+## Limitations
+- How much a point of corporate rate is worth is set from two 2024 estimates of a rise to 28%, and a cut uses the same amount. Tax Foundation's estimate of a 15% rate rose by almost two-thirds between July 2024 and July 2026, and its guide does not say why. This page sits about a sixth below the newer one.
+- The corporate minimum tax is left out. More companies would owe it at a 15% rate, which would take back part of the cut.
+- The score starts from the corporate taxes CBO projected in February 2026. The only response it counts is companies reporting more or less profit in the United States. Businesses that would change to or from the corporate form are left out.
+Wilse-Samson, Laurence. "Cut the Corporate Rate to 15%." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · Real-policy check. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/corporate-15pct?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Cut the Corporate Rate to 15%" would add $874.4B to federal deficits over FY2026-2035, on the CBO Feb 2026 baseline. Tax Foundation's published score is +$1,104.6B over calendar 2027-2036. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/corporate-15pct?v=2027-01-01-562ff6798246
+

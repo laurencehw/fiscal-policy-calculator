@@ -1,0 +1,23 @@
+PAGE /ask
+Ask · Fiscal Policy Calculator
+Skip to content
+Ask · answers by Claude, using this calculator
+# Ask about the budget
+Ask about the deficit, a tax or spending proposal, or a score on this site. The assistant can run the calculator, read CBO's baseline and a set of sources that I chose, and search a short list of official sites. It cites what it uses.
+Answers come from an AI model and can be wrong, so follow the citations before relying on one. The assistant's scores are the calculator's own estimates and not CBO's or JCT's. Each visitor has a daily limit, and the whole site has a daily and a monthly budget. This site sends your questions to Anthropic to answer and does not store them.
+Your question
+Ask
+## Or ask one of these
+-
+What deficit does CBO project over ten years, and what is driving it?
+-
+How does extending the 2017 tax law in full affect each income group?
+-
+Compare Penn Wharton and CBO on a corporate rate increase.
+-
+Explain dynamic scoring as this calculator applies it.
+-
+When is the Social Security trust fund projected to run out?
+-
+Score a 25% corporate tax rate. How much would it raise?
+

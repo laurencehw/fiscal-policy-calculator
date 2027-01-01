@@ -1,0 +1,59 @@
+PAGE /about
+About · Fiscal Policy Calculator
+Skip to content
+Audit & Data
+# About this calculator
+The calculator estimates the effect of U.S. tax and spending proposals on the federal budget over ten years. For each policy it reports the cost and who bears it, and it says how much weight the number can carry.
+## What this site is
+I built it while teaching public economics. Official scores from CBO, JCT and Treasury are the standard reference, but they arrive as finished numbers, and students rarely see how they were put together. This tool tries to show the working. Each figure names its data, its method and the nearest published score, and says whether I tuned the model to that score or the model predicted it without seeing it. The site is a companion to the Public Economics textbook. On Build, you can start from your values instead of a list of policies.
+## What this site is not
+- Not an official scorekeeper. Official scores come from CBO, JCT and Treasury. Please treat every figure here as an estimate with a stated source.
+- Not a substitute for a full microsimulation of a large bill. I score each policy on its own, mostly from aggregate tax and budget data. When two policies in a package overlap, Build counts the overlap where I have measured it, and says so where I have not.
+## Who built it
+I am Laurence Wilse-Samson, an economist (PhD, Columbia) who teaches at NYU's Wagner School. This is a personal research project. The views and modeling choices are my own and do not represent any employer.
+## How much weight a number can carry
+Methods explains how scoring works. The benchmark audit gives the figures for each group and kind of policy, with their caveats, and lists every comparison. If you are reporting on a figure, For journalists covers what to check before quoting it.
+## How this site relates to other scorers
+I do not compete with CBO, JCT or the teams that build full policy models. I use their published scores as benchmarks and try to show why they differ. Where another organization's model is built for your question, go there directly.
+Congressional Budget Office
+Congress's nonpartisan budget office, set up by the Congressional Budget Act of 1974. It publishes baseline budget and economic projections, cost estimates for legislation and budget options.
+CBO's baseline is the one every figure here is measured against, and its scores are among the published ones I check against.
+Go there for the official cost estimate of a bill, and for the baseline itself.
+Joint Committee on Taxation
+A nonpartisan committee of Congress, established under the Revenue Act of 1926. Its staff prepare the official revenue estimates of all tax legislation that Congress considers.
+JCT's estimates are among the published scores I check against, including many of the option checks.
+Go there for the official revenue estimate of a tax bill.
+U.S. Treasury, Office of Tax Analysis
+The Office of Tax Analysis analyzes the effects of existing tax law and of alternative tax programs, and publishes Treasury's estimates of how the tax burden is distributed.
+Several scores are checked against Treasury's published estimates of the administration's revenue proposals.
+Go there for the administration's own revenue estimates and Treasury's distribution tables.
+Urban-Brookings Tax Policy Center
+The Tax Policy Center says it is best known for its microsimulation model, which estimates how a proposal would affect people at different income levels and ages, and with or without children at home.
+I do not run the Tax Policy Center's model. The static microsimulation pilot on some proposal pages is my own: it scores a single year with no behavioral response.
+Go there for distributional analysis by income, age and family type.
+Penn Wharton Budget Model
+The Penn Wharton Budget Model describes its method as combining the real-world detail of reduced-form models with a structural model of how households and businesses change their decisions under a new policy.
+Penn Wharton estimates are among the published scores I check against.
+Go there for analysis in which household and business decisions respond to the policy.
+Tax Foundation
+The Tax Foundation maintains a general equilibrium model, Taxes and Growth, which produces conventional and dynamic revenue estimates, estimates of effects on output, wages and the capital stock, and distributional estimates.
+Tax Foundation estimates are among the published scores I check against, including for tariffs.
+Go there for dynamic estimates with effects on output, wages and the capital stock.
+PolicyEngine
+PolicyEngine describes itself as free, open-source tax and benefit analysis, with policy reforms modeled across all 50 states.
+I do not use PolicyEngine's model or its figures.
+Go there for reforms to state taxes and to benefit programs.
+Committee for a Responsible Federal Budget
+A nonpartisan, non-profit organization committed to educating the public on issues with significant fiscal policy impact.
+Some published figures I check against are taken from its publications.
+Go there for analysis of the whole budget and the national debt.
+The Budget Lab at Yale
+A non-partisan policy research center that analyzes federal policy proposals and makes the code behind its analysis public.
+Its estimates are beside two of my pages, the one on the tariffs of April 2025 and the one on the Millionaires Surtax Act. The Audit page also sets the calculator beside its Tax-Simulator.
+Go there for analysis of long-term effects on the economy, the income distribution and recipients.
+I checked each description against the organization's own pages on 7 December 2026. If one is out of date or unfair, please tell me.
+## Corrections, license and contact
+I log every verified bug, copying error and wrong caveat in a permanent list of corrections, and I never rewrite a snapshot of past figures.
+Code is under the MIT License and written content under CC BY 4.0. Please cite as Wilse-Samson, L. (2026). Fiscal Policy Calculator. https://fiscal.lwilsesamson.com
+Source code is on GitHub. Email laurence@lwilsesamson.com or see Contact to report an error.
+

@@ -1,0 +1,61 @@
+PAGE /explore/aca-ptc-extend-enhanced
+Restore ACA Enhanced PTCs · Fiscal Policy Calculator
+# Restore ACA Enhanced PTCs
+Bring back the larger premium tax credits that were in force from 2021 through 2025 for people who buy health insurance on the Affordable Care Act marketplaces. CBO and JCT put restoring them for good at $350B over FY2026-2035 (pub. 61734, September 2025).
+The calculator estimates that this would add $365.7B to federal deficits over FY2026-2035. The calculator's amount here was set from an existing figure, so how close it comes to CBO and JCT's published score of +$350.0B says nothing about accuracy.
+Proposed, not enacted The enhanced credits of the 2021 and 2022 laws ended after 2025. In January 2026 the House passed a bill to bring them back for three years (H.R. 1834), which has not become law. This page scores bringing them back for good, from 2026. Status as of 25 December 2026.
+Tuned (not a test)
+(I set the calculator's number from an existing figure for the policy, so how close it comes says nothing about accuracy. Glossary).
+Ten-year deficit effect, conventional+$365.7BTuned (not a test) This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineAdds to the deficit, 0.10% of GDP over FY2026-2035
+Published score+$350.0BCBO/JCT (pub. 61734) · published · FY2026-2035September 2025Read the source
+How it was checkedTuned (not a test)Its number is set from an existing figure.The check in fullIts row on Audit
+## The check
+CBO/JCT (pub. 61734) · published · FY2026-2035
+Published score +$350.0B; this estimate is 4.5% away (tuned to match, not a test). The amount was set from an existing figure for this policy, so the gap is not a test of the calculator.
+No error range: none of the option checks is on the ACA premium credits. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+Build leads with the calculator's own total. Beside it is a sum of list prices, which counts this policy at +$350.0B, CBO and JCT's published score, not the calculator's +$365.7B.
+About $36.6B a year in added deficits: 3.5% of net interest in FY2026 and 4.5% of the primary deficit.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T
+Optional scenario, with economic feedback and interest on the debt: +$493.3B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | +$365.7B | Lower tax payments add to deficits.
+| Conventional estimate | +$365.7B | The main result.
+| Revenue feedback | -$7.1B | A larger economy brings in more.
+| Interest on existing debt | +$55.8B | Higher interest rates make the debt that is there anyway cost more.
+| Interest on added debt | +$78.9B | More borrowing adds interest.
+| With economic feedback | +$493.3B | A separate scenario, outside my comparisons.
+## Year by year
+Tuned (not a test) This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline
+## Show the working
+### Static
+Static revenue -$365.7B (adds to the deficit)
+The direct change in revenue, with behavior held fixed. This page does not yet show how it is built up from its inputs; Methods covers that for most kinds of proposal.
+### Behavior
+### Conventional
+Static revenue (deficit effect) +$365.7B = +$365.7B (adds to the deficit)
+### With economic feedback
+Conventional deficit +$365.7B - Revenue feedback $7.1B + Interest on existing debt $55.8B + Interest on added debt $78.9B = +$493.3B (adds to the deficit)
+- Share spent: help with health premiums: 87%
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by +$365.7B.
+## Who pays
+## Economic effects
+GDP, average over the ten years+0.01%
+Jobs, in the year with the largest change+107,000
+10-year interest rate, at its largest change+0.02percentage points
+Revenue feedback (effect on the deficit)-$7.1BA larger economy brings in more.
+Interest on existing debt (effect on the deficit)+$55.8BHigher interest rates make the debt that is there anyway cost more.
+Interest on added debt (effect on the deficit)+$78.9BMore borrowing adds interest.
+I count 87 cents of each dollar as money that people would spend on something else, CBO's figure for help with health premiums. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: +$365.7B - $7.1B + $55.8B + $78.9B = +$493.3B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: +$30.5B - $5.2B + $1.2B + $0.4B = +$26.9B
+- FY2035: +$43.0B + $1.3B + $7.7B + $17.3B = +$69.4B
+## Other scoring models
+| This calculator (CBO-style) | +$365.7B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | These credits depend on who buys coverage in the health insurance marketplaces, which the household data does not record.
+## Limitations
+- The yearly cost was set so that the ten years come to about $350B, the figure CBO and the Joint Committee on Taxation published in September 2025. A close match with it is therefore not a test.
+- The calculator does not work the cost out from enrollment or premiums. The yearly amounts grow with CBO's projection of the economy.
+Wilse-Samson, Laurence. "Restore ACA Enhanced PTCs." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · Tuned to match (not a test). Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/aca-ptc-extend-enhanced?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Restore ACA Enhanced PTCs" would add $365.7B to federal deficits over FY2026-2035, on the CBO Feb 2026 baseline. The calculator's number here was set from an existing figure, so quote CBO and JCT's published score of +$350.0B over FY2026-2035 as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/aca-ptc-extend-enhanced?v=2027-01-01-562ff6798246
+- Do not cite how close the two figures are as a test of the calculator. I set its number from an existing figure for the policy.
+

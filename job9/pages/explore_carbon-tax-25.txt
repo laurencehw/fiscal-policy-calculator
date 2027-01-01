@@ -1,0 +1,73 @@
+PAGE /explore/carbon-tax-25
+Carbon Tax $25/ton · Fiscal Policy Calculator
+# Carbon Tax $25/ton
+A tax of $25 per metric ton of carbon dioxide from burning fuel, rising 5% a year. The figure shown is this calculator's own estimate, before any payments to households or other use of the money. The closest published estimate is CBO's Option 61 (December 2026): it raises $981B over 2027-2036, for a $25 tax that rises 5% a year plus inflation.
+The calculator estimates a $904.5B reduction in federal deficits over FY2026-2035. There is no published score on file to check it against.
+Proposed, not enacted CBO has included a $25 carbon tax in its options for reducing the deficit, most recently in December 2026. Status as of 23 December 2026.
+No benchmark
+(No published score is on file for this exact policy. Glossary).
+Ten-year deficit effect, conventional-$904.5BNo benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineReduces the deficit, 0.24% of GDP over FY2026-2035
+Published scoreI found no published score of a tax of $25 a ton that rises by 5% a year in all.Closest published figure
+How it was checkedNo benchmarkThe check in full
+This proposal is not in Build's list, so it cannot be added to a package there.
+## The check
+I found no published score of a tax of $25 a ton that rises by 5% a year in all, so this page shows no gap.
+Closest published figure:
+- CBO, December 2026. A tax of $25 a ton from January 2027, rising by 5% a year on top of inflation, would raise $980.6B over FY2027-2036. It also reaches some other gases. The Audit page compares the calculator with CBO on that tax.
+No error range: the 7 option checks on carbon taxes cover 1 distinct design, and I show a range only when there are at least 3. See the option checks by kind of policy.
+About $90.4B a year in deficit reduction: 8.7% of net interest in FY2026, 11.1% of the primary deficit, and 46.0% of other revenue.
+Marks on the bar, per year in FY2026: Other revenue $196.7B · Primary deficit $813.7B · Net interest $1.04T
+Optional scenario, with economic feedback and interest on the debt: -$1,190.9B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | -$1,297.5B | Higher tax payments reduce deficits.
+| Behavioral response | +$393.0B | Responses offset part of the direct effect.
+| Conventional estimate | -$904.5B | The main result.
+| Revenue feedback | +$2.8B | A smaller economy brings in less.
+| Interest on existing debt | -$98.6B | Lower interest rates make the debt that is there anyway cost less.
+| Interest on added debt | -$190.6B | Less borrowing saves interest.
+| With economic feedback | -$1,190.9B | A separate scenario, outside my comparisons.
+## Year by year
+No benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline
+## Show the working
+### Static
+Static revenue +$1,297.5B (reduces the deficit)
+The tax on each ton times the carbon dioxide from energy that there would be without it. That is a projection of the Energy Information Administration under today's rules.
+- Carbon tax that arrives in the fiscal year of the same number: 78%
+### Behavior
+Behavioral response -$393.0B (adds to the deficit)
+Energy costs more, so less of it is burned, which loses $101.4B. Lower income and payroll taxes take $291.6B.
+- Fall in CO2 when energy costs more: CBO's equation for each of three groups, by year and price
+- Income and payroll taxes lost to a tariff or carbon tax, 2025: 0.244
+- Income and payroll taxes lost to a tariff or carbon tax, 2035: 0.241
+### Conventional
+Static revenue (deficit effect) -$1,297.5B + Behavioral response $393.0B = -$904.5B (reduces the deficit)
+### With economic feedback
+Conventional deficit -$904.5B + Revenue feedback $2.8B - Interest on existing debt $98.6B - Interest on added debt $190.6B = -$1,190.9B (reduces the deficit)
+- Share spent: a broad change: 42%
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by -$904.5B.
+## Who pays
+## Economic effects
+GDP, average over the ten years-0.01%
+Jobs, in the year with the largest change-108,000
+10-year interest rate, at its largest change-0.05percentage points
+Revenue feedback (effect on the deficit)+$2.8BA smaller economy brings in less.
+Interest on existing debt (effect on the deficit)-$98.6BLower interest rates make the debt that is there anyway cost less.
+Interest on added debt (effect on the deficit)-$190.6BLess borrowing saves interest.
+I count 42 cents of each dollar as money that people would spend, the middle of CBO's range for the tax changes and benefits in the 2025 law. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: -$904.5B + $2.8B - $98.6B - $190.6B = -$1,190.9B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: -$63.7B + $5.2B - $1.6B - $0.9B = -$61.0B
+- FY2035: -$107.9B - $2.8B - $16.6B - $41.8B = -$169.1B
+## Other scoring models
+| This calculator (CBO-style) | -$904.5B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | Companies pay a carbon tax, and the pilot works out only the income tax that households pay.
+## Limitations
+- No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.
+- Only carbon dioxide from burning fuel is taxed. Other gases, a duty at the border and any use of the money, such as payments to households, are left out. So are the benefits and government purchases that cost more when prices rise.
+- How far the tax lowers emissions comes from CBO's equations. They rest on a study of 2018 with more than a dozen models of the energy system.
+- Of a year's tax 78% counts in the same fiscal year, as in two scores that the Joint Committee on Taxation made for a tax on coal. CBO's own carbon taxes bring in less in their first year.
+- CBO's option of December 2026 rises by 5% a year on top of inflation, starts a year later and reaches some other gases. This page's tax rises by 5% a year in all. The Audit page has a comparison with CBO on CBO's own tax.
+- That comparison takes CBO's own inputs, so it says little about whether the emissions or the response to the tax are right.
+Wilse-Samson, Laurence. "Carbon Tax $25/ton." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · no published benchmark. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/carbon-tax-25?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Carbon Tax $25/ton" would reduce federal deficits by $904.5B over FY2026-2035, on the CBO Feb 2026 baseline. This figure has not been checked against a published score. Source: https://fiscal.lwilsesamson.com/explore/carbon-tax-25?v=2027-01-01-562ff6798246
+- Do not describe this figure as checked against a published score. It has not been.
+

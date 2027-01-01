@@ -1,0 +1,61 @@
+PAGE /explore/step-up-basis-eliminate
+Tax Gains at Death · Fiscal Policy Calculator
+# Tax Gains at Death
+Tax the gains on what people own when they die as if they had sold it, with no exemption. Today that gain is never taxed as income, because heirs start from the value at the date of death. This page starts the tax in 2026. With an exemption of $1 million a person, the calculator's figure would be about $114B.
+The calculator estimates a $320.1B reduction in federal deficits over FY2026-2035. CBO's published score is -$757.5B. Run on its terms (FY2027-2036), the calculator is about 55% from it; the figure below, on FY2026-2035, is 58% from it.
+Proposed, not enacted President Biden's budget for fiscal 2025 proposed taxing gains at death with an exemption of $5 million a person. This score has no exemption, as in CBO's option of December 2026. Status as of 23 December 2026.
+Ten-year deficit effect, conventional-$320.1BReal-policy check This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineReduces the deficit, 0.08% of GDP over FY2026-2035
+Published score-$757.5BCBO · published · FY2027-2036December 2026Published for FY2027-2036. The calculator's figure is for FY2026-2035.Read the source
+How it was checkedReal-policy check55.0% from the published score, on that score's own terms.The check in fullIts row on Audit
+## Why the estimates differ
+As printed, this page's figure is 57.7% from CBO's, but the two answer different questions. Asked the same question, the calculator is 55.0% from it.
+| This page: FY2026-2035, CBO February 2026 baselineThe calculator's conventional score against current law. | -$320.1B | starting point |
+| Calculator on the published estimate's terms: FY2027-2036The same model, set to the published estimate's terms: its years, the law it starts from and, where the calculator can, the same people and provisions. Which terms to use is a judgment, and neither choice is an error. | -$340.6B | -$20.5B | Values and judgment
+| Published: CBOEstimates of how much gain there is to tax at death are far apart. For fiscal 2026 the Joint Committee on Taxation, which estimated this option, puts the income tax lost on those gains at $77.6B. This calculator has $38.4B, worked out from the wealth of people who die. People would sell more during their lives if waiting until death no longer avoided the tax. This calculator adds nothing for that. | -$757.5B | -$416.9B | ModelingValues and judgment
+Published estimate: raises $758B over 2027-2036 (CBO, December 2026, Option 47). No constant is fitted to this figure.
+No error range: the 7 option checks on capital gains changes include 1 design that, like this one, changes no tax rate, and I show a range only when there are at least 3. See the option checks by kind of policy.
+Build leads with the calculator's own total. Beside it is a sum of list prices, which counts this policy at -$757.5B, CBO's published score, not the calculator's -$320.1B.
+About $32.0B a year in deficit reduction, averaged over all ten years although the deficit does not change before FY2027: 3.1% of net interest in FY2026, 3.9% of the primary deficit, and 1.2% of individual income tax receipts.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T · Individual income $2.75T
+Optional scenario, with economic feedback and interest on the debt: -$408.1B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | -$320.1B | Higher tax payments reduce deficits.
+| Conventional estimate | -$320.1B | The main result.
+| Revenue feedback | $0.0B | A larger economy brings in more.
+| Interest on existing debt | -$29.4B | Lower interest rates make the debt that is there anyway cost less.
+| Interest on added debt | -$58.6B | Less borrowing saves interest.
+| With economic feedback | -$408.1B | A separate scenario, outside my comparisons.
+## Year by year
+## Show the working
+### Static
+Tax years 2026 to 2035 +$368.0B - Arrives after September 2035 $47.8B = +$320.1B (reduces the deficit)
+- Paid in the same fiscal year: tax on gains at death: 0%
+### Behavior
+### Conventional
+Static revenue (deficit effect) -$320.1B = -$320.1B (reduces the deficit)
+### With economic feedback
+Conventional deficit -$320.1B - Revenue feedback $0.0B - Interest on existing debt $29.4B - Interest on added debt $58.6B = -$408.1B (reduces the deficit)
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by -$320.1B.
+## Who pays
+I found no published split for this tax on gains at death, so there is no table here. For the tax break it would end, the Congressional Budget Office found that the highest-income fifth of households got 56% of the savings in 2019 and the top 1% got 18%. The score here leaves out what goes to a spouse or a charity, so the proposal's own split could be different.
+Source: Congressional Budget Office, The Distribution of Major Tax Expenditures in 2019, Table 2, October 2021.
+## Economic effects
+Jobs, in the year with the largest change-31,000
+10-year interest rate, at its largest change-0.02percentage points
+Revenue feedback (effect on the deficit)$0.0BA larger economy brings in more.
+Interest on existing debt (effect on the deficit)-$29.4BLower interest rates make the debt that is there anyway cost less.
+Interest on added debt (effect on the deficit)-$58.6BLess borrowing saves interest.
+I count 29 cents of each dollar as money that people would spend, CBO's figure for the third of households with the highest incomes. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: -$320.1B + $0.0B - $29.4B - $58.6B = -$408.1B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: $0.0B + $0.0B - $0.3B + $0.0B = -$0.3B
+- FY2035: -$44.9B - $0.9B - $5.5B - $14.2B = -$65.5B
+## Other scoring models
+| This calculator (CBO-style) | -$320.1B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | The household data does not record gains that people still hold when they die.
+## Limitations
+- The calculator estimates gains at death from the wealth of people who die and the share of that wealth held as unrealized gains. It leaves out what goes to a spouse or a charity, and most gains on homes and personal belongings.
+- CBO's figure, which the Joint Committee on Taxation estimated, is more than twice the calculator's on the same years. The main reason is how much gain there is to tax. For fiscal 2026 the Joint Committee puts the income tax lost on gains at death at $77.6 billion and the Treasury puts it at $40.3 billion. The calculator has $38.4 billion for deaths in 2026, before it leaves anything out.
+- People would sell more during their lives if waiting until death no longer avoided the tax. The calculator leaves that extra revenue out.
+Wilse-Samson, Laurence. "Tax Gains at Death." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · Real-policy check. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/step-up-basis-eliminate?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Tax Gains at Death" would reduce federal deficits by $320.1B over FY2026-2035, on the CBO Feb 2026 baseline. CBO's published score is -$757.5B over FY2027-2036. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/step-up-basis-eliminate?v=2027-01-01-562ff6798246
+

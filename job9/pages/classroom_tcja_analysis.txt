@@ -1,0 +1,84 @@
+PAGE /classroom/tcja_analysis
+The 2017 Tax Cuts and Jobs Act: Revenue and Distributional Effects · Fiscal Policy Calculator
+Skip to content
+Classroom · about 60 minutes
+# The 2017 Tax Cuts and Jobs Act: Revenue and Distributional Effects
+Work out what extending the Tax Cuts and Jobs Act of 2017 was expected to cost before Congress extended it in July 2025. Find the 10-year total, see which parts of the law cost money and which raise it, value the cap on state and local tax deductions, and explain why published estimates differ.
+Archived pre-2025 law. Individual TCJA provisions were extended by the July 2025 reconciliation law (H.R. 1, P.L. 119-21). This problem set asks the question as it stood before that law: what extension was then estimated to cost. The outside figures it quotes were published before that law passed. The checker scores the rate change you enter with the live calculator.
+What you will learn
+- Estimate the 10-year cost of extending the 2017 law's individual tax provisions
+- Tell the parts of the law that cost money from the parts that raise it
+- Estimate what the SALT cap raises and explain who gains if it ends
+- Explain how the choice of baseline changes the stated cost of the same policy
+- Compare published costs that use different windows and cover different provisions
+Undergraduate
+Graduate
+Advanced
+0 of 3 exercises complete at the undergraduate level. Saved in this browser.
+Undergraduate · Name: ________________________ · Course: ________________
+## 1. How Much Does TCJA Extension Cost?
+Estimate
+The Tax Cuts and Jobs Act of 2017 cut individual income tax rates, nearly doubled the standard deduction, ended personal exemptions, raised the child tax credit and capped the deduction for state and local taxes (SALT) at $10,000. It also cut the corporate rate from 35% to 21%. The corporate cut had no end date, but most of the individual provisions were due to expire after 2025. The July 2025 reconciliation law (P.L. 119-21) extended them. This exercise asks the question as it stood before that law.
+In May 2024 CBO put the cost of extending everything that was due to expire at $4.6 trillion over 2025-2034. That total is the sum of three things: $3,423 billion for the individual, estate and gift tax provisions, $550 billion for business provisions and $605 billion for interest on the added debt. The calculator's page for the extension (/explore/tcja-full-extension) covers only the first. For 2026-2035 it shows about $3.4 trillion.
+How large a cut in every income tax rate would cost the same? Move the slider to a rate cut (-0.020 is a cut of 2 percentage points), score the same cut on the Tailor page (/tailor), and adjust it until the 10-year cost is close to $3.4 trillion.
+Enter the 10-year cost at your setting, in billions of dollars (a positive number, since the deficit rises).
+Settings: Cut in every income tax rate (decimal, negative = cut): -0.020
+Your answer, billions of dollars, with the sign the question asks for:
+Cut in every income tax rate (decimal, negative = cut): -0.020
+Show hint 1 of 2
+Your answer, billions of dollars, with the sign the question asks for
+Check my answer
+## 2. The SALT Cap: Who Pays More?
+Comparison
+The 2017 law capped the deduction for state and local taxes (SALT) at $10,000. The cap matters most to higher-income households that itemize in high-tax states such as California, New York and New Jersey.
+Compare two proposals:
+- A)
+the extension with the $10,000 cap kept: /explore/tcja-full-extension
+- B)
+the extension with the cap ended: /explore/tcja-extension-no-salt-cap
+The difference between the two 10-year costs is what the cap raises. Before you check it, write down who you think would gain most if the cap ended, and why.
+Enter the difference in billions of dollars over 10 years (a positive number, since ending the cap raises the deficit).
+Your answer, billions of dollars, with the sign the question asks for:
+Show hint 1 of 2
+Your answer, billions of dollars, with the sign the question asks for
+Check my answer
+## 3. Same Policy, Two Baselines
+Write-up
+A cost estimate always answers the question "compared with what?" The $3.4 trillion in Exercise 1 compares the extension with the law as it stood before July 2025, under which most individual provisions were due to expire.
+The July 2025 reconciliation law (P.L. 119-21) then made those provisions permanent, so they are part of current law, and current law is what a baseline projects. Measured against current law, keeping the individual provisions in place changes nothing and costs $0.
+-
+Explain in your own words how the same policy can cost about $3.4 trillion against one baseline and $0 against another. Has the government's budget outlook changed between the two statements?
+-
+On the Tailor page (/tailor), score the rate cut you found in Exercise 1. The calculator starts from today's law. Is the number it returns the cost of the extension? Say what it is the cost of.
+-
+Suppose a lawmaker says that the extension "cost nothing" because it is in the baseline. Write a short reply of about 150 words.
+Your write-up, on a separate page
+Show hint 1 of 2
+Your write-up
+Mark complete
+## Submission
+Undergraduate · 0 of 3 complete
+Your name
+Course
+Name not given · The 2017 Tax Cuts and Jobs Act: Revenue and Distributional Effects
+### 1. How Much Does TCJA Extension Cost? Not attempted
+### 2. The SALT Cap: Who Pays More? Not attempted
+### 3. Same Policy, Two Baselines Not attempted
+Checked against the figures of 1 January 2027 (2027-01-01-562ff6798246), CBO Feb 2026 baseline.
+These questions are about archived law, from before July 2025.
+Answers are checked against the Fiscal Policy Calculator at the settings shown.
+Print or save as PDF
+Start this level over
+For instructors
+This link opens the problem set at one level with the level switch hidden, and records the figures it was made on (2027-01-01-562ff6798246, CBO Feb 2026 baseline). If I recompute the numbers later, the page tells the student. Answers are always checked against the calculator as it stands that day.
+Level
+Undergraduate
+Graduate
+Advanced
+Course label (optional)
+The label is added after the # in the link, so it is never sent to the site. It fills in the Course line on the student's sheet.
+Make an assignment link
+You can also copy a short text for a course page, with the title, the link, the level and the time to allow, or print this level's questions as a blank worksheet.
+Copy the text
+Print the worksheet
+

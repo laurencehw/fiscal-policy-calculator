@@ -1,0 +1,62 @@
+PAGE /explore/estate-exemption-3-5m
+Lower the Estate Exemption to $3.5M · Fiscal Policy Calculator
+# Lower the Estate Exemption to $3.5M
+Lower the estate tax exemption to $3.5M a person, from $15M in 2026, and raise the tax rate from 40% to 45%, starting with deaths in 2026. The closest published score is JCT's estimate that a broader 2021 bill, called "For the 99.5 Percent Act," would raise $430B over FY2021-2031. That bill had rates up to 65%, and it was measured against a law in which the exemption was due to halve in 2026.
+The calculator estimates a $431.7B reduction in federal deficits over FY2026-2035. JCT's published score is -$429.6B. Run for FY2022-2031 rather than its FY2021-2031, the calculator is about 23% from it; the figure below, on FY2026-2035, is within 1% of it. The two do not cover exactly the same policy.
+Proposed, not enacted The July 2025 law (P.L. 119-21) went the other way: the exemption is $15M a person in 2026 and rises with prices, and the score is measured against that. The closest bill of the 119th Congress (2025–2026), S. 4196, has the same exemption and rate, a $1M gift-tax exemption, and would start with deaths and gifts after 2026. Status as of 23 December 2026.
+Ten-year deficit effect, conventional-$431.7BReal-policy check This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineReduces the deficit, 0.11% of GDP over FY2026-2035
+Published score-$429.6BJCT (For the 99.5 Percent Act) · published · FY2021-2031March 2021Published for FY2021-2031. The calculator's figure is for FY2026-2035.Read the source
+How it was checkedReal-policy check22.9% from the published score. The two do not cover exactly the same policy. The published figure covers FY2021-2031, and the calculator was run on FY2022-2031.The check in fullIts row on Audit
+## Why the estimates differ
+JCT's figure is a related estimate, not a check: the two cover different policies as well as different years, and the calculator is 22.9% from it. The last row says what the published figure includes that this one does not.
+| This page: FY2026-2035, CBO February 2026 baselineThe calculator's conventional score against current law. | -$431.7B | starting point |
+| Calculator on the published estimate's terms except its years: FY2022-2031The same model, set to the published estimate's terms: the law it starts from and, where the calculator can, the same people and provisions. The published figure covers FY2021-2031, and the calculator was run on FY2022-2031. That run starts from CBO's January 2025 projection, and this page from the February 2026 one. Which terms to use is a judgment, and neither choice is an error. | -$331.0B | +$100.6B | Values and judgment
+| Published: JCT (For the 99.5 Percent Act)JCT's total covers the whole 2021 bill, which also limits valuation discounts and tightens the rules for trusts and gifts. This calculator scores the $3.5M exemption and the higher rates alone, and JCT prints no line for those two. | -$429.6B | -$98.6B | Values and judgment
+No constant is fitted to this figure.
+No error range: none of the option checks is on the estate tax. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+Build leads with the calculator's own total. Beside it is a sum of list prices, which counts this policy at -$429.6B, JCT's published score, not the calculator's -$431.7B.
+About $43.2B a year in deficit reduction, averaged over all ten years although the deficit does not change before FY2027: 4.2% of net interest in FY2026, 5.3% of the primary deficit, and 21.9% of other revenue.
+Marks on the bar, per year in FY2026: Other revenue $196.7B · Primary deficit $813.7B · Net interest $1.04T
+Optional scenario, with economic feedback and interest on the debt: -$551.4B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | -$487.1B | Higher tax payments reduce deficits.
+| Behavioral response | +$55.4B | Responses offset part of the direct effect.
+| Conventional estimate | -$431.7B | The main result.
+| Revenue feedback | $0.0B | A larger economy brings in more.
+| Interest on existing debt | -$40.0B | Lower interest rates make the debt that is there anyway cost less.
+| Interest on added debt | -$79.7B | Less borrowing saves interest.
+| With economic feedback | -$551.4B | A separate scenario, outside my comparisons.
+## Year by year
+## Show the working
+### Static
+Static revenue +$487.1B (reduces the deficit)
+The direct change in revenue, with behavior held fixed. This page does not yet show how it is built up from its inputs; Methods covers that for most kinds of proposal.
+### Behavior
+Behavioral response -$55.4B (adds to the deficit)
+This kind of proposal has its own behavioral response, and this page does not yet show how it is worked out.
+### Conventional
+Static revenue (deficit effect) -$487.1B + Behavioral response $55.4B = -$431.7B (reduces the deficit)
+### With economic feedback
+Conventional deficit -$431.7B - Revenue feedback $0.0B - Interest on existing debt $40.0B - Interest on added debt $79.7B = -$551.4B (reduces the deficit)
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by -$431.7B.
+## Who pays
+## Economic effects
+Jobs, in the year with the largest change-43,000
+10-year interest rate, at its largest change-0.02percentage points
+Revenue feedback (effect on the deficit)$0.0BA larger economy brings in more.
+Interest on existing debt (effect on the deficit)-$40.0BLower interest rates make the debt that is there anyway cost less.
+Interest on added debt (effect on the deficit)-$79.7BLess borrowing saves interest.
+I count 29 cents of each dollar as money that people would spend, CBO's figure for the third of households with the highest incomes. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: -$431.7B + $0.0B - $40.0B - $79.7B = -$551.4B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: $0.0B + $0.0B - $0.4B + $0.0B = -$0.4B
+- FY2035: -$59.5B - $1.3B - $7.4B - $19.2B = -$87.4B
+## Other scoring models
+| This calculator (CBO-style) | -$431.7B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | This tax is paid when someone dies, and the pilot works out only the income tax that households pay each year.
+## Limitations
+- The published figure is JCT's estimate of a 2021 bill that also raised the top rate to 65% and tightened rules on trusts and valuations, on a law whose exemption was due to fall by half in 2026. I found no published estimate against today's law. This page's total is close to JCT's by coincidence. When I score the 2021 bill the way JCT did, without the rules on trusts and valuations, the calculator gives $331 billion, 23% below.
+- The estates above today's exemption come from CBO's projection of estate-tax receipts. The ones between $3.5 million and today's exemption come from Tax Policy Center counts, which probably miss some wealth between about $7 million and $15 million, so the estimate may be low.
+- The calculator takes 11% off for estate planning and for gifts made during life, and most of that is a share I assumed. It leaves out the exemption a widow or widower can carry over from a spouse, and any change to the gift tax.
+Wilse-Samson, Laurence. "Lower the Estate Exemption to $3.5M." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · Real-policy check. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/estate-exemption-3-5m?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Lower the Estate Exemption to $3.5M" would reduce federal deficits by $431.7B over FY2026-2035, on the CBO Feb 2026 baseline. JCT's published score is -$429.6B over FY2021-2031. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/estate-exemption-3-5m?v=2027-01-01-562ff6798246
+

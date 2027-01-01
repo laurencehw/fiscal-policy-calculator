@@ -1,0 +1,64 @@
+PAGE /explore/drug-reference-pricing
+International Reference Pricing · Fiscal Policy Calculator
+# International Reference Pricing
+Cap what Medicare pays for brand-name drugs at 120% of the average price in other OECD countries. The score counts only what the cap would save beyond the negotiated prices that are already law. No published budget score of this design is on file, so nothing here checks the calculator's figure.
+The calculator estimates a $577.3B reduction in federal deficits over FY2026-2035. There is no published score on file to check it against.
+Partly overtaken since proposed No limit like this is law. From January 2027 Medicare's GLOBE model ties rebates on some drugs given in doctors' offices to prices abroad, for about a quarter of the people in traditional Medicare. H.R. 3, which passed the House in December 2019, set the same 120% limit for selected drugs only. Status as of 26 December 2026.
+No benchmark
+(No published score is on file for this exact policy. Glossary).
+Ten-year deficit effect, conventional-$577.3BNo benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineReduces the deficit, 0.15% of GDP over FY2026-2035Illustrative: read it as a sketch, and don't quote it as an estimate.
+Published scoreI found no published score of capping every Medicare drug price at 120% of prices abroad.Closest published figure
+How it was checkedNo benchmarkThe check in full
+## The check
+I found no published score of capping every Medicare drug price at 120% of prices abroad, so this page shows no gap.
+Closest published figure:
+- CBO, December 2019. Before the 2022 law, a cap on selected drugs at 120% of the average price in six countries would have saved about $456B over 2020-2029.
+No error range: none of the option checks is on drug prices. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+About $57.7B a year in deficit reduction: 5.6% of net interest in FY2026, 7.1% of the primary deficit, and 4.5% of Medicare outlays.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T · Medicare $1.29T
+Optional scenario, with economic feedback and interest on the debt: -$790.2B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Change in spending | -$577.3B | Less spending reduces deficits.
+| Conventional estimate | -$577.3B | The main result.
+| Revenue feedback | +$0.3B | A smaller economy brings in less.
+| Interest on existing debt | -$67.9B | Lower interest rates make the debt that is there anyway cost less.
+| Interest on added debt | -$145.3B | Less borrowing saves interest.
+| With economic feedback | -$790.2B | A separate scenario, outside my comparisons.
+## Year by year
+No benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline
+| | Deficit (+ adds to the deficit)
+| Fiscal year | Conventional | Revenue feedback | Interest on existing debt | Interest on added debt | With economic feedback
+The calculator reports this effect on the deficit as one figure a year, so there are no revenue columns. The last column adds revenue feedback and interest to the conventional deficit.
+## Show the working
+These steps start from the ten-year score. A plus sign adds to the deficit.
+### Spending
+Outlays -$577.3B (reduces the deficit)
+This policy changes spending, so there is no revenue or behavioral step.
+### With economic feedback
+Conventional deficit -$577.3B + Revenue feedback $0.3B - Interest on existing debt $67.9B - Interest on added debt $145.3B = -$790.2B (reduces the deficit)
+- Share spent: payments to health providers: 30%
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by -$577.3B.
+## Who pays
+I cannot yet split this kind of proposal by income, so there is no table here. Social Security benefits, drug prices and clean-energy credits are examples.
+## Economic effects
+Jobs, in the year with the largest change-93,000
+10-year interest rate, at its largest change-0.03percentage points
+Revenue feedback (effect on the deficit)+$0.3BA smaller economy brings in less.
+Interest on existing debt (effect on the deficit)-$67.9BLower interest rates make the debt that is there anyway cost less.
+Interest on added debt (effect on the deficit)-$145.3BLess borrowing saves interest.
+I count 30 cents of each dollar as money that would be spent, CBO's figure for payments to health care providers. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: -$577.3B + $0.3B - $67.9B - $145.3B = -$790.2B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: -$76.6B + $4.5B - $1.2B - $1.1B = -$74.4B
+- FY2035: -$44.5B - $2.0B - $11.4B - $28.2B = -$86.1B
+## Other scoring models
+| This calculator (CBO-style) | -$577.3B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | This changes what Medicare and private plans pay for drugs, and the pilot works out only the income tax that households pay.
+## Limitations
+- None of the calculator's four drug-price scores is set to match a published one. I found a published score only for the insulin cap, for a similar bill in 2022, and the calculator gives about a fifth of it. Read these figures as sketches.
+- The cap is applied to every brand-name drug in Medicare that is also sold abroad. The bill CBO scored in 2019 covered selected drugs only.
+- What Medicare's negotiated prices save under today's law is taken off, year by year. Spending stays at its 2023 level, and it has grown since, which pushes the score down.
+- Higher use of drugs whose prices fall is not modeled.
+Wilse-Samson, Laurence. "International Reference Pricing." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · no published benchmark. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/drug-reference-pricing?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "International Reference Pricing" would reduce federal deficits by $577.3B over FY2026-2035, on the CBO Feb 2026 baseline. This figure has not been checked against a published score. Source: https://fiscal.lwilsesamson.com/explore/drug-reference-pricing?v=2027-01-01-562ff6798246
+- Do not describe this figure as checked against a published score. It has not been.
+

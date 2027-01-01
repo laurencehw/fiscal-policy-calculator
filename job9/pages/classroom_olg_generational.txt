@@ -1,0 +1,74 @@
+PAGE /classroom/olg_generational
+Generational Burden: Who Pays for Today's Deficits? · Fiscal Policy Calculator
+Skip to content
+Classroom · about 60 minutes
+# Generational Burden: Who Pays for Today's Deficits?
+Use the Overlapping Generations (OLG) model to analyze how today's fiscal choices affect future generations. Explore how deficit financing crowds out capital, reduces wages, and shifts the tax burden to workers who have not yet been born. Evaluate Social Security reform across generations.
+What you will learn
+- Interpret generational accounts (lifetime tax rates by birth cohort)
+- Explain the capital crowding-out mechanism in an OLG framework
+- Evaluate how debt financing shifts burden across generations
+- Analyze Social Security reform using lifetime incidence
+Undergraduate
+Graduate
+Advanced
+0 of 2 exercises complete at the undergraduate level. Saved in this browser.
+Undergraduate · Name: ________________________ · Course: ________________
+## 1. Reading Generational Accounts
+Estimate
+The OLG model computes a "net lifetime tax rate" for each birth cohort: the ratio of (lifetime taxes paid − lifetime SS benefits received) to lifetime wages earned.
+Under the baseline (current law), the model shows rising net lifetime tax rates for younger cohorts. This is because:
+- (a)
+The national debt is being passed to future taxpayers
+- (b)
+Social Security is projected to face funding shortfalls after 2035
+- (c)
+Capital crowding out reduces wages for future workers
+Run the baseline OLG simulation and report: what is the average net lifetime tax rate for cohorts born 1980-2010 (current workers)?
+Enter the average net tax rate (as a percentage, e.g., enter 28.5 for 28.5%).
+Settings: Additional annual deficit (% GDP, 0 = baseline): 0.00
+Your answer, percent:
+Additional annual deficit (% GDP, 0 = baseline): 0.00
+Show hint 1 of 2
+Your answer, percent
+Check my answer
+## 2. Deficit Spending: Burden on Future Workers
+Comparison
+Compare two scenarios:
+- A)
+Baseline: current-law deficit path (~6% GDP/year)
+- B)
+Higher deficit: add 2% of GDP more borrowing each year for 10 years
+In scenario B, the government borrows more now to finance spending (perhaps on infrastructure or social programs). Future taxpayers must service the additional debt.
+Run both scenarios and report: by how many percentage points does the average net lifetime tax rate increase for cohorts born 2025-2060 in Scenario B vs. Scenario A?
+Enter the average net lifetime tax rate for cohorts born 2025-2060 in Scenario B, in percent (for example, enter 24.0 for 24.0%). Compare it with Scenario A yourself; the check reads the Scenario B level.
+Settings: Additional annual deficit (% GDP): 2.0
+Your answer, percent:
+Additional annual deficit (% GDP): 2.0
+Show hint 1 of 1
+Your answer, percent
+Check my answer
+## Submission
+Undergraduate · 0 of 2 complete
+Your name
+Course
+Name not given · Generational Burden: Who Pays for Today's Deficits?
+### 1. Reading Generational Accounts Not attempted
+### 2. Deficit Spending: Burden on Future Workers Not attempted
+Checked against the figures of 1 January 2027 (2027-01-01-562ff6798246), CBO Feb 2026 baseline.
+Answers are checked against the Fiscal Policy Calculator at the settings shown.
+Print or save as PDF
+Start this level over
+For instructors
+This link opens the problem set at one level with the level switch hidden, and records the figures it was made on (2027-01-01-562ff6798246, CBO Feb 2026 baseline). If I recompute the numbers later, the page tells the student. Answers are always checked against the calculator as it stands that day.
+Level
+Undergraduate
+Graduate
+Advanced
+Course label (optional)
+The label is added after the # in the link, so it is never sent to the site. It fills in the Course line on the student's sheet.
+Make an assignment link
+You can also copy a short text for a course page, with the title, the link, the level and the time to allow, or print this level's questions as a blank worksheet.
+Copy the text
+Print the worksheet
+

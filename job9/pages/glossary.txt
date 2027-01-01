@@ -1,0 +1,202 @@
+PAGE /glossary
+Glossary · Fiscal Policy Calculator
+Skip to content
+Audit & Data
+# Glossary
+Plain definitions of the budget-scoring and public-finance terms this site uses, with the values the calculator runs on.
+## Budget scoring
+Baseline
+CBO's published projection of ten-year federal revenue, spending, deficits and the economic path under current law. Every score on this site measures a change against a baseline.
+Two scores can differ if they use different baseline vintages or different law in the baseline, even when they price the same proposal.
+Used on: Methods, Budget anatomy, Explore
+Budget window
+The multi-year span of fiscal years, usually ten years, over which a proposal's deficit effect is summed.
+Two scores on different ten-year windows cannot be compared straight across, because growth in the tax base or a different starting year shifts the total.
+Used on: Explore, Published estimates, Compare
+Fiscal year and tax year
+The government's fiscal year runs from October to September and has the number of the year it ends in. People owe income tax for a calendar year, which is called the tax year.
+A tax year's money arrives in two fiscal years, because part of it is settled or refunded in the spring after the year. The calculator works out tax years first and then counts the money in the fiscal years it arrives in.
+Values used:
+- Paid in the same fiscal year: tax rates and the standard deduction: 70%. Source: Joint Committee on Taxation, JCX-67-17, rows A.1 to A.3
+- Paid in the same fiscal year: tax on capital gains: 45%. Source: CBO, letter on receipts from capital gains, February 23, 2006
+Used on: Methods, Parameters
+Static estimate
+The direct change in federal revenue from a policy, holding taxpayer behavior and the broader economy fixed.
+For an income tax rate change, this is the rate change times the average income above the threshold times the number of filers it reaches. Only income above the threshold counts.
+Used on: Methods, Explore, Tailor
+Behavioral offset
+The part of a static revenue change undone as taxpayers earn, report or time income differently in response to a tax change.
+It shrinks a tax rise and a tax cut alike. Income tax rate changes use the elasticity of taxable income with a bracket weight, while capital gains, corporate and tariff modules carry their own responses. A surtax on all income uses two, one for gains and dividends and one for the rest.
+Used on: Methods, Parameters, Explore
+Conventional score
+The main ten-year deficit estimate, combining the static revenue or spending change and taxpayer behavioral responses, while leaving out effects on the size of the economy.
+Every headline figure and benchmark check on this site is a conventional score. Do not set one beside a dynamic score without saying so.
+Used on: Methods, Explore, Audit
+Dynamic score
+The conventional score with the effects of a changed economy added: the revenue that a change in output brings in or costs, and interest on the federal debt.
+Here this view follows a proposal through demand, work, interest rates and capital, with responses that CBO has published. It leaves out inflation, saving and most changes in productivity. Beside CBO's own estimates for three laws it is off by large amounts, so read it as a scenario.
+Values used:
+- Output from a dollar of demand, over two years: 0.50. Source: CBO working paper 2026-01
+- Revenue from extra output: 17 cents per dollar. Source: CBO's rules of thumb, April 2026
+- Interest on added debt: 3.8% a year. Source: CBO's budget file of February 2026
+Used on: Methods, Explore, Parameters
+Deficit sign convention
+Deficit figures on this site use positive numbers when a policy adds to the deficit and negative numbers when it reduces the deficit.
+Revenue-only columns in year-by-year tables flip that sign so positive means more tax collected, and each table header states which convention it uses.
+Used on: Explore, Build, Data and API
+Current law versus the law before July 2025
+Current-law scores measure a proposal against today's baseline including P.L. 119-21, whereas archived proposals are measured against the earlier law in force before P.L. 119-21.
+Proposals scored against the earlier law sit in an archived group on Explore and Build. Each page says what the proposal scores on current law, or that it is not scored there.
+Used on: Explore, Build, Published estimates
+Published score
+A budget estimate published by an agency or research group outside this repository, shown beside this calculator's own score as a check.
+Official scores come from CBO, JCT and Treasury, and independent estimates come from outside research groups. I show each figure as published, with its own window and law, and never tag this repository's own estimates as published.
+Used on: Published estimates, Explore, Audit
+Package interaction (overlap)
+The revenue overlap when two policies affect the same taxpayers or tax base, so their combined effect differs from adding their standalone scores.
+On Build, I apply an overlap only where the household microsimulation has measured one. Where two policies overlap and the overlap has not been measured, Build says so; the sum of published list prices never adjusts for interactions.
+Used on: Build, Budget anatomy
+## Tax behavior
+Elasticity of taxable income (ETI)
+How strongly reported taxable income responds to a change in the marginal individual income tax rate.
+Here people whose income reaches the top bracket respond with one elasticity and everybody else with a much smaller one. What the response takes back is that elasticity times a weight built from the old marginal rate and the IRS income above the threshold, following Saez, Slemrod and Giertz. Other income tax changes use a flat weight.
+Values used:
+- Elasticity of taxable income: 0.25. Source: Saez, Slemrod and Giertz (2012)
+- Elasticity of taxable income below the top bracket: 0.03. Source: Joint Committee on Taxation, JCX-2-17, part IV
+- Weight on the elasticity, rate changes: old rate / (1 − old rate) × all income of the people above the threshold / their income above it. Source: Saez, Slemrod and Giertz (2012), eq. 3; CBO publication 53724 and its income by tax bracket; IRS tax returns
+- Weight on the elasticity, other income tax changes: 0.5. My assumption
+Used on: Methods, Parameters, Tailor
+Capital gains realization response
+How much investors change when and whether they realize long-term capital gains when the capital gains tax rate changes.
+The calculator separates a larger first-year retiming response from a smaller lasting response, both evaluated at the published reference rate. Sales that people make early to beat a higher rate are taxed in the year before it starts.
+Values used:
+- Capital gains realization elasticity, persistent: 0.72. Source: U.S. Treasury, as reported in CRS R41364 (2026), Table 1
+- Capital gains realization elasticity, first year: 1.20. My assumption
+- Capital gains elasticity reference rate: 22%. Source: CRS R48562 Table 4
+Used on: Parameters, Methods, Tailor
+Corporate tax base response
+How reported pre-tax corporate profits and credit carryforwards respond when the statutory corporate tax rate changes.
+The corporate module scales CBO's corporate receipts path to a statutory base, adjusts for marginal credit carryforwards, and reduces reported pre-tax profits when the statutory rate rises.
+Values used:
+- Corporate base: CBO's corporate receipts path × 4.80 base per dollar of receipts. Source: IRS SOI Table 11; Treasury Monthly Treasury Statement
+- Corporate marginal credit factor: 0.739. Source: Calibrated to Tax Foundation and PWBM
+- Corporate profit-shifting semi-elasticity: 0.8. Source: Heckemeyer & Overesch, "Multinationals' profit response to tax differentials: effect size and shifting channels" (ZEW Discussion Paper 13-045, 2013; Canadian Journal of Economics 50(4), 2017)
+Used on: Parameters, Methods, Tailor
+Response to a tariff
+How buyers respond to a tariff, by turning to other countries, other goods or American goods, and how much it costs in income and payroll taxes.
+Every tariff is scored with the method the Congressional Budget Office published. The response is small in the first year and complete by the tenth, and the loss in other taxes follows the Joint Committee on Taxation's path.
+Values used:
+- Part of an added tariff that sellers abroad absorb: 5%. Source: CBO, Conventional Tariff Analysis Model
+- Elasticity between countries that sell the same good: 5.36. Source: CBO, Conventional Tariff Analysis Model
+- Divisor for moves between the goods of an industry: 1.5. Source: CBO, Conventional Tariff Analysis Model
+- Divisor for moves between imports and goods made here: 2.0. Source: CBO, Conventional Tariff Analysis Model
+- Response to the tariffs in force, reached by 2026: 40%. Source: CBO, Conventional Tariff Analysis Model, after Boehm, Levchenko & Pandalai-Nayar (2023)
+- Response to a new tariff, reached in its first year: 36%. Source: CBO, Conventional Tariff Analysis Model, after Boehm, Levchenko & Pandalai-Nayar (2023)
+- Income and payroll taxes lost to a tariff or carbon tax, 2025: 0.244. Source: JCT, via CBO's tariff model
+- Income and payroll taxes lost to a tariff or carbon tax, 2035: 0.241. Source: JCT, via CBO's tariff model
+Used on: Parameters, Methods, Explore
+## Macro feedback
+Fiscal multiplier
+How much economic output changes for each dollar that a change in spending or taxes adds to demand.
+Only the part of the money that people spend counts here, and that part is larger for low incomes than for high ones. CBO's published response then says how much output a dollar of it adds, quarter by quarter. When a change lasts, its effect on demand fades after two years and is gone from the sixth year on.
+Values used:
+- Output from a dollar of demand, over two years: 0.50. Source: CBO working paper 2026-01
+- Share spent: the lowest third of households: 85%. Source: CBO working paper 2026-01
+- Share spent: the middle third: 40%. Source: CBO working paper 2026-01
+- Share spent: the top third: 29%. Source: CBO working paper 2026-01
+Used on: Methods, Parameters, Explore
+Crowding out
+The private investment lost when more government borrowing raises interest rates. Less borrowing brings some of it back.
+In this calculator more federal debt raises the interest rates that the economy settles at, by the amount that CBO has published. Higher long-term rates lower investment, and with less investment the stock of capital grows more slowly, and so does output. The effect starts small and builds up over the ten years.
+Values used:
+- Interest rates and government debt: 1.5 basis points per point of GDP. Source: CBO working paper 2026-01
+- Investment and the 10-year rate: -4.6% for one point. Source: CBO working paper 2026-01
+- Output from more capital: 0.4% for 1% more capital. Source: CBO working paper 2026-01
+Used on: Methods, Parameters
+Revenue feedback
+The federal money, most of it taxes, that comes in or is lost when a policy raises or lowers the country's output.
+In this calculator every dollar of output brings in the same amount, whatever caused the change. I take it from what CBO says slower growth costs the budget, so it also counts the benefits that move with the economy.
+Value used: 17 cents per dollar. Source: CBO's rules of thumb, April 2026
+Used on: Methods, Parameters, Explore
+Debt service
+Interest on the federal debt that a policy adds or saves.
+Conventional scores leave it out. The view with economic feedback has two parts. Interest on added debt is paid on what a policy makes the government borrow. Interest on existing debt changes when a policy moves interest rates, because the debt that is there anyway is refinanced at the new rates over time.
+Values used:
+- Interest on added debt: 3.8% a year. Source: CBO's budget file of February 2026
+- Debt that pays the new rate: 19% in the first year, 69% in the fifth, 87% in the tenth. Source: CBO's rules of thumb, April 2026
+Used on: Methods, Explore, Published estimates
+Capital stock channel
+The path by which a policy changes how much capital the country has, and through it output.
+Higher interest rates lower investment on every page. Two kinds of change also move the capital of companies directly, because they change what it costs to use: the corporate rate, for all capital of corporations, and the write-off of equipment, for equipment alone. That part uses BEA's capital ratios and depreciation, and the BLS capital share.
+Values used:
+- Investment and the 10-year rate: -4.6% for one point. Source: CBO working paper 2026-01
+- Output from more capital: 0.4% for 1% more capital. Source: CBO working paper 2026-01
+- Capital share: 0.35. Source: BLS
+- Corporate capital depreciation rate: 5%. Source: BEA Fixed Asset Accounts
+- Corporate capital-to-output ratio: 3.0. Source: BEA Fixed Asset Accounts
+- C-corporation share of capital: Read back from CBO's marginal tax rates. Source: CBO publication 53724
+Used on: Methods, Parameters, Explore
+## Who pays and long run
+Incidence (who pays)
+How one year of a policy's tax change is split across income groups, shown by quintile, decile or income bracket.
+A who-pays table takes the score's own effect in one year, before any behavioral response, and splits it by income. The split comes from a published table where one fits the proposal. Otherwise I calculate it from a file of families built from Census survey data and adjusted to match IRS totals, or from IRS income classes.
+Used on: Explore, Methods, Tailor
+Trust fund depletion
+The first year Social Security trust fund reserves end negative, leaving only incoming revenue to pay scheduled benefits.
+The Social Security page tracks the combined retirement and disability funds (OASDI) using the Trustees' baseline and OCACT provision tables. At depletion, payable benefits fall to what incoming revenue covers.
+Used on: Social Security
+Trust fund ratio
+Social Security trust fund reserves at the start of a year expressed as a percent of that year's benefit cost.
+On the Social Security page, reserves grow each year by the Trustees' interest factor plus income minus cost, and the funds run out when reserves end negative.
+Used on: Social Security
+Overlapping-generations model
+A long-run Auerbach-Kotlikoff model of households who work, save and retire over a lifetime, used to trace steady states, transition paths and burdens by age.
+Each living generation re-plans from its existing savings and later generations plan their whole lives, facing the wages and interest rates a reform brings. This model is separate from the ten-year budget scores.
+Values used:
+- Labor share: 0.65. Source: BLS
+- Capital share: 0.35. Source: BLS
+Used on: Generations, Parameters
+Lifetime net taxes and welfare
+The present value of a cohort's remaining lifetime net taxes, shown alongside the steady consumption change that leaves each birth cohort equally well off.
+On Generations, the tax on wages adjusts to keep the budget in balance, so a gain for one generation is often paid for by another. Lifetime net taxes count taxes less Social Security benefits. Welfare also counts wages and the return on savings, so a generation can pay less and still lose.
+Used on: Generations
+## Checking the numbers
+Frozen snapshot
+An immutable record of the site's exported scores, year-by-year paths, published comparisons, error ranges, Build list prices and accuracy averages, written whenever any of them changes.
+I never rewrite a snapshot. Each one is named by its scores date and content fingerprint, records the hash of the snapshot before it and the code commit, and matches the version date carried in share links.
+Used on: Data and API, What changed, Audit
+Leave-one-out (tuning stress test)
+A stress test of the calculator's tuning. Where a module's amount was set from an existing figure, the test takes it away and lets the module work the amount out from shared data, using none of the targets.
+It shows how much of a tuned row's closeness comes from the tuning. Most rows in the test are worked out from data already, so I also give the average for the few that still have an amount to take away.
+Used on: Audit (tuning stress test), Audit (tuned rows and stress test)
+Error range
+A range around an estimate that shows how far this calculator has missed published scores on similar policies. It is not a statistical interval.
+The range applies the average miss on the option checks of the same kind. I show one only when those checks cover enough distinct designs that move the deficit the same way. I leave it out for a change larger than the ones checked, and for a rate cut where the checks are all increases.
+Used on: Audit (by kind of policy), Explore, Tailor
+Design cluster (reform design)
+One underlying policy reform grouped across multiple CBO editions or rate steps, so repeated rows of the same reform are not counted as independent tests.
+Because the same CBO option priced in several editions counts as one design, the audit also reports a mean by design that gives each reform one vote.
+Used on: Audit (by kind of policy), Audit (by direction, size and publisher)
+Benchmark gap tags
+Four plain labels used on audit miss notes to separate a calculator limit from different scoring rules, different economics or different data.
+Calculator limits are always listed first. Withdrawn comparisons are counted apart, since they no longer test the calculator.
+Used on: Audit (how to read a gap), Audit (benchmark ledger)
+## Kinds of check
+How I check each scored figure. Each group stays separate and is never averaged with the others.
+A published score I locked before the calculator ever ran on it and never used to fix it. The strictest test, but there are only a few so far.
+Used on: Audit
+Option checks (Pre-registered predictions)
+Used on: Audit
+Real-policy checks (Unfitted reconstructions)
+Real proposals, tariffs and enacted laws, never tuned to their answers. This set is more varied than the option checks and includes most of the tax cuts. A few of its rows have no published score, and they say so.
+Used on: Audit
+Tuned to match (Calibrated references)
+I set the calculator's number from an existing figure for the policy, so how close it comes says nothing about accuracy.
+Used on: Audit
+No published benchmark (No benchmark)
+No published score is on file for this exact policy.
+Used on: Audit
+Withdrawn comparisons
+I withdrew these and keep them on the record. On closer reading, the published figure turned out not to be a score of the policy, or another comparison already makes the same check.
+Used on: Audit
+

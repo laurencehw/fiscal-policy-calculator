@@ -1,0 +1,549 @@
+PAGE /budget
+Budget anatomy · Fiscal Policy Calculator
+Skip to content
+Explore
+# Budget anatomy
+The scores on this site are changes over ten years. This page shows the budget that they change, starting with the money that comes in and goes out in one fiscal year. Revenue, offsetting receipts and borrowing together equal gross outlays. When revenue exceeds spending, the surplus pays down debt.
+Figures for FY1962 to FY2025 are actual. Those for FY2026 to FY2036 are CBO's February 2026 projection.
+CBO's February 2026 baseline assumes that the tariffs in place in November 2025 stay. On February 20, 2026 the Supreme Court struck down the ones that rested on emergency powers, and other tariffs have since replaced part of that revenue. In August 2026 CBO estimated that these changes make deficits $0.9 trillion larger over FY2027-2036 than in this baseline. Source: CBO publication 62704, August 20, 2026.
+## Federal budget, FY2026
+CBO projection
+Revenues $5.60T (17.5% of GDP) + Offsetting receipts $412.4B (1.3% of GDP) + Borrowing $1.85T (5.8% of GDP) = total flows $7.86T (24.6% of GDP). CBO's headline outlays, net of offsetting receipts: $7.45T (23.3% of GDP).
+[Federal budget flows for FY2026 (CBO projection). Total flows of $7.86T, with $5.60T in revenue and borrowing of $1.85T.] Money inFederal budget, FY2026Per year, FY2026 · CBO projectionMoney outIndividual income: $2.75T (35.0%)Payroll: $1.83T (23.2%)Corporate income: $404.0B (5.1%)Customs: $418.4B (5.3%)Other revenue: $196.7B (2.5%)Offsetting receipts: $412.4B (5.2%)Borrowing: $1.85T (23.6%)Social Security: $1.67T (21.2%)Medicare: $1.29T (16.4%)Medicaid: $707.9B (9.0%)Income security: $389.1B (4.9%)Veterans and federal retirement: $519.2B (6.6%)Other mandatory: $372.8B (4.7%)Defense: $884.5B (11.3%)Nondefense: $995.8B (12.7%)Net interest: $1.04T (13.2%)$7.86TIndividual income$2.75T (35.0%)Payroll$1.83T (23.2%)Corporate income$404.0B (5.1%)Customs$418.4B (5.3%)Other revenue$196.7B (2.5%)Offsetting receipts$412.4B (5.2%)Borrowing$1.85T (23.6%)Social Security$1.67T (21.2%)Medicare$1.29T (16.4%)Medicaid$707.9B (9.0%)Income security$389.1B (4.9%)Veterans and federal retirement$519.2B (6.6%)Other mandatory$372.8B (4.7%)Defense$884.5B (11.3%)Nondefense$995.8B (12.7%)Net interest$1.04T (13.2%)Mandatory$4.94T (62.9%)Discretionary$1.88T (23.9%)Net interest$1.04T (13.2%)
+Per year, FY2026 · CBO projection
+### Money in
+$7.86T
+[Money in for FY2026, totaling $7.86T]
+- Individual income$2.75T (35.0%)
+- Payroll$1.83T (23.2%)
+- Corporate income$404.0B (5.1%)
+- Customs$418.4B (5.3%)
+- Other revenue$196.7B (2.5%)
+- Offsetting receiptsmostly Medicare premiums, which CBO subtracts from mandatory spending$412.4B (5.2%)
+- Borrowing$1.85T (23.6%)
+### Money out
+$7.86T
+[Money out for FY2026, totaling $7.86T]
+Mandatory$4.94T (62.9%)
+- Social Security$1.67T (21.2%)
+- Medicare$1.29T (16.4%)
+- Medicaid$707.9B (9.0%)
+- Income security$389.1B (4.9%)
+- Veterans and federal retirement$519.2B (6.6%)
+- Other mandatoryincludes health programs other than Medicare and Medicaid$372.8B (4.7%)
+Discretionary$1.88T (23.9%)
+- Defense$884.5B (11.3%)
+- Nondefense$995.8B (12.7%)
+Net interest$1.04T (13.2%)
+interest on debt held by the public, net of interest the government earns
+Show the numbers
+Federal budget flows for FY2026 in billions of dollars, percent of GDP, and share of outlays
+| Line item | $ billions | % of GDP | Share of outlays
+| Money in
+| Individual income | $2,751.3B | 8.6% | 35.0%
+| Payroll | $1,825.6B | 5.7% | 23.2%
+| Corporate income | $404.0B | 1.3% | 5.1%
+| Customs | $418.4B | 1.3% | 5.3%
+| Other revenue | $196.7B | 0.6% | 2.5%
+| Offsetting receipts | $412.4B | 1.3% | 5.2%
+| Borrowing | $1,852.7B | 5.8% | 23.6%
+| Total money in | $7,861.0B | 24.6% | 100.0%
+| Money out
+| Social Security | $1,665.9B | 5.2% | 21.2%
+| Medicare | $1,286.9B | 4.0% | 16.4%
+| Medicaid | $707.9B | 2.2% | 9.0%
+| Income security | $389.1B | 1.2% | 4.9%
+| Veterans and federal retirement | $519.2B | 1.6% | 6.6%
+| Other mandatory | $372.8B | 1.2% | 4.7%
+| Defense | $884.5B | 2.8% | 11.3%
+| Nondefense | $995.8B | 3.1% | 12.7%
+| Net interest | $1,039.0B | 3.3% | 13.2%
+| Total money out | $7,861.0B | 24.6% | 100.0%
+FY2026 nominal GDP: $31,902.6B. Net outlays (after offsetting receipts): $7,448.6B.
+## Ten years of debt
+CBO projection
+[Ten-year federal debt waterfall for FY2026-FY2035 in percent of GDP. Debt held by the public starts at 99.4% of GDP at the end of FY2025. Over FY2026-FY2035, Primary deficits add 21.4 points of GDP, Net interest adds 38.9 points of GDP, Other means of financing subtract 0.4 points of GDP, Growth in GDP subtracts 41.2 points of GDP, reaching 118.0% of GDP at the end of FY2035.] Percent of GDP (steps in percentage points)0%50%100%150%End of FY2025 (Debt): 99.4%99.4%End of FY2025DebtPrimary deficits (FY2026-FY2035): +21.4 pp+21.4 ppPrimarydeficitsFY2026-FY2035Net interest (FY2026-FY2035): +38.9 pp+38.9 ppNetinterestFY2026-FY2035Other means of financing (FY2026-FY2035): -0.4 pp-0.4 ppOther meansof financingFY2026-FY2035Growth in GDP (FY2026-FY2035): -41.2 pp-41.2 ppGrowthin GDPFY2026-FY2035End of FY2035 (Debt): 118.0%118.0%End of FY2035Debt
+[Ten-year federal debt waterfall for FY2026-FY2035 in percent of GDP. Debt held by the public starts at 99.4% of GDP at the end of FY2025. Over FY2026-FY2035, Primary deficits add 21.4 points of GDP, Net interest adds 38.9 points of GDP, Other means of financing subtract 0.4 points of GDP, Growth in GDP subtracts 41.2 points of GDP, reaching 118.0% of GDP at the end of FY2035.] End of FY2025 · Debt99.4%End of FY2025 (Debt): 99.4%Primary deficits · FY2026-FY2035+21.4 ppPrimary deficits (FY2026-FY2035): +21.4 ppNet interest · FY2026-FY2035+38.9 ppNet interest (FY2026-FY2035): +38.9 ppOther means of financing · FY2026-FY2035-0.4 ppOther means of financing (FY2026-FY2035): -0.4 ppGrowth in GDP · FY2026-FY2035-41.2 ppGrowth in GDP (FY2026-FY2035): -41.2 ppEnd of FY2035 · Debt118.0%End of FY2035 (Debt): 118.0%0%50%100%150%Percent of GDP
+Net interest adds 38.9 points of GDP to the debt ratio over the decade; growth in GDP takes away 41.2.
+Show the numbers
+Ten-year debt waterfall steps for FY2026-FY2035 in billions of dollars and percent of GDP
+| Step | $ billions | % of GDP
+| End of FY2025 | $30,172.4B | 99.4%
+| Primary deficits (FY2026-FY2035) | +$8,096.4B | +21.4 pp
+| Net interest (FY2026-FY2035) | +$15,046.9B | +38.9 pp
+| Other means of financing (FY2026-FY2035) | -$212.5B | -0.4 pp
+| Growth in GDP (FY2026-FY2035) | Not applicable | -41.2 pp
+| End of FY2035 | $53,103.2B | 118.0%
+CBO's baseline by year (FY2026-FY2035, $ billions unless a column says otherwise)
+| Year | Primary deficit | Net interest | Other financing | GDP | Debt at year end | Debt, % of GDP
+At the end of FY2025, debt held by the public was $30,172.4B, or 99.4% of a nominal GDP of $30,362.0B.
+## Who holds the debt
+Amounts outstanding
+Federal debt is what the government owes on a given date. Part of it is owed to the government's own accounts, mostly trust funds (intragovernmental holdings), and the public holds the rest.
+Both bars show September 30, 2026 on one dollar scale. The first splits the gross debt by who holds it, and the second splits the $32.43T held by the public by type of security.
+[Two bars on one dollar scale. First bar, gross federal debt by holder on September 30, 2026: $40.17T total, consisting of $7.75T intragovernmental and $32.43T held by the public (Federal Reserve $4.56T, foreign and international $9.24T, and other holders (public debt less the Federal Reserve and foreign holdings) $18.62T). Second bar, debt held by the public by type of security on September 30, 2026: $32.43T total, of which marketable securities $31.81T at an average interest rate of 3.52% (Bills $7.12T (22.4%, average interest rate 3.87%), Notes $16.28T (51.2%, average interest rate 3.38%), Bonds $5.54T (17.4%, average interest rate 3.47%), TIPS $2.17T (6.8%, average interest rate 1.15%), Floating Rate Notes (FRNs) $707.9B (2.2%, average interest rate 4.14%)) and nonmarketable securities $610.6B.] Dollars (trillions)Gross debt by holderDebt held by the public by typeMarketable avg. interest rate 3.52%$0$10T$20T$30T$40T$50TOther holders (public debt less the Federal Reserve and foreign holdings) (September 30, 2026): $18.62T (57.4% of debt held by the public, 46.4% of gross debt)Foreign and international (September 30, 2026): $9.24T (28.5% of debt held by the public, 23.0% of gross debt)Federal Reserve (September 30, 2026): $4.56T (14.1% of debt held by the public, 11.4% of gross debt)Intragovernmental (September 30, 2026): $7.75T (19.3% of gross debt)$40.17TIntragovernmental$7.75T (19.3% of gross)Held by the public: $32.43T (80.7% of gross)Federal Reserve$4.56T (14.1% of public)Foreign and international$9.24T (28.5% of public)Other holders(public debt less the Federal Reserveand foreign holdings)$18.62T (57.4% of public)September 30, 2026Amount outstandingBills (September 30, 2026): $7.12T (22.4% of marketable debt held by the public, average interest rate 3.87%)Notes (September 30, 2026): $16.28T (51.2% of marketable debt held by the public, average interest rate 3.38%)Bonds (September 30, 2026): $5.54T (17.4% of marketable debt held by the public, average interest rate 3.47%)Treasury Inflation-Protected Securities (TIPS) (September 30, 2026): $2.17T (6.8% of marketable debt held by the public, average interest rate 1.15%)Floating Rate Notes (FRNs) (September 30, 2026): $707.9B (2.2% of marketable debt held by the public, average interest rate 4.14%)Nonmarketable debt held by the public (September 30, 2026): $610.6B (1.9% of debt held by the public)$32.43TNonmarketable$610.6B (1.9% of public) · savings bonds and otherFloating Rate Notes (FRNs)$707.9B (2.2%) · 4.14% avg. rateTIPS$2.17T (6.8%) · 1.15% avg. rateBonds$5.54T (17.4%) · 3.47% avg. rateNotes$16.28T (51.2%) · 3.38% avg. rateBills$7.12T (22.4%) · 3.87% avg. rateSeptember 30, 2026Amount outstanding
+### Gross debt by holder
+$40.17T
+September 30, 2026
+September 30, 2026: Other holders (public debt less the Federal Reserve and foreign holdings) $18.62TSeptember 30, 2026: Foreign and international $9.24TSeptember 30, 2026: Federal Reserve $4.56TSeptember 30, 2026: Intragovernmental $7.75T$0$10T$20T$30T$40T$50T
+Held by the public$32.43T (80.7% of gross)
+- Other holders (public debt less the Federal Reserve and foreign holdings)$18.62T57.4% of public
+- Foreign and international$9.24T28.5% of public
+- Federal Reserve$4.56T14.1% of public
+- Intragovernmental$7.75T19.3% of gross
+### Debt held by the public by type
+$32.43T
+September 30, 2026
+September 30, 2026: Bills $7.12TSeptember 30, 2026: Notes $16.28TSeptember 30, 2026: Bonds $5.54TSeptember 30, 2026: TIPS $2.17TSeptember 30, 2026: Floating Rate Notes (FRNs) $707.9BSeptember 30, 2026: Nonmarketable $610.6B$0$10T$20T$30T$40T$50T
+- Bills$7.12T (22.4%)3.87% avg. rate
+- Notes$16.28T (51.2%)3.38% avg. rate
+- Bonds$5.54T (17.4%)3.47% avg. rate
+- TIPS$2.17T (6.8%)1.15% avg. rate
+- Floating Rate Notes (FRNs)$707.9B (2.2%)4.14% avg. rate
+- Nonmarketable (savings bonds and other)$610.6B1.9% of public
+Average interest rate on marketable debt: 3.52% (all interest-bearing debt: 3.53%).
+On September 30, 2026, the Federal Reserve held 14.1% of debt held by the public and foreign investors held 28.5%.
+On September 30, 2026, bills were 22.4% of marketable debt held by the public. The average interest rate on marketable debt was 3.52%.
+Show the numbers
+Gross federal debt by holder (September 30, 2026, $ billions)
+| Category | $ billions | Share of public | Share of gross
+| Federal Reserve | $4,564.2B | 14.1% | 11.4%
+| Foreign and international | $9,241.2B | 28.5% | 23.0%
+| Other holders (public debt less the Federal Reserve and foreign holdings) | $18,619.7B | 57.4% | 46.4%
+| Debt held by the public | $32,425.0B | 100.0% | 80.7%
+| Intragovernmental holdings | $7,746.8B | Not applicable | 19.3%
+| Gross federal debt | $40,171.8B | Not applicable | 100.0%
+Debt held by the public by type and average interest rates (September 30, 2026)
+| Security type | $ billions | Share of marketable | Average interest rate
+| Bills | $7,117.9B | 22.4% | 3.870%
+| Notes | $16,277.9B | 51.2% | 3.383%
+| Bonds | $5,538.5B | 17.4% | 3.466%
+| Treasury Inflation-Protected Securities (TIPS) | $2,172.0B | 6.8% | 1.149%
+| Floating Rate Notes (FRNs) | $707.9B | 2.2% | 4.141%
+| Total marketable debt held by the public | $31,814.4B | 100.0% | 3.518%
+| Nonmarketable debt held by the public | $610.6B | Not applicable | Not applicable
+| Debt held by the public | $32,425.0B | Not applicable | Not applicable
+On September 30, 2026, total public debt outstanding in Table 1 of Treasury's Monthly Statement of the Public Debt was $40,171.8B ($32,425.0B held by the public and $7,746.8B intragovernmental). The average interest rate on all interest-bearing debt was 3.531%.
+Quarterly debt holders, 2025 Q2 to 2026 Q1 (end of each quarter, from FRED's quarterly series, $ billions)
+| Quarter | Gross debt | Held by the public | Intragovernmental | Federal Reserve | Foreign | Other holders (residual)
+| 2025 Q2 | $36,211.5B | $28,976.2B | $7,235.3B | $4,532.7B | $9,093.6B | $15,349.9B
+| 2025 Q3 | $37,637.6B | $30,298.3B | $7,339.3B | $4,509.5B | $9,237.5B | $16,551.3B
+| 2025 Q4 | $38,514.0B | $30,870.7B | $7,643.3B | $4,528.3B | $9,269.5B | $17,072.9B
+| 2026 Q1 | $39,065.4B | $31,454.8B | $7,610.6B | $4,693.6B | $9,355.0B | $17,406.3B
+Other holders are what is left of the debt held by the public after the Federal Reserve's and foreign holdings. I don't use the separate series on private investors, because it is compiled differently and does not add up to the debt held by the public.
+Sources, and what each figure covers
+In the first bar, the gross, public and intragovernmental debt come from Treasury's Monthly Statement of the Public Debt. The Federal Reserve figure is the face value of the Treasury securities it held outright that Wednesday (weekly H.4.1 release, FRED series TREAST). Foreign holdings are Treasury International Capital (TIC) estimates for the end of September 2026. They cover marketable and nonmarketable securities and come mainly from U.S. custodians, so they may not name the actual owners. For 2025 Q3, 2025 Q4 and 2026 Q1, TIC's quarter-end totals are within $2.6B of FRED's quarterly foreign series (FDHBFIN). The quarterly table under Show the numbers uses FRED's quarterly series. Its Federal Reserve figure is compiled differently and runs higher than the H.4.1 face value, so its rows cannot be compared directly with the first bar.
+Treasury's Monthly Statement of the Public Debt puts total public debt outstanding at $40.17T on September 30, 2026, of which $7.75T is intragovernmental. The $32.43T held by the public is made up of $31.81T of marketable securities, which the second bar shows by type, and $610.6B of nonmarketable securities such as savings bonds.
+Sources: U.S. Treasury Fiscal Data API (Monthly Statement of the Public Debt Table 1 and Average Interest Rates on U.S. Treasury Securities, September 30, 2026); Federal Reserve Bank of St. Louis (FRED series TREAST, September 30, 2026; quarterly series GFDEBTN, FYGFDPUN, FDHBFRBN, and FDHBFIN through the end of 2026 Q1); U.S. Treasury, Treasury International Capital, Table 5: Major Foreign Holders of Treasury Securities (September 2026).
+## The budget over time
+Per year
+### Revenues
+Per year, % of GDP (shared scale)
+[Federal revenues per year from FY1962 to FY2036 in percent of GDP. Total revenue is 17.0% of GDP in FY1962 and 17.8% of GDP in FY2036, with CBO projections starting in FY2026.] 0%5%10%15%20%25%30%35%Individual income: 7.8% in FY1962, 9.1% in FY2036Payroll: 2.9% in FY1962, 5.7% in FY2036Corporate income: 3.5% in FY1962, 1.2% in FY2036Customs: 0.2% in FY1962, 0.9% in FY2036Other revenue: 2.6% in FY1962, 0.9% in FY2036Total revenue: 17.0% in FY1962, 17.8% in FY2036CBO projectionFY196219701980199020002010202020302036FY2036Total revenue 17.8%Other revenue 0.9%Customs 0.9%Corporate income 1.2%Payroll 5.7%Individual income 9.1%
+[Federal revenues per year from FY1962 to FY2036 in percent of GDP. Total revenue is 17.0% of GDP in FY1962 and 17.8% of GDP in FY2036, with CBO projections starting in FY2026.] 0%5%10%15%20%25%30%35%Individual income: 7.8% in FY1962, 9.1% in FY2036Payroll: 2.9% in FY1962, 5.7% in FY2036Corporate income: 3.5% in FY1962, 1.2% in FY2036Customs: 0.2% in FY1962, 0.9% in FY2036Other revenue: 2.6% in FY1962, 0.9% in FY2036CBO projectionFY19621980200020202036
+- Total revenue (FY2036)17.8%
+- Other revenue0.9%
+- Customs0.9%
+- Corporate income1.2%
+- Payroll5.7%
+- Individual income9.1%
+### Outlays
+Per year, % of GDP (shared scale)
+[Federal outlays per year from FY1962 to FY2036 in percent of GDP. Total outlays are 18.2% of GDP in FY1962 and 24.4% of GDP in FY2036, with CBO projections starting in FY2026.] 0%5%10%15%20%25%30%35%Social Security: 2.4% in FY1962, 5.9% in FY2036Medicare: 0.0% in FY1962, 5.2% in FY2036Medicaid: 0.0% in FY1962, 2.1% in FY2036Other mandatory, net: 2.3% in FY1962, 1.9% in FY2036Defense: 9.0% in FY1962, 2.4% in FY2036Nondefense: 3.3% in FY1962, 2.4% in FY2036Net interest: 1.2% in FY1962, 4.6% in FY2036Total outlays: 18.2% in FY1962, 24.4% in FY2036CBO projectionFY196219701980199020002010202020302036FY2036Total outlays 24.4%Net interest 4.6%Nondefense 2.4%Defense 2.4%Other mandatory, net 1.9%Medicaid 2.1%Medicare 5.2%Social Security 5.9%
+[Federal outlays per year from FY1962 to FY2036 in percent of GDP. Total outlays are 18.2% of GDP in FY1962 and 24.4% of GDP in FY2036, with CBO projections starting in FY2026.] 0%5%10%15%20%25%30%35%Social Security: 2.4% in FY1962, 5.9% in FY2036Medicare: 0.0% in FY1962, 5.2% in FY2036Medicaid: 0.0% in FY1962, 2.1% in FY2036Other mandatory, net: 2.3% in FY1962, 1.9% in FY2036Defense: 9.0% in FY1962, 2.4% in FY2036Nondefense: 3.3% in FY1962, 2.4% in FY2036Net interest: 1.2% in FY1962, 4.6% in FY2036CBO projectionFY19621980200020202036
+- Total outlays (FY2036)24.4%
+- Net interest4.6%
+- Nondefense2.4%
+- Defense2.4%
+- Other mandatory, net1.9%
+- Medicaid2.1%
+- Medicare5.2%
+- Social Security5.9%
+Between FY1962 and FY2025, federal revenue ranged from 14.5% of GDP in FY2010 to 20.0% in FY2000. Defense was 49.2% of outlays in FY1962 and 12.7% in FY2025. Net interest was 3.2% of GDP in FY2025; CBO projects 4.5% in FY2035.
+Other mandatory outlays are shown net of offsetting receipts so the spending bands add up to total outlays.
+Show the numbers
+Federal revenues by source, FY1962-FY2036 (% of GDP, per year)
+| Year | Individual income | Payroll | Corporate income | Customs | Other revenue | Total
+| FY1962 | 7.8% | 2.9% | 3.5% | 0.2% | 2.6% | 17.0%
+| FY1963 | 7.7% | 3.2% | 3.5% | 0.2% | 2.7% | 17.2%
+| FY1964 | 7.4% | 3.3% | 3.6% | 0.2% | 2.6% | 17.0%
+| FY1965 | 6.9% | 3.1% | 3.6% | 0.2% | 2.7% | 16.5%
+| FY1966 | 7.1% | 3.3% | 3.9% | 0.2% | 2.3% | 16.8%
+| FY1967 | 7.4% | 3.9% | 4.1% | 0.2% | 2.2% | 17.8%
+| FY1968 | 7.7% | 3.8% | 3.2% | 0.2% | 2.2% | 17.0%
+| FY1969 | 8.9% | 4.0% | 3.7% | 0.2% | 2.2% | 19.1%
+| FY1970 | 8.6% | 4.2% | 3.1% | 0.2% | 2.2% | 18.4%
+| FY1971 | 7.7% | 4.2% | 2.4% | 0.2% | 2.2% | 16.8%
+| FY1972 | 7.8% | 4.3% | 2.6% | 0.3% | 2.0% | 17.0%
+| FY1973 | 7.6% | 4.7% | 2.7% | 0.2% | 1.9% | 17.1%
+| FY1974 | 8.0% | 5.1% | 2.6% | 0.2% | 1.8% | 17.8%
+| FY1975 | 7.6% | 5.3% | 2.5% | 0.2% | 1.7% | 17.4%
+| FY1976 | 7.4% | 5.1% | 2.3% | 0.2% | 1.7% | 16.7%
+| FY1977 | 7.8% | 5.3% | 2.7% | 0.3% | 1.6% | 17.6%
+| FY1978 | 8.0% | 5.3% | 2.6% | 0.3% | 1.4% | 17.6%
+| FY1979 | 8.5% | 5.4% | 2.6% | 0.3% | 1.3% | 18.1%
+| FY1980 | 8.7% | 5.7% | 2.3% | 0.3% | 1.6% | 18.5%
+| FY1981 | 9.1% | 5.8% | 2.0% | 0.3% | 2.0% | 19.1%
+| FY1982 | 9.0% | 6.1% | 1.5% | 0.3% | 1.8% | 18.6%
+| FY1983 | 8.2% | 5.9% | 1.0% | 0.2% | 1.6% | 17.0%
+| FY1984 | 7.6% | 6.1% | 1.4% | 0.3% | 1.5% | 16.9%
+| FY1985 | 7.8% | 6.2% | 1.4% | 0.3% | 1.4% | 17.2%
+| FY1986 | 7.7% | 6.3% | 1.4% | 0.3% | 1.3% | 17.0%
+| FY1987 | 8.2% | 6.4% | 1.8% | 0.3% | 1.2% | 17.9%
+| FY1988 | 7.8% | 6.5% | 1.8% | 0.3% | 1.2% | 17.7%
+| FY1989 | 8.0% | 6.5% | 1.9% | 0.3% | 1.2% | 17.8%
+| FY1990 | 7.9% | 6.4% | 1.6% | 0.3% | 1.3% | 17.5%
+| FY1991 | 7.7% | 6.5% | 1.6% | 0.3% | 1.3% | 17.3%
+| FY1992 | 7.4% | 6.4% | 1.6% | 0.3% | 1.3% | 17.0%
+| FY1993 | 7.5% | 6.3% | 1.7% | 0.3% | 1.2% | 17.0%
+| FY1994 | 7.6% | 6.4% | 2.0% | 0.3% | 1.3% | 17.5%
+| FY1995 | 7.8% | 6.4% | 2.1% | 0.3% | 1.3% | 17.9%
+| FY1996 | 8.3% | 6.4% | 2.2% | 0.2% | 1.2% | 18.3%
+| FY1997 | 8.7% | 6.4% | 2.2% | 0.2% | 1.2% | 18.7%
+| FY1998 | 9.3% | 6.4% | 2.1% | 0.2% | 1.3% | 19.3%
+| FY1999 | 9.3% | 6.5% | 1.9% | 0.2% | 1.4% | 19.3%
+| FY2000 | 9.9% | 6.5% | 2.0% | 0.2% | 1.4% | 20.0%
+| FY2001 | 9.4% | 6.6% | 1.4% | 0.2% | 1.3% | 18.9%
+| FY2002 | 7.9% | 6.5% | 1.4% | 0.2% | 1.2% | 17.1%
+| FY2003 | 7.0% | 6.3% | 1.2% | 0.2% | 1.1% | 15.8%
+| FY2004 | 6.7% | 6.1% | 1.6% | 0.2% | 1.1% | 15.6%
+| FY2005 | 7.2% | 6.2% | 2.2% | 0.2% | 1.0% | 16.8%
+| FY2006 | 7.7% | 6.1% | 2.6% | 0.2% | 1.1% | 17.7%
+| FY2007 | 8.1% | 6.1% | 2.6% | 0.2% | 1.0% | 18.0%
+| FY2008 | 7.7% | 6.1% | 2.1% | 0.2% | 1.0% | 17.1%
+| FY2009 | 6.3% | 6.2% | 1.0% | 0.2% | 1.0% | 14.6%
+| FY2010 | 6.0% | 5.8% | 1.3% | 0.2% | 1.2% | 14.5%
+| FY2011 | 7.1% | 5.3% | 1.2% | 0.2% | 1.2% | 14.9%
+| FY2012 | 7.0% | 5.2% | 1.5% | 0.2% | 1.2% | 15.2%
+| FY2013 | 7.9% | 5.7% | 1.6% | 0.2% | 1.2% | 16.6%
+| FY2014 | 8.0% | 5.9% | 1.8% | 0.2% | 1.4% | 17.3%
+| FY2015 | 8.5% | 5.9% | 1.9% | 0.2% | 1.5% | 17.9%
+| FY2016 | 8.3% | 6.0% | 1.6% | 0.2% | 1.5% | 17.5%
+| FY2017 | 8.2% | 6.0% | 1.5% | 0.2% | 1.2% | 17.1%
+| FY2018 | 8.2% | 5.7% | 1.0% | 0.2% | 1.1% | 16.3%
+| FY2019 | 8.1% | 5.8% | 1.1% | 0.3% | 0.9% | 16.3%
+Federal outlays by category, FY1962-FY2036 (% of GDP, per year)
+| Year | Social Security | Medicare | Medicaid | Other mandatory, net | Defense | Nondefense | Net interest | Total
+| FY1962 | 2.4% | 0.0% | 0.0% | 2.3% | 9.0% | 3.3% | 1.2% | 18.2%
+| FY1963 | 2.5% | 0.0% | 0.0% | 2.0% | 8.7% | 3.5% | 1.3% | 18.0%
+| FY1964 | 2.5% | 0.0% | 0.0% | 2.2% | 8.3% | 3.6% | 1.2% | 17.9%
+| FY1965 | 2.4% | 0.0% | 0.0% | 2.0% | 7.2% | 3.8% | 1.2% | 16.7%
+| FY1966 | 2.6% | 0.0% | 0.1% | 1.8% | 7.6% | 4.0% | 1.2% | 17.2%
+| FY1967 | 2.5% | 0.4% | 0.1% | 1.8% | 8.6% | 4.1% | 1.2% | 18.8%
+| FY1968 | 2.6% | 0.6% | 0.2% | 2.1% | 9.2% | 4.0% | 1.2% | 19.8%
+| FY1969 | 2.7% | 0.6% | 0.2% | 1.9% | 8.4% | 3.5% | 1.3% | 18.7%
+| FY1970 | 2.8% | 0.6% | 0.3% | 2.1% | 7.8% | 3.7% | 1.4% | 18.7%
+| FY1971 | 3.1% | 0.7% | 0.3% | 2.4% | 7.1% | 3.9% | 1.3% | 18.8%
+| FY1972 | 3.2% | 0.7% | 0.4% | 2.8% | 6.5% | 4.0% | 1.3% | 19.0%
+| FY1973 | 3.6% | 0.7% | 0.3% | 2.7% | 5.7% | 3.9% | 1.3% | 18.2%
+| FY1974 | 3.7% | 0.7% | 0.4% | 2.6% | 5.4% | 3.9% | 1.4% | 18.2%
+| FY1975 | 4.0% | 0.9% | 0.4% | 4.1% | 5.5% | 4.4% | 1.4% | 20.7%
+| FY1976 | 4.1% | 0.9% | 0.5% | 4.0% | 5.0% | 4.8% | 1.5% | 20.8%
+| FY1977 | 4.1% | 1.0% | 0.5% | 3.4% | 4.8% | 4.9% | 1.5% | 20.2%
+| FY1978 | 4.1% | 1.1% | 0.5% | 3.4% | 4.6% | 5.0% | 1.6% | 20.2%
+| FY1979 | 4.0% | 1.1% | 0.5% | 3.0% | 4.6% | 4.8% | 1.7% | 19.6%
+| FY1980 | 4.2% | 1.2% | 0.5% | 3.5% | 4.8% | 5.1% | 1.9% | 21.2%
+| FY1981 | 4.4% | 1.3% | 0.5% | 3.4% | 5.0% | 4.8% | 2.2% | 21.6%
+| FY1982 | 4.6% | 1.5% | 0.5% | 3.4% | 5.6% | 4.2% | 2.6% | 22.5%
+| FY1983 | 4.8% | 1.6% | 0.5% | 3.5% | 5.9% | 4.1% | 2.5% | 22.9%
+| FY1984 | 4.5% | 1.5% | 0.5% | 2.6% | 5.8% | 3.8% | 2.8% | 21.6%
+| FY1985 | 4.4% | 1.6% | 0.5% | 2.9% | 5.9% | 3.8% | 3.0% | 22.2%
+| FY1986 | 4.3% | 1.6% | 0.6% | 2.7% | 6.0% | 3.6% | 3.0% | 21.9%
+| FY1987 | 4.3% | 1.7% | 0.6% | 2.3% | 5.9% | 3.4% | 2.9% | 21.1%
+| FY1988 | 4.2% | 1.7% | 0.6% | 2.2% | 5.7% | 3.4% | 3.0% | 20.7%
+| FY1989 | 4.1% | 1.7% | 0.6% | 2.3% | 5.5% | 3.3% | 3.0% | 20.6%
+| FY1990 | 4.2% | 1.8% | 0.7% | 2.9% | 5.1% | 3.4% | 3.1% | 21.2%
+| FY1991 | 4.4% | 1.9% | 0.9% | 2.7% | 5.2% | 3.5% | 3.2% | 21.7%
+| FY1992 | 4.4% | 2.0% | 1.1% | 2.6% | 4.7% | 3.6% | 3.1% | 21.5%
+| FY1993 | 4.5% | 2.1% | 1.1% | 2.2% | 4.3% | 3.7% | 2.9% | 20.8%
+| FY1994 | 4.4% | 2.2% | 1.1% | 2.2% | 3.9% | 3.6% | 2.8% | 20.4%
+| FY1995 | 4.4% | 2.3% | 1.2% | 1.8% | 3.6% | 3.6% | 3.1% | 20.0%
+| FY1996 | 4.4% | 2.4% | 1.2% | 2.0% | 3.3% | 3.4% | 3.0% | 19.6%
+| FY1997 | 4.3% | 2.5% | 1.1% | 1.7% | 3.2% | 3.3% | 2.9% | 18.9%
+| FY1998 | 4.2% | 2.4% | 1.1% | 1.9% | 3.0% | 3.2% | 2.7% | 18.5%
+| FY1999 | 4.1% | 2.2% | 1.1% | 2.1% | 2.9% | 3.1% | 2.4% | 18.0%
+| FY2000 | 4.0% | 2.1% | 1.2% | 2.1% | 2.9% | 3.2% | 2.2% | 17.7%
+| FY2001 | 4.1% | 2.3% | 1.2% | 2.0% | 2.9% | 3.3% | 2.0% | 17.7%
+| FY2002 | 4.2% | 2.3% | 1.4% | 2.3% | 3.2% | 3.6% | 1.6% | 18.6%
+| FY2003 | 4.2% | 2.4% | 1.4% | 2.5% | 3.6% | 3.7% | 1.4% | 19.2%
+| FY2004 | 4.1% | 2.5% | 1.5% | 2.3% | 3.8% | 3.7% | 1.3% | 19.1%
+| FY2005 | 4.0% | 2.6% | 1.4% | 2.2% | 3.8% | 3.7% | 1.4% | 19.3%
+| FY2006 | 4.0% | 2.8% | 1.3% | 2.3% | 3.8% | 3.6% | 1.7% | 19.5%
+| FY2007 | 4.1% | 3.0% | 1.3% | 1.7% | 3.8% | 3.5% | 1.7% | 19.1%
+| FY2008 | 4.1% | 3.1% | 1.4% | 2.2% | 4.1% | 3.5% | 1.7% | 20.2%
+| FY2009 | 4.7% | 3.5% | 1.7% | 4.6% | 4.5% | 4.0% | 1.3% | 24.3%
+| FY2010 | 4.7% | 3.5% | 1.8% | 2.8% | 4.6% | 4.4% | 1.3% | 23.2%
+| FY2011 | 4.7% | 3.6% | 1.8% | 3.0% | 4.5% | 4.2% | 1.5% | 23.3%
+| FY2012 | 4.8% | 3.4% | 1.6% | 2.9% | 4.2% | 3.8% | 1.4% | 21.9%
+| FY2013 | 4.8% | 3.5% | 1.6% | 2.2% | 3.7% | 3.5% | 1.3% | 20.7%
+| FY2014 | 4.8% | 3.4% | 1.7% | 2.0% | 3.4% | 3.3% | 1.3% | 20.1%
+| FY2015 | 4.9% | 3.5% | 1.9% | 2.4% | 3.2% | 3.2% | 1.2% | 20.3%
+| FY2016 | 4.9% | 3.7% | 2.0% | 2.4% | 3.1% | 3.2% | 1.3% | 20.7%
+| FY2017 | 4.8% | 3.6% | 1.9% | 2.6% | 3.0% | 3.1% | 1.4% | 20.6%
+| FY2018 | 4.8% | 3.4% | 1.9% | 2.2% | 3.0% | 3.1% | 1.6% | 20.1%
+| FY2019 | 4.9% | 3.6% | 1.9% | 2.4% | 3.2% | 3.1% | 1.8% | 20.9%
+Actuals cover FY1962-FY2025; CBO projections cover FY2026-FY2036.
+## Spending through the tax code
+Per year, FY2026
+In FY2026, Treasury estimates the health provisions at $359.7B as a plain sum, against $2.10T of direct Health and Medicare outlays.
+The largest plain sum among these functions is Commerce and housing at $764.6B, where direct net outlays were -$15.5B.
+Direct outlays (FY2026 actual, from Treasury)Tax expenditures (FY2026 Treasury estimate, plain sum)
+-$500B$0$500B$1T$1.5T$2T$2.5T
+### Health
+Combines the Health and Medicare budget functions in Treasury MTS Table 9.
+Direct outlays (actual)$2.10T
+$2.10T
+Tax expenditures (estimate, sum)$359.7B
+$359.7B
+Largest 5 of 11 provisions, 3 scored proposals
+-
+Exclusion of employer contributions for medical insurance premiums and medical care (6/)$295.66B
+Scored proposal: Limit the Employer Health Exclusion
+-
+Medical Savings Accounts / Health Savings Accounts$14.87B
+-
+Deductibility of medical expenses$13.79B
+-
+Refundable Premium Assistance Tax Credit (1/)$11.65B
+Scored proposals: Restore ACA Enhanced PTCs, Repeal ACA Premium Credits
+-
+Self-employed medical insurance premiums$9.53B
+### Income security
+Direct outlays (actual)$694.2B
+$694.2B
+Tax expenditures (estimate, sum)$412.6B
+$412.6B
+Largest 5 of 25 provisions, 4 scored proposals
+-
+Defined contribution employer plans$156.48B
+-
+Defined benefit employer plans$71.43B
+-
+Child credit (1/)$37.25B
+Scored proposals: Restore the 2021 Child Tax Credit, American Family Act (Monthly Child Credit), CTC Extension
+-
+Temporary additional deduction for the elderly$36.48B
+-
+Self-Employed plans$35.26B
+Other provisions with scored proposals
+-
+Earned income tax credit (1/)$0.67B
+Scored proposal: Expand the Childless EITC
+### Social Security
+Direct outlays (actual)$1.67T
+$1.67T
+Tax expenditures (estimate, sum)$40.1B
+$40.1B
+All 2 provisions
+-
+Social Security benefits for retired and disabled workers and spouses, dependents and survivors$37.82B
+-
+Credit for certain employer contributions to social security$2.24B
+### Education, training, employment, and social services
+Direct outlays (actual)$107.6B
+$107.6B
+Tax expenditures (estimate, sum)$139.1B
+$139.1B
+Largest 5 of 29 provisions, 1 scored proposal
+-
+Deductibility of charitable contributions, other than education and health$51.65B
+Scored proposal: Cap Charitable Deduction
+-
+Exclusion of overtime income$17.04B
+-
+Discharge of student loan indebtedness$10.47B
+-
+Tax credits for post-secondary education expenses (1/)$10.31B
+-
+Deductibility of charitable contributions to educational institutions$9.60B
+### Commerce and housing
+Matches the Commerce and Housing Credit function in Treasury MTS Table 9.
+Direct outlays (actual)-$15.5B
+-$15.5B
+Tax expenditures (estimate, sum)$764.6B
+$764.6B
+Largest 5 of 32 provisions, 2 scored proposals
+-
+Exclusion of net imputed rental income$157.41B
+-
+Capital gains (except agriculture, timber, iron ore, and coal)$135.34B
+-
+Capital gains exclusion on home sales$85.42B
+-
+Accelerated depreciation of machinery and equipment (normal tax method)$81.65B
+-
+Allow 20-percent deduction to certain pass-through income$68.12B
+Other provisions with scored proposals
+-
+Deductibility of mortgage interest on owner-occupied homes$24.52B
+Scored proposal: Eliminate Mortgage Deduction
+-
+Step-up basis of capital gains at death$40.26B
+Scored proposal: Tax Gains at Death
+### Veterans benefits and services
+Direct outlays (actual)$416.2B
+$416.2B
+Tax expenditures (estimate, sum)$14.2B
+$14.2B
+All 4 provisions
+-
+Exclusion of veterans death benefits and disability compensation$12.32B
+-
+Exclusion of GI bill benefits$1.70B
+-
+Exclusion of veterans pensions$0.12B
+-
+Exclusion of interest on veterans housing bonds$0.03B
+### General purpose fiscal assistance
+No matching outlay function in Treasury MTS Table 9.
+Direct outlays (actual)No matching outlay function
+No matching outlay function
+Tax expenditures (estimate, sum)$66.6B
+$66.6B
+All 3 provisions, 3 scored proposals
+-
+Exclusion of interest on public purpose State and local bonds$40.48B
+-
+Deductibility of nonbusiness State and local taxes other than on owner-occupied homes (5/)$26.12B
+Scored proposals: Repeal SALT Cap, Keep the $40K SALT Cap After 2029, Eliminate SALT Deduction
+-
+Build America Bonds (1/)$0.00B
+### How to read these totals
+Treasury estimates each provision on its own and says that the estimates would differ if several were changed at once, because provisions interact. The totals here are thus plain sums, shown for scale. The refundable part of a credit (marked 1/ in Treasury's table) is a budget outlay that Treasury lists in a separate table, so it is not in these sums. I never add tax expenditures and outlays together.
+Show the numbers
+Health: FY2026 income tax expenditure estimates ($ billions, per year)
+| Provision | Line | FY2026 estimate
+| Exclusion of employer contributions for medical insurance premiums and medical care (6/)Scored proposal: Limit the Employer Health Exclusion | 130 | $295.66B
+| Self-employed medical insurance premiums | 131 | $9.53B
+| Medical Savings Accounts / Health Savings Accounts | 132 | $14.87B
+| Deductibility of medical expenses | 133 | $13.79B
+| Exclusion of interest on hospital construction bonds | 134 | $3.37B
+| Refundable Premium Assistance Tax Credit (1/)Scored proposals: Restore ACA Enhanced PTCs, Repeal ACA Premium Credits | 135 | $11.65B
+| Credit for employee health insurance expenses of small business | 136 | $0.00B
+| Deductibility of charitable contributions to health institutions | 137 | $7.61B
+| Tax credit for orphan drug research | 138 | $2.14B
+| Special Blue Cross/Blue Shield tax benefits | 139 | $0.51B
+| Distributions from retirement plans for premiums for health and long-term care insurance | 140 | $0.59B
+| Plain sum of 11 provisions, which interact | $359.72B
+Direct outlays (FY2026 actual, Monthly Treasury Statement, Table 9): $2,098.2B. Combines the Health and Medicare budget functions in Treasury MTS Table 9.
+Income security: FY2026 income tax expenditure estimates ($ billions, per year)
+| Provision | Group | Line | FY2026 estimate
+| Child credit (1/)Scored proposals: Restore the 2021 Child Tax Credit, American Family Act (Monthly Child Credit), CTC Extension | | 141 | $37.25B
+| Other Dependent Tax Credit | | 142 | $8.66B
+| Exclusion of railroad retirement (Social Security equivalent) benefits | | 143 | $0.14B
+| Exclusion of workers' compensation benefits | | 144 | $9.62B
+| Exclusion of public assistance benefits (normal tax method) | | 145 | $0.87B
+| Exclusion of special benefits for disabled coal miners | | 146 | $0.02B
+| Exclusion of military disability pensions | | 147 | $0.13B
+| Defined benefit employer plans | Net exclusion of pension contributions and earnings | 148 | $71.43B
+| Defined contribution employer plans | Net exclusion of pension contributions and earnings | 149 | $156.48B
+| Individual Retirement Accounts | Net exclusion of pension contributions and earnings | 150 | $32.10B
+| Trump Accounts | Net exclusion of pension contributions and earnings | 151 | $5.60B
+| Low and moderate income savers credit | Net exclusion of pension contributions and earnings | 152 | $1.54B
+| Self-Employed plans | Net exclusion of pension contributions and earnings | 153 | $35.26B
+| Small employer pension plan startup credit | Net exclusion of pension contributions and earnings | 154 | $0.38B
+| Premiums on group term life insurance | Exclusion of other employee benefits | 155 | $3.79B
+| Premiums on accident and disability insurance | Exclusion of other employee benefits | 156 | $1.87B
+| Income of trusts to finance supplementary unemployment benefits | Exclusion of other employee benefits | 157 | $0.05B
+| Income of trusts to finance voluntary employee benefits associations | Exclusion of other employee benefits | 158 | $1.47B
+| Special Employee Stock Ownership Plan (ESOP) rules | Exclusion of other employee benefits | 159 | $0.30B
+| Additional deduction for the elderly | Exclusion of other employee benefits | 161 | $8.22B
+| Temporary additional deduction for the elderly | Exclusion of other employee benefits | 162 | $36.48B
+| Deductibility of casualty losses | Exclusion of other employee benefits | 163 | $0.12B
+| Earned income tax credit (1/)Scored proposal: Expand the Childless EITC | Exclusion of other employee benefits | 164 | $0.67B
+| Recovery rebate credits (1/) | Exclusion of other employee benefits | 165 | $0.07B
+| Plain sum of 25 provisions, which interact | $412.57B
+Direct outlays (FY2026 actual, Monthly Treasury Statement, Table 9): $694.2B.
+Social Security: FY2026 income tax expenditure estimates ($ billions, per year)
+| Provision | Group | Line | FY2026 estimate
+| Social Security benefits for retired and disabled workers and spouses, dependents and survivors | Exclusion of social security benefits | 166 | $37.82B
+| Credit for certain employer contributions to social security | Exclusion of social security benefits | 167 | $2.24B
+| Plain sum of 2 provisions, which interact | $40.06B
+Direct outlays (FY2026 actual, Monthly Treasury Statement, Table 9): $1,667.1B.
+Education, training, employment, and social services: FY2026 income tax expenditure estimates ($ billions, per year)
+| Provision | Group | Line | FY2026 estimate
+| Exclusion of scholarship and fellowship income (normal tax method) | Education | 101 | $7.74B
+| Tax credits for post-secondary education expenses (1/) | Education | 102 | $10.31B
+| Deductibility of student-loan interest | Education | 103 | $2.51B
+| Qualified tuition programs (includes Education IRA) | Education | 104 | $3.42B
+| Exclusion of interest on student-loan bonds | Education | 105 | $0.11B
+| Exclusion of interest on bonds for private nonprofit educational facilities | Education | 106 | $2.84B
+| Credit for holders of zone academy bonds (1/) | Education | 107 | $0.05B
+| Exclusion of interest on savings bonds redeemed to finance educational expenses | Education | 108 | $0.05B
+| Deductibility of charitable contributions to educational institutions | Education | 109 | $9.60B
+| Exclusion of employer-provided educational assistance | Education | 110 | $1.56B
+| Special deduction for teacher expenses | Education | 111 | $0.16B
+| Deductibility of educator expenses | Education | 112 | $0.00B
+| Discharge of student loan indebtedness | Education | 113 | $10.47B
+| Qualified school construction bonds (1/) | Education | 114 | $0.31B
+| Work opportunity tax credit | Training, employment, and social services | 115 | $1.36B
+| Employer provided child care exclusion | Training, employment, and social services | 116 | $0.82B
+| Employer-provided child care credit | Training, employment, and social services | 117 | $0.04B
+| Assistance for adopted foster children | Training, employment, and social services | 118 | $0.77B
+| Adoption credit and exclusion | Training, employment, and social services | 119 | $0.27B
+| Exclusion of employee meals and lodging (other than military) | Training, employment, and social services | 120 | $6.98B
+| Credit for child and dependent care expenses (1/) | Training, employment, and social services | 121 | $4.19B
+| Credit for disabled access expenditures | Training, employment, and social services | 122 | $0.01B
+| Deductibility of charitable contributions, other than education and healthScored proposal: Cap Charitable Deduction | Training, employment, and social services | 123 | $51.65B
+| Exclusion of certain foster care payments | Training, employment, and social services | 124 | $1.08B
+| Exclusion of parsonage allowances | Training, employment, and social services | 125 | $1.20B
+| Indian employment credit | Training, employment, and social services | 126 | $0.02B
+| Employer-provided paid family and medical leave credit | Training, employment, and social services | 127 | $0.11B
+| Exclusion of tip income | Training, employment, and social services | 128 | $4.38B
+| Exclusion of overtime income | Training, employment, and social services | 129 | $17.04B
+| Plain sum of 29 provisions, which interact | $139.05B
+Direct outlays (FY2026 actual, Monthly Treasury Statement, Table 9): $107.6B.
+Commerce and housing: FY2026 income tax expenditure estimates ($ billions, per year)
+| Provision | Group | Line | FY2026 estimate
+| Exemption of credit union income | Financial institutions and insurance | 54 | $2.59B
+| Exclusion of life insurance death benefits | Financial institutions and insurance | 55 | $18.73B
+| Exemption or special alternative tax for small property and casualty insurance companies | Financial institutions and insurance | 56 | $1.99B
+| Tax exemption of insurance income earned by tax-exempt organizations | Financial institutions and insurance | 57 | $0.42B
+| Exclusion of interest spread of financial institutions | Financial institutions and insurance | 58 | $24.01B
+| Exclusion of interest on owner-occupied mortgage subsidy bonds | Housing | 59 | $1.22B
+| Exclusion of interest on rental housing bonds | Housing | 60 | $3.01B
+| Deductibility of mortgage interest on owner-occupied homesScored proposal: Eliminate Mortgage Deduction | Housing | 61 | $24.52B
+| Deductibility of State and local property tax on owner-occupied homes (5/) | Housing | 62 | $25.79B
+| Deferral of income from installment sales | Housing | 63 | $2.42B
+| Capital gains exclusion on home sales | Housing | 64 | $85.42B
+| Exclusion of net imputed rental income | Housing | 65 | $157.41B
+| Exception from passive loss rules for $25,000 of rental loss | Housing | 66 | $8.61B
+| Credit for low-income housing investments | Housing | 67 | $15.27B
+| Accelerated depreciation on rental housing (normal tax method) | Housing | 68 | $4.36B
+| Discharge of mortgage indebtedness | Housing | 69 | $0.03B
+| Discharge of business indebtedness | Commerce | 70 | -$0.02B
+| Exceptions from imputed interest rules | Commerce | 71 | $0.10B
+| Treatment of qualified dividends | Commerce | 72 | $34.17B
+| Capital gains (except agriculture, timber, iron ore, and coal) | Commerce | 73 | $135.34B
+| Capital gains exclusion of small corporation stock | Commerce | 74 | $4.70B
+| Step-up basis of capital gains at deathScored proposal: Tax Gains at Death | Commerce | 75 | $40.26B
+| Carryover basis of capital gains on gifts | Commerce | 76 | $5.82B
+| Ordinary income treatment of loss from small business corporation stock sale | Commerce | 77 | $0.08B
+| Deferral of capital gains from like-kind exchanges | Commerce | 78 | $12.72B
+| Depreciation of buildings other than rental housing (normal tax method) | Commerce | 79 | $2.40B
+| Accelerated depreciation of machinery and equipment (normal tax method) | Commerce | 80 | $81.65B
+| Exclusion of interest on small issue bonds | Commerce | 81 | $0.04B
+| Special rules for certain film and TV production | Commerce | 82 | -$0.65B
+| Allow 20-percent deduction to certain pass-through income | Commerce | 83 | $68.12B
+| Advanced manufacturing investment credit (1/) | Commerce | 84 | $2.30B
+| Deduction for car interest payments | Commerce | 85 | $1.72B
+| Plain sum of 32 provisions, which interact | $764.55B
+Direct outlays (FY2026 actual, Monthly Treasury Statement, Table 9): -$15.5B. Matches the Commerce and Housing Credit function in Treasury MTS Table 9.
+Veterans benefits and services: FY2026 income tax expenditure estimates ($ billions, per year)
+| Provision | Line | FY2026 estimate
+| Exclusion of veterans death benefits and disability compensation | 168 | $12.32B
+| Exclusion of veterans pensions | 169 | $0.12B
+| Exclusion of GI bill benefits | 170 | $1.70B
+| Exclusion of interest on veterans housing bonds | 171 | $0.03B
+| Plain sum of 4 provisions, which interact | $14.17B
+Direct outlays (FY2026 actual, Monthly Treasury Statement, Table 9): $416.2B.
+General purpose fiscal assistance: FY2026 income tax expenditure estimates ($ billions, per year)
+| Provision | Line | FY2026 estimate
+| Exclusion of interest on public purpose State and local bonds | 172 | $40.48B
+| Build America Bonds (1/) | 173 | $0.00B
+| Deductibility of nonbusiness State and local taxes other than on owner-occupied homes (5/)Scored proposals: Repeal SALT Cap, Keep the $40K SALT Cap After 2029, Eliminate SALT Deduction | 174 | $26.12B
+| Plain sum of 3 provisions, which interact | $66.60B
+Direct outlays (FY2026 actual, Monthly Treasury Statement, Table 9): No matching outlay function in Treasury MTS Table 9.
+Tax expenditures: U.S. Treasury, Office of Tax Analysis, Tax Expenditures FY2027, Table 1 (FY2026 estimates, per year). Direct outlays: U.S. Treasury, Monthly Treasury Statement, Table 9 (FY2026 actuals, record date September 30, 2026, per year).
+Footnote markers in parentheses match Treasury's Table 1 notes.
+

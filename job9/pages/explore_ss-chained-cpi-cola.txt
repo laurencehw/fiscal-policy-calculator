@@ -1,0 +1,63 @@
+PAGE /explore/ss-chained-cpi-cola
+Social Security COLA on the Chained CPI · Fiscal Policy Calculator
+# Social Security COLA on the Chained CPI
+Compute Social Security's yearly cost-of-living adjustment with a chained CPI from December 2027. It runs about 0.3 points a year below today's index.
+The calculator estimates a $209.7B reduction in federal deficits over FY2026-2035. CBO's published score is -$204.2B. Run on its terms (FY2025-2034), the calculator is about 20% from it; the figure below, on FY2026-2035, is 3% from it.
+Proposed, not enacted CBO has analyzed this change in its options for reducing the deficit, and Social Security's actuaries in theirs for the program's finances. Status as of 25 December 2026.
+Ten-year deficit effect, conventional-$209.7BReal-policy check This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineReduces the deficit, 0.05% of GDP over FY2026-2035
+Published score-$204.2BCBO (pub. 60557), Option 27 · published · FY2025-2034December 2024Published for FY2025-2034. The calculator's figure is for FY2026-2035.Read the source
+How it was checkedReal-policy check20.1% from the published score, on that score's own terms.The check in fullIts row on Audit
+## Why the estimates differ
+As printed, this page's figure is 2.7% from CBO's, but the two answer different questions. Asked the same question, the calculator is 20.1% from it.
+| This page: FY2026-2035, CBO February 2026 baselineThe calculator's conventional score against current law. | -$209.7B | starting point |
+| Calculator on the published estimate's terms: FY2025-2034The same model, set to the published estimate's terms: its years, the law it starts from and, where the calculator can, the same people and provisions. Which terms to use is a judgment, and neither choice is an error. | -$245.3B | -$35.6B | Values and judgment
+| Published: CBO (pub. 60557), Option 27I use the Social Security actuaries' 2026 figures, which have the chained index running further below today's index than CBO expected in 2024. | -$204.2B | +$41.1B | Data
+Data
+Which numbers go in: an older or newer baseline projection, a different year of tax returns, a different survey.
+Published estimate: $204B over FY2025-2034, starting January 2026 (CBO Option 27, Social Security line). No constant is fitted to this figure.
+No error range: the one option check on Social Security benefits starts from CBO's own yearly cost, so it does not test how this score is worked out. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+Build leads with the calculator's own total. Beside it is a sum of list prices, which counts this policy at -$204.2B, CBO's published score, not the calculator's -$209.7B.
+About $21.0B a year in deficit reduction, averaged over all ten years although the deficit does not change before FY2028: 2.0% of net interest in FY2026, 2.6% of the primary deficit, and 1.3% of Social Security outlays.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T · Social Security $1.67T
+Optional scenario, with economic feedback and interest on the debt: -$252.8B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Change in spending | -$209.7B | Less spending reduces deficits.
+| Conventional estimate | -$209.7B | The main result.
+| Revenue feedback | +$2.1B | A smaller economy brings in less.
+| Interest on existing debt | -$20.3B | Lower interest rates make the debt that is there anyway cost less.
+| Interest on added debt | -$24.9B | Less borrowing saves interest.
+| With economic feedback | -$252.8B | A separate scenario, outside my comparisons.
+## Year by year
+| | Deficit (+ adds to the deficit)
+| Fiscal year | Conventional | Revenue feedback | Interest on existing debt | Interest on added debt | With economic feedback
+The calculator reports this effect on the deficit as one figure a year, so there are no revenue columns. The last column adds revenue feedback and interest to the conventional deficit.
+## Show the working
+These steps start from the ten-year score. A plus sign adds to the deficit.
+### Spending
+Outlays -$209.7B (reduces the deficit)
+This policy changes spending, so there is no revenue or behavioral step.
+### With economic feedback
+Conventional deficit -$209.7B + Revenue feedback $2.1B - Interest on existing debt $20.3B - Interest on added debt $24.9B = -$252.8B (reduces the deficit)
+- Share spent: benefits and grants: 70%
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by -$209.7B.
+## Who pays
+I cannot yet split this kind of proposal by income, so there is no table here. Social Security benefits, drug prices and clean-energy credits are examples.
+## Economic effects
+Jobs, in the year with the largest change-22,000
+10-year interest rate, at its largest change-0.01percentage points
+Revenue feedback (effect on the deficit)+$2.1BA smaller economy brings in less.
+Interest on existing debt (effect on the deficit)-$20.3BLower interest rates make the debt that is there anyway cost less.
+Interest on added debt (effect on the deficit)-$24.9BLess borrowing saves interest.
+I count 70 cents of each dollar as money that would be spent, CBO's figure for benefits and subsidies. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: -$209.7B + $2.1B - $20.3B - $24.9B = -$252.8B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: $0.0B + $0.0B - $0.2B + $0.0B = -$0.2B
+- FY2035: -$49.8B - $0.6B - $3.8B - $8.4B = -$62.6B
+## Other scoring models
+| This calculator (CBO-style) | -$209.7B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | This changes benefits, and the pilot works out only the income tax that households pay.
+## Limitations
+- Dollars are the Social Security actuaries' 2026 rates times the Trustees' taxable payroll, with scheduled benefits paid in full.
+- The actuaries expect the chained index to run about 0.3 points a year below today's index. CBO expects 0.25 points.
+Wilse-Samson, Laurence. "Social Security COLA on the Chained CPI." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · Real-policy check. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/ss-chained-cpi-cola?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Social Security COLA on the Chained CPI" would reduce federal deficits by $209.7B over FY2026-2035, on the CBO Feb 2026 baseline. CBO's published score is -$204.2B over FY2025-2034. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/ss-chained-cpi-cola?v=2027-01-01-562ff6798246
+

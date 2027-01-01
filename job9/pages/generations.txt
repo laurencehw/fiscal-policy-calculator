@@ -1,0 +1,32 @@
+PAGE /generations
+Generations · Fiscal Policy Calculator
+Skip to content
+Overlapping-generations model · long run
+# Who carries a reform across generations
+Change the tax on capital or the size of Social Security. A model of households who work, save and retire over a lifetime finds the new long-run economy and the burden on people of each age.
+These are model estimates with wide uncertainty. They rest on how patient people are, how readily they put off spending and how much capital the economy holds, all of which are known only roughly. Read them for direction and rough size. This model is separate from the ten-year scores on Explore and Tailor.
+How to read this page
+- An
+overlapping-generations model
+(A long-run Auerbach-Kotlikoff model of households who work, save and retire over a lifetime, used to trace steady states, transition paths and burdens by age. Glossary) follows people of every age at once, so it can show a reform treating the young and the old differently.
+- The long run is where the economy settles once every generation has adjusted, which takes decades.
+- In
+lifetime net taxes and welfare
+(The present value of a cohort's remaining lifetime net taxes, shown alongside the steady consumption change that leaves each birth cohort equally well off. Glossary), positive welfare means that a generation gains, and positive net taxes mean that it pays more. The two can differ, because welfare also counts wages and the return on savings.
+## Where the model starts
+Before any change, capital is worth three times a year's GDP, the government owes 99% of GDP and buys 17.5% of it, and a retired person gets 40% of the average wage. Those are close to today's figures for the United States. The 30% tax on capital income, growth of 2% a year and how readily people put off spending are my assumptions.
+The last of these matters most for the size of the results. If people put off spending half as readily as I assume, the tax on capital hardly moves GDP. In every variation I tried, generations to come still lose from a lower tax on capital and gain from a higher one.
+## What the model leaves out
+- Hours of work are fixed, so a higher tax on wages does not change how much people work.
+- No change is paid for by borrowing. The debt grows 2% a year whatever you choose, and the tax on wages is set each year to keep it on that path.
+- Savings earn one return, in capital or in government debt. That makes the debt expensive. The model's government pays 6.6% of GDP in interest, where CBO projects 3.3% in 2026 and 4.6% in 2036.
+- Everyone lives to 75 and leaves nothing behind. Each generation has one kind of household, so the results say nothing about rich and poor within a generation.
+- All savings stay in the country, and none come from abroad.
+This is an Auerbach-Kotlikoff model of 55 generations (ages 21 to 75) with a Cobb-Douglas economy, solved for the long run and for the 75 years on the way there. The methodology notes list its inputs, their sources and how far the results move with each assumption.
+Capital tax rate: 30% (baseline)Effective tax on capital income, corporate and individual together.
+Social Security replacement rate: 40% (baseline)Benefit as a share of the average wage.
+Run the model
+Back to baseline
+Move a slider to run the model.
+There is no slider for the payroll tax, because it changes no result here. People in this model work fixed hours, and a general tax on wages balances the budget. When the payroll tax goes up, the general tax comes down by as much.
+

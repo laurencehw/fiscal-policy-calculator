@@ -1,0 +1,65 @@
+PAGE /explore/aca-ptc-repeal
+Repeal ACA Premium Credits · Fiscal Policy Calculator
+# Repeal ACA Premium Credits
+End the tax credits that lower the price of health insurance on the Affordable Care Act marketplaces. CBO's February 2026 baseline projects 13.4 million people with subsidized marketplace coverage in 2026.
+The calculator estimates an $840.8B reduction in federal deficits over FY2026-2035. There is no published score on file to check it against.
+Proposed, not enacted In July 2017 the Senate voted down, 45 to 55, a delayed repeal of the Affordable Care Act, the law that created these credits. Status as of 25 December 2026.
+No benchmark
+(No published score is on file for this exact policy. Glossary).
+Ten-year deficit effect, conventional-$840.8BNo benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineReduces the deficit, 0.22% of GDP over FY2026-2035
+Published scoreI found no published score of ending the premium tax credits on their own.Closest published figures
+How it was checkedNo benchmarkThe check in full
+## The check
+I found no published score of ending the premium tax credits on their own, so this page shows no gap.
+Closest published figures:
+- CBO and JCT, February 2026. The credits are projected to cost $959B over FY2026-2035. A score of ending them would also count the people who move to other subsidized coverage.
+- CBO, July 2017. A Senate bill that ended the credits from 2020, along with the Medicaid expansion, would have cut their cost by $530B over FY2017-2026.
+No error range: none of the option checks is on the ACA premium credits. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+About $84.1B a year in deficit reduction: 8.1% of net interest in FY2026 and 10.3% of the primary deficit.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T
+Optional scenario, with economic feedback and interest on the debt: -$1,131.2B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | -$959.0B | Higher tax payments reduce deficits.
+| Behavioral response | +$118.2B | Responses offset part of the direct effect.
+| Conventional estimate | -$840.8B | The main result.
+| Revenue feedback | +$15.9B | A smaller economy brings in less.
+| Interest on existing debt | -$125.4B | Lower interest rates make the debt that is there anyway cost less.
+| Interest on added debt | -$180.9B | Less borrowing saves interest.
+| With economic feedback | -$1,131.2B | A separate scenario, outside my comparisons.
+## Year by year
+No benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline
+## Show the working
+### Static
+Static revenue +$959.0B (reduces the deficit)
+The direct change in revenue, with behavior held fixed. This page does not yet show how it is built up from its inputs; Methods covers that for most kinds of proposal.
+### Behavior
+Behavioral response -$118.2B (adds to the deficit)
+This kind of proposal has its own behavioral response, and this page does not yet show how it is worked out.
+### Conventional
+Static revenue (deficit effect) -$959.0B + Behavioral response $118.2B = -$840.8B (reduces the deficit)
+### With economic feedback
+Conventional deficit -$840.8B + Revenue feedback $15.9B - Interest on existing debt $125.4B - Interest on added debt $180.9B = -$1,131.2B (reduces the deficit)
+- Share spent: help with health premiums: 87%
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by -$840.8B.
+## Who pays
+## Economic effects
+GDP, average over the ten years-0.03%
+Jobs, in the year with the largest change-323,000
+10-year interest rate, at its largest change-0.05percentage points
+Revenue feedback (effect on the deficit)+$15.9BA smaller economy brings in less.
+Interest on existing debt (effect on the deficit)-$125.4BLower interest rates make the debt that is there anyway cost less.
+Interest on added debt (effect on the deficit)-$180.9BLess borrowing saves interest.
+I count 87 cents of each dollar as money that people would spend on something else, CBO's figure for help with health premiums. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: -$840.8B + $15.9B - $125.4B - $180.9B = -$1,131.2B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: -$92.1B + $15.7B - $3.1B - $1.2B = -$80.7B
+- FY2035: -$105.2B - $2.9B - $17.2B - $39.6B = -$165.0B
+## Other scoring models
+| This calculator (CBO-style) | -$840.8B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | These credits depend on who buys coverage in the health insurance marketplaces, which the household data does not record.
+## Limitations
+- The calculator starts from CBO's projection of what the credits cost, $959B over FY2026-2035, and takes off about 12% for people who would move to other subsidized coverage.
+- The model prices coverage effects (people moving to employer coverage, Medicaid or no coverage) per person using CBO and JCT's estimates of the enhanced credits. Those estimates may not carry over to a full repeal.
+Wilse-Samson, Laurence. "Repeal ACA Premium Credits." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · no published benchmark. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/aca-ptc-repeal?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Repeal ACA Premium Credits" would reduce federal deficits by $840.8B over FY2026-2035, on the CBO Feb 2026 baseline. This figure has not been checked against a published score. Source: https://fiscal.lwilsesamson.com/explore/aca-ptc-repeal?v=2027-01-01-562ff6798246
+- Do not describe this figure as checked against a published score. It has not been.
+

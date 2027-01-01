@@ -1,0 +1,70 @@
+PAGE /explore/stock-buyback-tax-4pct
+4% Tax on Stock Buybacks · Fiscal Policy Calculator
+# 4% Tax on Stock Buybacks
+Companies listed on a stock exchange would pay a tax of 4% on what they spend on buying back their own shares, in place of today's 1%. The 1% began in 2023. Shares that a company issues in the same year are taken off first. The higher rate would apply to buybacks from January 1, 2027. A company pays the tax for one year in the spring of the next, so the money starts to come in fiscal year 2028. The bill also says that shares given to top executives, and to others who are paid more than $1 million a year, no longer come off. That part is not in the score.
+The calculator estimates a $144.7B reduction in federal deficits over FY2026-2035. The Joint Committee on Taxation's published score is -$79.0B. Run for its years (FY2025-2034), the calculator is about 116% from it; the figure below, on FY2026-2035, is 83% from it. The two do not cover exactly the same policy.
+Proposed, not enacted A bill of the 119th Congress (2025–2026), S. 4796, the Stock Buyback Accountability Act. Senator Chuck Schumer introduced it on June 16, 2026. It was sent to the Senate Finance Committee and has had no vote. President Biden's budget for fiscal year 2025 proposed the same rate. Status as of 27 December 2026.
+Ten-year deficit effect, conventional-$144.7BReal-policy check This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineReduces the deficit, 0.04% of GDP over FY2026-2035
+Published score-$79.0BJoint Committee on Taxation · published · FY2025-2034October 2024Published for FY2025-2034. The calculator's figure is for FY2026-2035.Read the source
+How it was checkedReal-policy check115.6% from the published score. The two do not cover exactly the same policy.The check in fullIts row on Audit
+## Why the estimates differ
+The Joint Committee on Taxation's figure is a related estimate, not a check: even on its own years the two cover different policies, and the calculator is 115.6% from it. The last row says what the published figure includes that this one does not.
+| This page: FY2026-2035, CBO February 2026 baselineThe calculator's conventional score against current law. | -$144.7B | starting point |
+| Calculator on the published estimate's terms: FY2025-2034The same model, set to the published estimate's terms: its years, the law it starts from and, where the calculator can, the same people and provisions. Which terms to use is a judgment, and neither choice is an error. | -$170.3B | -$25.6B | Values and judgment
+| Published: Joint Committee on TaxationIn 2022 the Joint Committee expected the first point of tax to bring $8.6B a year. It has $7.9B a year for three more, so it seems to expect a much stronger reaction, or fewer buybacks to begin with. It does not say which. This calculator lets companies buy back 21% less, and would need 54% to reach that figure. The proposal also taxes more of the buybacks of foreign companies, the ones that run through a foreign subsidiary of their American business. The calculator scores the higher rate alone. | -$79.0B | +$91.3B | Values and judgment
+No constant is fitted to this figure.
+No error range: none of the option checks is on a tax on stock buybacks. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+Build leads with the calculator's own total. Beside it is a sum of list prices, which counts this policy at -$79.0B, the Joint Committee on Taxation's published score, not the calculator's -$144.7B.
+About $14.5B a year in deficit reduction, averaged over all ten years although the deficit does not change before FY2027: 1.4% of net interest in FY2026, 1.8% of the primary deficit, and 7.4% of other revenue.
+Marks on the bar, per year in FY2026: Other revenue $196.7B · Primary deficit $813.7B · Net interest $1.04T
+Optional scenario, with economic feedback and interest on the debt: -$182.9B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | -$225.0B | Higher tax payments reduce deficits.
+| Behavioral response | +$80.4B | Responses offset part of the direct effect.
+| Conventional estimate | -$144.7B | The main result.
+| Revenue feedback | $0.0B | A smaller economy brings in less.
+| Interest on existing debt | -$12.9B | Lower interest rates make the debt that is there anyway cost less.
+| Interest on added debt | -$25.3B | Less borrowing saves interest.
+| With economic feedback | -$182.9B | A separate scenario, outside my comparisons.
+## Year by year
+## Show the working
+### Static
+Static revenue +$225.0B (reduces the deficit)
+CBO projects what today's 1% tax brings in. Divided by 1%, that is how much companies spend on the buybacks it reaches. This is the added rate on the same amount.
+### Behavior
+Behavioral response -$80.4B (adds to the deficit)
+Companies buy back less, which loses $62.6B. Lower income and payroll taxes take $39.5B. Higher dividends bring $21.7B back in income tax.
+- Fall in buybacks for each point of tax: 7.5%
+- Rise in dividends for each point of tax: 1.5%
+- Dividends for each dollar of taxed buybacks: 0.77
+- Income tax on dividends, above that on buybacks: 7.2 cents per dollar
+### Conventional
+Static revenue (deficit effect) -$225.0B + Behavioral response $80.4B = -$144.7B (reduces the deficit)
+### With economic feedback
+Conventional deficit -$144.7B + Revenue feedback $0.0B - Interest on existing debt $12.9B - Interest on added debt $25.3B = -$182.9B (reduces the deficit)
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by -$144.7B.
+## Who pays
+## Economic effects
+Jobs, in the year with the largest change-17,000
+10-year interest rate, at its largest change-0.01percentage points
+Revenue feedback (effect on the deficit)$0.0BA smaller economy brings in less.
+Interest on existing debt (effect on the deficit)-$12.9BLower interest rates make the debt that is there anyway cost less.
+Interest on added debt (effect on the deficit)-$25.3BLess borrowing saves interest.
+I count 29 cents of each dollar as money that people would spend, CBO's figure for the third of households with the highest incomes. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: -$144.7B + $0.0B - $12.9B - $25.3B = -$182.9B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: $0.0B + $0.0B - $0.1B + $0.0B = -$0.1B
+- FY2035: -$19.9B - $0.4B - $2.5B - $6.4B = -$29.2B
+## Other scoring models
+| This calculator (CBO-style) | -$144.7B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | Corporations pay this tax, and the pilot works out only the income tax that households pay.
+## Limitations
+- Published estimates of a 4% rate are far apart. For fiscal 2025 to 2034, with a start in January 2024, the Joint Committee on Taxation and Tax Foundation have $79B, Penn Wharton has $129B and the Treasury $166B. My method gives $170B on those terms. For 2026 to 2035 Penn Wharton has $246B. The Joint Committee's figure is quoted in a paper by the Committee for a Responsible Federal Budget, which the link to the source opens. I found no table by the Joint Committee itself.
+- None of these documents says how far companies would cut their buybacks, which can move the score a lot. One study finds that today's 1% lowered them by 5% to 10%. I take 7.5% and give each further point the same effect, so at 4% companies would buy back 21% less than they do now. That every point works like the first, and that the effect lasts, are assumptions. At 5% a point the score would be -$160B, and at 10% a point -$130B.
+- The Joint Committee seems to expect a much stronger reaction, or fewer buybacks to begin with. Its figure for three more points comes to $7.9B a year. In 2022 it expected the first point alone to bring $8.6B a year. For my method to give its $79B, companies would have to buy back 54% less.
+- I take about a quarter off, as CBO and the Joint Committee do for every excise tax, because money paid in this tax is no longer income that other taxes reach. The case for that is weaker here than for a tax on gasoline. Companies cannot deduct the tax, and they pay it out of profits that have been taxed already. Without this step the score would be -$184B.
+- Some of the money that companies no longer spend on buybacks would go into dividends, which bring more income tax than buybacks do. The size is the Tax Policy Center's estimate for today's 1%, again for every point. The rest stays in the companies, and I count no tax on it.
+- The bill's second part is not in the score. Companies could no longer subtract the shares they give to top executives and to others who are paid more than $1 million a year. I found no figure for those shares. Each $10B of them a year would add $0.4B of tax a year.
+- I leave out buybacks that companies would move ahead of the start. I also treat every company as if its tax year were the calendar year, so fiscal 2028 comes out a little too high.
+Wilse-Samson, Laurence. "4% Tax on Stock Buybacks." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · Real-policy check. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/stock-buyback-tax-4pct?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "4% Tax on Stock Buybacks" would reduce federal deficits by $144.7B over FY2026-2035, on the CBO Feb 2026 baseline. The Joint Committee on Taxation's published score is -$79.0B over FY2025-2034. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/stock-buyback-tax-4pct?v=2027-01-01-562ff6798246
+

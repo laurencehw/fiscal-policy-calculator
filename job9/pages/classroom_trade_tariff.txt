@@ -1,0 +1,82 @@
+PAGE /classroom/trade_tariff
+Tariffs and Trade Policy: Revenue, Prices, and Retaliation · Fiscal Policy Calculator
+Skip to content
+Classroom · about 50 minutes
+# Tariffs and Trade Policy: Revenue, Prices, and Retaliation
+Analyze the economic effects of tariff policy. Estimate tariff revenue, consumer price impacts, retaliation costs, and distributional effects, using the 2025 tariffs and what has happened to them since.
+What you will learn
+- Estimate tariff revenue using import base and pass-through rate
+- Calculate consumer price impact by income quintile
+- Model trade retaliation and export revenue loss
+- Evaluate the net fiscal effect of a tariff package
+Undergraduate
+Graduate
+Advanced
+0 of 2 exercises complete at the undergraduate level. Saved in this browser.
+Undergraduate · Name: ________________________ · Course: ________________
+## 1. Universal 10% Tariff: Revenue and Consumer Cost
+Estimate
+The US imported approximately $3.2 trillion in goods in 2024. A universal 10% tariff on all imports would generate revenue, but some is offset by: (a) reduced import volumes, (b) consumer price increases, and (c) retaliation against US exports.
+Pass-through assumptions:
+-
+60% of tariff is passed to consumers as higher prices
+-
+Import price elasticity = −0.50 (a 10% price rise reduces imports 5%)
+-
+Only 70% of imports are effectively covered (exemptions, existing tariffs)
+Using these assumptions, estimate the annual tariff revenue. Formula: Revenue = Tariff Rate × Import Base × Coverage × (1 − Volume Reduction)
+Enter your estimate of 10-year tariff revenue in billions of dollars (negative = revenue gain, deficit falls).
+Settings: Tariff rate (decimal, e.g. 0.10 = 10%): 0.10; Import base ($B): 3,200
+Your answer, billions of dollars, with the sign the question asks for:
+Tariff rate (decimal, e.g. 0.10 = 10%): 0.10
+Import base ($B): 3,200
+Show hint 1 of 2
+Your answer, billions of dollars, with the sign the question asks for
+Check my answer
+## 2. Who Pays? Consumer Price Impact by Quintile
+Comparison
+A universal 10% tariff raises consumer prices by roughly 6% on imported goods. Since lower-income households spend a larger share of their income on traded goods, the per-household cost as a share of income is regressive.
+Estimated per-household annual cost by quintile:
+-
+Bottom: ~$900/year (8% of $11K income)
+-
+Second: ~$1,200/year (4.7% of $26K)
+-
+Middle: ~$1,500/year (3.2% of $47K)
+-
+Fourth: ~$1,700/year (2.2% of $79K)
+-
+Top: ~$2,200/year (1.2% of $183K)
+The US has ~130 million households. The total annual consumer cost is: (900 + 1200 + 1500 + 1700 + 2200)/5 × 130M = ?
+Enter the total annual consumer burden in billions of dollars (a positive number).
+Settings: Tariff rate (decimal): 0.10; Consumer pass-through rate (decimal): 0.60
+Your answer, billions of dollars, with the sign the question asks for:
+Tariff rate (decimal): 0.10
+Consumer pass-through rate (decimal): 0.60
+Show hint 1 of 1
+Your answer, billions of dollars, with the sign the question asks for
+Check my answer
+## Submission
+Undergraduate · 0 of 2 complete
+Your name
+Course
+Name not given · Tariffs and Trade Policy: Revenue, Prices, and Retaliation
+### 1. Universal 10% Tariff: Revenue and Consumer Cost Not attempted
+### 2. Who Pays? Consumer Price Impact by Quintile Not attempted
+Checked against the figures of 1 January 2027 (2027-01-01-562ff6798246), CBO Feb 2026 baseline.
+Answers are checked against the Fiscal Policy Calculator at the settings shown.
+Print or save as PDF
+Start this level over
+For instructors
+This link opens the problem set at one level with the level switch hidden, and records the figures it was made on (2027-01-01-562ff6798246, CBO Feb 2026 baseline). If I recompute the numbers later, the page tells the student. Answers are always checked against the calculator as it stands that day.
+Level
+Undergraduate
+Graduate
+Advanced
+Course label (optional)
+The label is added after the # in the link, so it is never sent to the site. It fills in the Course line on the student's sheet.
+Make an assignment link
+You can also copy a short text for a course page, with the title, the link, the level and the time to allow, or print this level's questions as a blank worksheet.
+Copy the text
+Print the worksheet
+

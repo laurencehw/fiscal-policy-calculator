@@ -1,0 +1,130 @@
+PAGE /estimates
+Published estimates · Fiscal Policy Calculator
+Skip to content
+Audit & Data
+# What other organizations scored
+Agencies and research groups that score the same proposal often end up far apart. For 6 proposals I have collected several published figures, and this page sets them beside this calculator's own estimate. The other proposal pages show the one published score I compare them with, where I found one.
+Every figure is shown as its organization published it, with the years it covers. Nothing is rescaled, and I do not average or rank them, because they cover different years and different law. Positive figures add to the deficit, and negative ones reduce it.
+21 published figures from 8 organizations across 6 proposals. These figures come from this site's earlier records, which they still match. I have not yet re-read them against the source tables.
+Organization
+AllBudget Lab at YaleCBOCommittee for a Responsible Federal BudgetJCTPenn Wharton Budget ModelTax FoundationTax Policy CenterTreasury OTA
+Reason it differs
+AllBudget windowLaw in the baselinePolicy scope
+Showing 6 of 6 proposals.
+## Raise the Corporate Rate to 28%
+This calculator -$899.6B FY2026-2035 Real-policy check
+How much a point of corporate rate raises is set here from two 2024 estimates of a 28% rate, Tax Foundation's and Penn Wharton's, so part of the agreement with those two is built in. CBO's four estimates of a one-point rise, from 2018 to 2024, were not used.
+Every published figure on file for this proposal
+| Organization | Published score | Years and law | Basis | Why it differs from this calculator's figure | Source
+| Penn Wharton Budget Modelused to set the calculator | -$1,093.0B | FY2025-2034Before the July 2025 tax law | Conventional |
+- Budget window. Covers FY2025-2034. This calculator covers FY2026-2035.
+- Law in the baseline. Scored before the July 2025 tax law (P.L. 119-21), which this calculator's baseline includes.
+| President Biden's FY2025 Budget Proposal (22 May 2024), "Raise the corporate income tax rate to 28 percent"Table 1 (stacked)
+| Penn Wharton Budget Modelearlier edition | -$891.6B | FY2022-2031Before the July 2025 tax law | Conventional |
+- Budget window. Covers FY2022-2031. This calculator covers FY2026-2035.
+- Law in the baseline. Scored before the July 2025 tax law (P.L. 119-21), which this calculator's baseline includes.
+| President Biden's $2.7 Trillion American Jobs Plan (7 April 2021), "Set the Corporate Tax Rate at 28%"Table 1
+| Tax Foundationthis calculator's benchmark | -$1,410.0B | calendar 2027-2036After the July 2025 tax law | Conventional |
+- Budget window. Covers calendar 2027-2036. This calculator covers FY2026-2035.
+| Options for Reforming America's Tax Code 3.0 (2026), Option 49, "Raise the Corporate Income Tax Rate to 28 Percent"p. 66; PDF p. 73
+| Tax Foundationused to set the calculatorearlier edition | -$935.8B | FY2025-2034Before the July 2025 tax law | Conventional |
+- Budget window. Covers FY2025-2034. This calculator covers FY2026-2035.
+- Law in the baseline. Scored before the July 2025 tax law (P.L. 119-21), which this calculator's baseline includes.
+| Biden Budget Tax Proposals: Details and Analysis (21 June 2024, updated 30 October 2024), "Raise the corporate income tax rate to 28 percent"Table 4
+| Tax Foundationearlier edition | -$886.3B | FY2022-2031Before the July 2025 tax law | Conventional |
+- Budget window. Covers FY2022-2031. This calculator covers FY2026-2035.
+- Law in the baseline. Scored before the July 2025 tax law (P.L. 119-21), which this calculator's baseline includes.
+| Evaluating Proposals to Increase the Corporate Tax Rate (24 February 2021), Table 4; the same figure is Option 36 of Options for Reforming America's Tax Code 2.0 (April 2021), p. 49 / PDF p. 53Table 4; Options 2.0 p. 49
+| Tax Policy Center | -$730.0B | FY2021-2030Before the July 2025 tax law | Conventional |
+- Budget window. Covers FY2021-2030. This calculator covers FY2026-2035.
+- Law in the baseline. Scored before the July 2025 tax law (P.L. 119-21), which this calculator's baseline includes.
+| Mermin et al., An Updated Analysis of Former Vice President Biden's Tax Proposals (6 November 2020, correcting the 15 October 2020 edition), "Increase the corporate income tax rate from 21 to 28 percent"in-text Table 1; detail in Appendix Table A1
+| Treasury OTA | -$1,349.9B | FY2025-2034Before the July 2025 tax law | Conventional |
+- Policy scope. Moves the GILTI effective rate to 14 percent alongside the 28 percent rate.
+- Budget window. Covers FY2025-2034. This calculator covers FY2026-2035.
+- Law in the baseline. Scored before the July 2025 tax law (P.L. 119-21), which this calculator's baseline includes.
+| General Explanations of the Administration's FY2025 Revenue Proposals (Green Book), "Raise the corporate income tax rate to 28 percent"report p. 239; PDF p. 247; chapter report p. 2
+| Treasury OTAearlier edition | -$1,325.8B | FY2024-2033Before the July 2025 tax law | Conventional |
+- Policy scope. Moves the GILTI effective rate to 14 percent alongside the 28 percent rate.
+- Budget window. Covers FY2024-2033. This calculator covers FY2026-2035.
+- Law in the baseline. Scored before the July 2025 tax law (P.L. 119-21), which this calculator's baseline includes.
+| General Explanations of the Administration's FY2024 Revenue Proposals (Green Book), "Raise the corporate income tax rate to 28 percent"report p. 211; PDF p. 218; chapter report p. 2
+| Treasury OTAearlier edition | -$1,314.6B | FY2023-2032Before the July 2025 tax law | Conventional |
+- Policy scope. Moves the GILTI effective rate in tandem with the 28% statutory rate.
+- Budget window. Covers FY2023-2032. This calculator covers FY2026-2035.
+- Law in the baseline. Scored before the July 2025 tax law (P.L. 119-21), which this calculator's baseline includes.
+| General Explanations of the Administration's FY2023 Revenue Proposals (Green Book), "Raise the corporate income tax rate to 28 percent"report p. 110; PDF p. 116; chapter report p. 3
+| Treasury OTAearlier edition | -$857.8B | FY2022-2031Before the July 2025 tax law | Conventional |
+- Budget window. Covers FY2022-2031. This calculator covers FY2026-2035.
+- Law in the baseline. Scored before the July 2025 tax law (P.L. 119-21), which this calculator's baseline includes.
+| General Explanations of the Administration's FY2022 Revenue Proposals (Green Book), "Raise the corporate income tax rate to 28 percent"report p. 104; PDF p. 110 (Table of Revenue Estimates); chapter report p. 3 / PDF p. 9
+See this proposal
+## Reciprocal Tariffs
+This calculator -$2,388.9B FY2026-2035, scored against the tariffs in place in 2024 Real-policy check
+Every published figure on file for this proposal
+| Organization | Published score | Years and law | Basis | Why it differs from this calculator's figure | Source
+| Budget Lab at Yaleas tabulated by Committee for a Responsible Federal Budget | -$1,400.0B | FY2025-2034Before the July 2025 tax law | Conventional |
+- Budget window. Covers FY2025-2034. This calculator covers FY2026-2035.
+| Committee for a Responsible Federal Budget, 'How Much Will Trump's New Tariffs Raise?''Ten-Year Scores of Trump's Tariffs, If Made Permanent', fiscal years 2025-2034; the post's only table
+| Committee for a Responsible Federal Budget | -$1,800.0B | FY2025-2034Before the July 2025 tax law | Conventional |
+- Budget window. Covers FY2025-2034. This calculator covers FY2026-2035.
+| Committee for a Responsible Federal Budget, 'How Much Will Trump's New Tariffs Raise?''Ten-Year Scores of Trump's Tariffs, If Made Permanent', fiscal years 2025-2034; the post's only table
+| Tax Foundationthis calculator's benchmarkas tabulated by Committee for a Responsible Federal Budget | -$1,500.0B | FY2025-2034Before the July 2025 tax law | Conventional |
+- Budget window. Covers FY2025-2034. This calculator covers FY2026-2035.
+| Committee for a Responsible Federal Budget, 'How Much Will Trump's New Tariffs Raise?''Ten-Year Scores of Trump's Tariffs, If Made Permanent', fiscal years 2025-2034; the post's only table
+See this proposal
+## Cut the Corporate Rate to 15%
+This calculator +$874.4B FY2026-2035 Real-policy check
+How much a point of corporate rate raises is set here from two 2024 estimates of a 28% rate, Tax Foundation's and Penn Wharton's, so part of the agreement with those two is built in. CBO's four estimates of a one-point rise, from 2018 to 2024, were not used.
+Every published figure on file for this proposal
+| Organization | Published score | Years and law | Basis | Why it differs from this calculator's figure | Source
+| Penn Wharton Budget Model | +$595.0B | FY2025-2034Before the July 2025 tax law | Conventional |
+- Budget window. Covers FY2025-2034. This calculator covers FY2026-2035.
+- Law in the baseline. Scored before the July 2025 tax law (P.L. 119-21), which this calculator's baseline includes.
+| Penn Wharton Budget Model, 'The 2024 Trump Campaign Policy Proposals: Budgetary, Economic and Distributional Effects' (26 August 2024)Table 1
+| Tax Foundation | +$673.1B | FY2025-2034Before the July 2025 tax law | Conventional |
+- Budget window. Covers FY2025-2034. This calculator covers FY2026-2035.
+- Law in the baseline. Scored before the July 2025 tax law (P.L. 119-21), which this calculator's baseline includes.
+| Garrett Watson and Erica York, 'A Lower Corporate Tax Rate Can Be Part of Broader Tax Reform', Tax Foundation (17 July 2024, updated 23 October 2024)Table 2 (the post's only revenue table)
+See this proposal
+## TCJA Full Extension
+This calculator +$3,385.9B FY2026-2035, scored against pre-2025 law Real-policy check
+Every published figure on file for this proposal
+| Organization | Published score | Years and law | Basis | Why it differs from this calculator's figure | Source
+| CBO | +$4,600.0B | FY2025-2034Before the July 2025 tax law | Conventional, with debt service |
+- Policy scope. Counts $605B of interest and $550B of business provisions, which the calculator leaves out.
+- Budget window. Covers FY2025-2034. This calculator covers FY2026-2035.
+| CBO, Budgetary Outcomes Under Alternative Assumptions About Spending and Revenues (May 2024), publication 60271
+| Penn Wharton Budget Model | +$3,388.0B | 2025-2034Before the July 2025 tax law | Conventional |
+- Budget window. Covers 2025-2034. This calculator covers FY2026-2035.
+| PWBM, The Budgetary and Economic Effects of Permanently Extending the 2017 TCJA's Expiring Provisions (22 May 2024), Table 1, individual subtotalTable 1, individual subtotal
+See this proposal
+## Trump Universal 10% Tariff
+This calculator -$2,382.0B FY2026-2035, scored against the tariffs in place in 2024 Real-policy check
+Every published figure on file for this proposal
+| Organization | Published score | Years and law | Basis | Why it differs from this calculator's figure | Source
+| Committee for a Responsible Federal Budget | -$1,800.0B | FY2026-2035Before the July 2025 tax law | Conventional | No reason recorded yet. | CRFB, Options to Raise Tariff Revenue (17 December 2024), conventional columnconventional column
+| Tax Foundationthis calculator's benchmark | -$2,171.1B | 2025-2034Before the July 2025 tax law | Conventional |
+- Budget window. Covers 2025-2034. This calculator covers FY2026-2035.
+| Tax Foundation Fiscal Fact 861 (April 2025), Table 3, conventionalTable 3
+See this proposal
+## Pillar Two Adoption
+This calculator -$61.2B FY2026-2035, scored against pre-2025 law
+Every published figure on file for this proposal
+| Organization | Published score | Years and law | Basis | Why it differs from this calculator's figure | Source
+| JCT, Scenario 2: rest of the world enacts | +$56.5B | FY2023-2033Before the July 2025 tax law | Conventional |
+- Budget window. Covers FY2023-2033. This calculator covers FY2026-2035.
+| Joint Committee on Taxation, JCX-22-23, 'Possible Effects of Adopting the OECD's Pillar Two, Both Worldwide and in the United States'Table 2, 'Fiscal Year Federal Tax Receipt Revenue Effects for Various Scenarios', column 2023-2033; report p. 10
+| JCT, Scenario 4: rest of the world does not enact | -$102.6B | FY2023-2033Before the July 2025 tax law | Conventional |
+- Budget window. Covers FY2023-2033. This calculator covers FY2026-2035.
+| Joint Committee on Taxation, JCX-22-23, 'Possible Effects of Adopting the OECD's Pillar Two, Both Worldwide and in the United States'Table 2, 'Fiscal Year Federal Tax Receipt Revenue Effects for Various Scenarios', column 2023-2033; report p. 10
+See this proposal
+What the reasons mean
+Budget window
+The two scores cover different years, so growth in the tax base or a different first year shifts the total.
+Law in the baseline
+The law in the baseline changed between the estimates, most often with the July 2025 tax law (P.L. 119-21).
+Policy scope
+One estimate includes an extra provision, or prices a narrower design.
+Know of a newer or missing published score? Tell me.
+

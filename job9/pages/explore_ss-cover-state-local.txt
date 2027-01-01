@@ -1,0 +1,65 @@
+PAGE /explore/ss-cover-state-local
+Cover New State and Local Workers · Fiscal Policy Calculator
+# Cover New State and Local Workers
+Bring state and local government workers hired from 2027 into Social Security.
+The calculator estimates a $131.1B reduction in federal deficits over FY2026-2035. CBO and JCT's published score is -$148.8B. Run on its terms (FY2025-2034), the calculator is about 1% from it; the figure below, on FY2026-2035, is 12% from it.
+Proposed, not enacted CBO has analyzed this change in its options for reducing the deficit, and Social Security's actuaries in theirs for the program's finances. Status as of 25 December 2026.
+Ten-year deficit effect, conventional-$131.1BReal-policy check This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineReduces the deficit, 0.03% of GDP over FY2026-2035
+Published score-$148.8BCBO/JCT (pub. 60557), Option 63 · published · FY2025-2034December 2024Published for FY2025-2034. The calculator's figure is for FY2026-2035.Read the source
+How it was checkedReal-policy check0.6% from the published score, on that score's own terms.The check in fullIts row on Audit
+## Why the estimates differ
+As printed, this page's figure is 11.9% from CBO and JCT's, but the two answer different questions. Asked the same question, the calculator is 0.6% from it.
+| This page: FY2026-2035, CBO February 2026 baselineThe calculator's conventional score against current law. | -$131.1B | starting point |
+| Calculator on the published estimate's terms: FY2025-2034The same model, set to the published estimate's terms: its years, the law it starts from and, where the calculator can, the same people and provisions. Which terms to use is a judgment, and neither choice is an error. | -$148.0B | -$16.9B | Values and judgment
+| Published: CBO/JCT (pub. 60557), Option 63What is left once the question matches: 0.6%. Gaps this small have no separate note; they come from how each model is built and the data each reads. | -$148.8B | -$0.8B | ModelingData
+Data
+Which numbers go in: an older or newer baseline projection, a different year of tax returns, a different survey.
+Published estimate: $149B over FY2025-2034, starting January 2025 (CBO Option 63). No constant is fitted to this figure.
+No error range: the 8 option checks on payroll tax changes cover 2 distinct designs, and I show a range only when there are at least 3. See the option checks by kind of policy.
+Build leads with the calculator's own total. Beside it is a sum of list prices, which counts this policy at -$148.8B, CBO and JCT's published score, not the calculator's -$131.1B.
+About $13.1B a year in deficit reduction, averaged over all ten years although the deficit does not change before FY2027: 1.3% of net interest in FY2026, 1.6% of the primary deficit, and 0.7% of payroll tax receipts.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T · Payroll $1.83T
+Optional scenario, with economic feedback and interest on the debt: -$158.1B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | -$160.2B | Higher tax payments reduce deficits.
+| Behavioral response | +$29.2B | Responses offset part of the direct effect.
+| Conventional estimate | -$131.1B | The main result.
+| Revenue feedback | +$0.1B | A smaller economy brings in less.
+| Interest on existing debt | -$9.7B | Lower interest rates make the debt that is there anyway cost less.
+| Interest on added debt | -$17.4B | Less borrowing saves interest.
+| With economic feedback | -$158.1B | A separate scenario, outside my comparisons.
+## Year by year
+## Show the working
+### Static
+Calendar years 2026 to 2035 +$168.9B - Arrives after September 2035 $8.7B = +$160.2B (reduces the deficit)
+The new tax for each calendar year, with pay held fixed. Employers send it in as they pay wages, so the tax on pay from October to December counts in the next fiscal year. For 2035 that part falls outside the ten fiscal years. This page does not yet show how the amount for the calendar years is built up from its inputs; Methods covers that.
+- Part of a year's pay that is paid by the end of September: 75%
+### Behavior
+Behavioral response -$29.2B (adds to the deficit)
+Employers cover their half of the new tax with lower pay, and some pay moves into benefits that are not taxed. Income tax and other payroll taxes then bring in less.
+### Conventional
+Static revenue (deficit effect) -$160.2B + Behavioral response $29.2B = -$131.1B (reduces the deficit)
+### With economic feedback
+Conventional deficit -$131.1B + Revenue feedback $0.1B - Interest on existing debt $9.7B - Interest on added debt $17.4B = -$158.1B (reduces the deficit)
+- Share spent: a broad change: 42%
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by -$131.1B.
+## Who pays
+## Economic effects
+Jobs, in the year with the largest change-8,000
+10-year interest rate, at its largest change-0.01percentage points
+Revenue feedback (effect on the deficit)+$0.1BA smaller economy brings in less.
+Interest on existing debt (effect on the deficit)-$9.7BLower interest rates make the debt that is there anyway cost less.
+Interest on added debt (effect on the deficit)-$17.4BLess borrowing saves interest.
+I count 42 cents of each dollar as money that people would spend, the middle of CBO's range for the tax changes and benefits in the 2025 law. Nobody keeps more or less of another dollar in the job they have, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: -$131.1B + $0.1B - $9.7B - $17.4B = -$158.1B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: $0.0B + $0.0B - $0.1B + $0.0B = -$0.1B
+- FY2035: -$27.3B - $0.3B - $1.9B - $5.3B = -$34.9B
+## Other scoring models
+| This calculator (CBO-style) | -$131.1B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | This is a payroll tax, and the pilot works out only the income tax that households pay.
+## Limitations
+- Dollars are the Social Security actuaries' 2026 rates times the Trustees' taxable payroll, with scheduled benefits paid in full.
+- CBO reduces its figure for lost income and payroll taxes and does not print by how much. The calculator works out its own amount, as if the new workers earned what others below the maximum earn.
+Wilse-Samson, Laurence. "Cover New State and Local Workers." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · Real-policy check. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/ss-cover-state-local?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Cover New State and Local Workers" would reduce federal deficits by $131.1B over FY2026-2035, on the CBO Feb 2026 baseline. CBO and JCT's published score is -$148.8B over FY2025-2034. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/ss-cover-state-local?v=2027-01-01-562ff6798246
+

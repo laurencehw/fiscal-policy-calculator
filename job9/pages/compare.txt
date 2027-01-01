@@ -1,0 +1,15 @@
+PAGE /compare
+Compare · Fiscal Policy Calculator
+Skip to content
+Compare
+# Compare proposals
+Put up to 3 proposals side by side. Every year-by-year chart uses the same axis, so bars of equal height are equal dollars. Each proposal is scored on its own, so I never add the figures up.
+Find a proposal to compare
+0 of 3 chosen.
+## Or start from one of these
+- A higher top income tax rate, or a higher corporate rateTop Rate to 39.6% (Biden FY2025) · Raise the Corporate Rate to 28%
+- The corporate rate, up to 28% or down to 15%Raise the Corporate Rate to 28% · Cut the Corporate Rate to 15%
+- Three ways to tax higher earnings for Social SecuritySS Cap to 90% · SS Donut Hole $250K · Eliminate SS Cap
+- Keeping the deductions for tips, overtime and seniorsKeep No Tax on Tips After 2028 · Keep No Tax on Overtime After 2028 · Keep the Senior Deduction After 2028
+Each of these proposals has a published score to compare with, and I did not tune the calculator to it.
+

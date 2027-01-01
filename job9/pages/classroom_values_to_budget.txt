@@ -1,0 +1,65 @@
+PAGE /classroom/values_to_budget
+Build a Budget From Your Philosophy, Then Defend It · Fiscal Policy Calculator
+Skip to content
+Classroom · about 50 minutes
+# Build a Budget From Your Philosophy, Then Defend It
+Practice mapping normative values to positive policy choices. Start from a stated fiscal philosophy in Build's "Start from your values" section, where a deterministic selector turns it into a package of scored policies. Then defend the package, including the parts you did not choose and would not have chosen. Open /build?values=<archetype_id> to load a philosophy and its package directly.
+What you will learn
+- Translate a normative commitment into an explicit values vector
+- Trace how tags plus a values vector determine a package, with no discretion in between
+- Quantify the cost of a commitment in coverage of a deficit target
+- Defend a package you did not assemble by hand, including its uncomfortable parts
+Undergraduate
+Graduate
+Advanced
+0 of 2 exercises complete at the undergraduate level. Saved in this browser.
+Undergraduate · Name: ________________________ · Course: ________________
+## 1. Pick a Philosophy and Read Its Package
+Estimate
+Open the Build page on "Start from your values" (/build?values=deficit-hawk), read the result line under the five philosophy cards, and open "Why these choices?".
+Every archetype is written as its own holder's steelman, in value language: no party, no politician. The result line gives the policy count, the share of the target at list prices, and what the philosophy puts off limits. "Why these choices?" gives the package total, the largest option that was ruled out, and each pick with its score and the reason it was picked.
+Work through all five philosophies by opening each link: /build?values=deficit-hawk, /build?values=small-government, /build?values=growth-first, /build?values=egalitarian, and /build?values=generational-steward. For each one, record: (a) how many policies it selects, (b) what share of its own deficit target it reaches, (c) the single largest policy in the package.
+Then answer with the number of policies the deficit-hawk package contains.
+This page makes no model call: each philosophy loads its package directly into the policy list below.
+Settings: Policies in the deficit-hawk package: 4
+Your answer, policies:
+Policies in the deficit-hawk package: 4
+Show hint 1 of 2
+Your answer, policies
+Check my answer
+## 2. What Does a Commitment Cost?
+Find the target
+A commitment works as a veto: no alignment score buys past it. The deficit-hawk philosophy puts two things off limits, tax increases on the middle class and cuts to safety-net programs. Those two commitments take the limit on the employer health exclusion, both Medicaid options and higher Medicare Part B premiums out of the candidate set.
+Open /build?values=deficit-hawk and open "Why these choices?". Its first paragraph names the largest option the commitments ruled out: "Limit the Employer Health Exclusion". In "Your package", note the percentage before "of the way" on the target line. Then tick "Limit the Employer Health Exclusion" in the "Tax expenditures" section of the policy list below and read that line again.
+Enter the increase in coverage, in percentage points.
+Ticking a policy updates the total and the target line in "Your package" directly with no model call; it does not re-run the selector, so the other twelve picks stay in place.
+Settings: Coverage gain from dropping the middle-class commitment (pp): 15
+Your answer, percentage points:
+Coverage gain from dropping the middle-class commitment (pp): 15
+Show hint 1 of 2
+Your answer, percentage points
+Check my answer
+## Submission
+Undergraduate · 0 of 2 complete
+Your name
+Course
+Name not given · Build a Budget From Your Philosophy, Then Defend It
+### 1. Pick a Philosophy and Read Its Package Not attempted
+### 2. What Does a Commitment Cost? Not attempted
+Checked against the figures of 1 January 2027 (2027-01-01-562ff6798246), CBO Feb 2026 baseline.
+Answers are checked against the Fiscal Policy Calculator at the settings shown.
+Print or save as PDF
+Start this level over
+For instructors
+This link opens the problem set at one level with the level switch hidden, and records the figures it was made on (2027-01-01-562ff6798246, CBO Feb 2026 baseline). If I recompute the numbers later, the page tells the student. Answers are always checked against the calculator as it stands that day.
+Level
+Undergraduate
+Graduate
+Advanced
+Course label (optional)
+The label is added after the # in the link, so it is never sent to the site. It fills in the Course line on the student's sheet.
+Make an assignment link
+You can also copy a short text for a course page, with the title, the link, the level and the time to allow, or print this level's questions as a blank worksheet.
+Copy the text
+Print the worksheet
+

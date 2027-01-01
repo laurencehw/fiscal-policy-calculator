@@ -1,0 +1,64 @@
+PAGE /explore/drug-reform-comprehensive
+Drug Negotiation and Insulin Package · Fiscal Policy Calculator
+# Drug Negotiation and Insulin Package
+Medicare negotiates 50 drugs a year from 2029, and private insurance gets a $35 a month insulin cap from 2028. Medicare's own insulin cap and the discounts drug makers pay in Part D are already law, so they add nothing here. No published score of the two together is on file.
+The calculator estimates a $75.3B reduction in federal deficits over FY2026-2035. There is no published score on file to check it against.
+Hypothetical This package was put together for the calculator. It leaves out two things that are already law: Medicare's own insulin cap, since January 2023, and a 10% discount from the makers of brand-name drugs in Part D, since January 2025. Status as of 26 December 2026.
+No benchmark
+(No published score is on file for this exact policy. Glossary).
+Ten-year deficit effect, conventional-$75.3BNo benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineReduces the deficit, 0.02% of GDP over FY2026-2035Illustrative: read the calculator's figure as a sketch, and don't quote it as an estimate.
+Published scoreNone for this exact policy.
+How it was checkedNo benchmarkThe check in full
+This proposal is not in Build's list, so it cannot be added to a package there.
+## The check
+No published score for this exact policy is on file.
+No error range: none of the option checks is on drug prices. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+About $7.5B a year in deficit reduction, averaged over all ten years although the deficit does not change before FY2028: 0.7% of net interest in FY2026 and 0.9% of the primary deficit.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T
+Optional scenario, with economic feedback and interest on the debt: -$89.7B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | +$1.2B | Lower tax payments add to deficits.
+| Change in spending | -$76.5B | Less spending reduces deficits.
+| Conventional estimate | -$75.3B | The main result.
+| Revenue feedback | $0.0B | A smaller economy brings in less.
+| Interest on existing debt | -$5.3B | Lower interest rates make the debt that is there anyway cost less.
+| Interest on added debt | -$9.2B | Less borrowing saves interest.
+| With economic feedback | -$89.7B | A separate scenario, outside my comparisons.
+## Year by year
+No benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline
+| Fiscal year | Static | Behavioral response | Spending | Conventional | Revenue feedback | Interest on existing debt | Interest on added debt | With economic feedback
+The conventional deficit is minus the sum of the two revenue columns, plus spending. The last column adds revenue feedback and interest to the conventional deficit.
+## Show the working
+### Static
+Static revenue -$1.2B (adds to the deficit)
+The direct change in revenue, with behavior held fixed. This page does not yet show how it is built up from its inputs; Methods covers that for most kinds of proposal.
+### Behavior
+### Conventional
+Static revenue (deficit effect) +$1.2B - Outlays $76.5B = -$75.3B (reduces the deficit)
+### With economic feedback
+Conventional deficit -$75.3B + Revenue feedback $0.0B - Interest on existing debt $5.3B - Interest on added debt $9.2B = -$89.7B (reduces the deficit)
+- Share spent: payments to health providers: 30%
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by -$75.3B.
+## Who pays
+I cannot yet split this kind of proposal by income, so there is no table here. Social Security benefits, drug prices and clean-energy credits are examples.
+## Economic effects
+Jobs, in the year with the largest change-5,000
+10-year interest rate, at its largest change0.00percentage points
+Revenue feedback (effect on the deficit)$0.0BA smaller economy brings in less.
+Interest on existing debt (effect on the deficit)-$5.3BLower interest rates make the debt that is there anyway cost less.
+Interest on added debt (effect on the deficit)-$9.2BLess borrowing saves interest.
+I count 30 cents of each dollar as money that would be spent, CBO's figure for payments to health care providers. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: -$75.3B + $0.0B - $5.3B - $9.2B = -$89.7B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: $0.0B + $0.0B + $0.0B + $0.0B = -$0.1B
+- FY2035: -$15.6B - $0.2B - $1.1B - $3.0B = -$19.9B
+## Other scoring models
+| This calculator (CBO-style) | -$75.3B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | This changes what Medicare and private plans pay for drugs, and the pilot works out only the income tax that households pay.
+## Limitations
+- No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.
+- None of the calculator's four drug-price scores is set to match a published one. I found a published score only for the insulin cap, for a similar bill in 2022, and the calculator gives about a fifth of it. Read these figures as sketches.
+- This is the sum of two other pages, the expansion of drug negotiation and the insulin cap for private insurance. Their limits apply here too.
+Wilse-Samson, Laurence. "Drug Negotiation and Insulin Package." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · no published benchmark. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/drug-reform-comprehensive?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Drug Negotiation and Insulin Package" would reduce federal deficits by $75.3B over FY2026-2035, on the CBO Feb 2026 baseline. This figure has not been checked against a published score. Source: https://fiscal.lwilsesamson.com/explore/drug-reform-comprehensive?v=2027-01-01-562ff6798246
+- Do not describe this figure as checked against a published score. It has not been.
+

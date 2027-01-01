@@ -1,0 +1,90 @@
+PAGE /explore/pillar-two-adoption
+Pillar Two Adoption · Fiscal Policy Calculator
+Archived proposal · FY2026-2035 · scored against pre-2025 law, not the CBO February 2026 baseline
+# Pillar Two Adoption
+Adopt the 15% global minimum tax on large multinational companies that the OECD calls Pillar Two.
+The calculator does not score this against today's law. The figures below measure it against pre-2025 law.
+Proposed, not enacted The score is measured against the law before July 2025, and the published estimates beside it are from June 2023. Since then the July 2025 law (P.L. 119-21) has rewritten the U.S. tax on foreign profits, and in January 2026 the countries in the agreement exempted American groups from its two cross-border taxes. Status as of 23 December 2026.
+No benchmark
+(No published score is on file for this exact policy. Glossary).
+Against current law (CBO February 2026 baseline, which includes P.L. 119-21)Not scoredThe calculator does not score this against today's law
+The published estimates beside this score are from June 2023. Since then P.L. 119-21 has rewritten the U.S. tax on foreign profits, and in January 2026 the countries in the agreement exempted American groups from its two cross-border taxes. The calculator has not scored what adopting the rules would add today. Source: EY Tax News 2026-0115 (5 January 2026).
+The figures below score this proposal against pre-2025 law, the question it was built to answer.
+Against pre-2025 law: ten-year deficit effect, conventional-$61.2BNo benchmark This calculator · conventional · FY2026-2035 · against pre-2025 lawReduces the deficit, 0.02% of GDP over FY2026-2035
+Published scoreJCT published several estimates, and whether they raise or lose revenue depends on what other countries do.Closest published figure
+How it was checkedNo benchmarkThe check in full
+## The check
+JCT published several estimates, and whether they raise or lose revenue depends on what other countries do, so this page shows no gap.
+Closest published figure:
+- JCT, June 2023. Adopting the tax would raise $102.6B over FY2023-2033 if other countries do not adopt it, and lose $56.5B if they do.
+No error range: none of the option checks is on the tax on foreign income. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+About $6.1B a year in deficit reduction: 0.6% of net interest in FY2026, 0.8% of the primary deficit, and 1.5% of corporate income tax receipts.
+Marks on the bar, per year in FY2026: Corporate income $404.0B · Primary deficit $813.7B · Net interest $1.04T
+Optional scenario, with economic feedback and interest on the debt: -$81.6B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · against pre-2025 law
+| Direct change in receipts | -$72.0B | Higher tax payments reduce deficits.
+| Behavioral response | +$10.8B | Responses offset part of the direct effect.
+| Conventional estimate | -$61.2B | The main result.
+| Revenue feedback | -$0.1B | A larger economy brings in more.
+| Interest on existing debt | -$6.4B | Lower interest rates make the debt that is there anyway cost less.
+| Interest on added debt | -$13.9B | Less borrowing saves interest.
+| With economic feedback | -$81.6B | A separate scenario, outside my comparisons.
+## Year by year
+No benchmark This calculator · conventional · FY2026-2035 · against pre-2025 law
+The calculator works out one yearly amount for this proposal and repeats it in all ten years, so this chart says nothing about timing.
+## Show the working
+### Static
+Static revenue +$72.0B (reduces the deficit)
+The direct change in revenue, with behavior held fixed. This page does not yet show how it is built up from its inputs; Methods covers that for most kinds of proposal.
+### Behavior
+Behavioral response -$10.8B (adds to the deficit)
+This kind of proposal has its own behavioral response, and this page does not yet show how it is worked out.
+### Conventional
+Static revenue (deficit effect) -$72.0B + Behavioral response $10.8B = -$61.2B (reduces the deficit)
+### With economic feedback
+Conventional deficit -$61.2B - Revenue feedback $0.1B - Interest on existing debt $6.4B - Interest on added debt $13.9B = -$81.6B (reduces the deficit)
+## Among other estimates
+2 published figures from 1 organization, shown as published. Nothing is rescaled to this calculator's years.
+JCT, Scenario 4: rest of the world does not enactFY2023-2033-$102.6B
+JCT, Scenario 2: rest of the world enactsFY2023-2033+$56.5B
+This calculatorFY2026-2035$0-$61.2B
+Each row is from that organization's most recent publication on file, with the years it covers. Positive figures add to the deficit, and negative ones reduce it. Earlier editions are in the table.
+Every published figure on file for this proposal
+| Organization | Published score | Years and law | Basis | Why it differs from this calculator's figure | Source
+| JCT, Scenario 2: rest of the world enacts | +$56.5B | FY2023-2033Before the July 2025 tax law | Conventional |
+- Budget window. Covers FY2023-2033. This calculator covers FY2026-2035.
+| Joint Committee on Taxation, JCX-22-23, 'Possible Effects of Adopting the OECD's Pillar Two, Both Worldwide and in the United States'Table 2, 'Fiscal Year Federal Tax Receipt Revenue Effects for Various Scenarios', column 2023-2033; report p. 10
+| JCT, Scenario 4: rest of the world does not enact | -$102.6B | FY2023-2033Before the July 2025 tax law | Conventional |
+- Budget window. Covers FY2023-2033. This calculator covers FY2026-2035.
+| Joint Committee on Taxation, JCX-22-23, 'Possible Effects of Adopting the OECD's Pillar Two, Both Worldwide and in the United States'Table 2, 'Fiscal Year Federal Tax Receipt Revenue Effects for Various Scenarios', column 2023-2033; report p. 10
+What the reasons mean
+Budget window
+The two scores cover different years, so growth in the tax base or a different first year shifts the total.
+These figures come from this site's earlier records, which they still match. I have not yet re-read them against the source tables.
+All published estimates
+Know of a newer or missing published score? Tell me.
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by -$61.2B.
+This score is measured against pre-2025 law. The baseline already includes the July 2025 law (P.L. 119-21), so the gap between the lines is not what this proposal would change today.
+## Who pays
+## Economic effects
+difference the proposal makesThis calculator · with economic feedback · FY2026-2035 · against pre-2025 law
+Jobs, in the year with the largest change-7,000
+10-year interest rate, at its largest change0.00percentage points
+Revenue feedback (effect on the deficit)-$0.1BA larger economy brings in more.
+Interest on existing debt (effect on the deficit)-$6.4BLower interest rates make the debt that is there anyway cost less.
+Interest on added debt (effect on the deficit)-$13.9BLess borrowing saves interest.
+I count 29 cents of each dollar as money that people would spend, CBO's figure for the third of households with the highest incomes. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: -$61.2B - $0.1B - $6.4B - $13.9B = -$81.6B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: -$6.1B + $0.3B - $0.1B - $0.1B = -$6.0B
+- FY2035: -$6.1B - $0.2B - $1.1B - $2.9B = -$10.3B
+## Other scoring models
+| This calculator (CBO-style) | -$61.2B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | Corporations pay this tax, and the pilot works out only the income tax that households pay.
+## Limitations
+- The published estimates depend on what other countries enact. JCT's scenarios range from a revenue gain to a revenue loss, and the calculator models one of them.
+- The calculator uses one total for all the profit taxed below 15%, and one share for the part the rules leave out because a company has workers and buildings in the country.
+Wilse-Samson, Laurence. "Pillar Two Adoption." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · against pre-2025 law · no published benchmark. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/pillar-two-adoption?v=2027-01-01-562ff6798246
+Measured against the tax law in force before July 2025, the Fiscal Policy Calculator estimates that the proposal "Pillar Two Adoption" would reduce federal deficits by $61.2B over FY2026-2035. This figure has not been checked against a published score. Source: https://fiscal.lwilsesamson.com/explore/pillar-two-adoption?v=2027-01-01-562ff6798246
+- Do not quote this as the cost of enacting the proposal today. It is measured against the tax law in force before July 2025.
+- Do not describe this figure as checked against a published score. It has not been.
+

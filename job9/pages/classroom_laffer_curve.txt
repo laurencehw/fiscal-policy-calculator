@@ -1,0 +1,76 @@
+PAGE /classroom/laffer_curve
+The Laffer Curve: Revenue and Incentives · Fiscal Policy Calculator
+Skip to content
+Classroom · about 50 minutes
+# The Laffer Curve: Revenue and Incentives
+Explore how income tax rate changes affect government revenue and taxpayer behavior. Map the relationship between rates and revenue for high earners, estimate behavioral responses with the Elasticity of Taxable Income (ETI), and find when higher rates collect less revenue.
+What you will learn
+- Compute the static revenue effect of a rate change using IRS data
+- Apply the ETI to estimate behavioral offsets
+- Understand when the behavioral offset dominates (revenue-maximizing rate)
+- Explain why estimates differ across individuals and across ETI assumptions
+Undergraduate
+Graduate
+Advanced
+0 of 2 exercises complete at the undergraduate level. Saved in this browser.
+Undergraduate · Name: ________________________ · Course: ________________
+## 1. Static Revenue: 2pp Rate Increase on Top Earners
+Estimate
+Suppose Congress raises income tax rates on income above $400,000. In 2023 about 3.8 million returns reported more than that, with average taxable income of about $1.0 million (IRS Statistics of Income).
+Using the static formula:
+ΔRevenue = ΔRate × (Avg_Income − Threshold) × Num_Filers × 10 years
+Set the rate change to 2 percentage points (0.02) and estimate the 10-year static revenue gain in billions.
+Enter the 10-year static effect in billions of dollars (negative = revenue gain, deficit falls).
+Settings: Rate change (decimal, e.g. 0.02 = 2pp): 0.02; Income threshold ($): 400,000
+Your answer, billions of dollars, with the sign the question asks for:
+Rate change (decimal, e.g. 0.02 = 2pp): 0.02Change in the marginal income tax rate
+Income threshold ($): 400,000Income level above which the rate applies
+Show hint 1 of 3
+Your answer, billions of dollars, with the sign the question asks for
+Check my answer
+## 2. Behavioral Offset: The ETI in Action
+Estimate
+Taxpayers respond to higher rates by reducing taxable income: deferring bonuses, increasing retirement contributions, or sheltering income through deductions. The Elasticity of Taxable Income (ETI) measures this response.
+A standard review of the evidence puts the long-run ETI at about 0.25 (Saez, Slemrod and Giertz 2012). The model uses 0.25 for people whose income reaches the top tax bracket, with that paper's formula:
+weight = [τ / (1 − τ)] × a|Offset| = ETI × weight × |Static|
+Here τ is the marginal tax rate that these people already face. The ratio τ / (1 − τ) reflects how strongly a rate hike cuts what taxpayers keep per extra dollar (1 − τ). It also reflects how much tax revenue is already lost on each dollar of income that disappears. The Pareto ratio a is all the income of the people above the threshold divided by the part of it that is above the threshold. It scales the response of their whole income to the narrower slice the new rate applies to.
+People below the top bracket respond much less. For them the model uses an ETI of 0.03, the middle of the 0.00 to 0.06 that the staff of Congress's Joint Committee on Taxation measured at ordinary incomes (2017). That is 12% of 0.25, so they count at 12% in the weight:
+weight = {[τ / (1 − τ)] × income of the first group + 0.12 × [τ / (1 − τ)] × income of the second group} / income of both groups above the threshold
+Sign convention: on this page a negative number means the deficit falls (revenue rises). The static effect of a rate increase is negative, and the behavioral offset has the opposite sign (positive), shrinking the revenue gain. For a rate cut the static effect is positive and the offset is negative, again shrinking the revenue change.
+A threshold you enter is in 2023 dollars and rises with incomes, so $400,000 stands for $476,000 in 2026. CBO's income by tax bracket, spread as on IRS returns, gives for that year:
+people in the top bracket: $2,482 billion of income, τ = 0.370people below it: $762 billion of income, τ = 0.346income of both above the threshold: $2,021 billionweight = (0.587 × 2,482 + 0.12 × 0.529 × 762) / 2,021 = 0.745
+The model does this for every year. Over the ten years the weight averages 0.759, which is the one to use here. Worked figures on this page are at the February 2026 baseline and will move when the baseline is updated; the checker always uses the live model.
+Given your static estimate from Exercise 1, calculate the behavioral offset and the net 10-year revenue effect.
+Enter the final (net) 10-year revenue change in billions of dollars (negative = revenue gain, deficit falls).
+Settings: Rate change (decimal): 0.02; Income threshold ($): 400,000; ETI (taxable income elasticity): 0.25
+Your answer, billions of dollars, with the sign the question asks for:
+Rate change (decimal): 0.02
+Income threshold ($): 400,000
+ETI (taxable income elasticity): 0.25
+Show hint 1 of 2
+Your answer, billions of dollars, with the sign the question asks for
+Check my answer
+## Submission
+Undergraduate · 0 of 2 complete
+Your name
+Course
+Name not given · The Laffer Curve: Revenue and Incentives
+### 1. Static Revenue: 2pp Rate Increase on Top Earners Not attempted
+### 2. Behavioral Offset: The ETI in Action Not attempted
+Checked against the figures of 1 January 2027 (2027-01-01-562ff6798246), CBO Feb 2026 baseline.
+Answers are checked against the Fiscal Policy Calculator at the settings shown.
+Print or save as PDF
+Start this level over
+For instructors
+This link opens the problem set at one level with the level switch hidden, and records the figures it was made on (2027-01-01-562ff6798246, CBO Feb 2026 baseline). If I recompute the numbers later, the page tells the student. Answers are always checked against the calculator as it stands that day.
+Level
+Undergraduate
+Graduate
+Advanced
+Course label (optional)
+The label is added after the # in the link, so it is never sent to the site. It fills in the Course line on the student's sheet.
+Make an assignment link
+You can also copy a short text for a course page, with the title, the link, the level and the time to allow, or print this level's questions as a blank worksheet.
+Copy the text
+Print the worksheet
+

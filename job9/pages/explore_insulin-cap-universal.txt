@@ -1,0 +1,63 @@
+PAGE /explore/insulin-cap-universal
+Insulin Cap for Private Insurance · Fiscal Policy Calculator
+# Insulin Cap for Private Insurance
+A $35 a month cap on what people with private insurance pay for insulin, from January 2028. Medicare has had its own $35 cap since 2023. A cap on what patients pay moves the cost to their insurers, so premiums rise and the government collects less tax. CBO scored a similar cap in 2022 at about $7B over ten years, and the calculator gets about a fifth of that on the same years.
+The calculator estimates that this would add $1.2B to federal deficits over FY2026-2035. CBO's published score is +$7.3B. Run for its years (FY2023-2032), the calculator is about 80% from it; the figure below, on FY2026-2035, is 84% from it. The two do not cover exactly the same policy.
+Proposed, not enacted The INSULIN Act of 2026 (S. 4189) has a cap like this one, at $35 a month or a quarter of the price after rebates, whichever is lower. The Senate health committee approved it in July 2026, and the health package Congress passed that December left it out. Medicare's own cap took effect in January 2023, under the Inflation Reduction Act of 2022. Status as of 26 December 2026.
+Ten-year deficit effect, conventional+$1.2BReal-policy check This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineAdds to the deficit, less than 0.001% of GDP over FY2026-2035Illustrative: read the calculator's figure as a sketch, and don't quote it as an estimate.
+Published score+$7.3BCBO (publication 58299, the Senate's INSULIN Act of 2022) · published · FY2023-2032July 2022Published for FY2023-2032. The calculator's figure is for FY2026-2035.Read the source
+How it was checkedReal-policy check80.1% from the published score. The two do not cover exactly the same policy.The check in fullIts row on Audit
+## Why the estimates differ
+CBO's figure is a related estimate, not a check: even on its own years the two cover different policies, and the calculator is 80.1% from it. The last row says what the published figure includes that this one does not.
+| This page: FY2026-2035, CBO February 2026 baselineThe calculator's conventional score against current law. | +$1.2B | starting point |
+| Calculator on the published estimate's terms: FY2023-2032The same model, set to the published estimate's terms: its years, the law it starts from and, where the calculator can, the same people and provisions. Which terms to use is a judgment, and neither choice is an error. | +$1.5B | +$0.3B | Values and judgment
+| Published: CBO (publication 58299, the Senate's INSULIN Act of 2022)The calculator has no figure for what people with private insurance would save under a cap. It takes the $734 million that Medicare patients would have saved in 2020, scales it by the number of insulin users in each group, and holds it flat, so more use of insulin and higher spending are left out. CBO's figure is for a bill that also certified insulins and barred rebates on them, which CBO said would raise premiums. This calculator scores the $35 cap alone. | +$7.3B | +$5.8B | ModelingValues and judgment
+No constant is fitted to this figure.
+No error range: none of the option checks is on drug prices. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+Build leads with the calculator's own total. Beside it is a sum of list prices, which counts this policy at +$7.3B, CBO's published score, not the calculator's +$1.2B.
+About $0.1B a year in added deficits, averaged over all ten years although the deficit does not change before FY2028: less than 0.1% of net interest in FY2026 and less than 0.1% of the primary deficit.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T
+Optional scenario, with economic feedback and interest on the debt: +$1.5B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | +$1.2B | Lower tax payments add to deficits.
+| Conventional estimate | +$1.2B | The main result.
+| Revenue feedback | $0.0B | A larger economy brings in more.
+| Interest on existing debt | +$0.1B | Higher interest rates make the debt that is there anyway cost more.
+| Interest on added debt | +$0.2B | More borrowing adds interest.
+| With economic feedback | +$1.5B | A separate scenario, outside my comparisons.
+## Year by year
+## Show the working
+### Static
+Static revenue -$1.2B (adds to the deficit)
+The direct change in revenue, with behavior held fixed. This page does not yet show how it is built up from its inputs; Methods covers that for most kinds of proposal.
+### Behavior
+### Conventional
+Static revenue (deficit effect) +$1.2B = +$1.2B (adds to the deficit)
+### With economic feedback
+Conventional deficit +$1.2B - Revenue feedback $0.0B + Interest on existing debt $0.1B + Interest on added debt $0.2B = +$1.5B (adds to the deficit)
+- Share spent: payments to health providers: 30%
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by +$1.2B.
+## Who pays
+I cannot yet split this kind of proposal by income, so there is no table here. Social Security benefits, drug prices and clean-energy credits are examples.
+## Economic effects
+Jobs, in the year with the largest change0
+10-year interest rate, at its largest change0.00percentage points
+Revenue feedback (effect on the deficit)$0.0BA larger economy brings in more.
+Interest on existing debt (effect on the deficit)+$0.1BHigher interest rates make the debt that is there anyway cost more.
+Interest on added debt (effect on the deficit)+$0.2BMore borrowing adds interest.
+I count 30 cents of each dollar as money that would be spent, CBO's figure for payments to health care providers. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: +$1.2B + $0.0B + $0.1B + $0.2B = +$1.5B. Methods has the steps for the other proposals, and how far they are from CBO's own estimates for three laws.
+- FY2026: $0.0B + $0.0B + $0.0B + $0.0B = $0.0B
+- FY2035: +$0.1B + $0.0B + $0.0B + $0.1B = +$0.2B
+## Other scoring models
+| This calculator (CBO-style) | +$1.2B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | This changes what Medicare and private plans pay for drugs, and the pilot works out only the income tax that households pay.
+## Limitations
+- None of the calculator's four drug-price scores is set to match a published one. I found a published score only for the insulin cap, for a similar bill in 2022, and the calculator gives about a fifth of it. Read these figures as sketches.
+- A cap on what patients pay moves the cost to insurers. Premiums rise, and because employer premiums are not taxed, the government collects less income and payroll tax. That lost tax is the whole score.
+- The calculator has no figure for what people with private insurance would save. It takes what Medicare patients would have saved in 2020, scales it by the number of insulin users in each group, and holds it flat. Growth in insulin spending and extra use of insulin are left out.
+- CBO's figure is for a 2022 bill that also barred rebates on the insulins it covered, which CBO said would raise premiums. Its cap was $35 or a quarter of the price after rebates, whichever was lower, and the calculator uses $35. Part of the gap comes from these differences in the policy. For the comparison the calculator starts the cap in January 2023, as that bill would have.
+- Insulin has become cheaper for many patients since then. Makers announced cuts in list prices in 2023, and by October 2026, 29 states and the District of Columbia capped what some private plans may charge. The score does not take that out, which pushes it up.
+Wilse-Samson, Laurence. "Insulin Cap for Private Insurance." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · Real-policy check. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/insulin-cap-universal?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Insulin Cap for Private Insurance" would add $1.2B to federal deficits over FY2026-2035, on the CBO Feb 2026 baseline. CBO's published score is +$7.3B over FY2023-2032. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/insulin-cap-universal?v=2027-01-01-562ff6798246
+

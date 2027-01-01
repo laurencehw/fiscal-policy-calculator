@@ -1,0 +1,78 @@
+PAGE /explore/salt-cap-40k-permanent
+Keep the $40K SALT Cap After 2029 · Fiscal Policy Calculator
+# Keep the $40K SALT Cap After 2029
+Keep the higher cap on the state and local tax deduction after 2029, when it is due to drop back to $10,000. The July 2025 law raised the cap to $40,000 for 2025, rising 1% a year through 2029 and phased down above $500K of income. This keeps the cap, its phasedown and the 1% yearly rise. It costs nothing until 2030. No published score is on file.
+The calculator estimates that this would add $217.7B to federal deficits over FY2026-2035. In tax year 2030, families with adjusted gross income of at least $100K would get about 94% of the tax cut. There is no published score on file to check it against.
+Proposed, not enacted The July 2025 law (P.L. 119-21) returns the cap to $10,000 in 2030, so keeping the higher one would take another law. Status as of 25 December 2026.
+No benchmark
+(No published score is on file for this exact policy. Glossary).
+Ten-year deficit effect, conventional+$217.7BNo benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineAdds to the deficit, 0.06% of GDP over FY2026-2035
+Published scoreNone for this exact policy.
+How it was checkedNo benchmarkThe check in full
+This proposal is not in Build's list, so it cannot be added to a package there.
+## The check
+No published score for this exact policy is on file.
+No error range: the 4 option checks on changes to deductions and exclusions include no policy that increases the deficit, and this one does. See the option checks by kind of policy.
+About $21.8B a year in added deficits, averaged over all ten years although the deficit does not change before FY2030: 2.1% of net interest in FY2026, 2.7% of the primary deficit, and 0.8% of individual income tax receipts.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T · Individual income $2.75T
+Optional scenario, with economic feedback and interest on the debt: +$265.5B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | +$217.7B | Lower tax payments add to deficits.
+| Conventional estimate | +$217.7B | The main result.
+| Revenue feedback | +$3.8B | A smaller economy brings in less.
+| Interest on existing debt | +$17.8B | Higher interest rates make the debt that is there anyway cost more.
+| Interest on added debt | +$26.2B | More borrowing adds interest.
+| With economic feedback | +$265.5B | A separate scenario, outside my comparisons.
+## Year by year
+No benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline
+## Show the working
+### Static
+Tax years 2026 to 2035 -$235.0B + Arrives after September 2035 $17.3B = -$217.7B (adds to the deficit)
+- Paid in the same fiscal year: itemized deductions: 60%
+### Behavior
+### Conventional
+Static revenue (deficit effect) +$217.7B = +$217.7B (adds to the deficit)
+### With economic feedback
+Conventional deficit +$217.7B + Revenue feedback $3.8B + Interest on existing debt $17.8B + Interest on added debt $26.2B = +$265.5B (adds to the deficit)
+- Share spent: the lowest third of households: 85%
+- Response of hours, lowest tenth of earners: 0.31
+- Response of hours, highest tenth: 0.22
+- Response of hours, second earners: 0.32
+- Response of hours to income: -0.05
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by +$217.7B.
+## Who pays
+Total tax change, tax year 2030-$35.6Bpeople pay less
+Families paying more0.0%
+Families paying less8.6%
+This total is the score's estimate for tax year 2030, the first year the proposal applies, before any change in behavior. Part of that money reaches the Treasury in the next fiscal year. Shares are of that one year, not of the ten-year figure.
+| Income group | Families | Average change | As % of after-tax income | Share of total | Paying more | Paying less | Tax rate before | Tax rate after
+| Lowest Quintile | 36.3M | $0 | 0.00% | 0.0% | 0.0% | 0.0% | -9.0% | -9.0%
+| Second Quintile | 37.1M | -$6 | -0.02% | 0.7% | 0.0% | 1.2% | -3.7% | -3.7%
+| Middle Quintile | 36.7M | -$23 | -0.04% | 2.4% | 0.0% | 3.0% | 4.6% | 4.6%
+| Fourth Quintile | 36.9M | -$99 | -0.10% | 10.2% | 0.0% | 8.2% | 8.6% | 8.5%
+| Top Quintile | 36.7M | -$839 | -0.27% | 86.7% | 0.0% | 30.7% | 19.9% | 19.6%
+The split comes from a separate calculation on a file of families, built from Census survey data for 2023 and adjusted to match IRS totals. It includes families who file no tax return. I raise their incomes to 2030 with the Congressional Budget Office's projection and use the tax law of 2030. On its own, that calculation gives -$33.7B. I scale every group by the same factor so the table adds up to the score. This compares a 2030 cap of $42,040 that shrinks to $10,000 at high incomes with a 2030 cap of $10,000. I checked this calculation against the Joint Committee on Taxation's table for ending a $10,000 cap. It gives 43% of that tax cut to families with income below $500,000, and the Joint Committee gives them 29%. So the shares here for groups below $500,000 are probably too high. It has 17 million families paying less, at 2023 incomes, where the Joint Committee has 13 million for 2019.
+Each group holds a fifth of families, ranked by adjusted gross income, with cutoffs at $17K, $44K, $78K and $145K in 2030 dollars. The average counts every family in the group, including those whose tax does not change. A plus sign means the group pays more tax. Tax rates are income tax as a share of adjusted gross income, with this change added in the last column.
+## Economic effects
+Jobs, in the year with the largest change-37,000
+10-year interest rate, at its largest change+0.01percentage points
+Revenue feedback (effect on the deficit)+$3.8BA smaller economy brings in less.
+Interest on existing debt (effect on the deficit)+$17.8BHigher interest rates make the debt that is there anyway cost more.
+Interest on added debt (effect on the deficit)+$26.2BMore borrowing adds interest.
+I count 30 cents of each dollar as money that people would spend, worked out from the incomes of those whose taxes change. From what each worker keeps of another dollar of pay, and from the change in income, I get 0.03% fewer hours of work in 2035.
+With economic feedback, the score is the conventional one plus these effects on the deficit: +$217.7B + $3.8B + $17.8B + $26.2B = +$265.5B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: $0.0B + $0.0B + $0.2B + $0.0B = +$0.2B
+- FY2035: +$42.6B + $1.9B + $3.7B + $9.0B = +$57.2B
+## Other scoring models
+| This calculator (CBO-style) | +$217.7B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | This proposal changes nothing before 2030, and the pilot looks only at 2026.
+## Limitations
+- No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.
+- The same method can be checked on what today's cap raises over fiscal 2025 to 2034, compared with letting the cap expire. It gives $912B, the Joint Committee on Taxation $946B and Tax Foundation $817B.
+- After 2029, when the cap falls back to $10,000, the calculator has far fewer people itemizing than CBO expects: 12.3 million in 2030 against 22.6 million. It puts the cost of today's deduction at $223B for fiscal 2026 to 2030, where the Joint Committee on Taxation has $281B, and at $94B for 2031 to 2035, where the Treasury has $123B. If other deductions rose as CBO expects, this score would be about 19% larger.
+- States might raise taxes once people can deduct more of them, and that would make the cost larger. CBO describes this response but gives no size for it, so the score counts none.
+- Since 2026 people who itemize may deduct only gifts to charity above 0.5% of income. The IRS counts how much they give. How unequal those gifts are is an assumption, and it moves this score by about 1% at most.
+Wilse-Samson, Laurence. "Keep the $40K SALT Cap After 2029." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · no published benchmark. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/salt-cap-40k-permanent?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Keep the $40K SALT Cap After 2029" would add $217.7B to federal deficits over FY2026-2035, on the CBO Feb 2026 baseline. This figure has not been checked against a published score. Source: https://fiscal.lwilsesamson.com/explore/salt-cap-40k-permanent?v=2027-01-01-562ff6798246
+- Do not describe this figure as checked against a published score. It has not been.
+

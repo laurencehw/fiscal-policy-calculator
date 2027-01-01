@@ -1,0 +1,69 @@
+PAGE /classroom/progressive_vs_flat
+Progressive vs. Flat Tax: Trade-offs in Tax Design · Fiscal Policy Calculator
+Skip to content
+Classroom · about 50 minutes
+# Progressive vs. Flat Tax: Trade-offs in Tax Design
+Compare a progressive income tax structure with a flat tax proposal. Analyze the revenue, distributional, and efficiency implications of each system, and evaluate common arguments for and against tax simplification.
+What you will learn
+- Define progressivity using effective vs. marginal tax rates
+- Calculate a revenue-neutral flat tax rate
+- Quantify the distributional trade-offs of moving to a flat tax
+- Evaluate efficiency arguments (deadweight loss, compliance costs)
+Undergraduate
+Graduate
+Advanced
+0 of 2 exercises complete at the undergraduate level. Saved in this browser.
+Undergraduate · Name: ________________________ · Course: ________________
+## 1. What Does the Current System Look Like?
+Estimate
+The US federal income tax has seven brackets from 10% to 37%. The effective (average) tax rate rises with income but is always below the marginal rate due to bracket structure.
+Using the model, estimate the 10-year revenue effect of:
+- (a)
+Raising the top rate from 37% to 39.6% (+2.6pp) on income above $400K
+- (b)
+Cutting the bottom rate from 10% to 8% (−2pp) on income below $50K
+Compare the two effects. Which has a larger revenue impact? Why?
+Enter the 10-year revenue effect of change (a), in billions of dollars (negative = revenue gain, deficit falls).
+Settings: Top rate change (decimal, e.g. 0.026): 0.03
+Your answer, billions of dollars, with the sign the question asks for:
+Top rate change (decimal, e.g. 0.026): 0.03
+Show hint 1 of 2
+Your answer, billions of dollars, with the sign the question asks for
+Check my answer
+## 2. Designing a Revenue-Neutral Flat Tax
+Find the target
+A flat tax applies a single rate to all taxable income above a personal exemption. To be revenue-neutral, it must raise the same amount as the current system (~$2.2 trillion/year in individual income taxes).
+IRS data for tax year 2023 show roughly 112 million taxable returns with average taxable income of ~$104,000. Give each a $15,000 personal exemption.
+Total taxable base (above exemption) ≈ 112M × ($104,000 − $15,000) ≈ $10.0T
+At what flat rate does revenue = $2.2T? Answer: $2.2T / $10.0T = ____%
+Enter the required flat rate as a percentage (e.g., enter 22.5 for 22.5%).
+Settings: Flat tax rate (%): 22.0
+Your answer, percent:
+Flat tax rate (%): 22.0
+Show hint 1 of 2
+Your answer, percent
+Check my answer
+## Submission
+Undergraduate · 0 of 2 complete
+Your name
+Course
+Name not given · Progressive vs. Flat Tax: Trade-offs in Tax Design
+### 1. What Does the Current System Look Like? Not attempted
+### 2. Designing a Revenue-Neutral Flat Tax Not attempted
+Checked against the figures of 1 January 2027 (2027-01-01-562ff6798246), CBO Feb 2026 baseline.
+Answers are checked against the Fiscal Policy Calculator at the settings shown.
+Print or save as PDF
+Start this level over
+For instructors
+This link opens the problem set at one level with the level switch hidden, and records the figures it was made on (2027-01-01-562ff6798246, CBO Feb 2026 baseline). If I recompute the numbers later, the page tells the student. Answers are always checked against the calculator as it stands that day.
+Level
+Undergraduate
+Graduate
+Advanced
+Course label (optional)
+The label is added after the # in the link, so it is never sent to the site. It fills in the Course line on the student's sheet.
+Make an assignment link
+You can also copy a short text for a course page, with the title, the link, the level and the time to allow, or print this level's questions as a blank worksheet.
+Copy the text
+Print the worksheet
+

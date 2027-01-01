@@ -1,0 +1,70 @@
+PAGE /classroom/distributional_incidence
+Tax Incidence: Who Bears the Burden? · Fiscal Policy Calculator
+Skip to content
+Classroom · about 55 minutes
+# Tax Incidence: Who Bears the Burden?
+Analyze how tax burdens and spending benefits fall across the income distribution. Work through quintile tables and examine who bears the economic burden of corporate taxes.
+What you will learn
+- Read and interpret distributional tables (TPC/JCT-style)
+- Distinguish statutory from economic incidence
+- Apply labor vs. capital incidence assumptions to corporate taxation
+- Identify regressive vs. progressive policies from distributional data
+Undergraduate
+Graduate
+Advanced
+0 of 2 exercises complete at the undergraduate level. Saved in this browser.
+Undergraduate · Name: ________________________ · Course: ________________
+## 1. Reading a Distributional Table
+Estimate
+The "Who pays" section shows the "Average change" by "Income group" under the "Quintiles" switch and the "Share of total" going to each group.
+Run a 2pp income tax increase on income above $400,000 and look at the "Share of total" column. Compare the top quintile with the bottom three quintiles combined.
+Enter the top quintile's (top 20%) share of the total tax change, in percent.
+Settings: Rate change (decimal): 0.02; Income threshold ($): 400,000
+Your answer, percent:
+Rate change (decimal): 0.02
+Income threshold ($): 400,000
+Show hint 1 of 2
+Your answer, percent
+Check my answer
+## 2. Corporate Tax Incidence: Workers vs. Capital Owners
+Comparison
+The corporate income tax is paid by corporations, but who bears the economic burden? There are two major views:
+- A)
+Traditional view: shareholders (capital owners) bear the burden → tax falls on top income quintile
+- B)
+Open-economy view: capital is mobile internationally, so workers bear the burden through lower wages → tax is more broadly spread
+CBO and JCT split the burden 75% capital / 25% labor.
+Consider a 7pp corporate rate increase (21% → 28%). The model scores this at about −$900B over 10 years, or roughly $90B a year.
+Using the 75/25 split, work out how much of that $90B a year falls on capital income earners and how much on workers.
+Enter the amount that falls on capital income earners, in billions of dollars a year (a positive number).
+Settings: Corporate rate change (decimal): 0.07; Capital incidence share (0 = all labor, 1 = all capital): 0.75
+Your answer, billions of dollars, with the sign the question asks for:
+Corporate rate change (decimal): 0.07
+Capital incidence share (0 = all labor, 1 = all capital): 0.75
+Show hint 1 of 2
+Your answer, billions of dollars, with the sign the question asks for
+Check my answer
+## Submission
+Undergraduate · 0 of 2 complete
+Your name
+Course
+Name not given · Tax Incidence: Who Bears the Burden?
+### 1. Reading a Distributional Table Not attempted
+### 2. Corporate Tax Incidence: Workers vs. Capital Owners Not attempted
+Checked against the figures of 1 January 2027 (2027-01-01-562ff6798246), CBO Feb 2026 baseline.
+Answers are checked against the Fiscal Policy Calculator at the settings shown.
+Print or save as PDF
+Start this level over
+For instructors
+This link opens the problem set at one level with the level switch hidden, and records the figures it was made on (2027-01-01-562ff6798246, CBO Feb 2026 baseline). If I recompute the numbers later, the page tells the student. Answers are always checked against the calculator as it stands that day.
+Level
+Undergraduate
+Graduate
+Advanced
+Course label (optional)
+The label is added after the # in the link, so it is never sent to the site. It fills in the Course line on the student's sheet.
+Make an assignment link
+You can also copy a short text for a course page, with the title, the link, the level and the time to allow, or print this level's questions as a blank worksheet.
+Copy the text
+Print the worksheet
+

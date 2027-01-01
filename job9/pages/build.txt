@@ -1,0 +1,190 @@
+PAGE /build
+Build · Fiscal Policy Calculator
+Skip to content
+Tools
+# Build a package
+Tick policies and see what the package does to the deficit over ten years.
+How to read this page
+- Positive figures add to the deficit, and negative ones reduce it (
+deficit sign convention
+(Deficit figures on this site use positive numbers when a policy adds to the deficit and negative numbers when it reduces the deficit. Glossary)). A policy that conflicts with one already ticked replaces it.
+- Most
+published scores
+(A budget estimate published by an agency or research group outside this repository, shown beside this calculator's own score as a check. Glossary) cover other years than the calculator's
+conventional scores
+(The main ten-year deficit estimate, combining the static revenue or spending change and taxpayer behavioral responses, while leaving out effects on the size of the economy. Glossary), so a row says how far apart the two are only when the years match.
+- The calculator's total counts a
+package interaction
+(The revenue overlap when two policies affect the same taxpayers or tax base, so their combined effect differs from adding their standalone scores. Glossary) where I have measured one. The sum of the list prices does not adjust for interactions.
+## Start from your values
+Pick a philosophy, and the calculator ticks a package to match. Then edit it in the list below.
+Deficit hawk, protect the vulnerableGet to 3% of GDP, but the adjustment shouldn't fall on the bottom of the distribution.
+Small governmentNarrow the deficit with spending cuts alone, and raise no taxes.
+Growth-firstKeep tax rates on work and investment low; narrow the deficit with spending cuts and a broader tax base.
+EgalitarianJudge the budget by what it does for the worst-off: raise at the top, spend at the bottom.
+Generational stewardWeigh future cohorts equally; stabilize debt without loading costs onto the young.
+Skip the list to your package
+Find a policy
+78 policies. The first figure is the calculator's own score. The list price is a published score where I found one. The total adds up the figures in color.
+- PolicyThis calculator · conventional · FY2026-2035 · CBO Feb 2026 baselinecalc.List price
+-
+## Corporate
+-
+Raise the Corporate Rate to 28%Tax Foundation, July 2026, for calendar 2027-2036Calculator: -$899.6BReal-policy checkList price: -$1,410.0BDetails
+-
+Cut the Corporate Rate to 15%Tax Foundation, July 2026, for calendar 2027-2036Calculator: +$874.4BReal-policy checkList price: +$1,104.6BDetails
+-
+4% Tax on Stock BuybacksJoint Committee on Taxation, October 2024, for FY2025-2034Calculator: -$144.7BReal-policy checkList price: -$79.0BDetails
+-
+## Tax credits
+-
+American Family Act (Monthly Child Credit)Tax Policy Center, December 2026, for 2026-2035Calculator: +$1,476.0BReal-policy checkList price: +$1,353.5BDetails
+-
+Restore the 2021 Child Tax CreditTax Foundation, December 2026, for 2027-2036Calculator: +$614.6BReal-policy checkList price: +$553.2BDetails
+-
+Expand the Childless EITCTax Foundation, December 2026, for 2027-2036Calculator: +$156.9BReal-policy checkList price: +$143.2BDetails
+-
+## Estate
+-
+Lower the Estate Exemption to $3.5MJCT (For the 99.5 Percent Act), March 2021, for FY2021-2031Calculator: -$431.7BReal-policy checkList price: -$429.6BDetails
+-
+Eliminate Estate TaxTax Foundation (Options 3.0, Option 83), July 2026, for calendar 2027-2036Calculator: +$352.0BReal-policy checkList price: +$407.2BDetails
+-
+## Payroll / Social Security
+-
+SS Cap to 90%CBO, Options 2025-2034, Option 62 alternative 1, December 2024Calculator: -$1,024.0BReal-policy checkList price: -$727.6BDetails
+-
+SS Donut Hole $250KCBO, Options 2025-2034, Option 62 alternative 2, December 2024Calculator: -$1,745.8BReal-policy checkList price: -$1,426.8BDetails
+-
+Eliminate SS CapCBO, Options 2027-2036, Option 49 (no additional benefits), December 2026Calculator: -$2,005.1BReal-policy checkList price: -$1,893.3BDetails
+-
+Social Security COLA on the Chained CPICBO (pub. 60557), Option 27, December 2024, for FY2025-2034Calculator: -$209.7BReal-policy checkList price: -$204.2BDetails
+-
+Cover New State and Local WorkersCBO/JCT (pub. 60557), Option 63, December 2024, for FY2025-2034Calculator: -$131.1BReal-policy checkList price: -$148.8BDetails
+-
+Expand NIITCBO, December 2026, for FY2027-2036Calculator: -$300.3BTuned (not a test)List price: -$342.2BDetails
+-
+## AMT
+-
+Repeal Individual AMTTax Foundation (Options 3.0, Option 38), July 2026, for calendar 2027-2036Calculator: +$67.4BReal-policy checkList price: +$271.1BDetails
+-
+Repeal Corporate AMTJCT (JCX-18-22), August 2022, for FY2022-2031Calculator: +$217.0BTuned (not a test)List price: +$220.0BDetails
+-
+## Healthcare
+-
+Restore ACA Enhanced PTCsCBO/JCT (pub. 61734), September 2025, for FY2026-2035Calculator: +$365.7BTuned (not a test)List price: +$350.0BDetails
+-
+Repeal ACA Premium CreditsMy own score, because I found no published oneCalculator: -$840.8BNo benchmarkList price: -$840.8BDetails
+-
+## Tax expenditures
+-
+Limit the Employer Health ExclusionCBO, December 2026, for FY2027-2036Calculator: -$524.8BReal-policy checkList price: -$825.7BDetails
+-
+Eliminate Mortgage DeductionTax Foundation (Options 3.0, Option 25, calendar 2027-2036), July 2026Calculator: -$301.3BReal-policy checkList price: -$367.9BDetails
+-
+Repeal SALT Cap Partly overtaken since proposedTax Foundation (Options 3.0, Option 28), July 2026, for calendar 2027-2036Calculator: +$1,085.9BReal-policy checkList price: +$916.3BDetails
+-
+Eliminate SALT DeductionTax Foundation (Options 3.0, Option 27, calendar 2027-2036), July 2026Calculator: -$301.2BReal-policy checkList price: -$207.2BDetails
+-
+Keep No Tax on Tips After 2028CBO/JCT (pub. 61466), August 2025, for FY2025-2034Calculator: +$46.7BReal-policy checkList price: +$52.0BDetails
+-
+Keep No Tax on Overtime After 2028CBO/JCT (pub. 61466), August 2025, for FY2025-2034Calculator: +$97.9BReal-policy checkList price: +$137.0BDetails
+-
+Keep the Senior Deduction After 2028CBO/JCT (pub. 61466), August 2025, for FY2025-2034Calculator: +$182.3BReal-policy checkList price: +$129.0BDetails
+-
+Keep the Car-Loan Interest Deduction After 2028CBO/JCT (pub. 61466), August 2025, for FY2025-2034Calculator: +$12.5BReal-policy checkList price: +$66.0BDetails
+-
+Cap Charitable Deduction Partly overtaken since proposedMy own score, because I found no published oneCalculator: -$168.8BNo benchmarkList price: -$168.8BDetails
+-
+Tax Gains at DeathCBO, December 2026, for FY2027-2036Calculator: -$320.1BReal-policy checkList price: -$757.5BDetails
+-
+## Individual rates
+-
+Top Rate to 39.6% (Biden FY2025)Treasury, March 2024, for FY2025-2034Calculator: -$513.8BOption checkList price: -$245.9BDetails
+-
+Millionaires Surtax Act (10 Points)The Budget Lab at Yale, May 2025, for 2026-2035 · my score is 38% smallerCalculator: -$935.6BReal-policy checkList price: -$1,500.0BDetails
+-
+Working Americans' Tax Cut Act (Tax Cut Only)Tax Foundation, March 2026, for 2026-2035Calculator: +$1,522.8BReal-policy checkList price: +$1,563.0BDetails
+-
+Working Americans' Tax Cut Act (Surtax Only)Tax Foundation, March 2026, for 2026-2035 · my score is 38% smallerCalculator: -$922.0BReal-policy checkList price: -$1,476.7BDetails
+-
+Keep Your Pay ActTax Foundation, March 2026, for 2026-2035Calculator: +$5,786.0BReal-policy checkList price: +$6,712.5BDetails
+-
+## International
+-
+Tax Foreign Profits at the Full RateCBO, Options 2027-2036, Option 52, December 2026Calculator: -$292.0BReal-policy checkList price: -$467.6BDetails
+-
+End the FDII Export DeductionTax Foundation, July 2026, for calendar 2027-2036Calculator: -$211.8BReal-policy checkList price: -$166.6BDetails
+-
+## Trade / tariffs
+-
+End the Tariffs Added Since January 2025 HypotheticalTax Foundation (tariff tracker), November 2026, for 2026-2035Calculator: +$1,542.8BReal-policy checkList price: +$1,426.1BDetails
+-
+End the July 2026 Tariffs on 60 EconomiesTax Foundation (tariff tracker), November 2026, for 2026-2035Calculator: +$638.0BReal-policy checkList price: +$571.6BDetails
+-
+End the Metals Tariffs Added Since 2025 HypotheticalTax Foundation (tariff tracker), November 2026, for 2026-2035 · my score is 63% largerCalculator: +$506.0BReal-policy checkList price: +$311.0BDetails
+-
+End the Car, Truck and Parts Tariffs HypotheticalTax Foundation (tariff tracker), November 2026, for 2026-2035Calculator: +$340.3BReal-policy checkList price: +$362.0BDetails
+-
+Raise Tariffs on All Imports by 2 PointsCBO (Options 2027 to 2036, Option 63), December 2026, for FY2027-2036Calculator: -$444.1BReal-policy checkList price: -$470.7BDetails
+-
+## Climate / energy
+-
+Carbon Tax $50/tonTax Foundation, November 2019, for 2020-2029Calculator: -$1,689.5BReal-policy checkList price: -$1,877.0BDetails
+-
+## Spending (CBO options)
+-
+Raise Medicare Part B PremiumsCBO, Options 2027-2036, Option 10, December 2026not scoredList price: -$575.0B
+-
+Reduce Medicare Advantage BenchmarksCBO, Options 2027-2036, Option 15, December 2026not scoredList price: -$524.0B
+-
+Cut Medicare Payments to Hospital Outpatient DepartmentsCBO, Options 2027-2036, Option 14, December 2026not scoredList price: -$183.0B
+-
+Limit Medicare's Payments for Graduate Medical EducationCBO, Options 2027-2036, Option 9, December 2026not scoredList price: -$140.0B
+-
+Cut Medicare Payments for 340B Hospital DrugsCBO, Options 2027-2036, Option 12, December 2026not scoredList price: -$101.0B
+-
+Cap Federal Medicaid Spending per EnrolleeCBO, Options 2027-2036, Option 6, December 2026not scoredList price: -$728.6B
+-
+Remove Medicaid's 50% Floor on Federal MatchingCBO, Options 2027-2036, Option 7, December 2026not scoredList price: -$650.5B
+-
+Set a Uniform Social Security Benefit for New BeneficiariesCBO, Options 2027-2036, Option 18, December 2026not scoredList price: -$664.0B
+-
+Reduce Social Security Benefits for High EarnersCBO, Options 2027-2036, Option 17, December 2026not scoredList price: -$212.0B
+-
+Raise the Full Retirement Age for Social SecurityCBO, Options 2027-2036, Option 19, December 2026not scoredList price: -$127.1B
+-
+Index Social Security and Other Benefits to Chained CPICBO, Options 2027-2036, Option 22, December 2026not scoredList price: -$301.2B
+-
+Means-Test VA Disability CompensationCBO, Options 2027-2036, Option 21, December 2026not scoredList price: -$511.0B
+-
+Reduce the Defense Department's Annual BudgetCBO, Options 2027-2036, Option 23, December 2026not scoredList price: -$1,751.0B
+-
+Cut Education and Transportation Grants to States by a ThirdCBO, Options 2027-2036, Option 36, December 2026not scoredList price: -$353.0B
+-
+Reduce Certain Grants to State and Local GovernmentsCBO, Options 2025-2034, Option 43, December 2024not scoredList price: -$66.7B
+-
+Reduce International Affairs FundingCBO, Options 2027-2036, Option 32, December 2026not scoredList price: -$106.0B
+-
+End Funding for National Community ServiceCBO, Options 2027-2036, Option 33, December 2026not scoredList price: -$10.4B
+-
+## Illustrative figures
+-
+These figures are rough sketches. Several of the policies have no published score to check them against. Read them for direction, and don't quote them as estimates.
+-
+Restore IRS FundingCommittee for a Responsible Federal Budget, May 2026, the smaller end of a range, -$100.0B to -$200.0B · my score is inside that rangeCalculator: -$103.7BReal-policy checkList price: -$100.0BDetails
+-
+Expand Drug NegotiationMy own score, because I found no published oneCalculator: -$76.5BNo benchmarkList price: -$76.5BDetails
+-
+Insulin Cap for Private InsuranceCBO (publication 58299, the Senate's INSULIN Act of 2022), July 2022, for FY2023-2032Calculator: +$1.2BReal-policy checkList price: +$7.3BDetails
+-
+International Reference Pricing Partly overtaken since proposedMy own score, because I found no published oneCalculator: -$577.3BNo benchmarkList price: -$577.3BDetails
+-
+## Archived: scored against pre-2025 law
+-
+Most of these were 2024-25 proposals to extend or repeal parts of the 2017 and 2022 laws, which the July 2025 law (P.L. 119-21) has since enacted or ended. Five are tariffs as they were first announced. Their scores start from an older law, or from the tariffs of 2024. Each page also says what the proposal scores on current law, or that it is not scored there.
+-
+Show the 16 archived policies
+Your package · nothing ticked
+Tick policies to add their ten-year figures.
+

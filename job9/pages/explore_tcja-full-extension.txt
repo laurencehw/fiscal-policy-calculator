@@ -1,0 +1,123 @@
+PAGE /explore/tcja-full-extension
+TCJA Full Extension · Fiscal Policy Calculator
+Archived proposal · FY2026-2035 · scored against pre-2025 law, not the CBO February 2026 baseline
+# TCJA Full Extension
+Keep the 2017 tax law's individual and estate provisions after 2025, when they were due to expire. They include the rate cuts, the doubled standard deduction, the $10,000 cap on the deduction for state and local taxes, the 20% deduction for business income and the larger child tax credit. Business provisions and interest on the added debt are left out.
+This is already law under P.L. 119-21, so against today's baseline it changes nothing. The figures below measure it against pre-2025 law.
+Superseded by P.L. 119-21 The July 2025 law (H.R. 1, P.L. 119-21) extended what the 2017 tax law did for individuals and estates. This score is the extension measured against the law as it stood before that. Status as of 17 November 2026.
+Against current law (CBO February 2026 baseline, which includes P.L. 119-21)$0Already law, so nothing to add
+P.L. 119-21 made the individual TCJA provisions permanent (JCX-35-25 chapter 1, items 1-7), so they are in the baseline already. Current law is more generous than this proposal on two pieces: the child tax credit is $2,200 and indexed, and the SALT cap is $40,000 through 2029 before returning to $10,000. The proposal's tighter versions would raise revenue against current law; that is not scored here. Source: JCT JCX-35-25 (1 July 2025).
+The figures below score this proposal against pre-2025 law, the question it was built to answer.
+Against pre-2025 law: ten-year deficit effect, conventional+$3,385.9BReal-policy check This calculator · conventional · FY2026-2035 · against pre-2025 lawAdds to the deficit, 0.89% of GDP over FY2026-2035
+Published score+$3,423.0BCBO · published · FY2025-2034May 2024Published for FY2025-2034. The calculator's figure is for FY2026-2035.Read the source
+How it was checkedReal-policy check15.2% from the published score. The two do not cover exactly the same policy.The check in fullIts row on Audit
+## The check
+CBO · published · FY2025-2034
+Published score +$3,423.0B (real-policy check). Run on the published estimate's own years (FY2025-2034), the calculator gives +$2,903.1B, 15.2% away from it. The two do not cover exactly the same policy. The figure above is scored on FY2026-2035 against pre-2025 law, so it sits 1.1% from the published number. No constant is fitted to this figure.
+No error range: none of the option checks is on a bundle of rates, brackets, the standard deduction, the child credit, the AMT and the pass-through deduction together. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+About $338.6B a year in added deficits: 32.6% of net interest in FY2026 and 41.6% of the primary deficit.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T
+Optional scenario, with economic feedback and interest on the debt: +$4,312.0B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · against pre-2025 law
+| Direct change in receipts | +$3,511.2B | Lower tax payments add to deficits.
+| Behavioral response | -$125.2B | Responses offset part of the direct effect.
+| Conventional estimate | +$3,385.9B | The main result.
+| Revenue feedback | -$163.8B | A larger economy brings in more.
+| Interest on existing debt | +$415.1B | Higher interest rates make the debt that is there anyway cost more.
+| Interest on added debt | +$674.8B | More borrowing adds interest.
+| With economic feedback | +$4,312.0B | A separate scenario, outside my comparisons.
+## Year by year
+Real-policy check This calculator · conventional · FY2026-2035 · against pre-2025 law
+## Part by part
+The ten-year score, part by part, beside what the Congressional Research Service has for the same parts.
+| Part of the extension | Calculator, 2026–2035 | Calculator, 2025–2034 | Congressional Research Service, 2025–2034
+| Lower tax rates | +$2,328.7B | +$1,971.0B | +$2,158.7B
+| Larger child credit | +$737.8B | +$643.5B | +$735.3B
+| Smaller minimum tax | +$1,569.4B | +$1,219.0B | +$1,357.1B
+| Larger standard deduction | +$1,140.1B | +$1,046.5B | +$1,251.0B
+| Limits on itemized deductions | -$1,264.9B | -$1,005.2B | -$1,244.3B
+| No personal exemptions | -$2,134.3B | -$1,831.7B | -$1,717.5B
+| Deduction for business income | +$850.8B | +$730.2B | +$684.2B
+| Larger estate tax exemption | +$158.3B | +$129.7B | +$166.9B
+| The whole extension | +$3,385.9B | +$2,903.1B | +$3,391.4B
+The Congressional Research Service's figures are from 17 January 2025 and cover 2025 to 2034. There the extension starts in 2026, so those years hold nine years of costs. The column in front of them has my amounts for the same years, on the CBO projection they were measured against. Plus adds to the deficit. Each part is counted on top of the ones above it, in the order CBO used, so another order would split the total differently. The part for the minimum tax is the least certain. In 2026 the older tax comes to $59B on the tax returns I use and to $76B in CBO's projection of January 2025.
+## Show the working
+### Static
+Tax years 2026 to 2035 -$3,733.4B + Arrives after September 2035 $222.2B = -$3,511.2B (adds to the deficit)
+- Share of immigrants without a sign of legal residence who have no Social Security number: 64%
+- Paid in the same fiscal year: tax rates and the standard deduction: 70%
+- Paid in the same fiscal year: itemized deductions: 60%
+- Paid in the same fiscal year: a child credit claimed on the return: 47%
+- Paid in the same fiscal year: the alternative minimum tax: 30%
+### Behavior
+Behavioral response +$125.2B (reduces the deficit)
+This kind of proposal has its own behavioral response, and this page does not yet show how it is worked out.
+### Conventional
+Static revenue (deficit effect) +$3,511.2B - Behavioral response $125.2B = +$3,385.9B (adds to the deficit)
+### With economic feedback
+Conventional deficit +$3,385.9B - Revenue feedback $163.8B + Interest on existing debt $415.1B + Interest on added debt $674.8B = +$4,312.0B (adds to the deficit)
+- Share spent: a broad change: 42%
+## Among other estimates
+2 published figures from 2 organizations, shown as published. Nothing is rescaled to this calculator's years.
+Penn Wharton Budget Model2025-2034+$3,388.0B
+CBOFY2025-2034+$4,600.0B
+This calculator Real-policy checkFY2026-2035+$3,385.9B
+Each row is from that organization's most recent publication on file, with the years it covers. Positive figures add to the deficit, and negative ones reduce it. Earlier editions are in the table.
+Every published figure on file for this proposal
+| Organization | Published score | Years and law | Basis | Why it differs from this calculator's figure | Source
+| CBO | +$4,600.0B | FY2025-2034Before the July 2025 tax law | Conventional, with debt service |
+- Policy scope. Counts $605B of interest and $550B of business provisions, which the calculator leaves out.
+- Budget window. Covers FY2025-2034. This calculator covers FY2026-2035.
+| CBO, Budgetary Outcomes Under Alternative Assumptions About Spending and Revenues (May 2024), publication 60271
+| Penn Wharton Budget Model | +$3,388.0B | 2025-2034Before the July 2025 tax law | Conventional |
+- Budget window. Covers 2025-2034. This calculator covers FY2026-2035.
+| PWBM, The Budgetary and Economic Effects of Permanently Extending the 2017 TCJA's Expiring Provisions (22 May 2024), Table 1, individual subtotalTable 1, individual subtotal
+What the reasons mean
+Budget window
+The two scores cover different years, so growth in the tax base or a different first year shifts the total.
+Policy scope
+One estimate includes an extra provision, or prices a narrower design.
+These figures come from this site's earlier records, which they still match. I have not yet re-read them against the source tables.
+All published estimates
+Know of a newer or missing published score? Tell me.
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by +$3,385.9B.
+This score is measured against pre-2025 law. The baseline already includes the July 2025 law (P.L. 119-21), so the gap between the lines is not what this proposal would change today.
+## Who pays
+one year, by income groupThis calculator · conventional · FY2026-2035 · against pre-2025 law
+Total tax change, tax year 2026-$315.8Bpeople pay less
+This total is the score's estimate for tax year 2026, the first year the proposal applies, before any change in behavior. Part of that money reaches the Treasury in the next fiscal year. Shares are of that one year, not of the ten-year figure.
+| Income group | Families | Average change | As % of after-tax income | Share of total | Tax rate before | Tax rate after
+| Lowest Quintile | 37.1M | -$105 | -0.65% | 1.2% | -2.9% | -3.5%
+| Second Quintile | 38.1M | -$347 | -0.85% | 4.2% | 6.8% | 5.9%
+| Middle Quintile | 38.1M | -$537 | -0.87% | 6.5% | 12.4% | 11.7%
+| Fourth Quintile | 38.1M | -$1,281 | -1.26% | 15.5% | 17.5% | 16.4%
+| Top Quintile | 38.1M | -$5,991 | -2.15% | 72.5% | 27.5% | 26.0%
+The U.S. Treasury published this split in January 2025; I did not calculate it. Its table is for 2025 and adds up to $382.1B. I scale every group by the same factor so the table adds up to the score. The Treasury's figures give the 1% of families with the highest incomes 30% of the tax cut.
+Each group holds a fifth of families, including those that do not file a return, ranked by cash income adjusted for family size. For a family of two, the highest fifth starts at $157,722 in 2025. Families with negative income are in the total and in no group. Tax rates cover all federal taxes, as a share of cash income. A plus sign means the group pays more tax.
+Source: U.S. Treasury, Office of Tax Analysis, The Cost and Distribution of Extending Expiring Provisions of the Tax Cuts and Jobs Act of 2017, Table 2, Scenario A, January 10, 2025.
+## Economic effects
+difference the proposal makesThis calculator · with economic feedback · FY2026-2035 · against pre-2025 law
+GDP, average over the ten years+0.26%
+Jobs, in the year with the largest change+850,000
+10-year interest rate, at its largest change+0.20percentage points
+Revenue feedback (effect on the deficit)-$163.8BA larger economy brings in more.
+Interest on existing debt (effect on the deficit)+$415.1BHigher interest rates make the debt that is there anyway cost more.
+Interest on added debt (effect on the deficit)+$674.8BMore borrowing adds interest.
+I count 42 cents of each dollar as money that people would spend, the middle of CBO's range for the tax changes and benefits in the 2025 law. For work I use what CBO found for this law, 0.45% more hours with it than without it.
+With economic feedback, the score is the conventional one plus these effects on the deficit: +$3,385.9B - $163.8B + $415.1B + $674.8B = +$4,312.0B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: +$111.1B - $12.5B + $5.2B + $1.5B = +$105.4B
+- FY2035: +$400.7B - $9.3B + $71.0B + $151.4B = +$613.8B
+## Other scoring models
+| This calculator (CBO-style) | +$3,385.9B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | This extends many parts of the 2017 tax law at once, and the pilot covers only some of them.
+## Limitations
+- This proposal belongs to the law before July 2025. Measured from today's law, which CBO's February 2026 baseline already counts, its effect is zero.
+- The law before July 2025 is in none of CBO's projections after January 2025, so the score starts from that one.
+- I found no document that says why CBO's estimate is higher than mine. The Budget Lab at Yale also works from tax returns, and from 2028 to 2032 its yearly totals for the income-tax parts of the law are within 4% of mine.
+- The tax returns I use leave out people with less than $15,000 of income, which makes the extension a little cheaper than it would be.
+- Only the lower tax rates change how much income people report. The other parts are scored without a behavioral response.
+- Business provisions and interest on the added debt are left out. CBO's $4.6 trillion for the law counts both.
+Wilse-Samson, Laurence. "TCJA Full Extension." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · against pre-2025 law · Real-policy check. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/tcja-full-extension?v=2027-01-01-562ff6798246
+Measured against the tax law in force before July 2025, the Fiscal Policy Calculator estimates that the proposal "TCJA Full Extension" would add $3,385.9B to federal deficits over FY2026-2035. CBO's published score is +$3,423.0B over FY2025-2034. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/tcja-full-extension?v=2027-01-01-562ff6798246
+- Do not quote this as the cost of enacting the proposal today. It is measured against the tax law in force before July 2025.
+

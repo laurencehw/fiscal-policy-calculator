@@ -1,0 +1,92 @@
+Lines that at least 25 of the 76 proposal pages share. They were taken out of the single files.
+
+Skip to content
+FY2026-2035 · CBO February 2026 baseline
+How to read this page
+- Totals over FY2026-2035 use the
+deficit sign convention
+(Deficit figures on this site use positive numbers when a policy adds to the deficit and negative numbers when it reduces the deficit. Glossary): positive adds to the deficit, negative reduces it.
+- The headline is a
+conventional score
+(The main ten-year deficit estimate, combining the static revenue or spending change and taxpayer behavioral responses, while leaving out effects on the size of the economy. Glossary); the optional
+dynamic score
+(The conventional score with the effects of a changed economy added: the revenue that a change in output brings in or costs, and interest on the federal debt. Glossary) below adds economic feedback and interest on the debt.
+- The badge says how I checked this figure:
+## The check
+Show the math
+Ten-year totals, FY2026-2035. Every row uses deficit signs: negative reduces the deficit, positive adds to it.
+The working, further down, traces each step to its parameters.
+## Year by year
+| | Revenue (+ is more revenue) | Deficit (+ adds to the deficit)
+| Fiscal year | Static | Behavioral response | Conventional | Revenue feedback | Interest on existing debt | Interest on added debt | With economic feedback
+The conventional deficit is minus the sum of the two revenue columns. The last column adds revenue feedback and interest to the conventional deficit.
+Download CSV
+Download PNG
+Slide PNG
+Copy link
+## Show the working
+These steps trace the arithmetic from the static revenue change to the ten-year score. The first two count revenue, where a plus sign means more of it. The ones after them count the deficit, where a plus sign adds to it.
+-
+### Static
+The direct change in what people owe, with behavior held fixed. What is paid or refunded for 2035 after that September falls outside the ten fiscal years. This page does not yet show how the amount for the tax years is built up from its inputs; Methods covers that for most kinds of proposal.
+-
+### Behavior
+-
+### Conventional
+-
+### With economic feedback
+- Output from a dollar of demand, over two years: 0.50
+- Share spent: the middle third: 40%
+- Share spent: the top third: 29%
+- Years until work has changed in full: 3 years
+- Output from more hours: 0.6% for 1% more hours
+- Interest rates and the workforce: 7 basis points for 1% more hours
+- Interest rates and government debt: 1.5 basis points per point of GDP
+- The premium on 10-year rates: 0.5 basis points per point of GDP
+- How fast the Federal Reserve moves: 20% of the way each quarter
+- Unemployment and output: -0.66 point for 1% more output
+- Investment and the 10-year rate: -4.6% for one point
+- Output from more capital: 0.4% for 1% more capital
+- Revenue from extra output: 17 cents per dollar
+- Debt that pays the new rate: 19% in the first year, 69% in the fifth, 87% in the tenth
+- Interest on added debt: 3.8% a year
+## On the baseline
+Dollars
+Percent of GDP
+Current lawThis proposal
+Deficit
+Debt held by the public
+The numbers in these charts
+Deficit and debt held by the public, current law and this proposal, billions of dollars
+| Year | Deficit, current law | Deficit, proposal | Debt, current law | Debt, proposal
+## Who pays
+one year, by income groupThis calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline
+Quintiles
+Deciles
+Income brackets
+## Economic effects
+difference the proposal makesThis calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+GDP, difference from CBO's projection
+| Fiscal year | GDP | Jobs | Unemployment | 10-year rate | Revenue feedback, deficit | Interest on existing debt, deficit | Interest on added debt, deficit
+Where the change in GDP comes from
+| Fiscal year | From demand | From work | From interest rates and investment | GDP
+Show the feedback and interest arithmetic
+Revenue feedback is the change in output times the share of each added dollar that comes back to the budget, so more output shrinks the deficit and less output adds to it.
+Interest on existing debt changes when a proposal moves interest rates, because the debt that is there anyway is refinanced at the new rates over time.
+Interest on added debt is the interest on the change in borrowing so far. More borrowing adds interest, and less borrowing saves it.
+| Fiscal year | Conventional deficit | Revenue feedback | Interest on existing debt | Interest on added debt | Deficit with economic feedback
+Every column is an effect on the deficit, and the last one is the sum of the others. Each amount is rounded, so the last digit of a sum can be off by one:
+## Other scoring models
+exploratory
+| Model | Ten-year deficit effect | Method
+## Limitations
+Cite as
+Copy citation
+BibTeX
+RIS
+To quote this figure
+Copy sentence
+What not to say
+- Do not call this an official score. It does not come from CBO, JCT or the Treasury.
+- This is a conventional score, which leaves out the proposal's effect on the size of the economy. Do not set it beside a dynamic score without saying so.
+More on quoting figures

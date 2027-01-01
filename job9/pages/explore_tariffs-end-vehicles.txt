@@ -1,0 +1,102 @@
+PAGE /explore/tariffs-end-vehicles
+End the Car, Truck and Parts Tariffs · Fiscal Policy Calculator
+FY2026-2035 · CBO February 2026 baseline, with the tariffs in force in December 2026
+# End the Car, Truck and Parts Tariffs
+Ends the 2025 tariffs on cars, trucks, buses and parts (Section 232), which reach about $408B of 2024 imports. The rate is 25%, with 15% in all for the European Union, Japan and South Korea, 10% in all for cars and car parts from the United Kingdom, and 10% for buses. Cars that qualify under the trade agreement with Canada and Mexico pay on their non-U.S. content, and parts that qualify do not pay.
+The calculator estimates that this would add $340.3B to federal deficits over FY2026-2035. Tax Foundation's published score is +$362.0B. Run on its terms (2026-2035), the calculator is about 3% from it; the figure below, on this page's own terms, is 6% from it.
+Hypothetical This design was made for the calculator. The closest bill of the 119th Congress (2025–2026), the Congressional Trade Authority Act (H.R. 1903), would end every Section 232 tariff of the nine years before it that Congress does not approve, the ones on metals and wood included. The tariffs that this page ends have been in force on cars since April 3, 2025, on car parts since May 3, 2025, and on heavy trucks, buses and their parts since November 1, 2025. Status as of 27 December 2026.
+Ten-year deficit effect, conventional+$340.3BReal-policy check This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline, with the tariffs in force in December 2026Adds to the deficit, 0.09% of GDP over FY2026-2035
+Published score+$362.0BTax Foundation (tariff tracker) · published · 2026-2035November 2026Published for 2026-2035. The calculator's figure is for FY2026-2035.Read the sourceTax Foundation keeps updating that page, so it may now show a newer figure than this one from November 2026.
+How it was checkedReal-policy check3.3% from the published score, on that score's own terms.The check in fullIts row on Audit
+## Why the estimates differ
+As printed, this page's figure is 6.0% from Tax Foundation's, but the two answer different questions. Asked the same question, the calculator is 3.3% from it.
+| This page: FY2026-2035, CBO February 2026 baseline, with the tariffs in force in December 2026The calculator's conventional score against current law. | +$340.3B | starting point |
+| Calculator on the published estimate's terms: 2026-2035The same model, set to the published estimate's terms: its years, the law it starts from and, where the calculator can, the same people and provisions. Which terms to use is a judgment, and neither choice is an error. | +$350.0B | +$9.8B | Values and judgment
+| Published: Tax Foundation (tariff tracker)What is left once the question matches: 3.3%. Gaps this small have no separate note; they come from how each model is built and the data each reads. | +$362.0B | +$12.0B | ModelingData
+Data
+Which numbers go in: an older or newer baseline projection, a different year of tax returns, a different survey.
+Published estimate: they raise about $362B over 2026-2035, conventional (Tax Foundation, November 2026). No constant is fitted to this figure.
+No error range: none of the option checks is on a tariff. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+Build leads with the calculator's own total. Beside it is a sum of list prices, which counts this policy at +$362.0B, Tax Foundation's published score, not the calculator's +$340.3B.
+About $34.0B a year in added deficits: 3.3% of net interest in FY2026, 4.2% of the primary deficit, and 8.1% of customs receipts.
+Marks on the bar, per year in FY2026: Customs $418.4B · Primary deficit $813.7B · Net interest $1.04T
+Optional scenario, with economic feedback and interest on the debt: +$369.3B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline, with the tariffs in force in December 2026
+| Direct change in receipts | +$726.4B | Lower tax payments add to deficits.
+| Behavioral response | -$386.1B | Responses offset part of the direct effect.
+| Conventional estimate | +$340.3B | The main result.
+| Revenue feedback and interest on existing debt | -$39.0B | A larger economy brings in more. CBO gives one amount for both.
+| Interest on added debt | +$68.0B | More borrowing adds interest.
+| With economic feedback | +$369.3B | A separate scenario, outside my comparisons.
+## Year by year
+Real-policy check This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline, with the tariffs in force in December 2026
+| Fiscal year | Static | Behavioral response | Conventional | Revenue feedback and interest on existing debt | Interest on added debt | With economic feedback
+## By tariff and by country
+The ten-year score, split by the tariffs it covers and by the country the goods come from. The importer in the United States pays the duty.
+| Tariff | Ten years | Share
+| Cars | +$206.8B | 61%
+| Car and truck parts | +$110.6B | 32%
+| Trucks and buses | +$22.9B | 7%
+| Total | +$340.3B | 100%
+| Goods from | Ten years | Share
+| Mexico | +$99.5B | 29%
+| European Union | +$52.6B | 15%
+| Japan | +$42.3B | 12%
+| South Korea | +$42.0B | 12%
+| Canada | +$33.7B | 10%
+| China | +$25.0B | 7%
+| United Kingdom | +$8.8B | 3%
+| Thailand | +$7.2B | 2%
+| Vietnam | +$4.4B | 1%
+| Taiwan | +$4.2B | 1%
+| All other countries | +$20.4B | 6%
+| Total | +$340.3B | 100%
+The score on a good that pays two of these tariffs is divided in proportion to their rates.
+## Show the working
+### Static
+Static revenue -$726.4B (adds to the deficit)
+The duty at the tariff's rates if nobody changed what they buy, worked out for each kind of good from each country.
+- Duties that fall in the fiscal year of the same number: 0.7024
+### Behavior
+Behavioral response +$386.1B (reduces the deficit)
+These tariffs bring in less than their rates suggest, so ending them costs less too. Buyers who switch away from the taxed goods account for $276.2B of the difference, and lower income and payroll taxes for $109.9B.
+- Part of an added tariff that sellers abroad absorb: 5%
+- Elasticity between countries that sell the same good: 5.36
+- Divisor for moves between the goods of an industry: 1.5
+- Divisor for moves between imports and goods made here: 2.0
+- Response to the tariffs in force, reached by 2026: 40%
+- Income and payroll taxes lost to a tariff or carbon tax, 2025: 0.244
+- Income and payroll taxes lost to a tariff or carbon tax, 2035: 0.241
+### Conventional
+Static revenue (deficit effect) +$726.4B - Behavioral response $386.1B = +$340.3B (adds to the deficit)
+### With economic feedback
+Conventional deficit +$340.3B - Revenue feedback and interest on existing debt $39.0B + Interest on added debt $68.0B = +$369.3B (adds to the deficit)
+- What a tariff does to the economy: CBO's own estimate, in proportion to the money raised
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by +$340.3B.
+This score starts from the tariffs in force in December 2026. CBO's February 2026 baseline assumes that the tariffs in place in November 2025 stay. On February 20, 2026 the Supreme Court struck down the ones that rested on emergency powers, and other tariffs have since replaced part of that revenue. In August 2026 CBO estimated that these changes make deficits $0.9 trillion larger over FY2027-2036 than in this baseline.
+## Who pays
+## Economic effects
+difference the proposal makesThis calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline, with the tariffs in force in December 2026
+GDP, average over the ten years+0.05%
+Jobs, in the year with the largest changeCBO gives no number for tariffs
+10-year interest rate, at its largest changeCBO gives no number for tariffs
+Revenue feedback and interest on existing debt (effect on the deficit)-$39.0BA larger economy brings in more. CBO gives one amount for both.
+Interest on added debt (effect on the deficit)+$68.0BMore borrowing adds interest.
+For tariffs I use CBO's own estimate of June 2025 for the tariffs in force at the time, in proportion to the money that a tariff raises. It holds the interest on existing debt, and it gives no number for jobs or interest rates.
+| Fiscal year | GDP | Revenue feedback and interest on existing debt, deficit | Interest on added debt, deficit
+With economic feedback, the score is the conventional one plus these effects on the deficit: +$340.3B - $39.0B + $68.0B = +$369.3B. Methods has the steps for the other proposals, and how far they are from CBO's own estimates for three laws.
+CBO's estimate for tariffs gives one amount for the revenue that a smaller economy loses and for the interest on the debt that is there anyway. I take it in proportion to the loss of output.
+| Fiscal year | Conventional deficit | Revenue feedback and interest on existing debt | Interest on added debt | Deficit with economic feedback
+- FY2026: +$26.0B - $0.4B + $0.4B = +$26.0B
+- FY2035: +$32.7B - $7.9B + $13.2B = +$38.1B
+## Other scoring models
+| This calculator (CBO-style) | +$340.3B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | Importers pay tariffs, and the pilot works out only the income tax that households pay.
+## Limitations
+- Cars from Canada and Mexico pay only on the part that was not made in the United States. I use CBO's averages: half of a Canadian car's value and 35% of a Mexican one's was made here.
+- Buyers respond as in the tariff model CBO publishes. They switch to other countries, buy something else or import less, and the response takes ten years to build up in full. Published models differ most on this step.
+- The tariffs of July 2026 leave out goods that already pay this one. I assume they would still leave them out once it ended. If they reached those goods, the ten-year cost would be $198 billion.
+- The estimate counts the fall in income and payroll taxes that a tariff causes. It leaves out retaliation by other countries. It also leaves out the effect on GDP, which the scenario with economic feedback shows.
+Wilse-Samson, Laurence. "End the Car, Truck and Parts Tariffs." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline, with the tariffs in force in December 2026 · Real-policy check. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/tariffs-end-vehicles?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "End the Car, Truck and Parts Tariffs" would add $340.3B to federal deficits over FY2026-2035, on the CBO Feb 2026 baseline, with the tariffs in force in December 2026. Tax Foundation's published score is +$362.0B over 2026-2035. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/tariffs-end-vehicles?v=2027-01-01-562ff6798246
+

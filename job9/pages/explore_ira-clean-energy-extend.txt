@@ -1,0 +1,69 @@
+PAGE /explore/ira-clean-energy-extend
+Extend IRA Credits Beyond 2032 · Fiscal Policy Calculator
+Archived proposal · FY2026-2035 · scored against pre-2025 law, not the CBO February 2026 baseline
+# Extend IRA Credits Beyond 2032
+Keep the clean-energy tax credits in the Inflation Reduction Act of 2022 for five more years after 2032. No official score was found: the published figures cover the credits as enacted, or their repeal. The figure shown is this calculator's own estimate.
+The calculator does not score this against today's law. The figures below measure it against pre-2025 law.
+Scored against pre-2025 law Not enacted. The July 2025 law (P.L. 119-21) went the other way and ended or cut back most of these credits. This score extends them as the 2022 law wrote them. Status as of 23 December 2026.
+No benchmark
+(No published score is on file for this exact policy. Glossary).
+Against current law (CBO February 2026 baseline, which includes P.L. 119-21)Not scoredThe calculator does not score this against today's law
+P.L. 119-21 ended the credits for vehicles and homes in 2025 and 2026, and cut back the ones for electricity and manufacturing (JCX-35-25 chapter 5, subchapter A). Keeping them past 2032 would first mean bringing them back, and the calculator has not scored that. Source: JCT JCX-35-25 (1 July 2025).
+The figures below score this proposal against pre-2025 law, the question it was built to answer.
+Against pre-2025 law: ten-year deficit effect, conventional+$400.0BNo benchmark This calculator · conventional · FY2026-2035 · against pre-2025 lawAdds to the deficit, 0.10% of GDP over FY2026-2035
+Published scoreNone for this exact policy.
+How it was checkedNo benchmarkThe check in full
+This proposal is not in Build's list, so it cannot be added to a package there.
+## The check
+No published score for this exact policy is on file.
+No error range: none of the option checks is on an energy credit. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+About $40.0B a year in added deficits: 3.8% of net interest in FY2026 and 4.9% of the primary deficit.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T
+Optional scenario, with economic feedback and interest on the debt: +$544.9B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · against pre-2025 law
+| Conventional estimate | +$400.0B | The main result. The calculator reports it as one figure.
+| Revenue feedback | -$6.2B | A larger economy brings in more.
+| Interest on existing debt | +$59.1B | Higher interest rates make the debt that is there anyway cost more.
+| Interest on added debt | +$92.0B | More borrowing adds interest.
+| With economic feedback | +$544.9B | A separate scenario, outside my comparisons.
+## Year by year
+No benchmark This calculator · conventional · FY2026-2035 · against pre-2025 law
+The calculator works out one yearly amount for this proposal and repeats it in all ten years, so this chart says nothing about timing.
+| | Deficit (+ adds to the deficit)
+| Fiscal year | Conventional | Revenue feedback | Interest on existing debt | Interest on added debt | With economic feedback
+The calculator reports this effect on the deficit as one figure a year, so there are no revenue columns. The last column adds revenue feedback and interest to the conventional deficit.
+## Show the working
+These steps start from the ten-year score. A plus sign adds to the deficit.
+### Conventional
+Conventional deficit +$400.0B (adds to the deficit)
+The calculator reports this proposal's effect on the deficit as one figure. It is not split into a static and a behavioral part.
+### With economic feedback
+Conventional deficit +$400.0B - Revenue feedback $6.2B + Interest on existing debt $59.1B + Interest on added debt $92.0B = +$544.9B (adds to the deficit)
+- Share spent: benefits and grants: 70%
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by +$400.0B.
+This score is measured against pre-2025 law. The baseline already includes the July 2025 law (P.L. 119-21), so the gap between the lines is not what this proposal would change today.
+## Who pays
+I cannot yet split this kind of proposal by income, so there is no table here. Social Security benefits, drug prices and clean-energy credits are examples.
+## Economic effects
+difference the proposal makesThis calculator · with economic feedback · FY2026-2035 · against pre-2025 law
+GDP, average over the ten years+0.01%
+Jobs, in the year with the largest change+113,000
+10-year interest rate, at its largest change+0.02percentage points
+Revenue feedback (effect on the deficit)-$6.2BA larger economy brings in more.
+Interest on existing debt (effect on the deficit)+$59.1BHigher interest rates make the debt that is there anyway cost more.
+Interest on added debt (effect on the deficit)+$92.0BMore borrowing adds interest.
+I count 70 cents of each dollar as money that would be spent, CBO's figure for benefits and subsidies. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: +$400.0B - $6.2B + $59.1B + $92.0B = +$544.9B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: +$40.0B - $5.5B + $1.3B + $0.5B = +$36.3B
+- FY2035: +$40.0B + $1.4B + $8.4B + $19.3B = +$69.1B
+## Other scoring models
+| This calculator (CBO-style) | +$400.0B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | These credits depend on energy projects, equipment and vehicles, which the household data does not record.
+## Limitations
+- No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.
+- The calculator spreads one rough figure, $400 billion, evenly over the ten years, although an extension past 2032 would cost nothing before then and part of its cost would come after 2035.
+Wilse-Samson, Laurence. "Extend IRA Credits Beyond 2032." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · against pre-2025 law · no published benchmark. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/ira-clean-energy-extend?v=2027-01-01-562ff6798246
+Measured against the tax law in force before July 2025, the Fiscal Policy Calculator estimates that the proposal "Extend IRA Credits Beyond 2032" would add $400.0B to federal deficits over FY2026-2035. This figure has not been checked against a published score. Source: https://fiscal.lwilsesamson.com/explore/ira-clean-energy-extend?v=2027-01-01-562ff6798246
+- Do not quote this as the cost of enacting the proposal today. It is measured against the tax law in force before July 2025.
+- Do not describe this figure as checked against a published score. It has not been.
+

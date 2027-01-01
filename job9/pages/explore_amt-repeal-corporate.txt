@@ -1,0 +1,61 @@
+PAGE /explore/amt-repeal-corporate
+Repeal Corporate AMT · Fiscal Policy Calculator
+# Repeal Corporate AMT
+Repeal the 15% minimum tax on large companies' book income, enacted in 2022.
+The calculator estimates that this would add $217.0B to federal deficits over FY2026-2035. The calculator's amount here was set from an existing figure, so how close it comes to JCT's published score of +$220.0B says nothing about accuracy.
+Proposed, not enacted A bill of the 119th Congress (2025–2026), the Book Minimum Tax Repeal Act (S. 796), would end this tax, which the Inflation Reduction Act of 2022 created. Status as of 25 December 2026.
+Tuned (not a test)
+(I set the calculator's number from an existing figure for the policy, so how close it comes says nothing about accuracy. Glossary).
+Ten-year deficit effect, conventional+$217.0BTuned (not a test) This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineAdds to the deficit, 0.06% of GDP over FY2026-2035
+Published score+$220.0BJCT (JCX-18-22) · published · FY2022-2031August 2022Published for FY2022-2031. The calculator's figure is for FY2026-2035.Read the source
+How it was checkedTuned (not a test)Its number is set from an existing figure.The check in fullIts row on Audit
+## The check
+JCT (JCX-18-22) · published · FY2022-2031
+Published score +$220.0B (tuned to match, not a test). Run on the published estimate's own years (FY2022-2031) and terms, the calculator gives +$226.6B, 3.0% away from it. The figure above is scored on FY2026-2035 against this site's baseline, so it sits 1.3% from the published number. The amount was set from an existing figure for this policy, so the gap is not a test of the calculator.
+Published estimate: the Joint Committee on Taxation (JCT) scored it as raising $222.2B over FY2022-2031 when it was enacted (JCX-18-22), and this page uses that, turned around, as the cost of repeal. Tax Foundation's newer estimate of repeal is $361B over 2027-2036 (July 2026, Option 74).
+No error range: none of the option checks is on the alternative minimum tax. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+Build leads with the calculator's own total. Beside it is a sum of list prices, which counts this policy at +$220.0B, JCT's published score, not the calculator's +$217.0B.
+About $21.7B a year in added deficits: 2.1% of net interest in FY2026, 2.7% of the primary deficit, and 5.4% of corporate income tax receipts.
+Marks on the bar, per year in FY2026: Corporate income $404.0B · Primary deficit $813.7B · Net interest $1.04T
+Optional scenario, with economic feedback and interest on the debt: +$284.7B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | +$217.0B | Lower tax payments add to deficits.
+| Conventional estimate | +$217.0B | The main result.
+| Revenue feedback | +$0.3B | A smaller economy brings in less.
+| Interest on existing debt | +$21.2B | Higher interest rates make the debt that is there anyway cost more.
+| Interest on added debt | +$46.1B | More borrowing adds interest.
+| With economic feedback | +$284.7B | A separate scenario, outside my comparisons.
+## Year by year
+Tuned (not a test) This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline
+## Show the working
+### Static
+Static revenue -$217.0B (adds to the deficit)
+The direct change in revenue, with behavior held fixed. This page does not yet show how it is built up from its inputs; Methods covers that for most kinds of proposal.
+### Behavior
+### Conventional
+Static revenue (deficit effect) +$217.0B = +$217.0B (adds to the deficit)
+### With economic feedback
+Conventional deficit +$217.0B + Revenue feedback $0.3B + Interest on existing debt $21.2B + Interest on added debt $46.1B = +$284.7B (adds to the deficit)
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by +$217.0B.
+## Who pays
+## Economic effects
+Jobs, in the year with the largest change+21,000
+10-year interest rate, at its largest change+0.01percentage points
+Revenue feedback (effect on the deficit)+$0.3BA smaller economy brings in less.
+Interest on existing debt (effect on the deficit)+$21.2BHigher interest rates make the debt that is there anyway cost more.
+Interest on added debt (effect on the deficit)+$46.1BMore borrowing adds interest.
+I count 29 cents of each dollar as money that people would spend, CBO's figure for the third of households with the highest incomes. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: +$217.0B + $0.3B + $21.2B + $46.1B = +$284.7B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: +$18.1B - $1.0B + $0.3B + $0.3B = +$17.7B
+- FY2035: +$25.5B + $0.7B + $3.8B + $10.0B = +$40.0B
+## Other scoring models
+| This calculator (CBO-style) | +$217.0B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | Corporations pay this tax, and the pilot works out only the income tax that households pay.
+## Limitations
+- The score is set so that its ten years add up to about what the Joint Committee on Taxation expected the tax to raise when it was enacted in 2022, so a close match with that estimate says little. The yearly amounts grow with CBO's projection of the economy, and no company accounts are used.
+- Tax Foundation's July 2026 estimate of repeal is almost two thirds larger.
+- Treasury guidance issued since 2022 has eased the tax for some companies, and the score does not count that.
+Wilse-Samson, Laurence. "Repeal Corporate AMT." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · Tuned to match (not a test). Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/amt-repeal-corporate?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Repeal Corporate AMT" would add $217.0B to federal deficits over FY2026-2035, on the CBO Feb 2026 baseline. The calculator's number here was set from an existing figure, so quote JCT's published score of +$220.0B over FY2022-2031 as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/amt-repeal-corporate?v=2027-01-01-562ff6798246
+- Do not cite how close the two figures are as a test of the calculator. I set its number from an existing figure for the policy.
+

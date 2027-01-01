@@ -1,0 +1,51 @@
+PAGE /tailor
+Tailor · Fiscal Policy Calculator
+Skip to content
+Tailor
+# Score your own rate change
+Raise or cut the tax rate on income, on capital gains and dividends, or on corporate profits, and the calculator scores what that does to the deficit over ten years.
+For spending changes, see Build, which lists the spending options with their published scores.
+How to read this page
+- Positive figures add to the deficit, and negative ones reduce it (
+deficit sign convention
+(Deficit figures on this site use positive numbers when a policy adds to the deficit and negative numbers when it reduces the deficit. Glossary)).
+- Each run shows a
+conventional score
+(The main ten-year deficit estimate, combining the static revenue or spending change and taxpayer behavioral responses, while leaving out effects on the size of the economy. Glossary) beside a
+dynamic score
+(The conventional score with the effects of a changed economy added: the revenue that a change in output brings in or costs, and interest on the federal debt. Glossary), which adds economic feedback and interest on the debt.
+- For an income tax you can change the
+elasticity of taxable income
+(How strongly reported taxable income responds to a change in the marginal individual income tax rate. Glossary), and for capital gains the
+realization elasticity
+(How much investors change when and whether they realize long-term capital gains when the capital gains tax rate changes. Glossary). Both measure how strongly people respond to the tax rate.
+Tax
+Individual income tax
+Capital gains and dividends
+Corporate income tax
+Rate change, in points
+-2
+-1
++1
++2
++5
+Who it applies to
+Everyone
+Above $50,000
+Above $100,000
+Above $200,000
+Above $400,000
+Above $500,000
+Above $1 million
+The threshold is in 2023 dollars and rises with incomes each year. One fixed in dollars would reach more people over time, so its effect would be larger.
+Years in effect
+Elasticity of taxable income (ETI)
+0 (static)
+0.15
+0.25 (base)
+0.40
+This measures how strongly the taxable income of people in the top bracket responds to the tax rate. Everybody else responds about an eighth as much. At 0 there is no response.
+Score it
+Ready to score: Income tax +2.6 points above $400,000, for 10 years.
+Your result will appear here: the effect on the deficit over ten years, a year-by-year chart, who pays, and the effects on the economy.
+

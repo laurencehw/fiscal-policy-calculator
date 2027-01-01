@@ -1,0 +1,69 @@
+PAGE /explore/bonus-depreciation-repeal
+End 100% Bonus Depreciation · Fiscal Policy Calculator
+# End 100% Bonus Depreciation
+Businesses could no longer deduct the full price of new equipment and software in the year they buy it. A business would deduct the price of new equipment over the years that the tax law sets: three for software, five for a computer or a truck and seven for office furniture. The full deduction in the first year is called bonus depreciation, and the July 2025 law made it permanent. It would end for what is put into use after December 31, 2026. What a business already uses would keep it. Most of the money comes in the first years, because the deductions only move to later ones. The separate write-offs for small businesses, research and new factories would stay.
+The calculator estimates a $538.4B reduction in federal deficits over FY2026-2035. There is no published score on file to check it against.
+Hypothetical This design was made for the calculator. Representative Richard Neal, who will chair the House Ways and Means Committee, said in December 2026 that the full write-off should be rescinded. No bill with terms was found by December 27, 2026. Status as of 27 December 2026.
+No benchmark
+(No published score is on file for this exact policy. Glossary).
+Ten-year deficit effect, conventional-$538.4BNo benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineReduces the deficit, 0.14% of GDP over FY2026-2035
+Published scoreI found no published score of ending the write-off.Closest published figures
+How it was checkedNo benchmarkThe check in full
+This proposal is not in Build's list, so it cannot be added to a package there.
+## The check
+I found no published score of ending the write-off, so this page shows no gap.
+Closest published figures:
+- Joint Committee on Taxation, July 2025. The 2025 law made the full write-off permanent for property bought after January 19, 2025, at a cost of $362.7B over FY2025-2034.
+- Budget Lab at Yale, January 2025. Before the law passed, the Budget Lab put a permanent full write-off from 2025 at $456B over FY2025-2034.
+No error range: none of the option checks is on the depreciation of equipment. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+About $53.8B a year in deficit reduction, averaged over all ten years although the deficit does not change before FY2027: 5.2% of net interest in FY2026 and 6.6% of the primary deficit.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T
+Optional scenario, with economic feedback and interest on the debt: -$681.5B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | -$538.4B | Higher tax payments reduce deficits.
+| Conventional estimate | -$538.4B | The main result.
+| Revenue feedback | +$58.8B | A smaller economy brings in less.
+| Interest on existing debt | -$66.3B | Lower interest rates make the debt that is there anyway cost less.
+| Interest on added debt | -$135.6B | Less borrowing saves interest.
+| With economic feedback | -$681.5B | A separate scenario, outside my comparisons.
+## Year by year
+No benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline
+## Show the working
+### Static
+Static revenue +$538.4B (reduces the deficit)
+The direct change in revenue, with behavior held fixed. This page does not yet show how it is built up from its inputs; Methods covers that for most kinds of proposal.
+### Behavior
+### Conventional
+Static revenue (deficit effect) -$538.4B = -$538.4B (reduces the deficit)
+### With economic feedback
+Conventional deficit -$538.4B + Revenue feedback $58.8B - Interest on existing debt $66.3B - Interest on added debt $135.6B = -$681.5B (reduces the deficit)
+- Capital share: 0.35
+- Corporate capital depreciation rate: 5%
+- Corporate capital-to-output ratio: 3.0
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by -$538.4B.
+## Who pays
+## Economic effects
+GDP, average over the ten years-0.09%
+Jobs, in the year with the largest change-128,000
+10-year interest rate, at its largest change-0.03percentage points
+Revenue feedback (effect on the deficit)+$58.8BA smaller economy brings in less.
+Interest on existing debt (effect on the deficit)-$66.3BLower interest rates make the debt that is there anyway cost less.
+Interest on added debt (effect on the deficit)-$135.6BLess borrowing saves interest.
+I count 29 cents of each dollar as money that people would spend, CBO's figure for the third of households with the highest incomes. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+| Fiscal year | From demand | From interest rates and investment | From the cost of capital for companies | GDP
+With economic feedback, the score is the conventional one plus these effects on the deficit: -$538.4B + $58.8B - $66.3B - $135.6B = -$681.5B. The responses of the economy are ones that CBO has published, except for what a different cost of capital does to companies. That part is my own calculation. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+Slower deductions make equipment cost more to use, so the stock of it shrinks, and that moves output on its own.
+- FY2026: $0.0B - $0.1B - $0.7B + $0.0B = -$0.8B
+- FY2035: -$28.1B + $8.4B - $10.2B - $24.7B = -$54.6B
+## Other scoring models
+| This calculator (CBO-style) | -$538.4B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | Corporations pay this tax, and the pilot works out only the income tax that households pay.
+## Limitations
+- The same calculation puts the 2025 law's own write-off at $487B over 2025 to 2034. That is 34% above the Joint Committee on Taxation's $363B and 7% above the $456B of the Budget Lab at Yale. If this page is too high by as much as the first of those gaps, the change would raise about $401B.
+- What a dollar of deductions saves in tax is worked out from the Joint Committee's yearly lists of tax breaks. After the 2025 law those lists rise by more than the committee's own estimate of the write-off, and I found no document that says why.
+- The score leaves out several things: improvements inside commercial buildings, which have the same write-off; purchases that businesses would move into 2026 to come before the end; and state income taxes that follow the federal rule. The first would raise the figure and the second would lower it.
+- The score keeps total investment as CBO projects it, as the Joint Committee's estimates do. The view with economic feedback counts that businesses would buy less equipment.
+Wilse-Samson, Laurence. "End 100% Bonus Depreciation." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · no published benchmark. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/bonus-depreciation-repeal?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "End 100% Bonus Depreciation" would reduce federal deficits by $538.4B over FY2026-2035, on the CBO Feb 2026 baseline. This figure has not been checked against a published score. Source: https://fiscal.lwilsesamson.com/explore/bonus-depreciation-repeal?v=2027-01-01-562ff6798246
+- Do not describe this figure as checked against a published score. It has not been.
+

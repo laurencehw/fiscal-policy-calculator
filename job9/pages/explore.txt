@@ -1,0 +1,204 @@
+PAGE /explore
+Explore · Fiscal Policy Calculator
+Skip to content
+Explore
+# Proposals
+What each proposal would do to the federal deficit over FY2026-2035: this calculator's conventional score, beside the published one where it exists. Positive figures add to the deficit, and negative ones reduce it.
+Filter proposals
+Benchmark
+All
+Has a published score
+Option check
+Real-policy check
+Tuned (not a test)
+No published score
+By topic
+Largest first
+Largest gap
+75 proposals.
+This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline
+- CompareThis calculator · conventional · FY2026-2035 · CBO Feb 2026 baselinecalc.PublishedpublishedHow it was checked
+-
+## Corporate
+-
+Raise the Corporate Rate to 28%Calculator: -$899.6BPublished: -$1,410.0BReal-policy check32.0% gap, same terms
+-
+Cut the Corporate Rate to 15%Calculator: +$874.4BPublished: +$1,104.6BReal-policy check15.6% gap, same terms
+-
+End 100% Bonus Depreciation HypotheticalCalculator: -$538.4Bnone
+-
+4% Tax on Stock BuybacksCalculator: -$144.7BPublished: -$79.0BReal-policy check115.6% gap in its check
+-
+## Tax credits
+-
+Restore the 2021 Child Tax CreditCalculator: +$614.6BPublished: +$553.2BReal-policy check1.0% gap, same terms
+-
+American Family Act (Monthly Child Credit)Calculator: +$1,476.0BPublished: +$1,353.5BReal-policy check9.2% gap
+-
+Expand the Childless EITCCalculator: +$156.9BPublished: +$143.2BReal-policy check22.2% gap, same terms
+-
+## Estate
+-
+Lower the Estate Exemption to $3.5MCalculator: -$431.7BPublished: -$429.6BReal-policy check22.9% gap in its check
+-
+Eliminate Estate TaxCalculator: +$352.0BPublished: +$407.2BReal-policy check1.1% gap, same terms
+-
+## Payroll / Social Security
+-
+SS Cap to 90%Calculator: -$1,024.0BPublished: -$727.6BReal-policy check31.4% gap, same terms
+-
+SS Donut Hole $250KCalculator: -$1,745.8BPublished: -$1,426.8BReal-policy check8.8% gap, same terms
+-
+Eliminate SS CapCalculator: -$2,005.1BPublished: -$1,893.3BReal-policy check10.5% gap, same terms
+-
+Social Security COLA on the Chained CPICalculator: -$209.7BPublished: -$204.2BReal-policy check20.1% gap, same terms
+-
+Cover New State and Local WorkersCalculator: -$131.1BPublished: -$148.8BReal-policy check0.6% gap, same terms
+-
+Raise the Payroll Tax Rate to 13.4% by 2037Calculator: -$395.7Bnone
+-
+Raise the Full Retirement Age to 68Calculator: -$128.0Bnone
+-
+Expand NIITCalculator: -$300.3BPublished: -$342.2BTuned (not a test)
+-
+## AMT
+-
+Repeal Individual AMTCalculator: +$67.4BPublished: +$271.1BReal-policy check72.5% gap, same terms
+-
+Repeal Corporate AMTCalculator: +$217.0BPublished: +$220.0BTuned (not a test)
+-
+## Healthcare
+-
+Restore ACA Enhanced PTCsCalculator: +$365.7BPublished: +$350.0BTuned (not a test)
+-
+Repeal ACA Premium CreditsCalculator: -$840.8Bnone
+-
+## Tax expenditures
+-
+Limit the Employer Health ExclusionCalculator: -$524.8BPublished: -$825.7BReal-policy check20.6% gap, same terms
+-
+Repeal SALT Cap Partly overtaken since proposedCalculator: +$1,085.9BPublished: +$916.3BReal-policy check35.7% gap, same terms
+-
+Keep the $40K SALT Cap After 2029Calculator: +$217.7Bnone
+-
+Eliminate SALT DeductionCalculator: -$301.2BPublished: -$207.2BReal-policy check36.6% gap, same terms
+-
+Eliminate Mortgage DeductionCalculator: -$301.3BPublished: -$367.9BReal-policy check14.0% gap, same terms
+-
+Tax Gains at DeathCalculator: -$320.1BPublished: -$757.5BReal-policy check55.0% gap, same terms
+-
+Cap Charitable Deduction Partly overtaken since proposedCalculator: -$168.8Bnone
+-
+Keep No Tax on Tips After 2028Calculator: +$46.7BPublished: +$52.0BReal-policy check26.1% gap, same terms
+-
+Keep No Tax on Overtime After 2028Calculator: +$97.9BPublished: +$137.0BReal-policy check40.4% gap, same terms
+-
+Keep the Senior Deduction After 2028Calculator: +$182.3BPublished: +$129.0BReal-policy check19.9% gap, same terms
+-
+Keep the Car-Loan Interest Deduction After 2028Calculator: +$12.5BPublished: +$66.0BReal-policy check83.9% gap, same terms
+-
+## Individual rates
+-
+Top Rate to 39.6% (Biden FY2025)Calculator: -$513.8BPublished: -$245.9BOption check27.5% gap, same terms
+-
+Progressive Millionaire Tax HypotheticalCalculator: -$504.6Bnone
+-
+2-Point Rate Cut on Income Above $50K HypotheticalCalculator: +$1,592.4Bnone
+-
+Across-the-Board Rate Cut (5pp) HypotheticalCalculator: +$6,125.1Bnone
+-
+3-Point Surtax on Income Above $2M HypotheticalCalculator: -$278.0Bnone
+-
+Millionaires Surtax Act (10 Points)Calculator: -$935.6BPublished: -$1,500.0BReal-policy check38.3% gap in its check
+-
+Working Americans' Tax Cut Act (Tax Cut Only)Calculator: +$1,522.8BPublished: +$1,563.0BReal-policy check1.0% gap in its check
+-
+Working Americans' Tax Cut Act (Surtax Only)Calculator: -$922.0BPublished: -$1,476.7BReal-policy check38.2% gap in its check
+-
+Keep Your Pay ActCalculator: +$5,786.0BPublished: +$6,712.5BReal-policy check11.3% gap in its check
+-
+Top Rate to 45% HypotheticalCalculator: -$1,142.0Bnone
+-
+High-Earner Medicare Surcharge 2pp HypotheticalCalculator: -$411.2Bnone
+-
+## International
+-
+Tax Foreign Profits at the Full RateCalculator: -$292.0BPublished: -$467.6BReal-policy check36.1% gap, same terms
+-
+End the FDII Export DeductionCalculator: -$211.8BPublished: -$166.6BReal-policy check33.6% gap, same terms
+-
+## IRS enforcement
+-
+Add $5B a Year for IRS Audits HypotheticalCalculator: -$84.8Bnone
+-
+## Trade / tariffs
+-
+End the Tariffs Added Since January 2025 HypotheticalCalculator: +$1,542.8BPublished: +$1,426.1BReal-policy check8.7% gap in its check
+-
+End the July 2026 Tariffs on 60 EconomiesCalculator: +$638.0BPublished: +$571.6BReal-policy check9.1% gap in its check
+-
+End the Metals Tariffs Added Since 2025 HypotheticalCalculator: +$506.0BPublished: +$311.0BReal-policy check67.4% gap in its check
+-
+End the Car, Truck and Parts Tariffs HypotheticalCalculator: +$340.3BPublished: +$362.0BReal-policy check3.3% gap in its check
+-
+Raise Tariffs on All Imports by 2 PointsCalculator: -$444.1BPublished: -$470.7BReal-policy check2.9% gap, same terms
+-
+## Climate / energy
+-
+Carbon Tax $50/tonCalculator: -$1,689.5BPublished: -$1,877.0BReal-policy check6.1% gap in its check
+-
+Carbon Tax $25/tonCalculator: -$904.5Bnone
+-
+## Illustrative figures
+-
+These figures are rough sketches. Several of the policies have no published score to check them against. Read them for direction, and don't quote them as estimates.
+-
+Restore IRS FundingCalculator: -$103.7BPublished: -$100.0B to -$200.0BReal-policy checkinside the range
+-
+Expand Drug NegotiationCalculator: -$76.5Bnone
+-
+Insulin Cap for Private InsuranceCalculator: +$1.2BPublished: +$7.3BReal-policy check80.1% gap in its check
+-
+International Reference Pricing Partly overtaken since proposedCalculator: -$577.3Bnone
+-
+Drug Negotiation and Insulin Package HypotheticalCalculator: -$75.3Bnone
+-
+## Archived: scored against pre-2025 law
+-
+Most of these were 2024-25 proposals to extend or repeal parts of the 2017 and 2022 laws, which the July 2025 law (P.L. 119-21) has since enacted or ended. Five are tariffs as they were first announced. Their scores start from an older law, or from the tariffs of 2024. Each page also says what the proposal scores on current law, or that it is not scored there.
+-
+TCJA Full Extension Superseded by P.L. 119-21 $0 on current law: already lawCalculator: +$3,385.9BPublished: +$3,423.0BReal-policy check15.2% gap in its check
+-
+TCJA Extension (No SALT Cap) Superseded by P.L. 119-21 +$1,085.9B on current lawCalculator: +$4,737.3BPublished: +$5,100.0BReal-policy check7.1% gap
+-
+TCJA Rates Only Superseded by P.L. 119-21 $0 on current law: already lawCalculator: +$2,328.7BPublished: +$2,158.7BReal-policy check8.7% gap, same terms
+-
+CTC Extension Superseded by P.L. 119-21 $0 on current law: already lawCalculator: +$715.9BPublished: +$692.8BReal-policy check7.6% gap, same terms
+-
+Estate Tax: Extend TCJA Superseded by P.L. 119-21 $0 on current law: already lawCalculator: +$158.3BPublished: +$167.0BReal-policy check22.3% gap, same terms
+-
+AMT: Extend TCJA Relief Superseded by P.L. 119-21 $0 on current law: already lawCalculator: +$776.2BPublished: +$1,357.1BReal-policy check50.7% gap in its check
+-
+Pillar Two Adoption Scored against pre-2025 law Not scored on current lawCalculator: -$61.2Bnone
+-
+Biden International Package Scored against pre-2025 law Not scored on current lawCalculator: -$353.7BPublished: -$632.2BTuned (not a test)
+-
+IRS Funding in the 2022 Law Scored against an older law Not scored on current lawCalculator: -$133.4BPublished: -$100.8BReal-policy check6.7% gap, same terms
+-
+Trump Universal 10% Tariff Scored against 2024's tariffs Not scored on current lawCalculator: -$2,382.0BPublished: -$2,171.1BReal-policy check9.5% gap, same terms
+-
+Trump 60% China Tariff Scored against 2024's tariffs Not scored on current lawCalculator: -$677.0BPublished: -$650.0BReal-policy check4.1% gap
+-
+25% Auto Tariff A version is already in effect Not scored on current lawCalculator: -$416.9BPublished: -$404.7BReal-policy check2.0% gap in its check
+-
+25% Steel/Aluminum Tariff A version is already in effect $0 on current law: already in forceCalculator: -$145.4BPublished: -$123.9BReal-policy check16.8% gap in its check
+-
+Reciprocal Tariffs Struck down by the Supreme Court Not scored on current lawCalculator: -$2,388.9BPublished: -$1,500.0BReal-policy check54.0% gap, same terms
+-
+Repeal IRA Clean Energy Credits Scored against pre-2025 law Not scored on current lawCalculator: -$783.0BPublished: -$851.0BTuned (not a test)
+-
+Repeal EV Credits Superseded by P.L. 119-21 $0 on current law: already lawCalculator: -$228.4BPublished: -$182.3BReal-policy check25.3% gap, same terms
+-
+Extend IRA Credits Beyond 2032 Scored against pre-2025 law Not scored on current lawCalculator: +$400.0Bnone
+No proposal is ticked.
+

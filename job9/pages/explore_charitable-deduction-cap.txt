@@ -1,0 +1,74 @@
+PAGE /explore/charitable-deduction-cap
+Cap Charitable Deduction · Fiscal Policy Calculator
+# Cap Charitable Deduction
+Limit the value of the charitable deduction to 28 cents on the dollar, even for people in higher tax brackets.
+The calculator estimates a $168.8B reduction in federal deficits over FY2026-2035. In tax year 2026, tax filers with adjusted gross income of at least $1M (in 2022 dollars) would pay about 91% of the added tax. The split is approximate. On policies like this (changes to deductions and exclusions), this calculator has missed published scores by about 15% on average.
+Partly overtaken since proposed President Obama's budgets, the last of them for fiscal 2017, proposed a 28% limit on all itemized deductions. From 2026 the July 2025 law (P.L. 119-21) limits what those deductions save people in the top bracket to 35 cents on the dollar, and this score does not count that. Status as of 25 December 2026.
+No benchmark
+(No published score is on file for this exact policy. Glossary).
+Ten-year deficit effect, conventional-$168.8BNo benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · option checks, n=4Reduces the deficit, 0.04% of GDP over FY2026-2035
+Published scoreI found no official score of a 28% limit on the charitable deduction alone.Closest published figures
+How it was checkedNo benchmarkThe check in full
+## The check
+I found no official score of a 28% limit on the charitable deduction alone, so this page shows no gap.
+Closest published figures:
+- Committee for a Responsible Federal Budget, December 2013. The same limit would raise $75B over 2014-2023. The committee calls its scores rough estimates.
+- Tax Foundation, July 2026. A 28% limit on all itemized deductions would raise $169.0B over 2027-2036, compared with today's limit.
+- CBO, December 2016. A 28% limit on all itemized deductions would raise $171.5B over FY2017-2026.
+Error range: -$194.2B to -$143.5B. The 4 option checks on changes to deductions and exclusions missed their published scores by 15.0% on average, and the range applies that miss to the figure above. The worst check missed by 42.6%, which would mean -$240.8B to -$96.9B. This is not a statistical interval.
+About $16.9B a year in deficit reduction: 1.6% of net interest in FY2026, 2.1% of the primary deficit, and 0.6% of individual income tax receipts.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T · Individual income $2.75T
+Optional scenario, with economic feedback and interest on the debt: -$220.2B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | -$138.3B | Higher tax payments reduce deficits.
+| Behavioral response | -$30.5B | Responses add to the direct effect.
+| Conventional estimate | -$168.8B | The main result.
+| Revenue feedback | -$0.3B | A larger economy brings in more.
+| Interest on existing debt | -$16.2B | Lower interest rates make the debt that is there anyway cost less.
+| Interest on added debt | -$35.0B | Less borrowing saves interest.
+| With economic feedback | -$220.2B | A separate scenario, outside my comparisons.
+## Year by year
+No benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · option checks, n=4
+## Show the working
+### Static
+Tax years 2026 to 2035 +$143.3B - Arrives after September 2035 $5.0B = +$138.3B (reduces the deficit)
+- Paid in the same fiscal year: itemized deductions: 60%
+### Behavior
+Behavioral response +$30.5B (reduces the deficit)
+This kind of proposal has its own behavioral response, and this page does not yet show how it is worked out.
+### Conventional
+Static revenue (deficit effect) -$138.3B - Behavioral response $30.5B = -$168.8B (reduces the deficit)
+### With economic feedback
+Conventional deficit -$168.8B - Revenue feedback $0.3B - Interest on existing debt $16.2B - Interest on added debt $35.0B = -$220.2B (reduces the deficit)
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by -$168.8B.
+## Who pays
+Total tax change, tax year 2026+$12.5Bpeople pay more
+This total is the score's estimate for tax year 2026, the first year the proposal applies, before any change in behavior. Part of that money reaches the Treasury in the next fiscal year. Shares are of that one year, not of the ten-year figure.
+| Income group | Tax returns | Average change | As % of after-tax income | Share of total | Tax rate before | Tax rate after
+| Lowest Quintile | 33.9M | $0 | 0.00% | 0.0% | 1.0% | 1.0%
+| Second Quintile | 33.9M | $0 | 0.00% | 0.0% | 2.9% | 2.9%
+| Middle Quintile | 33.9M | $0 | 0.00% | 0.0% | 5.8% | 5.8%
+| Fourth Quintile | 33.9M | $0 | 0.00% | 0.0% | 8.9% | 8.9%
+| Top Quintile | 33.9M | +$369 | 0.13% | 100.0% | 18.7% | 18.8%
+This table is approximate. It splits the total across IRS income classes for 2022 instead of calculating each return, so read it for the pattern. The split comes from how much of this deduction each IRS income class claimed in 2023, times how far its tax rate is above 28%. The score is worked out the same way. Each class takes the rate at the bottom of its income range, so nobody below $500,000 is shown paying, although some people between $200,000 and $500,000 face a higher rate than 28%. This method does not count how many returns pay more, so I do not show that column.
+Each group holds a fifth of tax returns, ranked by adjusted gross income, with cutoffs at $16K, $36K, $63K and $124K in 2022 dollars. The average counts every return in the group, including those whose tax does not change. A plus sign means the group pays more tax. Tax rates are income tax as a share of adjusted gross income, with this change added in the last column.
+## Economic effects
+Jobs, in the year with the largest change-15,000
+10-year interest rate, at its largest change-0.01percentage points
+Revenue feedback (effect on the deficit)-$0.3BA larger economy brings in more.
+Interest on existing debt (effect on the deficit)-$16.2BLower interest rates make the debt that is there anyway cost less.
+Interest on added debt (effect on the deficit)-$35.0BLess borrowing saves interest.
+I count 29 cents of each dollar as money that people would spend, CBO's figure for the third of households with the highest incomes. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: -$168.8B - $0.3B - $16.2B - $35.0B = -$220.2B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: -$9.2B + $0.5B - $0.2B - $0.1B = -$9.0B
+- FY2035: -$19.9B - $0.5B - $2.9B - $7.7B = -$31.1B
+## Other scoring models
+| This calculator (CBO-style) | -$168.8B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | The household data does not record charitable gifts.
+## Limitations
+- The yearly amount was set to match a $200B reference figure that I could not trace to any document, so this score is not built up from tax returns. It is probably too high: Tax Foundation ($169.0B over 2027-2036) and CBO ($171.5B over FY2017-2026) each have about as much for a 28% limit on every itemized deduction as this page has for charitable gifts alone.
+- Giving responds to the cap through one price elasticity (0.5, from CRS).
+Wilse-Samson, Laurence. "Cap Charitable Deduction." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · option checks, n=4. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/charitable-deduction-cap?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Cap Charitable Deduction" would reduce federal deficits by $168.8B over FY2026-2035, on the CBO Feb 2026 baseline. This figure has not been checked against a published score. Source: https://fiscal.lwilsesamson.com/explore/charitable-deduction-cap?v=2027-01-01-562ff6798246
+- Do not describe this figure as checked against a published score. It has not been.
+

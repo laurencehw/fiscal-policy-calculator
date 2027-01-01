@@ -1,0 +1,69 @@
+PAGE /explore/drug-negotiation-expand
+Expand Drug Negotiation · Fiscal Policy Calculator
+# Expand Drug Negotiation
+Let Medicare choose 50 drugs a year for price negotiation instead of 20, starting with the prices for 2029, and drop the waiting period for newer drugs. No published score of this design is on file, so nothing here checks the calculator's figure.
+The calculator estimates a $76.5B reduction in federal deficits over FY2026-2035. There is no published score on file to check it against.
+Proposed, not enacted The SMART Prices Act (S. 1836), introduced in May 2025, has Medicare negotiate 50 drugs a year from 2028 and shortens the wait for newer drugs to three years. This page starts with the prices for 2029, because those for 2028 are already set, and it drops the wait altogether. Status as of 26 December 2026.
+No benchmark
+(No published score is on file for this exact policy. Glossary).
+Ten-year deficit effect, conventional-$76.5BNo benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineReduces the deficit, 0.02% of GDP over FY2026-2035Illustrative: read it as a sketch, and don't quote it as an estimate.
+Published scoreI found no published score of expanding Medicare's negotiation to 50 drugs a year.Closest published figures
+How it was checkedNo benchmarkThe check in full
+## The check
+I found no published score of expanding Medicare's negotiation to 50 drugs a year, so this page shows no gap.
+Closest published figures:
+- President's FY2024 budget, March 2023. Expanding the negotiation would save $160B over FY2024-2033. The budget does not say how many drugs that covers.
+- President's FY2025 budget, March 2024. Expanding it together with rebates and cost caps for private insurance would save $200B over FY2025-2034.
+- CBO, September 2022. The 2022 law's own negotiation program would save $98.5B over FY2022-2031.
+No error range: none of the option checks is on drug prices. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.
+About $7.7B a year in deficit reduction, averaged over all ten years although the deficit does not change before FY2029: 0.7% of net interest in FY2026, 0.9% of the primary deficit, and 0.6% of Medicare outlays.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T · Medicare $1.29T
+Optional scenario, with economic feedback and interest on the debt: -$91.8B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Change in spending | -$76.5B | Less spending reduces deficits.
+| Conventional estimate | -$76.5B | The main result.
+| Revenue feedback | +$0.3B | A smaller economy brings in less.
+| Interest on existing debt | -$6.2B | Lower interest rates make the debt that is there anyway cost less.
+| Interest on added debt | -$9.4B | Less borrowing saves interest.
+| With economic feedback | -$91.8B | A separate scenario, outside my comparisons.
+## Year by year
+No benchmark This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline
+| | Deficit (+ adds to the deficit)
+| Fiscal year | Conventional | Revenue feedback | Interest on existing debt | Interest on added debt | With economic feedback
+The calculator reports this effect on the deficit as one figure a year, so there are no revenue columns. The last column adds revenue feedback and interest to the conventional deficit.
+## Show the working
+These steps start from the ten-year score. A plus sign adds to the deficit.
+### Spending
+Outlays -$76.5B (reduces the deficit)
+This policy changes spending, so there is no revenue or behavioral step.
+### With economic feedback
+Conventional deficit -$76.5B + Revenue feedback $0.3B - Interest on existing debt $6.2B - Interest on added debt $9.4B = -$91.8B (reduces the deficit)
+- Share spent: payments to health providers: 30%
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by -$76.5B.
+## Who pays
+I cannot yet split this kind of proposal by income, so there is no table here. Social Security benefits, drug prices and clean-energy credits are examples.
+## Economic effects
+Jobs, in the year with the largest change-7,000
+10-year interest rate, at its largest change0.00percentage points
+Revenue feedback (effect on the deficit)+$0.3BA smaller economy brings in less.
+Interest on existing debt (effect on the deficit)-$6.2BLower interest rates make the debt that is there anyway cost less.
+Interest on added debt (effect on the deficit)-$9.4BLess borrowing saves interest.
+I count 30 cents of each dollar as money that would be spent, CBO's figure for payments to health care providers. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: -$76.5B + $0.3B - $6.2B - $9.4B = -$91.8B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: $0.0B + $0.0B - $0.1B + $0.0B = -$0.1B
+- FY2035: -$15.7B - $0.2B - $1.3B - $3.1B = -$20.3B
+## Other scoring models
+| This calculator (CBO-style) | -$76.5B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | This changes what Medicare and private plans pay for drugs, and the pilot works out only the income tax that households pay.
+## Limitations
+- None of the calculator's four drug-price scores is set to match a published one. I found a published score only for the insulin cap, for a similar bill in 2022, and the calculator gives about a fifth of it. Read these figures as sketches.
+- The calculator measures the expansion against the law's own schedule. By 2035 the law reaches about 180 drugs and the expansion 390. The expansion starts with the prices for 2029, because the ones for 2028 are already set. Medicare's list of drugs for 2029 is due by February 1, 2027, so an expansion passed after that would start later and save less.
+- Each drug an expansion adds is taken to save 20.6 cents per dollar of spending before rebates, which is what Medicare's second and third rounds saved together. Medicare negotiates the drugs it spends the most on first, so each drug added later saves less than the one before.
+- Spending on each drug is held at its 2023 to 2025 level, which pushes the score down. On the curve behind the score, the 390 drugs negotiated by 2035 cost more than Medicare spent on all drugs in 2024, so the smallest drugs are priced too high, and that pushes the score up. I found no better published curve.
+- Generic and biosimilar competitors, which take a drug out of the program, are not modeled. Neither is the wider exception for rare-disease drugs in the July 2025 law, which CBO says costs $8.8B over ten years.
+- Priced the same way, the law's own negotiation program comes to about $95B through 2031, close to CBO's $98.5B from September 2022. CBO has since lowered the price cuts it expects, so the match doesn't show that these savings are right.
+- The President's FY2024 budget put an expansion of the negotiation at $160B over FY2024-2033, without saying how many drugs it covered. Over those years this design saves about $46B. It starts in 2029, and a law passed in 2023 could have started sooner.
+Wilse-Samson, Laurence. "Expand Drug Negotiation." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · no published benchmark. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/drug-negotiation-expand?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Expand Drug Negotiation" would reduce federal deficits by $76.5B over FY2026-2035, on the CBO Feb 2026 baseline. This figure has not been checked against a published score. Source: https://fiscal.lwilsesamson.com/explore/drug-negotiation-expand?v=2027-01-01-562ff6798246
+- Do not describe this figure as checked against a published score. It has not been.
+

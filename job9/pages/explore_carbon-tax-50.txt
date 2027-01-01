@@ -1,0 +1,72 @@
+PAGE /explore/carbon-tax-50
+Carbon Tax $50/ton · Fiscal Policy Calculator
+# Carbon Tax $50/ton
+A tax of $50 per metric ton of carbon dioxide from burning fuel, rising 5% a year. The figure shown is this calculator's own estimate, before any payments to households or other use of the money. The closest published estimate is Tax Foundation's, from November 2019: it raises $1.88T over 2020-2029, an earlier decade.
+The calculator estimates a $1,689.5B reduction in federal deficits over FY2026-2035. Tax Foundation's published score is -$1,877.0B. Run for its years (2020-2029), the calculator is about 6% from it; the figure below, on FY2026-2035, is 10% from it. The two do not cover exactly the same policy.
+Proposed, not enacted A design that Tax Foundation analyzed in November 2019. Status as of 23 December 2026.
+Ten-year deficit effect, conventional-$1,689.5BReal-policy check This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineReduces the deficit, 0.44% of GDP over FY2026-2035
+Published score-$1,877.0BTax Foundation · published · 2020-2029November 2019Published for 2020-2029. The calculator's figure is for FY2026-2035.Read the source
+How it was checkedReal-policy check6.1% from the published score. The two do not cover exactly the same policy.The check in fullIts row on Audit
+## Why the estimates differ
+Tax Foundation's figure is a related estimate, not a check: even on its own years the two cover different policies, and the calculator is 6.1% from it. The last row says what the published figure includes that this one does not.
+| This page: FY2026-2035, CBO February 2026 baselineThe calculator's conventional score against current law. | -$1,689.5B | starting point |
+| Calculator on the published estimate's terms: 2020-2029The same model, set to the published estimate's terms: its years, the law it starts from and, where the calculator can, the same people and provisions. Which terms to use is a judgment, and neither choice is an error. | -$1,763.2B | -$73.7B | Values and judgment
+| Published: Tax FoundationWhat is left: 6.1%. Tax Foundation's tax also applies at the border: imported goods pay for the carbon in them, and exported goods get a credit. Its page does not say how much of the money comes from that. The calculator leaves it out. Apart from that, the gap comes from how each model is built and the data each reads. | -$1,877.0B | -$113.8B | ModelingValues and judgmentData
+Data
+Which numbers go in: an older or newer baseline projection, a different year of tax returns, a different survey.
+No constant is fitted to this figure.
+No error range: the 7 option checks on carbon taxes cover 1 distinct design, and I show a range only when there are at least 3. See the option checks by kind of policy.
+Build leads with the calculator's own total. Beside it is a sum of list prices, which counts this policy at -$1,877.0B, Tax Foundation's published score, not the calculator's -$1,689.5B.
+About $169.0B a year in deficit reduction: 16.3% of net interest in FY2026, 20.8% of the primary deficit, and 85.9% of other revenue.
+Marks on the bar, per year in FY2026: Other revenue $196.7B · Primary deficit $813.7B · Net interest $1.04T
+Optional scenario, with economic feedback and interest on the debt: -$2,227.4B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | -$2,594.9B | Higher tax payments reduce deficits.
+| Behavioral response | +$905.4B | Responses offset part of the direct effect.
+| Conventional estimate | -$1,689.5B | The main result.
+| Revenue feedback | +$5.4B | A smaller economy brings in less.
+| Interest on existing debt | -$185.3B | Lower interest rates make the debt that is there anyway cost less.
+| Interest on added debt | -$358.0B | Less borrowing saves interest.
+| With economic feedback | -$2,227.4B | A separate scenario, outside my comparisons.
+## Year by year
+## Show the working
+### Static
+Static revenue +$2,594.9B (reduces the deficit)
+The tax on each ton times the carbon dioxide from energy that there would be without it. That is a projection of the Energy Information Administration under today's rules.
+- Carbon tax that arrives in the fiscal year of the same number: 78%
+### Behavior
+Behavioral response -$905.4B (adds to the deficit)
+Energy costs more, so less of it is burned, which loses $360.8B. Lower income and payroll taxes take $544.7B.
+- Fall in CO2 when energy costs more: CBO's equation for each of three groups, by year and price
+- Income and payroll taxes lost to a tariff or carbon tax, 2025: 0.244
+- Income and payroll taxes lost to a tariff or carbon tax, 2035: 0.241
+### Conventional
+Static revenue (deficit effect) -$2,594.9B + Behavioral response $905.4B = -$1,689.5B (reduces the deficit)
+### With economic feedback
+Conventional deficit -$1,689.5B + Revenue feedback $5.4B - Interest on existing debt $185.3B - Interest on added debt $358.0B = -$2,227.4B (reduces the deficit)
+- Share spent: a broad change: 42%
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by -$1,689.5B.
+## Who pays
+## Economic effects
+GDP, average over the ten years-0.02%
+Jobs, in the year with the largest change-206,000
+10-year interest rate, at its largest change-0.09percentage points
+Revenue feedback (effect on the deficit)+$5.4BA smaller economy brings in less.
+Interest on existing debt (effect on the deficit)-$185.3BLower interest rates make the debt that is there anyway cost less.
+Interest on added debt (effect on the deficit)-$358.0BLess borrowing saves interest.
+I count 42 cents of each dollar as money that people would spend, the middle of CBO's range for the tax changes and benefits in the 2025 law. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: -$1,689.5B + $5.4B - $185.3B - $358.0B = -$2,227.4B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: -$121.5B + $9.9B - $3.0B - $1.7B = -$116.2B
+- FY2035: -$199.8B - $5.3B - $31.0B - $78.3B = -$314.4B
+## Other scoring models
+| This calculator (CBO-style) | -$1,689.5B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | Companies pay a carbon tax, and the pilot works out only the income tax that households pay.
+## Limitations
+- Only carbon dioxide from burning fuel is taxed. Other gases, a duty at the border and any use of the money, such as payments to households, are left out. So are the benefits and government purchases that cost more when prices rise.
+- How far the tax lowers emissions comes from CBO's equations. They rest on a study of 2018 with more than a dozen models of the energy system.
+- Of a year's tax 78% counts in the same fiscal year, as in two scores that the Joint Committee on Taxation made for a tax on coal. CBO's own carbon taxes bring in less in their first year.
+- CBO says that for a $50 tax its equations bring in about 6% too much after ten years. I use them as they are.
+- Tax Foundation's estimate is for 2020 to 2029. For the comparison I score the same tax from 2020, with the emissions and energy prices projected at that time.
+Wilse-Samson, Laurence. "Carbon Tax $50/ton." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · Real-policy check. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/carbon-tax-50?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Carbon Tax $50/ton" would reduce federal deficits by $1,689.5B over FY2026-2035, on the CBO Feb 2026 baseline. Tax Foundation's published score is -$1,877.0B over 2020-2029. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/carbon-tax-50?v=2027-01-01-562ff6798246
+

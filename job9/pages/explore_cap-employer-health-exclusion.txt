@@ -1,0 +1,64 @@
+PAGE /explore/cap-employer-health-exclusion
+Limit the Employer Health Exclusion · Fiscal Policy Calculator
+# Limit the Employer Health Exclusion
+From 2030, charge income tax on the part of job-based health coverage that costs more than $12,000 a year for one person or $29,100 for a family. CBO set those limits at the median premium for 2028, adjusted for prices to 2030, and they keep rising with prices. Payroll taxes do not change. The score is zero until 2030.
+The calculator estimates a $524.8B reduction in federal deficits over FY2026-2035. CBO's published score is -$825.7B. Run on its terms (FY2027-2036), the calculator is about 21% from it; the figure below, on FY2026-2035, is 36% from it.
+Proposed, not enacted CBO analyzes this limit in its December 2026 volume of options for reducing the deficit. The Affordable Care Act included a 40% tax on high-cost employer plans, which Congress repealed in December 2019 before it took effect. Status as of 23 December 2026.
+Ten-year deficit effect, conventional-$524.8BReal-policy check This calculator · conventional · FY2026-2035 · CBO Feb 2026 baselineReduces the deficit, 0.14% of GDP over FY2026-2035
+Published score-$825.7BCBO · published · FY2027-2036December 2026Published for FY2027-2036. The calculator's figure is for FY2026-2035.Read the source
+How it was checkedReal-policy check20.6% from the published score, on that score's own terms.The check in fullIts row on Audit
+## Why the estimates differ
+As printed, this page's figure is 36.4% from CBO's, but the two answer different questions. Asked the same question, the calculator is 20.6% from it.
+| This page: FY2026-2035, CBO February 2026 baselineThe calculator's conventional score against current law. | -$524.8B | starting point |
+| Calculator on the published estimate's terms: FY2027-2036The same model, set to the published estimate's terms: its years, the law it starts from and, where the calculator can, the same people and provisions. Which terms to use is a judgment, and neither choice is an error. | -$656.0B | -$131.2B | Values and judgment
+| Published: CBOCBO counts contributions to health savings, flexible spending and health reimbursement accounts toward the limits. This calculator counts premiums only, so it finds less pay above them. Employers would shift some pay from health coverage into wages, and those wages would owe payroll tax. This calculator leaves that revenue out. | -$825.7B | -$169.7B | Modeling
+Published estimate: raises $826B over 2027-2036 (CBO, December 2026, Option 41). No constant is fitted to this figure.
+No error range: the 2 option checks that limit tax-free health insurance use an older method than this score. See the option checks by kind of policy.
+Build leads with the calculator's own total. Beside it is a sum of list prices, which counts this policy at -$825.7B, CBO's published score, not the calculator's -$524.8B.
+About $52.5B a year in deficit reduction, averaged over all ten years although the deficit does not change before FY2030: 5.1% of net interest in FY2026, 6.4% of the primary deficit, and 1.9% of individual income tax receipts.
+Marks on the bar, per year in FY2026: Primary deficit $813.7B · Net interest $1.04T · Individual income $2.75T
+Optional scenario, with economic feedback and interest on the debt: -$632.8B · CBO's published responsesNo benchmark This calculator · with economic feedback · FY2026-2035 · CBO Feb 2026 baseline
+| Direct change in receipts | -$524.8B | Higher tax payments reduce deficits.
+| Conventional estimate | -$524.8B | The main result.
+| Revenue feedback | +$7.6B | A smaller economy brings in less.
+| Interest on existing debt | -$55.6B | Lower interest rates make the debt that is there anyway cost less.
+| Interest on added debt | -$60.1B | Less borrowing saves interest.
+| With economic feedback | -$632.8B | A separate scenario, outside my comparisons.
+## Year by year
+## Show the working
+### Static
+Static revenue +$524.8B (reduces the deficit)
+The direct change in revenue, with behavior held fixed. This page does not yet show how it is built up from its inputs; Methods covers that for most kinds of proposal.
+### Behavior
+### Conventional
+Static revenue (deficit effect) -$524.8B = -$524.8B (reduces the deficit)
+### With economic feedback
+Conventional deficit -$524.8B + Revenue feedback $7.6B - Interest on existing debt $55.6B - Interest on added debt $60.1B = -$632.8B (reduces the deficit)
+- Share spent: a broad change: 42%
+## On the baseline
+Conventional, without economic feedback. Under current law, deficits add up to $23.1T over these years. This proposal changes that by -$524.8B.
+## Who pays
+I found no published split for this limit, so there is no table here. For the whole tax break, the Congressional Budget Office found that the highest-income fifth of households got 44% of the income tax savings in 2019 and the lowest fifth got 2%. This limit reaches only plans that cost more than the median, so its own split would be different.
+Source: Congressional Budget Office, The Distribution of Major Tax Expenditures in 2019, Table 2, October 2021.
+## Economic effects
+GDP, average over the ten years-0.01%
+Jobs, in the year with the largest change-86,000
+10-year interest rate, at its largest change-0.03percentage points
+Revenue feedback (effect on the deficit)+$7.6BA smaller economy brings in less.
+Interest on existing debt (effect on the deficit)-$55.6BLower interest rates make the debt that is there anyway cost less.
+Interest on added debt (effect on the deficit)-$60.1BLess borrowing saves interest.
+I count 42 cents of each dollar as money that people would spend, the middle of CBO's range for the tax changes and benefits in the 2025 law. I can't work out how much more or less people would work under this proposal, so I count no change in work.
+With economic feedback, the score is the conventional one plus these effects on the deficit: -$524.8B + $7.6B - $55.6B - $60.1B = -$632.8B. The responses of the economy are ones that CBO has published. Methods has the steps, and how far they are from CBO's own estimates for three laws.
+- FY2026: $0.0B - $0.1B - $0.5B + $0.0B = -$0.6B
+- FY2035: -$117.7B - $1.4B - $11.5B - $21.0B = -$151.6B
+## Other scoring models
+| This calculator (CBO-style) | -$524.8B | The calculator's own method for this kind of policy, with a behavioral response where that method has one.
+| Static microsimulation (pilot) | Cannot score this | The household data does not record what employers pay toward health coverage.
+## Limitations
+- The score counts health insurance premiums. CBO also counts what goes into health savings and flexible spending accounts, which makes its figure larger.
+- Employers would shift some pay from health coverage into wages, and those wages would owe payroll tax. The score leaves that out, which also makes it too small.
+- It also leaves out the workers who would lose job-based coverage and get subsidized insurance instead, which works the other way.
+- The limits start in 2030, so this page's ten years, fiscal 2026 to 2035, hold six years of them. CBO's figure counts seven.
+Wilse-Samson, Laurence. "Limit the Employer Health Exclusion." Fiscal Policy Calculator. This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · Real-policy check. Figures dated 1 January 2027. https://fiscal.lwilsesamson.com/explore/cap-employer-health-exclusion?v=2027-01-01-562ff6798246
+The Fiscal Policy Calculator estimates that the proposal "Limit the Employer Health Exclusion" would reduce federal deficits by $524.8B over FY2026-2035, on the CBO Feb 2026 baseline. CBO's published score is -$825.7B over FY2027-2036. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/cap-employer-health-exclusion?v=2027-01-01-562ff6798246
+

@@ -1,0 +1,130 @@
+PAGE /social-security
+Social Security · Fiscal Policy Calculator
+Skip to content
+Social Security
+# Fix the trust fund
+Pick reform options and see how far they go toward keeping Social Security solvent for the next 75 years.
+Each option's effect is the estimate that Social Security's Office of the Chief Actuary (OCACT) published on the 2026 Trustees Report baseline. The calculator only runs the trust fund ledger. Like CRFB's Reformer, it adds options up without interactions, so a plan's total is a rough guide and not a formal score.
+How to read this page
+- The chart follows the
+trust fund ratio
+(Social Security trust fund reserves at the start of a year expressed as a percent of that year's benefit cost. Glossary). When it reaches zero the funds have run out (
+trust fund depletion
+(The first year Social Security trust fund reserves end negative, leaving only incoming revenue to pay scheduled benefits. Glossary)), and benefits are cut to what the program takes in.
+- The balance compares the program's income with its cost over the long run, as a share of the wages it taxes. A negative balance is a shortfall.
+- A plan's total also leaves out what its options do to the rest of the budget.
+Options
+Beside each option is the share of the 75-year shortfall that it closes on its own. A minus means it adds to the shortfall.
+Cost-of-living adjustment
+How the COLA is computed (choose one)
+No change
+Reduce the annual COLA by 0.5 percentage point, share of the shortfall closed 24%
+Use the chained CPI-W for the COLA, share of the shortfall closed 15%
+Use the CPI-E (elderly) for the COLA, share of the shortfall closed −7%
+Benefit formula and levels
+Initial benefit formula (choose one)
+No change
+Progressive price indexing above the 30th percentile, share of the shortfall closed 38%
+Progressive price indexing above the 50th percentile, share of the shortfall closed 28%
+Index initial benefits to life expectancy, share of the shortfall closed 13%
+Benefit level (choose one)
+No change
+Cut benefits 5% for new beneficiaries from 2027, share of the shortfall closed 15%
+Raise benefits 5% for all beneficiaries from 2027, share of the shortfall closed −19%
+Base benefits on 40 years of earnings instead of 35, share of the shortfall closed 11%
+Enhanced minimum benefit at 125% of poverty, share of the shortfall closed −2%
+Raise benefits 5% at age 85, share of the shortfall closed −3%
+Retirement age
+Normal retirement age (choose one)
+No change
+Raise the retirement age to 68 by 1 month every 2 years, share of the shortfall closed 11%
+Raise the retirement age to 68 by 2 months a year, share of the shortfall closed 13%
+Index the retirement age to longevity, share of the shortfall closed 16%
+Raise the retirement age to 69, then index it, share of the shortfall closed 32%
+Payroll tax rate
+Payroll tax rate increase (choose one)
+No change
+Raise the payroll tax rate to 13.0% (2029-2034), share of the shortfall closed 12%
+Raise the payroll tax rate to 13.4% (2028-2037), share of the shortfall closed 20%
+Raise the payroll tax rate to 14.4% (2032-2051), share of the shortfall closed 33%
+Taxable maximum
+Earnings subject to the payroll tax (choose one)
+No change
+Eliminate the taxable maximum (no benefit credit), share of the shortfall closed 58%
+Eliminate the taxable maximum (with benefit credit), share of the shortfall closed 45%
+Tax earnings above $250,000 (no benefit credit), share of the shortfall closed 57%
+Tax earnings above $400,000 (no benefit credit), share of the shortfall closed 53%
+Cover 90% of earnings (with benefit credit), share of the shortfall closed 19%
+Cover 90% of earnings (no benefit credit), share of the shortfall closed 24%
+Broaden the base and other revenue
+Cover newly hired state and local workers, share of the shortfall closed 3%
+Phase out the payroll tax exclusion for employer health premiums, share of the shortfall closed 23%
+Apply payroll tax to cafeteria-plan contributions, share of the shortfall closed 7%
+Dedicate a 2009-level estate tax to the trust funds, share of the shortfall closed 14%
+12.4% tax on investment income above $200,000 / $250,000, share of the shortfall closed 30%
+Income taxation of benefits
+Income tax on benefits (choose one)
+No change
+Tax benefits like private pensions, share of the shortfall closed 3%
+Tax 100% of benefits above $250,000 / $500,000, share of the shortfall closed <1%
+Phase out income tax on benefits (2045-2054), share of the shortfall closed −13%
+Tax all benefits above $100,000 / $125,000, share of the shortfall closed 4%
+75-year shortfall closed0%
+Trust funds run out2034
+Benefit cut when they do17%
+75-year balance−4.42 % of payroll
+This is current law. Pick options to build a plan.
+Trust fund ratio
+Reserves at the start of each year as a percent of that year's cost
+Current law runs out in 2034
+The numbers in this chart
+Trust fund ratio by year, percent of the year's cost
+| Year | Current law
+| 2100 | 0%
+Show the ledger math for one year
+Reserves at the end of a year are the starting reserves, carried forward by the ratio of year-end interest factors, plus the year's cash balance (the income rate less the cost rate, times taxable payroll), carried from mid-year to year end. Each year-end factor is the geometric mean of the neighboring mid-year factors. The funds run out in the first year that ends with negative reserves.
+R(t) = R(t-1) * (E(t) / E(t-1)) + (income(t) - cost(t)) * P(t) * (E(t) / F(t)), with E(t) = sqrt(F(t) * F(t+1))
+Depletion year, 2034:
+| Item | Value
+| Starting reserves (R(t-1)) | $168.8B
+| Income rate | 13.14%
+| Cost rate | 15.74%
+| Taxable payroll (P(t)) | $15,841.0B
+| Annual cash balance ((income - cost) * payroll) | -$411.9B
+| Mid-year interest factor (F(t)) | 1.3196
+| Reserve carry factor (E(t) / E(t-1)) | 1.0416
+| Cash balance factor (E(t) / F(t)) | 1.0206
+| Interest term | -$1.5B
+| Ending reserves (R(t)) | -$244.5B
+$168.8B * 1.0416 + (-2.60% * $15,841.0B) * 1.0206 = $175.8B - $420.4B = -$244.5B
+No options are picked, so this is current law.
+This page treats the retirement and disability funds as one (OASDI). The Trustees project that the combined funds run out in 2034, with 83% of scheduled benefits payable. The retirement fund alone (OASI) runs out sooner, in late 2032, with 78% payable (a 22% cut). CRFB's headline uses the OASI date, so the two tools' current-law dates differ by definition.
+## How this compares with CRFB
+CRFB's Social Security Reformer does not publish its option figures as a table, so I compare this page with the numbers in CRFB's posts. I have tuned nothing to close the gaps. CRFB's figures rest on the 2025 Trustees Report, whose 75-year deficit was smaller, so the same option closes a larger share there.
+| CRFB item | Measure | CRFB | This page | Source
+| Current law | Depletion year (OASI) | 2032 | 2032 | CRFB
+| Current law | Benefit cut at depletion (OASI) | 22% | 22% | CRFB
+| Current law | Depletion year | 2034 | 2034 | CRFB
+| Eliminate the taxable maximum (enacted 2026) | Share of 75-year shortfall closed | 65% | 58% | CRFB
+| Eliminate the taxable maximum (enacted 2026) | Depletion year | 2055 | 2058 | CRFB
+| Progressive price indexing above the 30th percentile (enacted 2026) | Share of 75-year shortfall closed | 50% | 38% | CRFB
+| Progressive price indexing above the 30th percentile (enacted 2026) | Depletion year | 2034 | 2034 | CRFB
+| Eliminate the taxable maximum and progressive price indexing | Share of 75-year shortfall closed | 110% | 96% | CRFB
+| Eliminate the taxable maximum and progressive price indexing | Depletion year | never | 2074 | CRFB
+Why the two may differ, row by row
+- Current law, depletion year (OASI): Retirement fund alone. The ledger models combined OASDI, so our side is the Trustees' own OASI figure, transcribed, not computed. (Trustees (OASI), transcribed)
+- Current law, benefit cut at depletion (OASI): Retirement fund alone; our side is 100 minus the Trustees' 78% payable, transcribed. (Trustees (OASI), transcribed)
+- Current law, depletion year: CRFB gives the combined date only approximately; 2026 + 8 = 2034. (Ledger, current law)
+- Eliminate the taxable maximum (enacted 2026), share of 75-year shortfall closed: CRFB does not say whether newly taxed wages earn benefit credit; E2.1 gives none (E2.2, with credit, closes less). CRFB's baseline deficit is an earlier, smaller vintage, so the same dollars close a larger share. (Ledger on OCACT E2.1)
+- Eliminate the taxable maximum (enacted 2026), depletion year: Same mapping as above; E2.2 (with benefit credit) is depleted in 2055 on OCACT's own table. (Ledger on OCACT E2.1)
+- Progressive price indexing above the 30th percentile (enacted 2026), share of 75-year shortfall closed: OCACT's B1.2 starts with those newly eligible in 2033; CRFB's version is enacted in 2026 and its start date is not stated. A later start closes less. (Ledger on OCACT B1.2)
+- Progressive price indexing above the 30th percentile (enacted 2026), depletion year: CRFB says insolvency moves by about one week. (Ledger on OCACT B1.2)
+- Eliminate the taxable maximum and progressive price indexing, share of 75-year shortfall closed: Both reasons above compound; our side adds the two OCACT estimates without interactions. (Ledger on OCACT E2.1, B1.2)
+- Eliminate the taxable maximum and progressive price indexing, depletion year: Both reasons above compound; CRFB's "never" is measured on its own, earlier baseline. (Ledger on OCACT E2.1, B1.2)
+## How the ledger works
+- Baseline: income and cost rates from the 2026 Trustees Report (Table IV.B1), taxable payroll and the trust fund interest factor from Table VI.G1, reserves at the end of 2025 from Table VI.G2.
+- Options: each option's year-by-year change in cost and income rates, from OCACT's provision tables.
+- Ledger: each year, reserves grow by the Trustees' interest factor and by income minus cost. The funds run out in the first year that ends with negative reserves.
+- Checks: on current law the ledger gives 2034 with 83% payable (Trustees: 2034, 83%) and a 75-year balance of −4.44% (Trustees: −4.42%). Each option's change in the balance matches OCACT's own figure to 0.01 points, and its depletion year matches in 32 of 33 cases (one is a year early).
+- Not modeled: interactions between options, effects on the rest of the budget, who gains and loses, and Medicare's trust fund. For what payroll tax changes do to the ten-year deficit, see the payroll proposals on Explore.
+

@@ -1,0 +1,560 @@
+PAGE /methods
+Methods · Fiscal Policy Calculator
+Skip to content
+Methods
+# How the calculator works
+I build a score in three steps, following the conventions CBO and JCT use for their own. This page covers each step, the parameters behind it, and how close the scores come to published estimates.
+About says how this calculator relates to CBO, JCT and other scorers, and the glossary defines the scoring terms used here.
+## Three steps to a score
+### 1. Static
+The first step is the direct change in revenue, with behavior held fixed. For a change in the income tax rates, it is the change in the rate times all the income above the threshold. CBO projects how much income each tax bracket holds, and IRS returns say how it is spread inside a bracket. I read a threshold in 2023 dollars and let it rise with incomes, so the change reaches about the same share of people every year.
+A return pays the higher of two taxes, the regular one and the alternative minimum tax. After a large cut in the rates more people pay the second one, and they keep only part of the cut. I take that part off here.
+### 2. Behavior
+People respond to a tax change by earning, reporting or timing income differently. For a change in an income tax rate, this response takes back a share of the static amount, whether the rate rises or falls. The share is the elasticity of taxable income times a weight. The elasticity is 0.25 for people whose income reaches the top bracket and 0.03 for everybody else. The weight is the old marginal rate over one minus that rate, times how much income people have for each dollar above the threshold, which I read from IRS data. This is equation 3 of Saez, Slemrod and Giertz (2012).
+The response is therefore larger for a change at the top, and smaller for one across all brackets. It takes back 19% of the static gain on Top Rate to 39.6% and 4% of the static loss on the 5-point cut across the board. Other income tax changes use half the elasticity, and the capital gains, corporate, trade and other modules each have their own response.
+### 3. Economy (optional)
+The view “with economic feedback” asks what a proposal does to the economy, and what that does to the budget. People spend part of the money they gain or lose. They work more or less when they keep more or less of another dollar of pay. Interest rates move with the federal debt and with the number of people at work, and higher rates lower investment.
+The change in output then brings in money or costs it. The debt that is there anyway costs more or less interest at the new rates. The debt that a proposal adds costs interest as well, and the debt that it avoids saves some. The size of each of these responses is one that CBO has published. A change in the corporate rate or in the write-off of equipment also changes what capital costs companies. I work out what that does myself and count it on top.
+With the 28% corporate rate, for example, lower output costs $114.2B, lower interest rates save $71.4B, and a smaller debt saves another $169.6B of interest. The score moves from -$899.6B to -$1,026.4B. Lower output takes 13% off the score here and 29% in Tax Foundation's estimate. Penn Wharton's estimate of 2021 has the opposite sign: federal debt is lower after ten years, and output is higher. Less debt raises investment here too, but by much less than the higher tax rate lowers it.
+On many pages I can't work out how much more or less people would work, so I count no change there. Tariff pages use CBO's own estimate of what the tariffs of 2025 do to the economy. Under “Economic effects”, every page says what it assumes.
+People owe income tax for a calendar year, and part of it is settled in the spring after that. So before the third step I count the money in the fiscal years it arrives in. A proposal that starts with the ten years then counts a little less than ten years of its tax. When the money arrives has the shares and where they come from.
+## Key parameters
+| Parameter | Value | Source
+| Elasticity of taxable income | 0.25 | Saez, Slemrod and Giertz (2012)
+| Elasticity of taxable income below the top bracket | 0.03 | Joint Committee on Taxation, JCX-2-17, part IV
+| Weight on the elasticity, rate changes | old rate / (1 − old rate) × all income of the people above the threshold / their income above it | Saez, Slemrod and Giertz (2012), eq. 3; CBO publication 53724 and its income by tax bracket; IRS tax returns
+| Capital gains realization elasticity, persistent | 0.72 | U.S. Treasury, as reported in CRS R41364 (2026), Table 1
+| Capital gains realization elasticity, first year | 1.20 | Added to the persistent response in the first year only, for long-term gains, because people can choose when to sell. The size is from Dowd, McClelland and Muthitacharoen (2015), who measure something slightly different: the whole response to a tax rate that changes for one year.
+| Capital gains elasticity reference rate | 22% | CRS R48562 Table 4
+| Output from a dollar of demand, over two years | 0.50 | CBO working paper 2026-01
+| Share spent: the lowest third of households | 85% | CBO working paper 2026-01
+| Share spent: the middle third | 40% | CBO working paper 2026-01
+| Share spent: the top third | 29% | CBO working paper 2026-01
+| Response of hours, lowest tenth of earners | 0.31 | CBO working paper 2026-06
+| Response of hours, highest tenth | 0.22 | CBO working paper 2026-06
+| Output from more hours | 0.6% for 1% more hours | CBO working paper 2026-01
+| Interest rates and government debt | 1.5 basis points per point of GDP | CBO working paper 2026-01
+| Investment and the 10-year rate | -4.6% for one point | CBO working paper 2026-01
+| Output from more capital | 0.4% for 1% more capital | CBO working paper 2026-01
+| Revenue from extra output | 17 cents per dollar | CBO's rules of thumb, April 2026
+| Debt that pays the new rate | 19% in the first year, 69% in the fifth, 87% in the tenth | CBO's rules of thumb, April 2026
+| Interest on added debt | 3.8% a year | CBO's budget file of February 2026
+| Income and payroll taxes lost to a tariff or carbon tax, 2025 | 0.244 | JCT, via CBO's tariff model
+| Income and payroll taxes lost to a tariff or carbon tax, 2035 | 0.241 | JCT, via CBO's tariff model
+| Labor share | 0.65 | BLS
+| Capital share | 0.35 | BLS
+| Corporate capital depreciation rate | 5% | BEA Fixed Asset Accounts
+| Corporate capital-to-output ratio | 3.0 | BEA Fixed Asset Accounts
+| C-corporation share of capital | Read back from CBO's marginal tax rates | CBO publication 53724
+| Corporate base | CBO's corporate receipts path × 4.80 base per dollar of receipts | IRS SOI Table 11; Treasury Monthly Treasury Statement
+Every parameter and where the code reads it.
+## Module reference
+Each module below lists what it computes, the parameters it reads, its option checks, its shortcuts, and where its code lives.
+### Individual income tax
+I score a change in the income tax rates in four steps. The first is the change on the income above the threshold, before anybody responds. The Congressional Budget Office projects how much income each tax bracket holds, and IRS returns say how it is spread inside a bracket. Long-term capital gains and qualified dividends stay out of it, because they have tax rates of their own. The second is the alternative minimum tax. A return pays the higher of two taxes, so after a large cut in the rates some people pay the other one and keep only part of the cut. The third is how people respond. Reported income falls when a rate goes up, clearly for people in the top bracket and very little for everybody else. The last step counts the money in the fiscal years it arrives in. A surtax on all income has its own section below.
+static_revenue = rate_change * sum(factor * returns_income_above)
+rate_change is the change in the marginal tax rate. The sum runs over the seven brackets. returns_income_above is the income that the returns have in a bracket and above the threshold, and factor makes their whole income in the bracket equal to what the budget office projects for the year.
+after_minimum_tax = static_revenue * share_left
+share_left is worked out on groups of tax returns, in every year. Each group gets the change on its own income above the threshold, and the higher of its two taxes is taken again. A surtax is added to both taxes, so it keeps its whole amount.
+offset = after_minimum_tax * sum(elasticity * tau / (1 - tau) * income) / income_above
+The sum has two groups. People whose next dollar falls in the top bracket respond with an elasticity of 0.25 and everybody else with 0.03. tau is the rate a group pays today and income is all its income. income_above is what everybody has above the threshold. This is equation three of Saez, Slemrod and Giertz (2012).
+| Parameter | Value | Source
+| Elasticity of taxable income | 0.25 | Saez, Slemrod and Giertz (2012)
+| Elasticity of taxable income below the top bracket | 0.03 | Joint Committee on Taxation, JCX-2-17, part IV
+| Weight on the elasticity, rate changes | old rate / (1 − old rate) × all income of the people above the threshold / their income above it | Saez, Slemrod and Giertz (2012), eq. 3; CBO publication 53724 and its income by tax bracket; IRS tax returns
+| Weight on the elasticity, other income tax changes | 0.5 | My assumption
+| Taken off because homeowners pay down their loans | 14.5% | Poterba and Sinai (2008), NBER Working Paper 14253
+Option checks: income tax rate changes, 11 cases, 5.6% average gap.
+- The small response was measured near the middle of the income range. For people in the brackets just below the top one it is an assumption.
+- The returns behind the minimum tax stand for groups of people, and they pay less of that tax than the budget office projects.
+- Other non-rate income tax changes fall back to a flat half-weight on the elasticity rather than a bracket-specific weight.
+- IRS returns of one year say how income is spread inside a bracket in every year of the score.
+- A threshold is read in the dollars of the latest IRS year and rises with incomes, so the change reaches about the same share of filers every year. A threshold fixed in dollars would reach more of them over time.
+Source codeSee a worked example
+### Capital gains
+I score capital gains rate changes bracket by bracket. The gains and dividends come from the IRS's tables by tax rate, and in each class of income they go to the years of the score as the Congressional Budget Office projects them. I apply a semi-log realizations response with separate first-year transitory and ongoing persistent elasticities. Realizations that do not occur stay in the accrued-gains stock, which affects later realizations and gains transferred at death. Before a higher rate some people sell early, and I count the tax on those sales in the year before. A proposal to tax gains at death is priced on the gains that people who die in a year leave to someone other than a spouse or a charity. When it also changes the rate, a lock-in wedge scales down the realizations response because holding until death no longer escapes the tax.
+R1 = R0 * exp(-b * (tau1 - tau0)), b = elasticity / reference_rate
+R0 and R1 are baseline and reform realizations in a bracket, tau0 and tau1 are baseline and reform effective rates, and b is the semi-log response coefficient scaled at the reference rate.
+offset = sum((tau1 - tau0) * r0 - (tau1 * r1 - tau0 * r0)) * phase
+r0 and r1 are projected baseline and reform realizations per bracket including the accrued-gains stock ratio, and phase is the policy phase-in factor.
+at_death = sum(decedents * max(0, taxable_gain - exemption) * rate)
+The sum runs over estates of every size. decedents is how many people leave an estate that size in the year, taxable_gain is what each of them holds in gains after gifts to charity and the home sale exclusion, exemption is the amount left untaxed per person, and rate is the capital gains rate on a gain that large.
+early_tax = tau0 * (r1_without_timing - r1)
+For the first year only. r1_without_timing is what people would sell with the lasting response alone, and r1 is what they sell with the first-year response as well. The difference is sold in the year before, at today's rate tau0. Before a lower rate people wait, and early_tax is negative.
+wedge = (1 - (1 - escape_share) * discount) / (1 - discount)
+escape_share is the death exit rate divided by the combined realization and death exit rate, and discount is the deferral discount factor over the expected holding horizon.
+| Parameter | Value | Source
+| Capital gains realization elasticity, persistent | 0.72 | U.S. Treasury, as reported in CRS R41364 (2026), Table 1
+| Capital gains realization elasticity, first year | 1.20 | My assumption
+| Capital gains elasticity reference rate | 22% | CRS R48562 Table 4
+Option checks: capital gains changes, 7 cases, 18.6% average gap.
+- Each class of income keeps the split by tax bracket that it had in the IRS's tables, and the people above a threshold are the ones who were above it then.
+- A thresholded capital gains policy uses the slice's share of national realizations to stand in for its share of the accrued-gains stock, which IRS SOI does not report.
+- A proposal that only taxes gains at death adds nothing for the assets people would sell sooner once waiting no longer avoids the tax.
+- When accrued-gains baseline data are unavailable, the lock-in wedge and stock ratio degrade to unity rather than failing.
+Source codeSee a worked example
+### Surtaxes on all income
+A surtax falls on wages, business income, gains and dividends alike, so I start from all the income above the threshold. It comes from the IRS's classes of income. For each year they get the amount of every kind of income that the Congressional Budget Office projects, and the highest incomes get the share of it that the budget office expects. Then I split the response in two. Gains and dividends respond as they do to a change in the capital gains rates, because the surtax raises the tax on a sale. Other income responds with the elasticity of taxable income, and each dollar that is no longer reported loses today's rate plus the surtax. Where a surtax has several steps, people above the highest one respond to the whole added rate.
+lost_per_dollar = (tau + s) * (1 - ((1 - tau - s) / (1 - tau)) ^ elasticity)
+tau is the marginal rate that the people above the threshold pay on other income today, s is the surtax, and elasticity is the elasticity of taxable income. The result is the tax lost on each dollar of income that is not a gain or a dividend.
+R1 = R0 * exp(-b * s), b = elasticity / reference_rate
+R0 and R1 are the gains and dividends of the people above the threshold before and after the surtax, s is the surtax, and b is the coefficient of the capital gains section, with the same higher value in the first year. The sales that are missing in that year are made in the year before and pay today's rate.
+Option checks: income surtaxes, 5 cases, 11.5% average gap.
+- Most surtaxes also reach estates and trusts. I count the returns of people only.
+- I assume that everybody in a class of income has the same growth. The budget office says how much of all income the highest incomes have, but not which kinds of income they have, so I raise every kind alike to reach its share.
+- The IRS tables on kinds of income do not separate couples from single people, so I share each income class's gains among them by their income.
+- A bill's own threshold stays fixed or rises with prices, whichever the bill says. The thresholds of the surtaxes made for this calculator rise with incomes.
+Source codeSee a worked example
+### When the money arrives
+People owe income tax for a calendar year, and the government's year ends in September. Part of a year's tax is withheld while the year runs, and the rest is settled the next spring. So I work out each tax year first and then count its money in the fiscal years it arrives in. Most of the income tax on wages arrives in the same fiscal year. The tax on gains comes later, and a credit that is paid out as a refund comes almost all in the next one. Workers pass the Social Security maximum late in the year, so much of a tax above it comes in the next fiscal year too. The shares are from tables of the Joint Committee on Taxation and CBO, from the Tax Policy Center, from Social Security's table of pay, and from the dates in the law. A proposal that starts with the ten years therefore counts a little less than ten years of its tax.
+receipts(year) = share * tax(year) + (1 - share) * tax(year - 1)
+tax(year) is what the change adds to the tax of a calendar year, after people have responded. share is the part that arrives in the fiscal year of the same number. In the first year of a change there is nothing from the year before.
+share = 1 - ratio / (1 + ratio * (1 - before / last))
+Most of the 2017 tax law ended after 2025, so the Joint Committee's amount for fiscal 2026 is only what was still owed for 2025. ratio is that amount over the one for fiscal 2025, which is last, and before is the one for fiscal 2024.
+early_money(year) = share * early_tax, early_money(year + 1) = (1 - share) * early_tax
+early_tax is the tax on gains that people sell in the year before a higher rate starts. share is the one for gains.
+| Parameter | Value | Source
+| Paid in the same fiscal year: tax rates and the standard deduction | 70% | Joint Committee on Taxation, JCX-67-17, rows A.1 to A.3
+| Paid in the same fiscal year: itemized deductions | 60% | Joint Committee on Taxation, JCX-67-17, row D.1
+| Paid in the same fiscal year: a child credit claimed on the return | 47% | Joint Committee on Taxation, JCX-67-17, row C.1
+| Paid in the same fiscal year: credits that are mostly refunded | 10% | Tax Policy Center, methodology for model revenue estimates
+| Paid in the same fiscal year: a credit paid every month | 75% | My assumption
+| Paid in the same fiscal year: the alternative minimum tax | 30% | Joint Committee on Taxation, JCX-67-17, row G
+| Paid in the same fiscal year: tax on capital gains | 45% | CBO, letter on receipts from capital gains, February 23, 2006
+| Paid in the same fiscal year: tax on gains at death | 0% | IRS Publication 559 (2025)
+| Part of a year's pay that is paid by the end of September | 75% | My assumption
+No option-check group covers this module yet.
+- Each kind of tax has one share for every year. Only the first year of a change to the alternative minimum tax has a share of its own. People may be slower to change what is withheld when a proposal is new, and then its first money would come later than I say.
+- The share for gains is from a table that CBO printed about twenty years ago. I found no newer one with both sides.
+- Proposals that repeat a published amount for each fiscal year keep its years. The taxes on companies, estates and imports have a timing of their own, and a new tax on all wages is figured on wages by fiscal year.
+Source codeSee a worked example
+### Corporate income tax
+I start from CBO's projection of corporate tax receipts. IRS figures on taxable profits and Treasury figures on receipts, both for one year, tell me how much profit stands behind each dollar of receipts. I multiply the projected profits by the change in the rate, and by a factor for tax credits that I set from two published estimates. Companies would then move some profits to or from other countries, and an offset for that makes the change smaller. They pay most of a year's tax in the same fiscal year and the rest in the next, so I split each year's change between the two.
+static = delta * projected_statutory_base(year) * marginal_credit_factor
+delta is the reform statutory rate minus the baseline rate, projected_statutory_base scales CBO's corporate receipts path by the base-per-receipt-dollar ratio, and marginal_credit_factor brings the revenue per point of rate to what Tax Foundation and the Penn Wharton Budget Model estimated for a higher rate.
+offset = static_effect * profit_shifting_semi_elasticity * reform_rate
+static_effect is the derived static corporate revenue change, profit_shifting_semi_elasticity is the profit response per rate point, and reform_rate is the post-reform statutory corporate rate.
+phase_t = s + (1 - s) * base(t - 1) / base(t)
+s is the share of calendar-year corporate tax liability collected in the same federal fiscal year under IRC section 6655, and base(t) is the projected statutory corporate base in fiscal year t.
+| Parameter | Value | Source
+| Corporate base | CBO's corporate receipts path × 4.80 base per dollar of receipts | IRS SOI Table 11; Treasury Monthly Treasury Statement
+| Corporate marginal credit factor | 0.739 | Calibrated to Tax Foundation and PWBM
+| Corporate profit-shifting semi-elasticity | 0.8 | Heckemeyer & Overesch, "Multinationals' profit response to tax differentials: effect size and shifting channels" (ZEW Discussion Paper 13-045, 2013; Canadian Journal of Economics 50(4), 2017)
+| Corporate estimated-payment share in same fiscal year | 75% | IRC section 6655(c)(2)
+Option checks: corporate rate changes, 4 cases, 8.7% average gap.
+- Changes to research costs, foreign income or the corporate minimum tax can be added to a rate change. Each uses one rough yearly amount instead of company data. The write-off of equipment has a method of its own.
+- Published estimators disagree about how much a point of corporate rate raises. I set it from two estimates, and Tax Foundation's newest one is far higher than the one I used.
+- I leave out the corporate minimum tax, and businesses that would change to or from the corporate form.
+Source codeSee a worked example
+### The write-off of new equipment
+A business may deduct the whole price of new equipment and software in the year it starts to use them. Without that, it would deduct the price over the years that the tax law sets. I start from what businesses buy, by type of asset, and let it grow with CBO's projection of business investment. They claim the write-off on a part of it, which comes from tax returns. The Joint Committee on Taxation lists how much tax faster deductions save, and I take the value of a dollar of deductions from its lists. A deduction that is not taken at once is taken later, so an end to the write-off raises the most in the first years.
+at_once(year) = purchases(year) * claimed_share * share_written_off(year)
+purchases are what corporations or other owners buy of one kind of property, claimed_share is the part on which they claim the write-off, and share_written_off is the share of the price that the law, or the proposal, lets them deduct in the first year.
+change = (at_once - spread(at_once)) with the proposal - the same under today's law
+spread is what the ordinary schedule would give on the same purchases, in that year and in the later ones.
+revenue = -tax_saved * after_losses(change)
+tax_saved is the tax that a dollar written off at once saves, fitted to the committee's lists. after_losses moves the part that belongs to companies with a loss to the years in which such losses are used.
+No option-check group covers this module yet.
+- After the last tax law the committee's lists rise by more than its own estimate of the write-off, and I found no document that says why. My figure for that law's write-off follows the lists, so it is well above the estimate.
+- I leave out improvements inside commercial buildings, purchases that businesses would bring forward to come before the end, and state taxes that follow the federal rule.
+- The score keeps total investment as CBO projects it. Only the view with economic feedback counts that businesses would buy less equipment.
+Source codeSee a worked example
+### The tax on stock buybacks
+A company listed on a stock exchange pays a small tax on what it spends to buy back its own shares. CBO projects what the tax brings in, and that tells me how much companies spend. A higher rate applies to the buybacks that are left after companies react to it. The size of that reaction comes from a study of today's tax, and every further point works like the first. Part of the money goes into dividends, which bring more income tax than buybacks do. As CBO and the Joint Committee on Taxation do for every excise tax, I take off what the tax costs in income and payroll taxes.
+owed = (new_rate - rate_today) * taxed
+taxed is what companies buy back in the calendar year before, which is CBO's projection of the tax divided by today's rate.
+left = (1 - fewer_buybacks_per_point) ^ points
+points is the change in the rate in percentage points, and left is the share of those buybacks that companies still make.
+revenue = (new_rate * left - rate_today) * taxed * (1 - offset_rate) + tax_gap * added_dividends
+offset_rate is the yearly share that comes off income and payroll taxes, tax_gap is the income tax on a dollar of dividends less that on a dollar of buybacks, and added_dividends are what companies pay on top of today's dividends.
+| Parameter | Value | Source
+| Fall in buybacks for each point of tax | 7.5% | Bargeron, Bonaime, Guo, Moore, Obernberger & Zhou (2024), SSRN 4981522
+| Rise in dividends for each point of tax | 1.5% | Tax Policy Center, Matheson & Brosy (December 2021)
+| Dividends for each dollar of taxed buybacks | 0.77 | S&P Dow Jones Indices, release of December 18, 2025
+| Income tax on dividends, above that on buybacks | 7.2 cents per dollar | Tax Policy Center, Brosy & Rosenthal (March 2024), table 3
+No option-check group covers this module yet.
+- Published estimates of the same rate are far apart, and none of them says how far companies would cut their buybacks. That every point works like the first, and that the reaction lasts, are my assumptions.
+- I leave out buybacks that companies would move ahead of the start, and count no tax on the money that stays in them.
+- I treat every company as if its tax year were the calendar year, so the first year of a change comes out a little too large.
+Source codeSee a worked example
+### A tax on carbon dioxide
+I start from the carbon dioxide that burning fuel will give off in each year, as the Energy Information Administration projects it under today's rules. It comes in three groups, which are electric power, transportation, and homes, offices and industry. A tax makes the energy behind each ton more expensive, so people and companies burn less of it. How much less comes from equations that the Congressional Budget Office published with its own model of a carbon tax. The score is the tax on the tons that are left, less the income and payroll taxes lost because the tax takes part of people's incomes.
+tax(year) = tax_at_the_start * (1 + rise) ^ years
+years counts from the first year of the tax. The pages here have a rise of 5% in all. In CBO's own options the rise comes on top of consumer prices.
+left = (1 + tax * (1 - saved) / price) ^ response
+left is the share of a group's CO2 that still comes out, and price is what its buyers pay without the tax for the energy that a ton of CO2 comes from. saved is the part of the tax that companies save in income tax. Dollars are those of the year before the start.
+response = a + b * ln(1 + years) + c * ln(1 + years) * ln(price * (price + tax))
+a, b and c are CBO's for each group, and the response is a negative number. Here the first year of the tax counts as one. This is the equation for the first nine years. From the tenth on, years stays at nine and two more terms are added.
+revenue(year) = 0.75 * net(year) + 0.25 * net(year - 1)
+net is the tax on the CO2 that is left in a calendar year, less the share lost in income and payroll taxes, which the Joint Committee on Taxation publishes for each year. The two weights turn calendar years into fiscal years.
+| Parameter | Value | Source
+| Carbon tax that arrives in the fiscal year of the same number | 78% | Joint Committee on Taxation, JCX-54R-19 and JCX-24-20
+| Fall in CO2 when energy costs more | CBO's equation for each of three groups, by year and price | CBO, Carbon Price Model
+Option checks: carbon taxes, 7 cases, 7.2% average gap.
+- Only carbon dioxide from burning fuel is taxed. CBO's own options also reach some other gases.
+- Most of a year's tax arrives in the same fiscal year and the rest in the next, as in two scores that the Joint Committee on Taxation made for a tax on coal. CBO's own carbon taxes bring in less in their first year.
+- Any use of the money, such as payments to households, is left out. So is a duty at the border on goods from countries without such a tax.
+- Higher prices raise some benefits and what the government pays for its own purchases. CBO takes that off as well, and I do not.
+- CBO says that its equations bring in several percent too much by the tenth year for a tax as high as the one in the worked example. I use them as they are.
+Source codeSee a worked example
+### Foreign income of American companies
+Two deductions lower the tax on what American companies earn from the rest of the world. One is for the profits of their foreign subsidiaries, and the other is for what they earn at home from foreign customers. I start from what the Joint Committee on Taxation says each deduction costs, and grow that with CBO's projection of corporate tax receipts once the committee's figures end. For foreign profits I then work out the foreign tax that companies could credit. For export income I take off the profits they would report in other countries instead.
+due = max(0, rate * profits - credit_share * foreign_tax)
+profits and foreign_tax are worldwide totals from the IRS country-by-country reports, rate is the U.S. rate before credits, and credit_share is the share of foreign tax that companies can credit.
+multiple = (due_after - due_today) / (due_without_deduction - due_today)
+due_without_deduction taxes foreign profits at the full corporate rate and leaves the credits as they are, which is what the committee prices. Ending the export deduction at today's corporate rate has a multiple of one.
+offset = multiple * cost(year) * semi_elasticity * new_rate
+cost(year) is the committee's figure for the deduction, semi_elasticity is how much less profit companies report here for each point of tax, and new_rate is the rate that export income would pay. This applies to export income only.
+No option-check group covers this module yet.
+- One worldwide total lets every company share every credit. Company by company, some credits would go unused.
+- I assume that companies do not move profits once foreign profits pay the full rate, because profits reported at home would pay about the same.
+- I leave out the corporate minimum tax, the minimum tax on payments abroad and the exception for highly taxed foreign income.
+Source codeSee a worked example
+### Estate and gift tax
+I start from what CBO projects the estate and gift taxes will collect in each year. Ending the taxes loses all of it. For a lower exemption I add the tax on the wealth between the new exemption and today's, which I size from Tax Policy Center counts of taxable estates at several exemptions. A higher rate applies to everything above the exemption. I then take off a behavioral offset for estate planning and for gifts made during life.
+receipts_change = f * rate * (R / (rate_now * f) + X(E) - X(E_now)) - R
+R is CBO's projection of receipts in a fiscal year, E_now and rate_now are today's exemption and rate, E is a lower exemption, X(E) is the total by which estates exceed E, and f is the share of the top-rate tax that the IRS collects. The tax on a death arrives one fiscal year later.
+planning_offset = |static_effect| * |((1 - policy_rate) / (1 - baseline_rate))^planning_elasticity - 1|
+policy_rate and baseline_rate are the reform and baseline statutory estate rates, and planning_elasticity measures how reported estates respond to the net-of-tax share.
+gift_offset = |static_effect| * gift_shifting_elasticity
+gift_shifting_elasticity is a flat share, which I assumed, for wealth that people give away before they die.
+No option-check group covers this module yet.
+- The counts probably miss some of the wealth just below today's exemption, so a lower exemption may raise more than I show.
+- I leave out the exemption that a widow or widower can carry over from a spouse, along with the rules on trusts and on valuing estates.
+- For the archived extension of the doubled exemption I start from the receipts that the budget office projected with the smaller one. The counts of estates by size then give a lower cost than its estimate.
+Source codeSee a worked example
+### Payroll taxes
+I score Social Security and Medicare payroll tax proposals, including changes to the taxable maximum, a payroll tax above an earnings threshold, and new flat taxes on covered earnings. For a change to the maximum, or a tax above a threshold, I start from the pay above the maximum in CBO's projection for each year. The Social Security Administration's table of wages says how that pay is spread over higher levels. The self-employed are not in the table, so I take their pay to be spread like wages. I then take off the income and payroll taxes that are lost because employers cover their half of the tax with lower wages and because some pay moves into benefits that are not taxed. How much that is depends on the tax rates of the people who would pay. I have no data by size of income on the profits that business owners would pay the net investment income tax on, so for that proposal I repeat CBO's yearly estimate.
+revenue = new_payroll_tax_rate * covered_earnings(year) * first_year_share
+new_payroll_tax_rate is the flat rate applied to covered earnings, covered_earnings(year) is projected covered earnings for the fiscal year, and first_year_share scales the opening fiscal year by its effective month.
+pay_above(cap(year), year) = (1 - share_below(year)) * covered(year)
+cap(year) is the statutory taxable maximum, share_below(year) is the part of covered earnings below it in CBO's projection, and covered(year) is what Social Security covers in the year, with the self-employed. It follows CBO's projection of wages.
+pay_above(level, year) = pay_above(cap(year), year) * table(level / growth) / table(cap(year) / growth)
+table(level) is wages above a dollar level in the Social Security Administration's latest table of wages, and growth is projected growth of the average wage since then. The formula holds for levels at or above the maximum.
+newly_taxed = pay_above(cap(year), year) - pay_above(new_cap(year), year)
+new_cap(year) is the proposed maximum. The second term is zero when the maximum is removed. For a tax above an earnings threshold, newly_taxed is the pay above the higher of the threshold and cap(year).
+share = part * newly_taxed(levels / part, year) / newly_taxed(levels, year)
+share is how much of a calendar year's tax arrives in the fiscal year of the same number. part is how much of the year's pay has been paid by the end of September. A worker has passed a level by then only if the whole year's pay is above the level divided by part.
+lost = s * f * (m + n * rate) + n * eti * ((1 - s) / (1 - m + e) + s / (1 + e)) * (m + rate)
+lost is what other taxes lose for each dollar of the new tax, averaged over the people who pay it. rate is the new tax rate, s is the employers' share of it, and f is how much of what employers pay comes out of taxed wages. m is the income and payroll tax on a person's last dollar of wages, and e is the employers' half of that payroll tax. n is one if the new tax reaches the last dollar and zero if it does not, and eti is how strongly pay moves into forms that are not taxed.
+Option checks: payroll tax changes, 8 cases, 5.0% average gap.
+- The hours-worked response belongs to economic effects, not to the conventional score, so it is left out here.
+- How strongly pay moves into untaxed benefits is an assumption, and it is the same at every level of pay.
+- Pay is taken to be even over the year. A worker then passes the taxable maximum late in the calendar year, and a little over half of the tax above it arrives in the same fiscal year. CBO counts less than that in its first year, and I found no reason for it.
+- The score of the net investment income tax on business owners is CBO's own, so agreement with CBO there is not a test.
+Source codeSee a worked example
+### Tax credits
+I score the Child Tax Credit and the Earned Income Tax Credit family by family. For the expanded child credit and the larger credit for workers without children, I work out each family's taxes under today's credit and under the proposal, in every year, for the families in the Census CPS household survey. An older, archived proposal keeps the child credit from falling back to its earlier, smaller size. For that one I compare the same families' taxes with and without the extension, and show the average of the ten years in every year.
+net_credit = max(0, gross_credit - (agi - threshold) * phase_out_rate)
+gross_credit is the pre-phaseout credit for the household's earned income and children, agi is adjusted gross income above threshold, and phase_out_rate is the statutory phase-out slope.
+revenue_change(year) = sum(weight * (tax_with_proposal - tax_today))
+weight is how many families a survey family stands for, and both taxes come from the household calculator on that year's brackets, standard deductions and credit amounts.
+static_revenue = -(credit_change_per_unit * units_affected_millions * participation_rate * 1e6 / 1e9)
+credit_change_per_unit is the dollar change per eligible unit, units_affected_millions is the affected population in millions, and participation_rate is the take-up share. This shortcut is for custom credits, where no family-by-family score is used.
+No option-check group covers this module yet.
+- I sort the people in the survey into tax returns by CBO's published rules and match the returns that are filed to IRS totals. Families that file no return stay in, because these credits reach them. For each year I then change the weights and the incomes, so that the families have the number of children, adults and returns and the amount of each kind of income that CBO projects.
+- Both credits need a Social Security number. The survey does not ask who has one, so I work it out from other answers, such as citizenship and the year of arrival. How many of the people who show no sign of legal residence have no number is an assumption.
+- Everyone who qualifies is assumed to claim the credit, and nobody works more or less because of it.
+- People tell the survey too little about their pensions, benefits, gains and business income. I give the families who do report them more weight, until each class of income has the IRS's amount of each kind. Fewer families than in life then stand for that income, small businesses above all.
+- The survey says who studies full time but not who studies half time, so half-time students count as workers.
+Source codeSee a worked example
+### A child credit paid every month
+The American Family Act would end today's child credit and pay a larger one every month, in full, whatever the parents earn. I work out both credits for each family in the Census CPS household survey and in every year. The cost is the difference. Families whose credit has shrunk with their income can get less than today, because the bill does not let them keep the old one.
+credit = max(0, allowance - min(rate * (income - first), allowance - kept * children) - rate * (income - second))
+Everything is for one month. allowance adds up the amounts for the children, with more for a child under six and for the month of birth. rate is a twelfth of the yearly phase-out rate. The credit starts to shrink at first and shrinks again at second, and neither step counts income below its line. The first one stops when kept is left for each child, or when income reaches second.
+amount(year) = amount + step * round(amount * price_rise / step)
+price_rise is how far CBO's index of consumer prices has gone up since the bill's base year, and step is the rounding in the bill. The line first moves by the same rule. second and kept never move.
+cost(year) = sum(weight * (new_credits - todays_credits))
+weight is how many families a survey family stands for, once there are as many children of each age group and as many adults as CBO projects for the year. Both sides include the smaller credit for other dependents, which the bill keeps.
+No option-check group covers this module yet.
+- Everyone who qualifies is assumed to claim the credit, and nobody works more or less because of it. I also worked out the year when families got a larger credit, and a table on this page sets the result beside what the IRS paid out.
+- The survey does not cover Puerto Rico, where families would qualify.
+- Today's credit needs a Social Security number for the child and for one parent, and the new credit would not. The survey does not ask who has one. I work it out from other answers, such as citizenship and the year of arrival. How many of the people who show no sign of legal residence have no number is an assumption.
+- A family could use its income from one of the two years before. I use the income of the year itself.
+Source codeSee a worked example
+### State and local tax (SALT) deduction
+I score a new cap on this deduction, or its end, by working out who would itemize. A count of the people who itemize today is not enough, because a higher cap also brings in people who take the standard deduction now, and without the deduction some who itemize would stop. IRS tables show how many people in each income class itemized and how much they deducted. From them I work out how much state and local taxes, and all other deductions, vary among people with similar incomes. In every year of the score, each group of returns takes the larger of its two deductions under that year's law and pays income tax on what is left. The score is the change in what the deduction costs.
+taxes_paid = income * exp(center + spread * z)
+z is a draw from the standard normal distribution. center and spread are set for each income class and filing status, so that the right number of returns itemizes the right amounts in 2023. Other deductions have a center and a spread of their own.
+itemizes = min(taxes_paid, cap) + other_deductions > standard_deduction
+cap and standard_deduction are the year's amounts for the return's filing status. The raised cap of the July 2025 law shrinks at high incomes.
+cost(cap) = sum(returns * (tax_without_deduction - tax_with_deduction))
+Both taxes include the alternative minimum tax. A return that would stop itemizing without the deduction falls back on the standard deduction.
+revenue(year) = cost(cap_today, year) - cost(new_cap, year)
+The returns of a year have the number, the incomes and the shares of the highest incomes that CBO projects for it. Taxes paid and other deductions keep their share of a return's income.
+No option-check group covers this module yet.
+- Once the raised cap ends, CBO expects many more people to itemize than this method gives.
+- The IRS tables leave out the state taxes that businesses pay for their owners, which is a way around the cap. People with more tax than the cap may not have listed all of it.
+- No response is counted. CBO says that states would change their taxes and gives no size for it.
+- How unequal people's gifts to charity are is an assumption. It matters for two newer rules. One limits what people who itemize can deduct, and the other gives everyone else a small deduction.
+Source codeSee a worked example
+### Mortgage interest deduction
+I score the end of this deduction on the same tax returns as the deduction for state and local taxes. IRS tables show how many people who itemize in each income class deduct mortgage interest, and how much. A survey of homeowners shows how unequal that interest is. In every year of the score, each group of returns pays its tax once with the interest and once without it. A return that is better off with the standard deduction then takes that one. The score is the extra tax, less what is lost because some homeowners would use savings to pay down their loans.
+interest = middle * exp(spread * z)
+z is a draw from the standard normal distribution. It stops where the interest would be more than everything the return deducts apart from state and local taxes. middle is set for each income class, so that the class deducts in 2023 what the IRS says it did. spread is 0.75, from the American Housing Survey of 2023.
+cost = sum(returns * (tax_without_interest - tax_with_interest))
+The sum runs over the groups of returns that itemize and have a mortgage. Both taxes include the alternative minimum tax.
+revenue(year) = cost(year) * (1 - paid_down)
+cost(year) is on that year's law. Interest keeps its share of income, and incomes grow with CBO's projection. paid_down is 14.5%. It stands for savings that go into the loan and then earn no taxable income, and comes from a study of the law of 2003.
+No option-check group covers this module yet.
+- Once the raised cap on state and local taxes ends, CBO expects many more people to itemize than this method gives.
+- Among people with similar incomes who itemize, having a mortgage is taken to be unrelated to how much state and local tax they pay.
+- House prices, new loans and who buys a home stay as they are.
+- The limit on the size of the loan does not rise with prices, so it would hold back more interest every year. The method leaves that out.
+Source codeSee a worked example
+### A limit on what people owe
+Some bills keep today's rates and deductions and put a limit on the tax. I work out today's income tax and the limited one for each group of returns that prices the state and local tax deduction, and the tax is the smaller of the two. Families often owe less than their child credit, and a lower tax gives them less than it seems, because only part of that credit can be paid as a refund. I leave out any response, because the Joint Committee on Taxation finds almost none at these incomes.
+most_owed = rate * max(0, income - exemption)
+rate and exemption come from the bill, and the exemption rises with prices. income is adjusted gross income plus the Social Security benefits that are not taxed. The limit applies while income is below a multiple of the exemption that the bill sets.
+refund = min(credit - used, refundable * children, rate * (income - threshold))
+credit is the family's child credit and used is the part that lowers its tax. The other terms are the law's limits on the refund, with the family's income in place of its earnings.
+cost = less_tax * (1 - other_credits) + larger_refund
+less_tax is the fall in the tax after the child credit, and other_credits is the share of that tax that other credits take, without the ones that are paid out when no tax is left. larger_refund is what the refund of the child credit grows by.
+No option-check group covers this module yet.
+- The IRS tables do not say how many children a family has. I take that from a survey, weighted so that the number of returns with a child credit is the IRS's in every income group.
+- Today's tax counts what people deduct for tips, overtime, car loans and gifts. I spread those amounts by income within broad bands.
+- Returns with very low incomes are left out, because they owe almost nothing.
+Source codeSee a worked example
+### A larger standard deduction
+The standard deduction is what most people take off their income before the tax is worked out. I price a larger one on the groups of tax returns that price the state and local tax deduction. Each group takes the standard deduction or itemizes, whichever leaves the lower tax, under today's law and under the bill. People with little income have no tax left to lower. People who itemize gain less than others, because they give up their own deductions to take the larger one. A bill can raise tax rates in the same step. The higher rates come after the deduction, on the income that is left to tax.
+tax = min(tax_with_standard_deduction, tax_with_itemized_deductions)
+Both include the alternative minimum tax. That tax allows no standard deduction, so it takes part of a larger one back from the people who owe it. The deductions that sit beside the standard one, such as those for age, tips and overtime, come off as well.
+cost = (tax_today - child_credit - tax_with_bill) * kept + child_credit
+child_credit is what today's child credit takes off the tax. The bill replaces that credit, and the new one is counted in full as a part of its own. kept is the share of a lower tax that the budget loses, once the other credits have shrunk with the tax they are taken from.
+raised = (tax_with_higher_rates - tax_with_bill) * kept
+Both taxes have the larger deduction. People then respond to the higher rates as on the pages about tax rates.
+No option-check group covers this module yet.
+- No response to the larger deduction is added, because the Joint Committee on Taxation finds almost none at the incomes it reaches.
+- I let credits such as those for education and child care shrink in line with the tax that is left. Many people who still owe tax would keep them in full, so the deduction may cost a little more than I say.
+- Returns with very low incomes are left out, because they owe almost nothing. So are estates and trusts, which pay the highest rates too.
+Source codeSee a worked example
+### Deductions for tips, overtime, older people and car loans
+Four deductions in today's tax law are due to end after a few years. I score keeping one of them by working out every family's income tax twice in each later year, without the deduction and with it. The families have the number of people and the incomes that the Congressional Budget Office projects for the year, and the tax has all of that year's law, with the credits that are paid out. Older people get what the law allows at their income, and I raise the total until it matches what the Treasury counted in claims. The survey behind the families does not say who gets tips, works overtime or has a car loan. For those three I take the Treasury's count of claims in three classes of income. The law's income limits stay in dollars, so they take more away as incomes rise.
+cost = sum(claiming * (tax_without - tax_with))
+The sum runs over the families. claiming is how many of the returns like this one claim the deduction. The two taxes are those of the year's law, without the deduction and with it.
+deducted = max(0, amount * growth - off_per_1000 * steps)
+amount is what each claim had in 2025 before the income limit. growth is that of wages per return for tips and overtime. Each year brings as many new car loans, larger by the rise in consumer prices, and a loan costs less interest as it is paid off. steps counts the thousands of dollars that the family's income is above the limit, and off_per_1000 is what the law takes away for each. Older people have the law's own amount.
+late_share = ratio / (1 + ratio * (1 - before))
+The share of a tax year that arrives in the next fiscal year. ratio is the Joint Committee's amount for fiscal 2029, which holds only the end of tax year 2028, over its amount for fiscal 2028. before is what was claimed for 2027 over what was claimed for 2028.
+No option-check group covers this module yet.
+- Inside a class of income everyone who could claim has the same chance and the same amount. If people with more pay claimed more often, keeping the deductions for tips and overtime would cost more.
+- People could call more of their pay tips or overtime if the deduction stayed. I leave that out, and it would raise the cost.
+- Keeping the deduction for older people costs more here than in three published estimates, and I found no reason for it.
+Source codeSee a worked example
+### The tax law of 2017
+Most of what this law did for individuals was due to end, and the archived pages that extend it ask what it would have cost to keep. I work out the tax of the same groups of tax returns under two laws, the older one and this one. Under each, a group takes the better of the two deductions, pays the higher of the regular tax and the minimum tax, and gets its child credit. The parts of the law go in one after another, in the order the Congressional Budget Office uses, and a part costs what it takes off the tax when its turn comes. People whose tax rate falls report a little more income. The estate tax is worked out on its own, from the budget office's receipts.
+cost(part) = tax(older_law + parts_before) - tax(older_law + parts_before + part)
+tax is added up over all returns for one calendar year. The returns are those of 2023, and the budget office's projection says how their number and their incomes grow. Another order would split the same total differently.
+tax_of_a_return = max(regular_tax, minimum_tax) - child_credit
+regular_tax comes after the larger of the standard and the itemized deductions, the personal exemptions of the older law and the deduction for business income of this one. child_credit includes the part that is refunded.
+response = elasticity * fall_in_rate / (1 - rate) * income * rate
+rate is the rate on the last dollar of income under the older law. The elasticity is 0.25 for people in the top bracket and 0.03 for everybody else. People who pay the minimum tax keep its rate and do not respond.
+No option-check group covers this module yet.
+- The whole law comes out lower than in the budget office's estimate. I looked for an error and found none. The Budget Lab at Yale, which also works from tax returns, gets about the same total as I do.
+- The older minimum tax comes out about a fifth lower than the budget office projects, because I know only three of the items that it adds back.
+- Nobody turns pay or a company's profits into business income to get the deduction for it.
+- I leave out the limit on the losses of business owners and the smaller changes to deductions, such as those for moving costs and casualty losses.
+Source codeSee a worked example
+### Trade and tariffs
+I score a tariff good by good and country by country, with the formulas the Congressional Budget Office published in its tariff model. A tariff raises the price of a good from one country. Buyers then turn to other countries, to other goods or to American ones, and more of them do so each year for ten years. The score is the duty on the imports that are left, less the income and payroll taxes lost because the tariff takes part of people's incomes. The live pages start from the tariffs in force today. The archived pages start from the tariffs in place before the increases began.
+price = (1 + old + 0.95 * added) / (1 + old)
+price is how much a good from one country costs compared with before. old is the duty paid on it in 2024 and added is the new duty, both as shares of its import value. Sellers abroad absorb 5% of the new duty.
+left = (good_price / price)^e * (industry_price / good_price)^(e / 1.5) * industry_price^(-e / 2)
+left is the share of those imports that still arrives. good_price averages price over the countries that sell the good, and industry_price averages it over the industry's goods. e is the industry's own elasticity times the part of the response reached by that year.
+kept = imports * (left * added - (1 - left) * old)
+imports is what would arrive that year without the new duty, growing as CBO projected in January 2025. kept is the new duty on what is left, less the old duty on what is not.
+revenue(year) = 0.7024 * net(year) + 0.2976 * net(year - 1), net = kept * (1 - offset)
+offset is the share lost in income and payroll taxes, which the Joint Committee on Taxation publishes for each year. The two weights are CBO's, and turn calendar years into fiscal years.
+| Parameter | Value | Source
+| Duties that fall in the fiscal year of the same number | 0.7024 | CBO, Conventional Tariff Analysis Model
+| Part of an added tariff that sellers abroad absorb | 5% | CBO, Conventional Tariff Analysis Model
+| Elasticity between countries that sell the same good | 5.36 | CBO, Conventional Tariff Analysis Model
+| Divisor for moves between the goods of an industry | 1.5 | CBO, Conventional Tariff Analysis Model
+| Divisor for moves between imports and goods made here | 2.0 | CBO, Conventional Tariff Analysis Model
+| Response to the tariffs in force, reached by 2026 | 40% | CBO, Conventional Tariff Analysis Model, after Boehm, Levchenko & Pandalai-Nayar (2023)
+| Response to a new tariff, reached in its first year | 36% | CBO, Conventional Tariff Analysis Model, after Boehm, Levchenko & Pandalai-Nayar (2023)
+| Income and payroll taxes lost to a tariff or carbon tax, 2025 | 0.244 | JCT, via CBO's tariff model
+| Income and payroll taxes lost to a tariff or carbon tax, 2035 | 0.241 | JCT, via CBO's tariff model
+| What a tariff does to the economy | CBO's own estimate, in proportion to the money raised | CBO on the tariffs of 2025
+No option-check group covers this module yet.
+- Tariffs that other countries impose in return are left out of the score, and so is what a tariff does to the size of the economy.
+- Several tariffs in force are left out, because I found no public list of the goods good enough to price them. They are the ones on patented drugs, certain chips, polysilicon, drones and quartz, and the end of the exemption for small parcels.
+- Some goods pay a total that counts their regular duty. That duty is read from what was collected before the increases began.
+- Rates and lists of goods are the ones in force on the status date that each live page shows, with the changes already ordered for later dates. An order after that day is not in the scores.
+Source codeSee a worked example
+### Health and ACA premium credits
+To score ending the Affordable Care Act's premium tax credits, I start from CBO's projection of what they cost in each year. I then take off what the government would spend, or lose in tax, on people who move to coverage through a job, to Medicaid or CHIP, or to other subsidized plans. The proposal to bring back the enhanced credits works differently. Its yearly cost was set so that the ten years come to about CBO's own estimate, so that score is not a test of the calculator.
+score(year) = -credit_cost(year) * (1 - offset_share)
+This is for ending the credits. credit_cost(year) is CBO's projection of what they cost in the fiscal year, and offset_share is worked out below. A negative score lowers the deficit.
+offset = (employment_based * rate_esi + medicaid_chip * rate_medicaid + marketplace_net * rate_adjacent) * years / 1e3
+employment_based, medicaid_chip, and marketplace_net are millions of people moving across coverage channels, and the rate terms are CBO's per-person-year fiscal rates over the policy window.
+offset_share = offsetting_effects(coverage).total / sum(baseline_credit_cost)
+coverage is the enrollment destination split applied to average subsidized marketplace enrollment, and baseline_credit_cost is CBO's projected credit outlays over the scored window.
+No option-check group covers this module yet.
+- I found no CBO or JCT score of ending the credits on their own, so the split of where people go for coverage is transferred from CBO's published score of extending the enhanced credits.
+- The yearly cost of bringing back the enhanced credits was set by hand and grows with CBO's projection of the economy. It is not worked out from enrollment or premiums.
+Source codeSee a worked example
+### Limit on the employer health exclusion
+Employers' payments for workers' health coverage are left out of taxable income. I score a dollar limit on that by starting from the income tax the Joint Committee on Taxation says the whole exclusion costs in each year. I then multiply it by the share of all premium dollars above the limit. CBO publishes the middle premium and a higher one for each kind of plan, and a curve through the two gives that share. Premiums are projected to grow faster than the limit, so the share rises every year.
+revenue(year) = exclusion_cost(year) * share_above_limit(year)
+exclusion_cost is the income tax lost to the whole exclusion, and share_above_limit is the share of premium dollars above the limit in the months the fiscal year covers.
+exclusion_cost(year) = jct_cost(last_year) * cbo_cost(year) / cbo_cost(last_year)
+This applies after last_year, the final year of the Joint Committee's estimate, jct_cost. cbo_cost is CBO's projection of what the exclusion costs in income and payroll tax together, and only its growth is used.
+share_above_limit = sum(max(0, premium - limit(year))) / sum(premium)
+The sums run over workers with coverage for one person and with family coverage. Each kind of plan has its own curve of premiums and its own limit, and limit(year) rises with the chained consumer price index.
+No option-check group covers this module yet.
+- Payments into health savings and flexible spending accounts are left out, though CBO counts them toward the limit.
+- Total pay is held fixed, so what an employer saves on a cheaper plan is taxed as wages. The payroll tax on those wages is left out.
+- Workers who would lose job-based coverage and buy subsidized insurance instead are left out too.
+Source codeSee a worked example
+### IRS enforcement
+I score money for the IRS with the method CBO described in its report on how changes in IRS funding affect revenues. A dollar for enforcement, or for the operations that support it, brings in a set amount of tax over several years. The amount falls as that spending grows and as taxpayers adapt, and it rises with spending on taxpayer services and modernization. New staff take a few years to reach full speed. The score counts the money as spending and the extra tax as revenue.
+work(t) = benchmark_return * decline(t) * services_effect(t) * layers(audit_money(t)) * trained_share(t)
+work(t) is the tax that the enforcement of year t will bring in over time, benchmark_return is CBO's return on a dollar, decline(t) is its yearly fall as taxpayers adapt, services_effect(t) is its rise with spending on services and modernization, layers() counts each dollar at the return for the level of spending it is added to, and trained_share(t) is lower while staff are new.
+revenue(t) = sum over s of share_collected(t - s) * work(s)
+share_collected(n) is the share of a year's work that is collected n years later. Once the money has run out, about half of what earlier work would still bring in is collected.
+score(t) = money(t) - (revenue_with_change(t) - revenue_in_law(t))
+money(t) is the change in what the IRS spends, and the two revenue paths are worked out with and without it.
+No option-check group covers this module yet.
+- CBO's report leaves a few points of its method open. I settle them with the report's own worked examples, and each page gives the range that the other choices would produce.
+- CBO's return on a dollar includes only a modest amount that people pay because others are audited. Some studies put that effect much higher.
+- The scores start from CBO's projection of what the IRS will spend. Money that Congress gives or takes back after that projection is not in them.
+- The method is CBO's, so close agreement with a CBO estimate shows that I apply its rules as it does. It does not show that the rules are right.
+Source codeSee a worked example
+### Economic feedback
+Beside every conventional score I show an optional view of what the proposal does to the economy, and what that does to the budget. It works through five steps by quarter: demand, work, interest rates, capital and the budget. The numbers in them are ones that the Congressional Budget Office has printed, or that come out of its data files. Debt moves interest rates and interest rates move the debt, so the steps are repeated until the rates stand still. A tariff page takes CBO's own estimate of what tariffs do to the economy instead, in proportion to the money it raises. The result is a chain of published responses. It is not CBO's model, and CBO has not looked at it.
+output_from_demand(q) = demand_weight(year) * sum_{s<=q}(dollars_spent(s) * output_by_quarter(q - s))
+dollars_spent is the part of each quarter's budget effect that is spent on goods and services, by whose money it is. output_by_quarter is what one dollar does in the quarter it is spent and in the seven after it, and demand_weight falls from one to nothing after the fifth year.
+hours(t) = (lasting(t) + lasting(t - 1) + lasting(t - 2)) / 3
+lasting is the percent change in hours that people settle on. For each group of earners it is CBO's response times the percent change in what they keep of one more dollar of pay after income tax, less a small response to more income. One percent more hours is 0.6% more output.
+asked_for(q) = normal_rate_from_debt * added_debt(q) + rate_from_hours * hours(q) - unemployment(q)
+added_debt is in percent of output. In each quarter the federal funds rate moves a fifth of the way toward asked_for. The 10-year rate is the average of the short-term rates of the next ten years, plus a premium for the added debt.
+capital(t) = capital(t - 1) + (growth + wear) * (investment(t) - capital(t - 1))
+investment is the percent change in private investment, which falls by 4.6% when the 10-year rate is one point higher. A change in the corporate rate or in the write-off of equipment also changes what capital costs its owners. That is worked out apart and added to output.
+interest_on_existing_debt(t) = debt(t) * sum_{s<=t}(change_in_rates(s) * refinanced_since(t - s))
+debt is what CBO projects without the proposal, and refinanced_since the share of it that pays a new rate so many years after the rate has changed.
+total = conventional - revenue_feedback + interest_on_existing_debt + interest_on_added_debt
+revenue_feedback is the change in output times what a dollar of output brings the budget. The added debt pays interest at the rate in CBO's own scenarios, with interest on the interest.
+| Parameter | Value | Source
+| Output from a dollar of demand, in the quarter it is spent | 0.97 | CBO working paper 2026-01
+| Output from a dollar of demand, over two years | 0.50 | CBO working paper 2026-01
+| Share spent: the government's own purchases | 100% | CBO working paper 2026-01
+| Share spent: the lowest third of households | 85% | CBO working paper 2026-01
+| Share spent: the middle third | 40% | CBO working paper 2026-01
+| Share spent: the top third | 29% | CBO working paper 2026-01
+| Share spent: a broad change | 42% | CBO working paper 2026-01
+| Share spent: benefits and grants | 70% | CBO on the spending caps of 2023
+| Share spent: help with health premiums | 87% | CBO working paper 2026-01
+| Share spent: payments to health providers | 30% | CBO working paper 2026-01
+| Response of hours, lowest tenth of earners | 0.31 | CBO working paper 2026-06
+| Response of hours, highest tenth | 0.22 | CBO working paper 2026-06
+| Response of hours, second earners | 0.32 | CBO working paper 2026-06
+| Response of hours to income | -0.05 | CBO working paper 2026-06
+| Years until work has changed in full | 3 years | CBO working paper 2026-01
+| Output from more hours | 0.6% for 1% more hours | CBO working paper 2026-01
+| Hours that come from more people at work | 75% | CBO working paper 2026-01
+| Interest rates and government debt | 1.5 basis points per point of GDP | CBO working paper 2026-01
+| The premium on 10-year rates | 0.5 basis points per point of GDP | CBO working paper 2026-01
+| Interest rates and the workforce | 7 basis points for 1% more hours | CBO's rules of thumb, April 2026
+| How fast the Federal Reserve moves | 20% of the way each quarter | CBO working paper 2026-01
+| Unemployment and output | -0.66 point for 1% more output | CBO's output gap and unemployment gap, 1965 to 2019
+| Investment and the 10-year rate | -4.6% for one point | CBO working paper 2026-01
+| Output from more capital | 0.4% for 1% more capital | CBO working paper 2026-01
+| Revenue from extra output | 17 cents per dollar | CBO's rules of thumb, April 2026
+| Debt that pays the new rate | 19% in the first year, 69% in the fifth, 87% in the tenth | CBO's rules of thumb, April 2026
+| Interest on added debt | 3.8% a year | CBO's budget file of February 2026
+| Labor share | 0.65 | BLS
+| Capital share | 0.35 | BLS
+| Corporate capital depreciation rate | 5% | BEA Fixed Asset Accounts
+| Corporate capital-to-output ratio | 3.0 | BEA Fixed Asset Accounts
+| C-corporation share of capital | Read back from CBO's marginal tax rates | CBO publication 53724
+No option-check group covers this module yet.
+- People work more or less only on the pages where I can work out what each household keeps, and on the ones that extend a whole tax law that CBO has studied. On every other page I leave work unchanged, because I don't know the answer. That does not mean that nobody would work more or less.
+- On those pages I also choose whose money moves: the richest third of households for taxes on companies, estates and gains, and everybody for a change that reaches people of every income.
+- Prices stay on CBO's projection. State taxes and benefits that shrink with income are left out of what a worker keeps, and public investment adds nothing to later growth.
+Source codeSee a worked example
+## How close are the numbers?
+I compare the model with published scores in separate groups. Each group answers a different question, so I never pool them into a single accuracy figure.
+| Group | Cases | Average gap
+| Option checks | 54 | 8.7%
+| Real-policy checks | 75 | 26.3%
+| Tuned to match | 11 | 10.7%
+## How close are the who-pays tables?
+I compare my split of a tax change by income with 8 published tables. For each row I run the two laws that the published table compares through my household file. Its families and incomes are for 2023, and for a later table I give it CBO's people, returns and incomes of that year. A gap is in points of the whole change, and a minus sign means that my split gives the group too little of it. For the rows on payroll taxes the file is weighted as it is on the pages about those taxes.
+| Tax change | Published by | Average gap | Largest gap | In which group
+| End the $10,000 SALT cap | Joint Committee on Taxation | 3.9 | −12.7 | $1,000,000 and over
+| The 2017 law's tax rates | Joint Committee on Taxation | 0.5 | +1.2 | $75,000 to $100,000
+| The 2017 law's child tax credit | Joint Committee on Taxation | 1.4 | −6.3 | $200,000 to $500,000
+| The American Rescue Plan's payments and credits | Urban-Brookings Tax Policy Center | 2.6 | −5.6 | Highest fifth
+| Raise the Social Security maximum to $300,000 | Penn Wharton Budget Model | 3.4 | +7.3 | 95th to 99th percentile
+| Today's payroll taxes | U.S. Treasury, Office of Tax Analysis | 0.7 | −1.2 | Second tenth
+| End the deduction for state and local taxes | Joint Committee on Taxation | 0.7 | +2.8 | $1,000,000 and over
+| End the deduction for mortgage interest | Joint Committee on Taxation | 0.7 | −3.4 | $200,000 to $500,000
+The SALT cap is the weak spot. The Joint Committee on Taxation gives returns with the highest incomes ($1,000,000 and over) 52% of the tax cut from ending the cap, and my calculation gives them 40%. Part of that may be the years. The table is for 2019 and my household file for 2023. In between, most states began to let owners of a business pay their state tax through the business, where the cap does not apply.
+A higher Social Security maximum is the other weak spot. The Penn Wharton Budget Model puts 26% of the tax on families between the 80th and the 95th percentile of income, and my calculation puts 15% there and more on the families above them. Penn Wharton does not say how it ranks families, so I cannot tell why.
+Two kinds of proposal show a published split and not mine, so there is nothing in them to compare. Extending the whole 2017 tax law uses the Treasury's, and a corporate rate change uses the Joint Committee's. The table for a limit on the deduction for gifts shares out the total by IRS income class, and the one for taxing the investment income of active owners goes by the business profits that the IRS counts. I have not compared those two with published tables. For the deductions for tips and overtime, the Tax Policy Center gives the fifth of families with the highest incomes nearly twice the share that I do.
+## How close are the credits for families?
+I work out credits for families with my household file, which holds the families of a Census Bureau survey. The IRS has published what two such credits paid in 2021 and 2023. I worked them out under the law of those years, and the table sets the result beside the IRS's amounts.
+| Families | IRS | This calculator
+| The child credit of 2021, by income
+| Under $15,000 | $26.1B | $25.6B
+| $15,000 to $30,000 | $37.7B | $39.7B
+| $30,000 to $50,000 | $41.7B | $40.8B
+| $50,000 to $100,000 | $53.6B | $56.6B
+| $100,000 to $200,000 | $41.0B | $41.8B
+| $200,000 to $250,000 | $4.8B | $5.1B
+| $250,000 and more | $6.9B | $6.5B
+| In all | $211.8B | $216.0B
+| The child credit of 2023, by how it is paid
+| Taken off the tax | $84.4B | $89.9B
+| Paid out | $34.5B | $32.7B
+| In all | $119.0B | $122.6B
+| The earned income credit of 2023, by number of children
+| None | $2.5B | $2.5B
+| One | $23.4B | $22.9B
+| Two | $24.9B | $23.6B
+| Three or more | $15.5B | $18.1B
+| In all | $66.3B | $67.1B
+| The earned income credit of 2021 for workers without children, by age
+| 19 to 24 | $3.7B | $4.1B
+| 25 to 64 | $7.5B | $8.7B
+| 65 and over | $1.2B | $1.8B
+| In all | $12.4B | $14.7B
+The child credit of 2021 comes out 2% above the IRS, and every group of incomes is within 6% of the IRS's figure. The child credit of 2023 comes out 3% above the IRS. The part that is paid out, to families whose tax is too small for all of it, is 5% below the IRS's figure. The earned income credit of 2023 comes out 1% above the IRS, because gaps in both directions cancel. It is 2% below the IRS's figure for families with one child, 5% below it for two and 17% above it for three or more. For workers without children, whose number I match, it is 2% above it. The larger credit that workers without children had in 2021 comes out 18% above the IRS. One reason is unemployment pay. It counts as income and not as earnings, so it lowers this credit, and many more people had it in 2021 than in 2023, the year of the incomes in my file.
+The proposals that rest on these steps most are the American Family Act's child credit, the 2021 child credit made permanent and the larger credit for workers without children.
+## How close is the view with economic feedback?
+CBO has published what three laws do to the economy, and what that does to the budget. I put CBO's own score of each law through my steps, and for the two tax laws CBO's change in hours worked as well. So the table is about the steps that come after those, and it says nothing about my scores.
+In the first line of each law, a plus is money that comes back to the budget. In the two lines after it, a plus adds to the deficit.
+| What changes | CBO | This calculator
+| The 2025 tax and spending law, as the House passed it, 2025 to 2034
+| What the changed economy returns to the budget | +$85.0B | +$232.3B
+| Interest on the debt that is there anyway | +$441.0B | +$448.1B
+| Added to the deficit by both | +$356.0B | +$215.8B
+| Real GDP, average change | +0.50% | +0.43%
+| 10-year interest rate, average change | +0.14 points | +0.17 points
+| The 2017 tax law, 2018 to 2028
+| What the changed economy returns to the budget | +$571.0B | +$365.1B
+| Interest, less what the smaller deficit saves | +$110.0B | +$222.4B
+| Added to the deficit by both | -$461.0B | -$142.6B
+| Real GDP, average change | +0.73% | +0.77%
+| 10-year interest rate, average change of the first five years | +0.22 points | +0.16 points
+| The spending caps of 2023, 2024 to 2033
+| What the changed economy returns to the budget | -$13.0B | -$51.5B
+| Interest, less what the smaller return costs | -$255.0B | -$471.7B
+| Added to the deficit by both | -$242.0B | -$420.1B
+| Real GDP in 2024 | -0.50% | -0.50%
+| Real GDP in 2033 | +0.20% | +0.15%
+The step on work has a check of its own. I put CBO's change in tax rates under the 2025 law through it and get 0.60% more hours on average from 2025 to 2034. CBO has 0.56%.
+## Data
+- CBO baseline, February 2026. Ten-year revenue, spending, deficits and the economic path, read from CBO's own published tables (US-CBO/cbo-data). Scores are changes against this current-law baseline, with two exceptions. I score the archived proposals against pre-2025 law, or against the tariffs of 2024 where they are tariffs. The other tariff proposals start from the tariffs in force in December 2026.
+CBO's February 2026 baseline assumes that the tariffs in place in November 2025 stay. On February 20, 2026 the Supreme Court struck down the ones that rested on emergency powers, and other tariffs have since replaced part of that revenue. In August 2026 CBO estimated that these changes make deficits $0.9 trillion larger over FY2027-2036 than in this baseline. Source: CBO publication 62704, August 20, 2026.
+- IRS Statistics of Income, tax years 2021, 2022, 2023. Filer counts, income and tax by income class and filing status. The latest year, 2023, says how income is spread inside a tax bracket. It also says how much of each kind of income people had above the threshold of a surtax, and I let each kind grow as CBO projects it.
+- Census CPS household survey. Families for the who-pays tables and the credits. I sort the people in the survey into tax returns by CBO's published rules and match the returns that are filed to IRS totals for 2023 (98.6% of returns, 100.9% of income). In each class of income I also match the IRS's amount of every kind of income, such as wages, pensions and gains, and its number of returns with a child credit, of workers without children who get the earned income credit, and of returns filed without a Social Security number. Families that file no return stay in. For later years I give the file CBO's numbers of children, adults and returns, its amount of each kind of income, and its shares of the highest incomes.
+- FRED. Series from the St. Louis Fed on who holds the federal debt, used beside Treasury's own data on Budget. No score uses them.
+## How much to trust each part
+- Core, checked against published scores: revenue scoring with behavior.
+- Core, checked against a few published tables: how the who-pays tables split a tax change by income. The dollars in each table are the score's own for one year. The comparison shows where the split is weak.
+- A scenario, and not one to quote as a score: the view with economic feedback. Its responses are CBO's, but beside CBO's own estimates for three laws the amounts are far off, and on many pages it leaves work unchanged because I can't work it out.
+- Specialized, narrower: the policy-area modules (corporate, trade, estate, payroll, credits and the rest). Each has only a few published scores to be checked against. Where I set a number from an existing score, the page says so, and agreement there is not a test.
+The repository holds the full methods, the code, and every benchmark figure with its source. See also About.
+
