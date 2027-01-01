@@ -627,7 +627,7 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
             "Full-time students under 24 are left out. The budget restores the "
             "credit of 2021, which left out most students of that age. With them "
             "22 million would gain and the figure would be $201.0B.",
-            "For the credit that was paid in 2021 the same method gives $14.7B, where the "
+            "For the credit that was paid in 2021 the calculator gives $14.7B, where the "
             "IRS paid $12.4B. One reason is that many people had unemployment pay in 2021, "
             "which lowers this credit. The file has the incomes of 2023.",
             "Everyone who qualifies is counted as claiming the credit, which "
@@ -703,7 +703,7 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
             "does not say how it treats them.",
             "Nobody changes how much they work because of the credit, and "
             "everyone who qualifies claims it.",
-            "For the credit that was paid in 2021 the same method gives $14.7B, where the "
+            "For the credit that was paid in 2021 the calculator gives $14.7B, where the "
             "IRS paid $12.4B. One reason is that many people had unemployment pay in 2021, "
             "which lowers this credit. The file has the incomes of 2023.",
             "The same method gives $93.7B for the cheaper version in the same "
@@ -737,7 +737,7 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "limitations": [
             "The survey file has $1,330.6B of today's credits for children and other "
             "dependents over the ten years, where CBO projects $1,345.2B. With CBO's amount "
-            "the calculator would give $1,461.4B, 8.0% over the estimate.",
+            "the calculator would give $1,463.9B, 8.2% over the estimate.",
             "Today's credit needs a Social Security number for the child and for one parent, "
             "and the bill would need neither. The survey does not ask about it, so who has no "
             "number is worked out.",

@@ -137,6 +137,18 @@ def test_families_worked_by_hand(monkeypatch):
     assert changes.to_dict() == pytest.approx(expected, abs=0.01)
 
 
+@pytest.mark.parametrize("year", [2023, 2026])
+def test_the_families_are_those_of_who_pays(year):
+    """The same file with the same numbers and incomes, without the deductions."""
+    families = credits_current_law.families_in(year)
+    of_the_tables = without_dependents(year_law.households_in(year))
+    assert {"gains_at_lower_rates", "filing_weight", *INCOME_COLUMNS} <= set(families)
+    pd.testing.assert_frame_equal(families, of_the_tables[list(families)], check_exact=True)
+    # A change to them stays here, and the next year's are made from the file.
+    families["agi"] = 0.0
+    assert credits_current_law.families_in(year)["agi"].sum() > 0
+
+
 def test_what_every_deduction_of_todays_law_would_add(monkeypatch):
     """The scores take the tax with the standard deduction, and "Who pays" all of today's law."""
     policy, year = create_restore_2021_child_credit(), 2026
@@ -208,7 +220,7 @@ def test_the_file_has_the_children_the_credit_misses():
     """Columbia and the Tax Policy Center both put 28% of children below the full credit."""
     of_2025, families = (credits_current_law.families_in(year) for year in (2025, 2026))
     assert _share_short_of_the_full_credit(of_2025, 2025) == pytest.approx(0.301, abs=0.001)
-    assert _share_short_of_the_full_credit(families, 2026) == pytest.approx(0.297, abs=0.001)
+    assert _share_short_of_the_full_credit(families, 2026) == pytest.approx(0.296, abs=0.001)
     # Some of them are in families that file no return, so the filed ones miss a part.
     filed = families.assign(weight=families["filing_weight"])
     assert _share_short_of_the_full_credit(filed, 2026) == pytest.approx(0.286, abs=0.001)

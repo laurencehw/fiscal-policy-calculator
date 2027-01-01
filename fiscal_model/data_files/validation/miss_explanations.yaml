@@ -496,7 +496,7 @@ entries:
     needs: null
     causes:
       - code: base_definition_gap
-        summary: "I count everyone who qualifies as claiming the credit. For the credit that was paid in 2021 the same method gives $14.7B, where the IRS paid $12.4B, so my figure may be too high. One reason for that gap is unemployment pay, which many people had in 2021 and which lowers this credit."
+        summary: "I count everyone who qualifies as claiming the credit. For the credit that was paid in 2021 I get $14.7B, where the IRS paid $12.4B, so my figure may be too high. One reason for that gap is unemployment pay, which many people had in 2021 and which lowers this credit."
         share_note: "Published figures differ too. Treasury has $162.6B for the same credit over fiscal 2025 to 2034, where I have $170.1B."
         drawn_from:
           - known_limitations

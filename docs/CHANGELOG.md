@@ -32,6 +32,11 @@ in the method changed. The plan with its ranges and the outcome is
 - **A new draft note.** The comparison that is now 22.2% off needs a note on its gap. It waits for the owner.
 - **Left as it is.** The tax behind these scores has the standard deduction and no other. With all of today's law the child
   credit of 2021 would cost 0.8% more in 2026.
+- **Found in a second reading by Gemini 4 Neon High.** The page of the American Family Act ranked families as the Tax Policy
+  Center does and counted the taxed part of Social Security twice. Its top fifth gets 2% of the money, where the page said 1%.
+  The record beside that comparison took the score of the page, whose law starts a year later than the center's. With CBO's
+  amount of today's credit the gap is 8.2% and not 8.0%. The families had lost the column that says which gains are taxed at
+  the lower rates, which was worth $0.008B over ten years. The plan has the full list.
 
 ## 2027-01-01 — The families behind "Who pays" have CBO's people and incomes of each year
 

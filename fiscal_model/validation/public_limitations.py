@@ -205,7 +205,7 @@ _WORKING_AMERICANS_TOTAL = (
 #: ``fiscal_model/validation/household_checks.py`` works it out, and
 #: ``tests/test_household_checks.py`` holds the sentence to it.
 _THE_CREDIT_OF_2021 = (
-    "I checked the same steps on 2021, when families got a credit like this one. They give "
+    "I also worked out 2021, when families got a credit like this one. That gives "
     "$216 billion, and the IRS's early count has $212 billion. Every income group is within "
     "6% of the IRS's."
 )
@@ -739,7 +739,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "The table of who pays ranks families by the income that counts for tax. The Tax "
         "Policy Center counts more kinds of income, allows for the size of the family, and "
         "puts the same number of people in each fifth. With Social Security counted and the "
-        "same two rules, my figures give the lowest fifth 40% and the top fifth 1% of the "
+        "same two rules, my figures give the lowest fifth 40% and the top fifth 2% of the "
         "money. The center has 33% and 1%.",
         "Today's credit needs a Social Security number for the child and for one parent, and "
         "the new one would not. " + _WHO_HAS_A_NUMBER,

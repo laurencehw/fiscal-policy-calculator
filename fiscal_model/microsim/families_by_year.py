@@ -423,7 +423,7 @@ def without_deductions_in(families: pd.DataFrame, year: int) -> pd.DataFrame:
     changes from year to year as that one does.
     """
     if year <= FILE_YEAR:
-        return families
+        return families.copy()
     growth = growth_of_families(current_edition(), year)
     return families.assign(**growth.numbers.weights(families), **growth.incomes.grown(families))
 

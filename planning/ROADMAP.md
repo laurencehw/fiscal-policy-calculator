@@ -138,6 +138,10 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **The tax behind the credits' scores.** It has the standard deduction and none of the others. With all of
   today's law, as in "Who pays", the child credit of 2021 would cost 0.8% more in 2026 and the American
   Family Act 0.5% ([plan](lanes/REVIEW_families_in_credit_scores.md), section 7).
+- **Investment income and the earned income credit.** The law pays no earned income credit to a family whose
+  investment income is above a limit ([26 U.S.C. 32(i)](https://www.law.cornell.edu/uscode/text/26/32)). The
+  household calculator leaves that out. It adds 0.1% to the larger credit for workers without children, and
+  what it adds to today's has not been worked out (the same plan, section 8).
 - **The same number of children in every year.** Two pages keep it: the archived one on the 2017 law's
   child credit, and the one on the Working Americans' Tax Cut Act, for each return. CBO projects 8% fewer
   children in 2035 than in 2026. With that the second would cost about 1% less.
@@ -188,8 +192,8 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **Estates and trusts.** Surtaxes reach them, and the calculator reads the returns of people only.
 - **Gifts on the SALT pages.** Their fitted deductions go past the law's limit of 60% of income on a few
   returns, above all at very high incomes. The household file stops there, and those pages do not yet.
-- **The American Family Act's page.** It is 8.9% over the Tax Policy Center, which also pays families
-  without a Social Security number. The same steps come within 2% of what the IRS paid in 2021, so the
+- **The American Family Act's page.** It is 9.2% over the Tax Policy Center, which also pays families
+  without a Social Security number. A run for 2021 comes within 2% of what the IRS paid, so the
   families in the file don't explain it ([plan](lanes/REVIEW_children_on_returns.md)).
 - **What the two largest itemized deductions cost.** The calculator is 21% under the Joint Committee for
   state and local taxes and 23% under it for mortgage interest, both for fiscal 2026 to 2030, and 23% under

@@ -7,6 +7,7 @@ H.R. 2763 and S. 1393 of the 119th Congress. The method and its reasons are in
 from __future__ import annotations
 
 from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -25,6 +26,7 @@ from fiscal_model.credits_current_law import (
     families_in,
     with_projected_children,
 )
+from fiscal_model.distribution_households import income_before_transfers_and_taxes
 from fiscal_model.monthly_child_credit import (
     AMERICAN_FAMILY_ACT,
     MonthlyChildCreditPolicy,
@@ -35,7 +37,7 @@ from fiscal_model.receipts_timing import CHILD_CREDIT, PAID_MONTHLY
 from fiscal_model.validation import cached_default_scorecard
 from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
 from fiscal_model.validation.scenarios import TAX_CREDIT_VALIDATION_SCENARIOS
-from fiscal_model.validation.scorecard import tier_of
+from fiscal_model.validation.scorecard import row_for, tier_of
 
 pytestmark = pytest.mark.usefixtures("february_2026")
 
@@ -275,9 +277,9 @@ def test_what_the_page_says_about_todays_credit():
     projected = series("cbo_feb_2026", "rev_iit_child_tax_credit")
     in_cbo = sum(projected[year] for year in YEARS)
     assert f"${in_file:,.0f}B over the ten years this way, and CBO projects ${in_cbo:,.0f}B" in text
-    score = _score().total_10_year_cost
-    with_cbos = score - (in_cbo - in_file)
-    assert f"about ${score - with_cbos:.0f}B lower" in text
+    assert f"about ${in_cbo - in_file:.0f}B lower" in text
+    # On the center's terms the law starts a year earlier than on the page.
+    with_cbos = row_for(ROW_ID).model_10yr_billions - (in_cbo - in_file)
     assert f"{with_cbos / 1353.5 - 1:.0%} above the Tax Policy Center's" in text
     limitations = " ".join(TAX_CREDIT_VALIDATION_SCENARIOS[ROW_ID]["limitations"])
     assert f"${in_file:,.1f}B" in limitations
@@ -299,7 +301,7 @@ def _shares_ranked_as_the_center_does() -> list[float]:
     families = families_in(2026)
     changes = create_american_family_act_credit().changes_by_family(2026)
     people = 1 + families["married"] + families["dependent_count"]
-    income = (families["agi"] + families["social_security"]) / np.sqrt(people)
+    income = income_before_transfers_and_taxes(families) / np.sqrt(people)
     order = np.argsort(income.to_numpy(), kind="stable")
     counted = (changes["weight"] * people).to_numpy()[order]
     fifth = np.minimum((counted.cumsum() / counted.sum() * 5).astype(int), 4)
@@ -311,6 +313,9 @@ def test_what_the_page_says_about_the_centers_fifths():
     text = " ".join(PUBLIC_LIMITATIONS[PRESET_ID])
     shares = _shares_ranked_as_the_center_does()
     assert f"the lowest fifth {shares[0]:.0%} and the top fifth {shares[4]:.0%}" in text
+    fifths = [f"{share:.0%}" for share in shares]
+    methods = (Path(__file__).parent.parent / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8")
+    assert f"give {', '.join(fifths[:4])} and {fifths[4]} from the lowest fifth to the highest" in methods
 
 
 def test_the_older_page_uses_the_same_children():

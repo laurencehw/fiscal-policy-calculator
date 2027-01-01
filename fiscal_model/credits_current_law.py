@@ -181,11 +181,16 @@ def _families() -> pd.DataFrame:
     from .microsim.population import load_default_population, without_dependents
 
     families = without_dependents(load_default_population())
-    return credit_columns(families).assign(filing_weight=families["filing_weight"])
+    more = ("filing_weight", "gains_at_lower_rates")
+    return credit_columns(families).assign(**{name: families[name] for name in more})
 
 
 def families_in(year: int) -> pd.DataFrame:
-    """Every family with its number and its income of ``year``."""
+    """Every family with its number and its income of ``year``.
+
+    The projection of February 2024 has no table of CBO's outlays on file, which benefits grow
+    with, so it stops here.
+    """
     from .microsim.families_by_year import without_deductions_in
 
     return without_deductions_in(_families(), year)

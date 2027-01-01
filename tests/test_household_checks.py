@@ -115,7 +115,7 @@ def test_the_totals(checks, check_id, irs, here):
 
 def test_what_the_pages_say_about_the_credit_of_2021(checks):
     check = checks["child_credit_of_2021"]
-    said = f"They give ${check.here:.0f} billion, and the IRS's early count has ${check.irs:.0f} billion"
+    said = f"That gives ${check.here:.0f} billion, and the IRS's early count has ${check.irs:.0f} billion"
     furthest = max(abs(row.here / row.irs - 1) for row in check.rows)
     assert 0.05 < furthest < 0.06
     for preset_id in ("american-family-act-child-credit", "ctc-expansion-2021"):
