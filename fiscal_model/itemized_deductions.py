@@ -15,7 +15,9 @@ How it works
 3. **Homeowners respond** as when mortgage interest alone meets the same change
    (``tax_expenditures_core.OFFSET_MAGNITUDES``). No response is counted for state and local taxes
    or for gifts.
-4. Deductions keep their share of the income of their class. ``others_factor`` scales the ones
+4. Nobody deducts gifts of more than 60% of their income, so a list of deductions ends there and
+   the others of the same class have more (``charitable_gifts.lists_of_itemizers``).
+5. Deductions keep their share of the income of their class. ``others_factor`` scales the ones
    other than state and local taxes, to see how much their growth matters.
 
 Both designs were written down from CBO's page, and both scores were committed, before CBO's
@@ -29,6 +31,7 @@ from functools import lru_cache
 
 import numpy as np
 
+from .charitable_gifts import lists_of_itemizers
 from .edition import current_edition
 from .mortgage_interest import interest_deduction_in
 from .receipts_timing import ITEMIZED_DEDUCTIONS, TimedPart
@@ -36,7 +39,6 @@ from .salt_itemizers import (
     RestOfLaw,
     income_tax,
     law_in,
-    other_deductions,
     returns_of,
     who_itemizes,
 )
@@ -70,11 +72,7 @@ def _raised(year: int, worth_at_most: float | None, others_factor: float, editio
     )
 
     raised = 0.0
-    for low, high, points in (
-        (laid_out.take_standard, laid_out.would_take_standard, 4),
-        (laid_out.would_take_standard, np.ones_like(laid_out.take_standard), 8),
-    ):
-        others, group = other_deductions(who, laid_out, low, high, points)
+    for others, group in lists_of_itemizers(who, laid_out, income):
         today, _ = income_tax(
             law,
             who,

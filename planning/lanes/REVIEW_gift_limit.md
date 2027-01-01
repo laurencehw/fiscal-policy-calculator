@@ -206,3 +206,17 @@ giving gets dearer only for a return whose last dollar saves more than 28%. The 
 
 The other ranges stay. Two more signs of a mistake: dollar by dollar the limit raises less than on all gifts
 together, for any return, or the result moves by more than 0.5% when the gifts are cut into twice as many parts.
+
+## 9. One more check, for the table of who pays (January 1, 2027, 21:52 UTC, before it was run)
+
+The tables for ending the deductions for state and local taxes and for mortgage interest are each compared with the
+Joint Committee's Table 3 for 2026 (JCX-56-26). The same table has the deduction for gifts (p. 37): 68.2 million returns save
+$77.0 billion, and the 861,000 of them with $1 million and more save $42.8 billion. The household file had no check of its
+gifts. So the deduction for gifts becomes the ninth published table: the tax of each family of 2026 without its gifts less
+its tax today, for people who itemize and for people who do not.
+
+It is a check of the gifts in the household file, not of the limit. No input changes because of it.
+
+I expect an average gap of 0.4 to 1.5 share points and no class more than 5 points off. The file gives every family
+that itemizes the average part of its class, while the IRS counts only some of them as givers, and the distribution of lists
+ends at 60% of income. Both make the top class a little too low or too high by chance, and I can't say which.
