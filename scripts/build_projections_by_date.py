@@ -122,6 +122,10 @@ PRINTED: dict[tuple[str, str], dict[int, float]] = {
     ("cbo_apr_2018", "price_growth"): _from(2018, [
         2.2, 2.2, 2.4, 2.5, 2.5, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4,
     ]),
+    # The GDP price index in the same table.
+    ("cbo_apr_2018", "gdp_price_growth"): _from(2018, [
+        1.9, 2.0, 2.1, 2.2, 2.2, 2.2, 2.2, 2.1, 2.1, 2.1, 2.1,
+    ]),
     # Table D-2, p. 141, fiscal years: wages and salaries, in billions of dollars.
     ("cbo_apr_2018", "wages_fiscal"): _from(2017, [
         8_257, 8_663, 9_179, 9_653, 10_061, 10_457, 10_868, 11_297, 11_751, 12_218, 12_709,
@@ -138,6 +142,7 @@ PRINTED: dict[tuple[str, str], dict[int, float]] = {
     # averages for 2023 to 2024 and for 2025 to 2030.
     ("cbo_sep_2020", "gdp_growth"): _from(2020, [-5.1, 4.8, 4.6]),
     ("cbo_sep_2020", "price_growth"): _from(2020, [0.9, 1.2, 1.9, 2.2, 2.2, *[2.2] * 6]),
+    ("cbo_sep_2020", "gdp_price_growth"): _from(2020, [0.7, 0.8, 1.7, 2.0, 2.0, *[2.0] * 6]),
     ("cbo_sep_2020", "wages_share_of_gdp"): _from(2019, [
         43.4, 44.3, 43.8, 43.7, 43.7, 43.7, *[43.7] * 6,
     ]),
@@ -197,6 +202,8 @@ HEADER = f"""\
 #   net_capital_gains   gains less losses on income tax returns, billions of dollars, calendar year
 #   prices              consumer price index (CPI-U), average of the calendar year
 #   price_growth        percent, from the calendar year before
+#   gdp_prices          GDP price index, average of the calendar year
+#   gdp_price_growth    percent, from the calendar year before
 #   share_below_maximum percent of the earnings that Social Security covers which are below its
 #                       taxable maximum, calendar year. From CBO's long-term projections of
 #                       March 2024, March 2025 and February 2026 (publication 57054)
@@ -270,6 +277,9 @@ def build(raw: dict[str, bytes]) -> dict[tuple[str, str], dict[int, float]]:
     ):
         table[projection, "gdp"] = _years(quarters["gdp"], first, fiscal=False, digits=1)
         table[projection, "prices"] = _years(quarters["cpiu"], first, fiscal=False, digits=3)
+    table["cbo_may_2022", "gdp_prices"] = _years(
+        may_2022["gdp_price_index"], 2021, fiscal=False, digits=3
+    )
     table["cbo_may_2022", "wages_fiscal"] = _years(
         may_2022["wages_and_salaries"], 2021, fiscal=True, digits=1
     )
@@ -306,7 +316,7 @@ def problems_in(table: dict[tuple[str, str], dict[int, float]]) -> list[str]:
         years = sorted(values)
         if years != list(range(years[0], years[-1] + 1)):
             problems.append(f"{projection} {variable}: a year is missing")
-        if variable not in ("gdp_growth", "price_growth") and min(values.values()) <= 0:
+        if not variable.endswith("_growth") and min(values.values()) <= 0:
             problems.append(f"{projection} {variable}: an amount is not positive")
         if variable == "share_below_maximum" and not (
             78 < min(values.values()) <= max(values.values()) < 86

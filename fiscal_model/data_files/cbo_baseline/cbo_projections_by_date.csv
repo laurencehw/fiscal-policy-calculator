@@ -26,6 +26,8 @@
 #   net_capital_gains   gains less losses on income tax returns, billions of dollars, calendar year
 #   prices              consumer price index (CPI-U), average of the calendar year
 #   price_growth        percent, from the calendar year before
+#   gdp_prices          GDP price index, average of the calendar year
+#   gdp_price_growth    percent, from the calendar year before
 #   share_below_maximum percent of the earnings that Social Security covers which are below its
 #                       taxable maximum, calendar year. From CBO's long-term projections of
 #                       March 2024, March 2025 and February 2026 (publication 57054)
@@ -42,6 +44,17 @@ cbo_apr_2018,gdp,2025,26849
 cbo_apr_2018,gdp,2026,27866
 cbo_apr_2018,gdp,2027,28957
 cbo_apr_2018,gdp,2028,30087
+cbo_apr_2018,gdp_price_growth,2018,1.9
+cbo_apr_2018,gdp_price_growth,2019,2.0
+cbo_apr_2018,gdp_price_growth,2020,2.1
+cbo_apr_2018,gdp_price_growth,2021,2.2
+cbo_apr_2018,gdp_price_growth,2022,2.2
+cbo_apr_2018,gdp_price_growth,2023,2.2
+cbo_apr_2018,gdp_price_growth,2024,2.2
+cbo_apr_2018,gdp_price_growth,2025,2.1
+cbo_apr_2018,gdp_price_growth,2026,2.1
+cbo_apr_2018,gdp_price_growth,2027,2.1
+cbo_apr_2018,gdp_price_growth,2028,2.1
 cbo_apr_2018,net_capital_gains,2017,828.3
 cbo_apr_2018,net_capital_gains,2018,912.3
 cbo_apr_2018,net_capital_gains,2019,954.5
@@ -433,6 +446,18 @@ cbo_may_2022,gdp,2029,33032.1
 cbo_may_2022,gdp,2030,34322.7
 cbo_may_2022,gdp,2031,35654.3
 cbo_may_2022,gdp,2032,37026.3
+cbo_may_2022,gdp_prices,2021,118.49
+cbo_may_2022,gdp_prices,2022,124.637
+cbo_may_2022,gdp_prices,2023,127.99
+cbo_may_2022,gdp_prices,2024,130.725
+cbo_may_2022,gdp_prices,2025,133.403
+cbo_may_2022,gdp_prices,2026,136.156
+cbo_may_2022,gdp_prices,2027,138.989
+cbo_may_2022,gdp_prices,2028,141.895
+cbo_may_2022,gdp_prices,2029,144.877
+cbo_may_2022,gdp_prices,2030,147.931
+cbo_may_2022,gdp_prices,2031,151.039
+cbo_may_2022,gdp_prices,2032,154.195
 cbo_may_2022,net_capital_gains,2017,871.0
 cbo_may_2022,net_capital_gains,2018,944.0
 cbo_may_2022,net_capital_gains,2019,881.0
@@ -488,6 +513,17 @@ cbo_sep_2020,gdp_fiscal,2030,30732
 cbo_sep_2020,gdp_growth,2020,-5.1
 cbo_sep_2020,gdp_growth,2021,4.8
 cbo_sep_2020,gdp_growth,2022,4.6
+cbo_sep_2020,gdp_price_growth,2020,0.7
+cbo_sep_2020,gdp_price_growth,2021,0.8
+cbo_sep_2020,gdp_price_growth,2022,1.7
+cbo_sep_2020,gdp_price_growth,2023,2.0
+cbo_sep_2020,gdp_price_growth,2024,2.0
+cbo_sep_2020,gdp_price_growth,2025,2.0
+cbo_sep_2020,gdp_price_growth,2026,2.0
+cbo_sep_2020,gdp_price_growth,2027,2.0
+cbo_sep_2020,gdp_price_growth,2028,2.0
+cbo_sep_2020,gdp_price_growth,2029,2.0
+cbo_sep_2020,gdp_price_growth,2030,2.0
 cbo_sep_2020,net_capital_gains,2021,823
 cbo_sep_2020,price_growth,2020,0.9
 cbo_sep_2020,price_growth,2021,1.2

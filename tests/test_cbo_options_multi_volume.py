@@ -270,7 +270,7 @@ def test_a_window_carrying_row_is_scored_on_the_decade_its_source_published():
 
 
 def test_the_whole_battery_reaches_the_generic_runner():
-    """A pre-registration row that never scores is prose. All 22 dispatch."""
+    """A pre-registration row that never scores is prose. All of them dispatch."""
     dispatched = {score.policy_id for score in get_validation_targets()}
     assert _r3_policy_ids() <= dispatched
     assert len(dispatched) == 54

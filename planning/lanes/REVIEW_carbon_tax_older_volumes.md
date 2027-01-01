@@ -188,3 +188,24 @@ no real-policy check and no package moves.
 **Without an effect on a score.** A tax that starts in the first year of an older set stopped with an error. The name of the
 projection that a row shows could differ from the one it used. The list of inputs beside a comparison showed four
 zeros for a carbon tax. Six texts were out of date. All are corrected with this.
+
+**Outcome of the second run** (January 1, 2027). All seven rows are inside the new ranges.
+
+| Row | CBO | Before | I expected | It gives | Gap |
+|---|--:|--:|--:|--:|--:|
+| 2018: $25 a ton, 2% a year | -1,099.0 | -1,028.3 | -1,020 to -1,028 | -1,025.9 | 6.7% under |
+| 2020: $25 a ton, 5% a year | -1,032.5 | -1,075.9 | -1,064 to -1,073 | -1,069.6 | 3.6% over |
+| 2022: $25 a ton, 5% a year | -865.4 | -981.6 | -976 to -982 | -979.7 | 13.2% over |
+| 2022: $25 a ton, 2% a year | -768.9 | -869.4 | -864 to -870 | -867.9 | 12.9% over |
+| 2024: $25 a ton, 5% a year | -919.3 | -986.3 | -950 to -965 | -959.7 | 4.4% over |
+| 2024: $25 a ton, 2% a year | -813.6 | -871.6 | -840 to -853 | -848.3 | 4.3% over |
+| 2024: $15 a ton, 8% a year | -645.4 | -698.4 | -672 to -683 | -679.3 | 5.3% over |
+
+The seven are 7.2% off on average. The 54 option checks are 8.7% off with a median of 5.5%, and 49 are within 25%.
+
+**The figures of section 7 read again.** With CBO's own falls of CO2 the row of 2018 would give -1,087.2, so the
+response accounts for 84% of its gap. Since 2020 the calculator takes 23% to 26% off for other taxes, where CBO's
+amounts are 26% to 34% under the tax on what is left. CBO's first fiscal year has 64% to 67% of its second, and the
+calculator's has 75% to 79%. The example in CBO's working paper of 2021, which runs on the set of 2020, comes out a little
+further from the paper for power plants ($304 billion over ten years here, $314 billion there) and closer for
+transportation ($577 billion and $571 billion).

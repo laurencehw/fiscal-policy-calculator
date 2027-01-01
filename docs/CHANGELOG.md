@@ -3,51 +3,38 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
-## 2027-01-01 — When a carbon tax's money arrives has a source
-
-Both carbon tax pages counted three quarters of a calendar year's tax in the same fiscal year, which was an
-assumption. CBO's carbon taxes bring in less in their first year, so it looked too high. The Joint Committee on
-Taxation twice scored a larger tax on coal that ran for exactly one calendar year, 2020 and 2021. Of both together 78%
-arrives in the first of the two fiscal years, and the pages now use that share. The rule for the source was committed
-before its tables were opened. The plan and the outcome are in `planning/lanes/REVIEW_carbon_tax_arrival.md`.
-
-- **Scores.** Over ten years the $50 tax raises $1,689.5B ($1,684.1B before) and the one of $25 $904.5B ($901.6B). With
-  economic feedback and interest they lower the deficit by $2,227.4B ($2,219.0B) and $1,190.9B ($1,186.4B). No other page
-  and no package moved.
-- **The plan expected the opposite.** It had a share between 65% and 75%. The two years of coal have 75% and 81%, and the
-  committee's estimate for the tax on crude oil of 2023 points to 75%. So three quarters was not too high, and CBO's low
-  first years stay unexplained.
-- **Comparisons.** Of the seven option checks on carbon taxes, the one of 2018 is a little closer to CBO and the other
-  six are a little further off. They are 8.5% off on average (8.2% before), and the 54 option checks 8.9% (8.8%). CBO's
-  tax of December 2026 is missed by 5.5% (5.1%).
-
-## 2027-01-01 — CBO's carbon tax of 2018, 2020 and 2022 joins the comparisons
+## 2027-01-01 — CBO's carbon taxes of 2018, 2020 and 2022, and when the money of a carbon tax arrives
 
 CBO priced a tax on greenhouse gases in its volumes of December 2018, 2020 and 2022, as in the one of 2024. The
 comparisons left those out, because the emissions and energy prices of their time were not on file.
 `scripts/build_energy_inputs.py` now writes two more sets, from the outlooks that the Energy Information Administration
-(EIA) published in February 2018 and March 2023. Each older set goes with CBO's consumer prices of its time and with the
-Joint Committee's percentages of its time for what other taxes lose. The plan is
-`planning/lanes/REVIEW_carbon_tax_older_volumes.md`. Its ranges were committed before CBO's amounts were opened, and it
-has the outcome.
+(EIA) published in February 2018 and March 2023. Each older set goes with CBO's inflation of its time and with the Joint
+Committee on Taxation's percentages of its time for what other taxes lose. The new comparisons also led to a source for
+an assumption on the two carbon tax pages. The plans, each with the ranges that were committed before the first score
+and with the outcome, are `REVIEW_carbon_tax_older_volumes.md` and `REVIEW_carbon_tax_arrival.md` in `planning/lanes/`.
 
-- **Four option checks join**, all for $25 a ton. The calculator is 6.7% below CBO for the option of 2018, 3.8% above for
-  the one of 2020, and 13.0% and 12.7% above for two designs of 2022. A third design of 2022 leaves gasoline out, which
+- **Four option checks join**, all for $25 a ton. The calculator is 6.7% below CBO for the option of 2018, 3.6% above for
+  the one of 2020, and 13.2% and 12.9% above for two designs of 2022. A third design of 2022 leaves gasoline out, which
   the energy data here do not split from the rest of transportation, so it is not scored.
-- **Averages.** The 54 option checks are 8.8% off on average (8.8% over 50 before), their median is 6.1% (6.0%), and 49 of
-  them are within 25% (45). The seven rows on carbon taxes are 8.2% off (7.2% over three).
-- **Tax Foundation's estimate of 2019** takes the Joint Committee's percentages of February 2020 as well, where it had
-  those of 2025. The calculator comes out 6.1% below it (7.9% before), and the 75 real-policy checks are 26.3% off on
-  average (26.4%).
+- **When the money arrives.** Both pages counted three quarters of a calendar year's tax in the same fiscal year, which
+  was an assumption. CBO's carbon taxes bring in 64% to 67% of their second year in the first, and the calculator's more,
+  so it looked too high. The Joint Committee twice scored a larger tax on coal that ran for exactly one calendar year,
+  2020 and 2021. Of both together 78% arrives in the first of the two fiscal years, and the pages now use that share.
+  The plan had expected less. CBO's low first years stay unexplained.
+- **Scores.** Over ten years the $50 tax raises $1,689.5B ($1,684.1B before) and the one of $25 $904.5B ($901.6B). With
+  economic feedback and interest they lower the deficit by $2,227.4B ($2,219.0B) and $1,190.9B ($1,186.4B). No other page
+  and no package moved.
+- **CBO's three designs of December 2024** take the Joint Committee's percentages of March 2024. They had today's, which
+  count the law of July 2025. The calculator comes out 4.3% to 5.3% above CBO's figures (6.8% to 7.8% before).
+- **Averages.** The 54 option checks are 8.7% off on average (8.8% over 50 before), their median is 5.5% (6.0%), and 49 of
+  them are within 25% (45). The seven rows on carbon taxes are 7.2% off (7.2% over three). At least 48 option checks now
+  have to be within 25% (44 before).
+- **Two real-policy checks.** Tax Foundation's estimate of 2019 takes the Joint Committee's percentages of February 2020 as
+  well, and the calculator comes out 6.1% below it (7.9% before). CBO's tax of December 2026 is missed by 5.5% (5.1%).
+  The 75 real-policy checks are 26.3% off on average (26.4%).
 - **What the gaps say.** In 2018 CBO expected 11% less taxed CO2 after ten years, where CBO's newer equations give 16%.
-  That accounts for four fifths of the gap of that row, which is just outside the range that the plan had. Since 2020
-  CBO's amounts are 26% to 34% below the tax on the CO2 that is left, and the calculator takes off 23% to 25%. No document
-  was found that names the rest.
-- **The first year.** In all seven designs of 2018 to 2024 CBO's first fiscal year brings in 64% to 67% of its second, and
-  the calculator's 72% to 75%. That three quarters of a year's tax count in the same fiscal year is an assumption, and it
-  looks too high. It stays for now, because the method is tested on these figures. A source for it is on the roadmap.
-- **Limits.** At least 48 option checks have to be within 25% (44 before).
-- **No page moved**, and no package.
+  That accounts for more than four fifths of the gap of that row. Since 2020 CBO's amounts are 26% to 34% below the tax on
+  the CO2 that is left, and the calculator takes off 23% to 26%. No document was found that names the rest.
 
 ## 2027-01-01 — The four temporary deductions are worked out family by family
 

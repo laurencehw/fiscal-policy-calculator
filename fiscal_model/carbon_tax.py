@@ -51,11 +51,11 @@ from math import log
 from pathlib import Path
 from typing import NamedTuple
 
+from . import projections_by_date
 from .cbo_baseline_data import economic_tables
 from .cbo_tax_parameters import CPI_U, parameter
 from .edition import current_edition
 from .policies import PolicyType, TaxPolicy
-from .projections_by_date import consumer_prices as prices_projected_by
 from .tariff_model import offset_rate
 
 FOLDER = Path(__file__).parent / "data_files" / "energy"
@@ -73,9 +73,9 @@ class EnergyCase(NamedTuple):
     #: The CBO projection whose prices go with it. None is the one the site runs on, and ""
     #: stands for the prices that come with the set itself.
     edition: str | None = None
-    #: The older projection of CBO's that its consumer prices come from, a key of
-    #: ``projections_by_date``.
-    consumer_prices_of: str = ""
+    #: The older projection of CBO's that a tax which rises with consumer prices takes them from,
+    #: and the GDP price index with them: a key of ``projections_by_date``.
+    prices_of: str = ""
     #: The Joint Committee's document with the percentages of its time, in ``older_offsets.csv``.
     #: Empty stands for the newest one.
     offsets: str = ""
@@ -90,26 +90,27 @@ CASES = {
         "CBO's emissions of November 2024 with the prices of EIA's outlook of March 2023",
         2022,
         edition="cbo_feb_2024",
+        offsets="JCX-9-24",
     ),
     "eia_2018": EnergyCase(
         "EIA's outlook of February 2018",
         2017,
         edition="",
-        consumer_prices_of="cbo_apr_2018",
+        prices_of="cbo_apr_2018",
         offsets="JCX-8-18",
     ),
     "eia_2020": EnergyCase(
         "EIA's outlook of January 2020",
         2019,
         edition="",
-        consumer_prices_of="cbo_sep_2020",
+        prices_of="cbo_sep_2020",
         offsets="JCX-6-20",
     ),
     "eia_2023": EnergyCase(
         "EIA's outlook of March 2023",
         2022,
         edition="",
-        consumer_prices_of="cbo_may_2022",
+        prices_of="cbo_may_2022",
         offsets="JCX-6-22",
     ),
 }
@@ -238,12 +239,13 @@ def price_index(case: str, year: int, edition: str | None = None) -> float:
 def consumer_prices(case: str, year: int, edition: str | None = None) -> float:
     """Consumer prices (CPI-U) of a calendar year. Only the ratio between two years is used.
 
-    CBO's table of tax parameters goes by tax year, and the value of one is the average of the
-    12 months to August of the year before it.
+    An older set has one projection of its time, whatever ``edition`` says. CBO's table of tax
+    parameters goes by tax year, and the value of one is the average of the 12 months to August
+    of the year before it.
     """
     own = CASES[case]
-    if own.consumer_prices_of:
-        return prices_projected_by(own.consumer_prices_of)[year]
+    if own.prices_of:
+        return projections_by_date.consumer_prices(own.prices_of)[year]
     if own.edition == "":
         index = _besides()[case, year].consumer_prices
         if index is None:
@@ -305,7 +307,8 @@ class CarbonTaxPolicy(TaxPolicy):
     energy: str = "today"
     #: Add what one of CBO's options reaches besides CO2 from energy.
     taxes_other_gases: bool = False
-    #: The CBO projection for the price index, where it is not the one the site runs on.
+    #: The CBO projection for consumer prices and the price index, where it is not the one the
+    #: site runs on. An older set has its own.
     edition: str | None = None
     #: Count the tax of calendar years, as some published scores do.
     calendar_years: bool = False
@@ -323,7 +326,7 @@ class CarbonTaxPolicy(TaxPolicy):
     def own_edition(self) -> str | None:
         """The projection of CBO's whose consumer prices the tax rises with."""
         now = CASES[self.energy]
-        return (self.edition or now.consumer_prices_of or now.edition or None) if self.rises_with_prices else None
+        return (now.prices_of or self.edition or now.edition or None) if self.rises_with_prices else None
 
     # -- One calendar year --------------------------------------------------
 
@@ -367,6 +370,10 @@ class CarbonTaxPolicy(TaxPolicy):
         return price, self.tax_in(year) * before / self._index(year)
 
     def _index(self, year: int) -> float:
+        """The price index from the projection whose consumer prices the tax rises with."""
+        older = CASES[self.energy].prices_of
+        if older and self.rises_with_prices:
+            return projections_by_date.gdp_prices(older)[year]
         return price_index(self.energy, year, self.edition)
 
     def _share_left(self, group: str, now: Energy, year: int, income_tax_saved: float) -> float:
@@ -411,7 +418,7 @@ class CarbonTaxPolicy(TaxPolicy):
         now = 1.0 if self.calendar_years else IN_THE_SAME_FISCAL_YEAR
         owed = paid = other = 0.0
         for share, number in ((now, year), (1 - now, year - 1)):
-            if share:
+            if share and number >= self.start_year:
                 before, left = (share * amount for amount in self.paid_in(number))
                 owed += before
                 paid += left

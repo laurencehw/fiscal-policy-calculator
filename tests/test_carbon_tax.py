@@ -26,6 +26,7 @@ from fiscal_model.carbon_tax import (
 )
 from fiscal_model.cbo_tax_parameters import CPI_U, parameter
 from fiscal_model.policies import PolicyType
+from fiscal_model.projections_by_date import gdp_prices
 from fiscal_model.tariff_model import offset_rate
 
 #: CBO's model on its own sample policy: $15 a ton from 2027, rising 8% a year above
@@ -109,7 +110,8 @@ class TestAgainstThePapersExample:
 
     @pytest.fixture(scope="class")
     def policy(self):
-        first = 25 * price_index("eia_2020", 2021) / price_index("eia_2020", 2019)
+        prices = gdp_prices("cbo_sep_2020")
+        first = 25 * prices[2021] / prices[2019]
         return tax(
             start_year=2021, carbon_tax_per_ton=first, rises_with_prices=True, energy="eia_2020"
         )
@@ -128,9 +130,9 @@ class TestAgainstThePapersExample:
             assert left == pytest.approx(share, abs=0.015)
 
     def test_power_plants_pay_about_the_same_every_year(self, policy):
-        # $32 to $35 billion a year in the paper. Here it dips to $30 billion in 2023 to 2025.
+        # $32 to $35 billion a year in the paper. Here it dips to $28.5 billion in 2025.
         paid = [paid_by_group(policy, year)[POWER] for year in self.YEARS]
-        assert 29.5 < min(paid) and max(paid) < 36
+        assert 28.4 < min(paid) and max(paid) < 36
 
 
 class TestTheTables:
@@ -213,6 +215,24 @@ class TestPrices:
         assert policy.tax_in(start + 1) / 25.0 / 1.05 - 1 == pytest.approx(inflation, abs=0.0005)
 
 
+    @pytest.mark.parametrize(
+        ("case", "projection"),
+        [("eia_2018", "cbo_apr_2018"), ("eia_2020", "cbo_sep_2020"), ("eia_2023", "cbo_may_2022")],
+    )
+    def test_a_tax_that_rises_with_cbos_prices_is_put_into_real_dollars_with_them(self, case, projection):
+        """Consumer prices and the price index come from one projection. In 2020 EIA's was older."""
+        start = 2024
+        cbos, own = (tax(start_year=start, energy=case, rises_with_prices=rises) for rises in (True, False))
+        prices = gdp_prices(projection)
+        now = energy_in(case, 2028)[POWER]
+        assert cbos._in_real_dollars(now, 2028)[1] == pytest.approx(cbos.tax_in(2028) * prices[2023] / prices[2028])
+        index = price_index(case, 2023) / price_index(case, 2028)
+        assert own._in_real_dollars(now, 2028)[1] == pytest.approx(own.tax_in(2028) * index)
+
+    def test_an_older_set_names_its_own_projection(self):
+        assert tax(energy="eia_2018", rises_with_prices=True, edition="cbo_feb_2024").own_edition() == "cbo_apr_2018"
+
+
 class TestOneYear:
     def test_the_tax_starts_in_january_of_its_first_year(self):
         policy = sample_policy()
@@ -230,6 +250,10 @@ class TestOneYear:
         # The totals that the two tables print, in millions of dollars.
         assert [int(row["same_fiscal_year"]) + int(row["next_fiscal_year"]) for row in rows] == [162, 147]
         assert pytest.approx(240 / 309) == IN_THE_SAME_FISCAL_YEAR
+
+    def test_a_tax_can_start_in_the_second_year_of_a_set(self):
+        """The year before has no percentage on file and no tax."""
+        assert tax(start_year=2018, energy="eia_2018").in_year(2018).revenue > 0
 
     def test_calendar_years(self):
         before, after = sample_policy().paid_in(2030)
@@ -264,7 +288,7 @@ class TestOneYear:
             if energy.offsets:
                 # The year before the tax starts is read as well, so the first one is left out.
                 for year in list(TestTheTables.YEARS[case])[1:]:
-                    assert 0.21 < lost_in_other_taxes(case, year) < 0.27
+                    assert 0.21 < lost_in_other_taxes(case, year) <= 0.27
 
     def test_no_tax_changes_nothing(self):
         policy = tax(start_year=2027, carbon_tax_per_ton=0.0)

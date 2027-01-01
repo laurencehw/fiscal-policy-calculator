@@ -1090,7 +1090,7 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
     ],
     "cbo_opt73_carbon_tax_25_rising_5pct": [
         "From the second year on, CBO's amounts are 28% to 30% under the tax that the "
-        "calculator finds on the emissions that are left. The calculator takes 24% off for "
+        "calculator finds on the emissions that are left. The calculator takes 26% off for "
         "lower income and payroll taxes. CBO also counts what higher prices add to benefits "
         "and to the government's own purchases.",
         "The emissions are CBO's, of November 2024. The energy prices are those of the Energy "
@@ -1110,7 +1110,7 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
     "cbo2019_opt35_carbon_tax_25_rising_2pct": [
         "CBO expected in 2018 that taxed emissions would fall by about 4% in the first year and 11% "
         "in the tenth. With the sensitivities of CBO's model of December 2026 they fall by 8% and "
-        "16% here. That accounts for four fifths of the gap.",
+        "16% here. That accounts for more than four fifths of the gap.",
         "Of a calendar year's tax 78% counts in the same fiscal year, as in two of the Joint "
         "Committee's scores of a tax on coal. CBO's first fiscal year holds less.",
     ],
@@ -1119,8 +1119,8 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "the emissions that are left. The calculator takes 23% off for lower income and payroll "
         "taxes.",
         "Of a calendar year's tax 78% counts in the same fiscal year, as in two of the Joint "
-        "Committee's scores of a tax on coal. CBO's first fiscal year holds less, and more than a "
-        "quarter of the gap is there.",
+        "Committee's scores of a tax on coal. CBO's first fiscal year holds less, and about a "
+        "third of the gap is there.",
     ],
     "cbo2023_opt17_carbon_tax_25_rising_5pct": [
         "About as many tons are left as CBO says, 3.9 billion a year on average. CBO's amounts are "
@@ -2028,11 +2028,21 @@ def _model_parameters_for(
     and profit bases — so reporting those would make the validation output
     look auditable while describing nothing that moved the number.
     """
+    from ..carbon_tax import CarbonTaxPolicy
     from ..corporate import CorporateTaxPolicy
     from ..itemized_deductions import ItemizedDeductionsPolicy
 
     if isinstance(policy, ItemizedDeductionsPolicy):
         return {"worth_at_most": policy.worth_at_most}
+
+    if isinstance(policy, CarbonTaxPolicy):
+        return {
+            "carbon_tax_per_ton": policy.carbon_tax_per_ton,
+            "carbon_tax_growth_rate": policy.carbon_tax_growth_rate,
+            "rises_with_prices": policy.rises_with_prices,
+            "emissions_and_prices": policy.energy,
+            "taxes_other_gases": policy.taxes_other_gases,
+        }
 
     if isinstance(policy, PolicyPackage):
         # A rate level is a list of one-year changes, and no one of them

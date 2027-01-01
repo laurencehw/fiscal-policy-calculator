@@ -66,10 +66,10 @@ schedule and IRS data. Other kinds of policy have response rules of their own (s
 ### Key Principles
 
 1. **Current Law Baseline**: an estimate is a change from current law, as CBO's February 2026 projection has it. Two groups of proposals are exceptions, and each page names the law it starts from: the five older tariff proposals, which are archived, are a change from the tariffs of 2024, and the other archived proposals start from the law they were written against
-2. **Ten years**: the site scores **fiscal years 2026 to 2035**, the first ten years of CBO's February 2026 projection. One setting in `fiscal_model/edition.py` says which projection the site runs on, and so which ten years ([what happens when CBO publishes a new one](BASELINE_ROLLOVER.md)). A comparison runs on the ten years of its published figure instead, and its record names them and the projection it starts from (`ScorecardEntry.scored_window` and `scored_baseline`). The tax on carbon is the one exception ([the rules](VALIDATION.md#the-rules)). A policy made with the library and without a year starts in 2025. The IRS's figures are for calendar years and a score is for fiscal years ([When the Money Arrives](#when-the-money-arrives))
+2. **Ten years**: the site scores **fiscal years 2026 to 2035**, the first ten years of CBO's February 2026 projection. One setting in `fiscal_model/edition.py` says which projection the site runs on, and so which ten years ([what happens when CBO publishes a new one](BASELINE_ROLLOVER.md)). A comparison runs on the ten years of its published figure instead, and its record names them and the projection it starts from (`ScorecardEntry.scored_window` and `scored_baseline`). ([The rules](VALIDATION.md#the-rules).) A policy made with the library and without a year starts in 2025. The IRS's figures are for calendar years and a score is for fiscal years ([When the Money Arrives](#when-the-money-arrives))
 3. **Conventional Scoring**: Behavioral but not macroeconomic by default
 4. **Dynamic Scoring**: Optional economic feedback, worked out from responses that CBO has published
-5. **Three kinds of check, never averaged together**: comparisons where the calculator's amount was set from an existing figure for the policy, which test nothing; comparisons where it was worked out from data; and 50 option checks, each registered before it was first scored. The blind tests are reported apart from all three. See [Validation Results](#validation-results)
+5. **Three kinds of check, never averaged together**: comparisons where the calculator's amount was set from an existing figure for the policy, which test nothing; comparisons where it was worked out from data; and 54 option checks, each registered before it was first scored. The blind tests are reported apart from all three. See [Validation Results](#validation-results)
 
 The [README](../README.md) lists the proposals on the website by policy area.
 
@@ -3220,12 +3220,12 @@ payroll taxes. The percentages are the ones under the tariff pages, 24.7% for th
 ### How far from the published figures
 
 - **CBO's option of December 2024**, $25 or $15 a ton from 2025. Its three designs that the calculator
-  can score come out 7.1% to 8.2% above CBO's figures. They run on the emissions that CBO projected in
-  November 2024 and on EIA's prices of March 2023.
+  can score come out 4.3% to 5.3% above CBO's figures. They run on the emissions that CBO projected in
+  November 2024, on EIA's prices of March 2023 and on the Joint Committee's percentages of March 2024.
 - **CBO's options of December 2018, 2020 and 2022**, $25 a ton. They run on EIA's emissions and prices of
-  February 2018, January 2020 and March 2023, and on the consumer prices and the percentages for other
-  taxes that CBO and the Joint Committee had then. The one of 2018 comes out 6.4% below CBO's figure, the
-  one of 2020 4.2% above and the two of 2022 13% above.
+  February 2018, January 2020 and March 2023, and on the inflation and the percentages for other
+  taxes that CBO and the Joint Committee had then. The one of 2018 comes out 6.7% below CBO's figure, the
+  one of 2020 3.6% above and the two of 2022 13% above.
 - **CBO's option of December 2026**, $25 a ton from 2027: 5.5% above. The emissions, the prices and the
   equations are CBO's own here, so this tests the timing and the share for other taxes and little else.
 - **Tax Foundation's estimate of 2019**, $50 a ton from 2020: 6.1% below. It starts from more CO2, lets
@@ -3235,11 +3235,11 @@ All of CBO's options count what its tax reaches besides CO2 from energy. For the
 are those of 2024 in every year, which is an assumption.
 
 Over ten years CBO's amounts since 2020 are 26% to 34% under the tax on the CO2 that is left, and the
-calculator takes 23% to 25% off. CBO also counts what higher prices add to benefits and to the
+calculator takes 23% to 26% off. CBO also counts what higher prices add to benefits and to the
 government's own purchases in its option of 2024. No document was found that gives the parts. In 2018 CBO
 expected a smaller response, 11% less CO2 after ten years where the calculator has 16%. CBO's first
-fiscal year brings in 64% to 67% of the second in the options of 2018 to 2024, and the calculator's 74% to
-78%. No document was found that says why. No input is set because of these gaps.
+fiscal year brings in 64% to 67% of the second in the options of 2018 to 2024, and the calculator's 75% to
+79%. No document was found that says why. No input is set because of these gaps.
 
 ### What the score leaves out
 

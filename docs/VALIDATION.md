@@ -19,7 +19,7 @@ calculator has 84.3% of the published amount.
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 54 | 8.9% | 6.1% | 47 | 49 |
+| Option checks (`out_of_sample`) | 54 | 8.7% | 5.5% | 47 | 49 |
 | Real-policy checks (`reconstruction`) | 75 | 26.3% | 16.8% | 34 | 47 |
 | Tuned to match (`fitted`) | 11 | 10.7% | 4.0% | 8 | 9 |
 
@@ -35,7 +35,7 @@ calculator has 84.3% of the published amount.
 | Changes to deductions and exclusions | 4 | 15.0% | 42.6% |
 | Income surtaxes | 5 | 11.5% | 42.5% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
-| Carbon taxes | 7 | 8.5% | 13.4% |
+| Carbon taxes | 7 | 7.2% | 13.2% |
 | Income tax rate changes | 11 | 5.6% | 27.5% |
 | Payroll tax changes | 8 | 5.0% | 6.6% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
@@ -80,7 +80,7 @@ enacted laws. What to know before quoting their average:
 <!-- option checks, notes: written by scripts/build_current_evidence.py, not by hand -->
 - **The 54 checks are 26 different designs,** because CBO prices the same option again in later volumes. Averaged by design, the gap is 10.8%.
 - **None of the 54 is a tax cut.**
-- **The corporate checks use a factor set from Tax Foundation's and Penn Wharton's estimates** ([Corporate Tax](METHODOLOGY.md#corporate-tax)). Without it the average is 11.2%, with 43 of 54 within 15% and 46 within 25%.
+- **The corporate checks use a factor set from Tax Foundation's and Penn Wharton's estimates** ([Corporate Tax](METHODOLOGY.md#corporate-tax)). Without it the average is 11.0%, with 43 of 54 within 15% and 46 within 25%.
 - **The three largest gaps** are 43.9% (CBO Option 51: Tax Accrued Gains at Death), 42.6% (CBO 2026 Option 40: Limit What Itemized Deductions Are Worth to 22%), 42.5% (2021 House Bill: 5% Surtax Above $10 Million, 8% Above $25 Million). The next one is 29.3%.
 - All 54 have the published sign, and all 54 are within a factor of two of the published figure.
 <!-- end of option checks, notes -->
@@ -183,13 +183,13 @@ Published for a slightly different policy:
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
-| CBO Option 73: Carbon Tax of $25 a Ton, Rising 5% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/60962) | FY2025-2034 (February 2024) | -919.3 | -986.3 | 7.3% larger |
-| CBO Option 73: Carbon Tax of $25 a Ton, Rising 2% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/60962) | FY2025-2034 (February 2024) | -813.6 | -871.6 | 7.1% larger |
-| CBO Option 73: Carbon Tax of $15 a Ton, Rising 8% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/60962) | FY2025-2034 (February 2024) | -645.4 | -698.4 | 8.2% larger |
-| CBO 2018 Option 35: Carbon Tax of $25 a Ton, Rising 2% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/54821) | FY2019-2028 (April 2018) | -1,099.0 | -1,028.3 | 6.4% smaller |
-| CBO 2020 Option 28: Carbon Tax of $25 a Ton, Rising 5% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/56873) | FY2021-2030 (September 2020) | -1,032.5 | -1,075.9 | 4.2% larger |
-| CBO 2022 Option 17: Carbon Tax of $25 a Ton, Rising 5% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/58638) | FY2023-2032 (May 2022) | -865.4 | -981.6 | 13.4% larger |
-| CBO 2022 Option 17: Carbon Tax of $25 a Ton, Rising 2% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/58638) | FY2023-2032 (May 2022) | -768.9 | -869.4 | 13.1% larger |
+| CBO Option 73: Carbon Tax of $25 a Ton, Rising 5% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/60962) | FY2025-2034 (February 2024) | -919.3 | -959.7 | 4.4% larger |
+| CBO Option 73: Carbon Tax of $25 a Ton, Rising 2% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/60962) | FY2025-2034 (February 2024) | -813.6 | -848.3 | 4.3% larger |
+| CBO Option 73: Carbon Tax of $15 a Ton, Rising 8% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/60962) | FY2025-2034 (February 2024) | -645.4 | -679.3 | 5.3% larger |
+| CBO 2018 Option 35: Carbon Tax of $25 a Ton, Rising 2% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/54821) | FY2019-2028 (April 2018) | -1,099.0 | -1,025.9 | 6.7% smaller |
+| CBO 2020 Option 28: Carbon Tax of $25 a Ton, Rising 5% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/56873) | FY2021-2030 (September 2020) | -1,032.5 | -1,069.6 | 3.6% larger |
+| CBO 2022 Option 17: Carbon Tax of $25 a Ton, Rising 5% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/58638) | FY2023-2032 (May 2022) | -865.4 | -979.7 | 13.2% larger |
+| CBO 2022 Option 17: Carbon Tax of $25 a Ton, Rising 2% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/58638) | FY2023-2032 (May 2022) | -768.9 | -867.9 | 12.9% larger |
 <!-- end of option checks -->
 
 ## Real-policy checks
@@ -778,7 +778,9 @@ Not scored:
    The options of CBO's 2024 volume use the one behind that volume. Older ones take the part that
    matters to them from the projection of their own time: corporate receipts for the corporate options,
    wages, incomes and prices for the options on income tax rates, surtaxes and payroll taxes, and gains
-   for those on the tax rates on capital gains. CBO's
+   for those on the tax rates on capital gains. The carbon taxes take the emissions and energy prices
+   that the Energy Information Administration had at the time, CBO's inflation, and the Joint Committee
+   on Taxation's percentages for what other taxes lose. CBO's
    tables of incomes from those years are not on file, so an older income is the one of the 2024
    projection, times the growth of the economy that the older projection had since its last completed
    year, over the growth that the 2024 projection has since the same year
@@ -850,8 +852,7 @@ For 32 of these 140 comparisons, the figure has been corrected since it was firs
 | Dec 29 | Changes to the tax rates on gains run on the gains that CBO projects, and two rows leave out early sales as their figures do (#483) | 47 | 8.9% |
 | Dec 31 | The tax returns behind surtaxes, gains and deductions have the incomes that CBO projects for each year (#486) | 47 | 8.9% |
 | Jan 1, 2027 | Three designs of CBO's carbon tax of December 2024 join, because that tax now comes from emissions and energy prices (#490) | 50 | 8.8% |
-| Jan 1 | Four designs of CBO's carbon tax from its volumes of 2018, 2020 and 2022 join, on the emissions and prices of their time (#492) | 54 | 8.8% |
-| Jan 1 | How much of a carbon tax arrives in its own fiscal year comes from two taxes on coal (#493) | 54 | 8.9% |
+| Jan 1 | Four designs of CBO's carbon tax from its volumes of 2018, 2020 and 2022 join, the three of 2024 take the percentages for other taxes of their time, and a carbon tax's money arrives as that of two taxes on coal (#492) | 54 | 8.7% |
 
 Part of this is which cases are counted. The step from 26 cases to 22 changed targets and not one
 score, and the steps to 44 and to 47 raised the average because the new cases were harder. Several

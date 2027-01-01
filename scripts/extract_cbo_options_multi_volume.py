@@ -761,7 +761,8 @@ def _numbers(row: tuple) -> list[float]:
 def fill_from_workbooks(source_dir: Path | None = None) -> list[str]:
     """Read each workbook-backed alternative's annual path and totals.
 
-    Every figure the CSV carries for the 2020 and 2022 volumes comes from here.
+    Every figure the CSV carries for the 2020 and 2022 volumes comes from here, but for the
+    four carbon taxes. Those are typed from the report and marked ``manual``.
     The label cell is asserted, so a re-tagged workbook fails loudly.
     """
     problems: list[str] = []
