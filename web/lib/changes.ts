@@ -613,7 +613,7 @@ for (const [id, text] of Object.entries(FAMILIES_REASONS)) CHANGE_REASONS[`${FAM
 /** The scores of the credits on the same families. Two other pages moved by less than the page lists. */
 const CREDITS_DAY = "2027-01-01";
 const CREDIT_FAMILIES =
-  "The families behind this score now have CBO's number of people and its incomes of each year. Before, all incomes grew at one rate and the number of families without children stayed at its level of 2023";
+  "The families behind this score, and behind the view with economic feedback, now have CBO's number of people and its incomes of each year. Before, the score let all incomes grow at one rate and kept the number of families without children at its level of 2023";
 const CREDIT_REASONS: Record<string, string> = {
   "eitc-childless-expansion": `${CREDIT_FAMILIES}. There are more workers without children this way, and low pay grows more slowly, so the larger credit costs more`,
   "ctc-expansion-2021": `${CREDIT_FAMILIES}. Low pay grows more slowly this way, so more parents earn too little for all of today's credit and gain more from this one`,
