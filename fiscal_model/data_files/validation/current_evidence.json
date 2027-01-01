@@ -3,14 +3,14 @@
   "calibrated": {
     "carried_from_published": 1,
     "fitted": {
-      "mean_abs_error": 10.7,
+      "mean_abs_error": 10.6,
       "median_abs_error": 4.0,
       "n": 11,
       "within_15pct": 8,
       "within_25pct": 9
     },
     "fitted_published_targets": {
-      "mean_abs_error": 14.0,
+      "mean_abs_error": 13.9,
       "median_abs_error": 4.5,
       "n": 7,
       "within_15pct": 5,
@@ -1191,9 +1191,9 @@
       "tier": "fitted"
     },
     "repeal_corporate_amt": {
-      "abs_percent_error": 3.0,
+      "abs_percent_error": 2.0,
       "model_10yr_billions": 226.6,
-      "official_10yr_billions": 220.0,
+      "official_10yr_billions": 222.2,
       "tier": "fitted"
     },
     "ss_donut_250k": {

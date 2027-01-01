@@ -147,7 +147,7 @@ def test_an_amount_that_gives_its_figure_back_says_that_it_does_so_by_constructi
     ("preset_id", "gap"),
     [
         ("aca-ptc-extend-enhanced", "4.5%"),
-        ("amt-repeal-corporate", "3.0%"),
+        ("amt-repeal-corporate", "2.0%"),
         ("charitable-deduction-cap", "15.6%"),
         ("international-package", "44.1%"),
     ],

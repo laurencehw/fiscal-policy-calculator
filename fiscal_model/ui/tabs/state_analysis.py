@@ -69,13 +69,16 @@ def render_state_analysis_tab(
         st_module.metric(
             "Median Household Income",
             f"${profile.median_household_income:,.0f}",
-            help="Census ACS estimate",
+            help="Census Bureau, 2025 American Community Survey",
         )
     with col3:
         st_module.metric(
-            "Avg SALT Deduction (itemizers)",
-            f"${profile.avg_salt_deduction_itemizers:,.0f}",
-            help="Average SALT deduction claimed by filers who itemize",
+            "Avg State and Local Taxes (itemizers)",
+            f"${profile.salt_paid_per_deduction:,.0f}",
+            help=(
+                "What returns with a SALT deduction had paid in 2022, before the "
+                "limit of \\$10,000 (IRS)"
+            ),
         )
 
     st_module.markdown("---")
@@ -102,7 +105,7 @@ def render_state_analysis_tab(
     # ------------------------------------------------------------------
     # SALT interaction analysis
     # ------------------------------------------------------------------
-    _render_salt_section(st_module, state, state_name, profile, db)
+    _render_salt_section(st_module, state, state_name, profile)
 
     st_module.markdown("---")
 
@@ -127,7 +130,7 @@ def _render_rate_curves(
     st_module.markdown("#### Combined Federal + State Effective Tax Rates")
     st_module.caption(
         "Effective rate = taxes paid / AGI at each income level. "
-        "Federal uses 2025 law (TCJA in effect, $10K SALT cap)."
+        "Federal uses 2025 law, with the larger standard deduction of July 2025."
     )
 
     try:
@@ -270,10 +273,15 @@ def _render_salt_section(
     state: str,
     state_name: str,
     profile: Any,
-    db: Any,
 ) -> None:
     """SALT interaction analysis subsection."""
-    from fiscal_model.models.state import compute_salt_across_states, compute_salt_interaction
+    import pandas as pd
+
+    from fiscal_model.models.state import STATE_NAMES, compute_salt_lift
+    from fiscal_model.tax_expenditures_core import SALT_RAISED_CAP_LAST_YEAR
+
+    # The first year in which the limit is $10,000 again.
+    back_to_ten = SALT_RAISED_CAP_LAST_YEAR + 1
 
     st_module.markdown("#### SALT Deduction Interaction")
 
@@ -282,23 +290,18 @@ def _render_salt_section(
         st_module.markdown(
             "**With a \\$10,000 SALT cap** (the law from 2018 to 2024, and again "
             "from 2030)\n\n"
-            f"- {profile.pct_itemizers * 100:.1f}% of {state_name} filers itemize\n"
-            f"- Average SALT deduction (itemizers): \\${profile.avg_salt_deduction_itemizers:,.0f}\n"
-            f"- Effective combined state+local rate: {profile.effective_salt_rate * 100:.1f}%"
+            f"- {profile.salt_deduction_share * 100:.1f}% of {state_name} returns deducted "
+            "state and local taxes in 2022\n"
+            f"- They had paid \\${profile.salt_paid_per_deduction:,.0f} on average"
         )
 
     # Compute effect of eliminating cap
     try:
-        result_lift = compute_salt_interaction(
-            state=state,
-            baseline_cap=10_000,
-            reform_cap=None,  # Lift cap entirely
-            db=db,
-        )
+        result_lift = compute_salt_lift(state, back_to_ten)
         with col2:
             st_module.markdown("**With no SALT cap** (the law before 2018)")
             st_module.markdown(
-                f"- Affected filers: \\~{result_lift.affected_filers:.1f}M\n"
+                f"- Filers above the cap: \\~{result_lift.affected_filers:.1f}M\n"
                 f"- Avg deduction increase: \\${result_lift.avg_deduction_change:,.0f}\n"
                 f"- Federal revenue cost: {format_money(result_lift.federal_revenue_change_billions, signed=False, escape=True, thousands=False)} / yr\n"
                 f"- Effective state rate change: {result_lift.effective_rate_change * 100:+.2f}pp"
@@ -314,18 +317,18 @@ def _render_salt_section(
     # Cross-state SALT comparison
     with st_module.expander("SALT impact across all 10 states", expanded=False):
         try:
-            salt_df = compute_salt_across_states(
-                baseline_cap=10_000,
-                reform_cap=None,
+            lifts = {name: compute_salt_lift(code, back_to_ten) for code, name in STATE_NAMES.items()}
+            salt_df = pd.DataFrame(
+                {
+                    "State Name": name,
+                    "Filers above the cap (M)": round(lift.affected_filers, 2),
+                    "Avg Deduction Change ($)": round(lift.avg_deduction_change),
+                    "Federal Revenue Change ($B)": round(lift.federal_revenue_change_billions, 1),
+                }
+                for name, lift in lifts.items()
             )
-            display_cols = [
-                "State Name",
-                "Affected Filers (M)",
-                "Avg Deduction Change ($)",
-                "Federal Revenue Change ($B)",
-            ]
             st_module.dataframe(
-                salt_df[display_cols],
+                salt_df.sort_values("Federal Revenue Change ($B)"),
                 width="stretch",
                 hide_index=True,
             )
@@ -356,8 +359,7 @@ def _render_state_comparison_table(st_module: Any, db: Any) -> None:
                 ),
                 "Top Rate": f"{p.top_rate * 100:.1f}%",
                 "Std Ded (Single)": f"${p.std_ded_single:,.0f}" if p.std_ded_single else "—",
-                "Effective SALT Rate": f"{p.effective_salt_rate * 100:.1f}%",
-                "Itemizer %": f"{p.pct_itemizers * 100:.1f}%",
+                "SALT Deduction, 2022 (% of returns)": f"{p.salt_deduction_share * 100:.1f}%",
                 "Median HH Income": f"${p.median_household_income:,.0f}",
             })
         except Exception:
@@ -370,8 +372,9 @@ def _render_state_comparison_table(st_module: Any, db: Any) -> None:
             hide_index=True,
         )
         st_module.caption(
-            "Source: Tax Foundation State Tax Rates (2025), Census ACS 2023. "
-            "SALT rates include state income, property, and local taxes weighted by itemizer usage."
+            "Tax year 2025: Tax Foundation's tables, the Ohio Revised Code and California's "
+            "Franchise Tax Board. Median incomes: Census Bureau, 2025. Returns with a SALT "
+            "deduction: IRS, tax year 2022."
         )
     else:
         st_module.warning("Could not load state comparison data.")

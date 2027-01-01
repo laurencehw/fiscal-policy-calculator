@@ -400,7 +400,6 @@ def states_view(year: int = 2025) -> dict[str, Any]:
             "affected_filers_millions": float(result.affected_filers),
             "avg_deduction_change": float(result.avg_deduction_change),
             "federal_revenue_change_billions": float(result.federal_revenue_change_billions),
-            "effective_rate_change_ppts": float(result.effective_rate_change) * 100,
         }
 
     db = StateTaxDatabase(year)
@@ -408,8 +407,8 @@ def states_view(year: int = 2025) -> dict[str, Any]:
     for code in SUPPORTED_STATES:
         p = db.get_state(code)
         curve = FederalStateCalculator(code, year).effective_rate_curve()
-        lift = compute_salt_lift(code, year, db=db)
-        lift_reverted = compute_salt_lift(code, reversion_year, db=db)
+        lift = compute_salt_lift(code, year)
+        lift_reverted = compute_salt_lift(code, reversion_year)
         states.append(
             {
                 "code": code,
@@ -418,9 +417,8 @@ def states_view(year: int = 2025) -> dict[str, Any]:
                 "flat_rate": None if p.flat_rate is None else float(p.flat_rate),
                 "top_rate": float(p.top_rate),
                 "std_ded_single": float(p.std_ded_single or 0.0),
-                "effective_salt_rate": float(p.effective_salt_rate),
-                "pct_itemizers": float(p.pct_itemizers),
-                "avg_salt_deduction_itemizers": float(p.avg_salt_deduction_itemizers),
+                "salt_deduction_share_2022": float(p.salt_deduction_share),
+                "salt_paid_per_deduction_2022": float(p.salt_paid_per_deduction),
                 "median_household_income": float(p.median_household_income),
                 "notes": str(p.notes or ""),
                 "rate_curve": [

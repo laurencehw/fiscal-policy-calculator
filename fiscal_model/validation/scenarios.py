@@ -321,7 +321,7 @@ CORPORATE_VALIDATION_SCENARIOS = {
         "policy_factory": functools.partial(
             create_biden_corporate_rate_only, receipts_vintage="cbo_feb_2024"
         ),
-        "expected_10yr": -1347.0,
+        "expected_10yr": -1349.9,
         # ``BASELINE_TAXABLE_PROFITS_BILLIONS`` is still fitted so *reported*
         # hits this target. The scorecard and the app score ``derived``. A
         # constant fitted to a quantity the scorecard no longer computes is
@@ -690,7 +690,8 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "notes": (
             "The 2021 earned income credit for workers without children, with its "
             "amounts raised for prices since 2021. In 2027 the most a worker can "
-            "get is $1,883, against $681 today. Worked out family by family and "
+            "get is $1,883, against $681 today on CBO's projection of February "
+            "2026 (the IRS has since set $685). Worked out family by family and "
             "year by year; nothing fitted."
         ),
         "limitations": [
@@ -1076,7 +1077,7 @@ AMT_VALIDATION_SCENARIOS_COMPARE = {
         # The extension starts in 2026, and the published figure opens in 2025.
         "window_start": 2025,
         "source": "CRS R48286 Table 1 (transcribing CBO 60114/60271)",
-        "benchmark_date": "2024-11",
+        "benchmark_date": "2025-01",
         "benchmark_url": (
             "https://www.congress.gov/crs_external_products/R/HTML/"
             "R48286.web.html"
@@ -1115,7 +1116,9 @@ AMT_VALIDATION_SCENARIOS_COMPARE = {
     "repeal_corporate_amt": {
         "description": "Repeal corporate AMT (CAMT)",
         "policy_factory": functools.partial(create_repeal_corporate_amt, start_year=2022),
-        "expected_10yr": 220.0,
+        # $222,248 million in the table. It was carried as $220.0B until 2027-01-01
+        # (repeal_corporate_amt.v2).
+        "expected_10yr": 222.2,
         "source": "Joint Committee on Taxation (JCX-18-22)",
         "notes": "Repeal 15% book minimum tax from IRA 2022",
     },
@@ -1481,9 +1484,9 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "scored against pre-P.L. 119-21 current law, where TCJA's larger "
             "standard deduction lapses and the itemizing population roughly "
             "doubles.",
-            "The calculator's yearly cost of the deduction is 22% to 27% under JCT's "
+            "The calculator's yearly cost of the deduction is 23% to 27% under JCT's "
             "(JCX-56-26) for fiscal 2026 to 2029, while the cap on state and local "
-            "taxes is above $40,000, and 10% under it for fiscal 2030, when the cap is "
+            "taxes is above $40,000, and 5% under it for fiscal 2030, when the cap is "
             "$10,000 again. Treasury's FY2027 edition has costs of half of JCT's and "
             "less on the same law.",
         ],
@@ -1719,7 +1722,7 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "The Joint Committee on Taxation's list of tax expenditures (JCX-56-26) "
             "puts the cost of this deduction at $221.7B for fiscal 2027 to 2030 alone, "
             "more than Tax Foundation has for ending it over calendar 2027 to 2036. The "
-            "calculator is 21% under that list for fiscal 2026 to 2030. The Committee "
+            "calculator is 19% under that list for fiscal 2026 to 2030. The Committee "
             "for a Responsible Federal Budget prints savings of $350B over ten years "
             "and links to the same list.",
             "In many states the owners of a partnership can have the business pay their "
@@ -2472,9 +2475,10 @@ SURTAX_VALIDATION_SCENARIOS_COMPARE = {
         "limitations": [
             "How much people respond accounts for all of the gap and more, as for the surtax "
             "of the Budget Lab at Yale. With the response of gains that the Budget Lab "
-            "publishes and none of other income, the calculator gives -$1,692B.",
-            "Penn Wharton Budget Model has -$1,630.4B for the same years, with thresholds "
-            "that do not rise with prices.",
+            "publishes and none of other income, the calculator gives -$1,692B for calendar "
+            "2026 to 2035.",
+            "Penn Wharton Budget Model has -$1,630.4B for fiscal 2026 to 2035, with "
+            "thresholds that do not rise with prices.",
         ],
     },
 }

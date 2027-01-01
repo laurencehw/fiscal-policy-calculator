@@ -31,6 +31,7 @@ from fiscal_model.carbon_tax import create_carbon_tax_25, create_carbon_tax_50
 from fiscal_model.corporate import CorporateTaxPolicy
 from fiscal_model.economic_feedback import (
     Proposal,
+    demand_weights,
     economy_of,
     feedback_per_dollar,
     output_by_quarter,
@@ -340,9 +341,12 @@ def test_the_multiplier_notes_describe_the_view_the_pages_show():
     first, second, third = _figures(
         note,
         r"One extra dollar spent every year adds \$([\d.]+), \$([\d.]+) and \$([\d.]+) in "
-        r"the first three years, and nothing from the seventh year on",
+        r"the first three fiscal years\. The effect gets smaller after two years and ends after five\.",
     )
     assert (first, second, third) == pytest.approx(yearly[:3], abs=0.005)
+    # The five years run from January, so the sixth fiscal year holds the last quarter of them.
+    weights = list(demand_weights())
+    assert len(weights) == 5 and weights[:2] == [1.0, 1.0] and max(weights[2:]) < 1.0
     assert yearly[5] > 0.005
     assert yearly[6:] == [0.0] * 4
 

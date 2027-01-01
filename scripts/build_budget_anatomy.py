@@ -189,6 +189,16 @@ MTS_PUBLISHER = "U.S. Treasury, Monthly Treasury Statement"
 MTS_TABLE_8_PUBLISHER = "U.S. Treasury, Monthly Treasury Statement, Table 8"
 MTS_TABLE_9_PUBLISHER = "U.S. Treasury, Monthly Treasury Statement, Table 9"
 TAX_EXPENDITURES_REL = "sources/tax_expenditures/Tax-Expenditures-FY2027.xlsx"
+
+#: Two sub-headings of the Treasury's table that do not run to the end of their function:
+#: the heading, and the last line under it. The lines after it stand on their own.
+TAX_EXPENDITURE_GROUP_ENDS = {
+    "Exclusion of other employee benefits": "Premiums on accident and disability insurance",
+    "Exclusion of social security benefits": (
+        "Social Security benefits for retired and disabled workers and spouses, "
+        "dependents and survivors"
+    ),
+}
 TAX_EXPENDITURES_SHEET = "Table 1 - Totals"
 TAX_EXPENDITURES_PUBLISHER = "U.S. Treasury, Office of Tax Analysis"
 TAX_EXPENDITURES_TITLE = "Tax Expenditures FY2027"
@@ -1037,6 +1047,8 @@ def parse_tax_expenditures_table1(
                     "value": _round3(val_millions / 1000.0),
                 }
             )
+            if TAX_EXPENDITURE_GROUP_ENDS.get(current_group or "") == display_name:
+                current_group = None
             continue
 
         if col_a_str and not col_b_str and val_empty:

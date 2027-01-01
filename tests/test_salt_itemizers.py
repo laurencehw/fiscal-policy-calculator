@@ -25,6 +25,7 @@ from scipy.stats import qmc
 from fiscal_model.amt import load_statutory_amt_parameters
 from fiscal_model.cbo_income_detail import series
 from fiscal_model.cbo_tax_parameters import TaxParameterError, price_factor
+from fiscal_model.receipts_timing import ITEMIZED_DEDUCTIONS
 from fiscal_model.salt_itemizers import (
     FIT_PATH,
     GIFT_RULES_FROM,
@@ -312,28 +313,32 @@ def test_itemizers_of_other_years(year, ours, irs):
 
 
 def _by_fiscal_year(cost: Callable[[int], float], first: int, last: int) -> list[float]:
-    """A quarter of a tax year's income tax is paid after the fiscal year ends."""
-    return [0.25 * cost(year - 1) + 0.75 * cost(year) for year in range(first, last + 1)]
+    """The costs of tax years as the scores count them, with a share of each a year later.
+
+    Until 2027-01-01 these tests moved a quarter of it. I found no document for that quarter.
+    """
+    own = ITEMIZED_DEDUCTIONS.share
+    return [(1 - own) * cost(year - 1) + own * cost(year) for year in range(first, last + 1)]
 
 
 def test_the_cost_of_todays_deduction_is_under_the_joint_committees():
     """JCX-56-26, Table 1, p. 33: nonbusiness state and local taxes, fiscal years 2026-2030.
 
-    It was 3.4% under while the calculator left out the two rules on gifts, and 15.6% under until
-    the returns had CBO's incomes of each year. The record of the comparison for ending the
-    deduction quotes the list and the gap.
+    It was 3.4% under while the calculator left out the two rules on gifts, 15.6% under until the
+    returns had CBO's incomes of each year, and 20.7% under while a quarter of each tax year came a
+    year later. The record of the comparison for ending the deduction quotes the list and the gap.
     """
     joint_committee = [59.1, 60.6, 62.5, 64.7, 33.9]
     ours = _by_fiscal_year(lambda year: _today(year).cost, 2026, 2030)
-    assert sum(ours) == pytest.approx(222.6, abs=0.05)
+    assert sum(ours) == pytest.approx(227.6, abs=0.05)
     under = 1 - sum(ours) / sum(joint_committee)
-    assert under == pytest.approx(0.207, abs=0.0005)
+    assert under == pytest.approx(0.189, abs=0.0005)
     record = TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE["salt_deduction_repeal_current_law"]
     told = " ".join(record["limitations"])
     assert f"${sum(joint_committee[1:]):.1f}B for fiscal 2027 to 2030 alone" in told
     assert f"{under:.0%} under that list for fiscal 2026 to 2030" in told
     gaps = [mine / theirs - 1 for mine, theirs in zip(ours, joint_committee, strict=True)]
-    assert gaps == pytest.approx([-0.19, -0.21, -0.21, -0.21, -0.23], abs=0.006)
+    assert gaps == pytest.approx([-0.18, -0.21, -0.21, -0.22, -0.08], abs=0.006)
 
 
 def test_the_cost_after_2030_is_under_treasurys_and_grows_more_slowly():
@@ -343,10 +348,10 @@ def test_the_cost_after_2030_is_under_treasurys_and_grows_more_slowly():
     """
     treasury = [21.39, 23.73, 24.84, 26.02, 27.13]
     ours = _by_fiscal_year(lambda year: _today(year).cost, 2031, 2035)
-    assert sum(ours) == pytest.approx(94.4, abs=0.05)
-    assert sum(ours) / sum(treasury) - 1 == pytest.approx(-0.233, abs=0.0005)
-    assert ours[0] / treasury[0] - 1 == pytest.approx(-0.162, abs=0.0005)
-    assert ours[-1] / treasury[-1] - 1 == pytest.approx(-0.266, abs=0.0005)
+    assert sum(ours) == pytest.approx(94.05, abs=0.05)
+    assert sum(ours) / sum(treasury) - 1 == pytest.approx(-0.236, abs=0.0005)
+    assert ours[0] / treasury[0] - 1 == pytest.approx(-0.164, abs=0.0005)
+    assert ours[-1] / treasury[-1] - 1 == pytest.approx(-0.270, abs=0.0006)
 
 
 def test_the_cost_if_the_2017_law_had_ended_is_under_the_joint_committees():
@@ -358,8 +363,8 @@ def test_the_cost_if_the_2017_law_had_ended_is_under_the_joint_committees():
     ours = _by_fiscal_year(
         lambda year: _if_the_2017_law_had_ended(year, JUNE_2024).cost, 2026, 2028
     )
-    assert sum(ours) == pytest.approx(471.6, abs=0.05)
-    assert sum(ours) / sum(joint_committee) - 1 == pytest.approx(-0.143, abs=0.0005)
+    assert sum(ours) == pytest.approx(447.8, abs=0.06)
+    assert sum(ours) / sum(joint_committee) - 1 == pytest.approx(-0.186, abs=0.0005)
 
 
 def test_itemizers_on_todays_law_beside_cbos():

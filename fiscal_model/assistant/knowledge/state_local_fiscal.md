@@ -81,7 +81,7 @@ Source: [Tax Foundation, September 2025](https://taxfoundation.org/research/all/
 ## What this site covers
 
 The site's [States page](https://fiscal.lwilsesamson.com/states) shows combined federal
-and state income tax for the ten largest states, with the SALT cap in today's law. The
+and state income tax for the ten largest states, both under the law of tax year 2025. The
 state and local tax proposals on the site are scored from the returns that itemize in IRS
 data. Neither models the way around the cap through business taxes, state budgets or
 grants.

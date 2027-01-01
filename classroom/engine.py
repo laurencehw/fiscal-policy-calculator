@@ -616,19 +616,18 @@ class RelativeValidator:
             baseline_deficit_gdp=float(params.get("baseline_deficit_gdp", 0.06)),
         )
         model = SimpleOLGModel(params=olg_params)
-        raw_debt_shock = float(params.get("debt_shock_pct_gdp", 0.0))
-        # Classroom sliders declare unit="% GDP" (e.g. 2.0 for 2% of GDP),
-        # while SimpleOLGModel expects a decimal fraction (0.02).
-        debt_shock = raw_debt_shock / 100.0 if abs(raw_debt_shock) > 0.5 else raw_debt_shock
+        # Classroom sliders are in percent of GDP (2.0 for 2%), while
+        # SimpleOLGModel expects a decimal fraction (0.02).
         result = model.run(
-            debt_shock_pct_gdp=debt_shock,
+            debt_shock_pct_gdp=float(params.get("debt_shock_pct_gdp", 0.0)) / 100.0,
             ss_replacement_change=float(params.get("ss_replacement_change", 0.0)),
             labor_tax_change=float(params.get("labor_tax_change", 0.0)),
         )
         # OLG target fields
         if target_field == "mean_net_tax_rate_current":
-            # Mean net tax rate for cohorts born 1980-2010
-            mask = (result.birth_years >= 1980) & (result.birth_years <= 2010)
+            # Mean net tax rate of the cohorts that began to work from 1985, the
+            # first in the model, to 2010
+            mask = (result.birth_years >= 1985) & (result.birth_years <= 2010)
             valid = result.net_tax_rate[mask]
             valid = valid[~(valid != valid)]  # remove NaN
             return float(valid.mean()) if len(valid) > 0 else 0.0

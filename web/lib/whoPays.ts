@@ -93,11 +93,9 @@ export function tableYear(g: Pick<DistGrouping, "year" | "tax_year">): string {
 
 /** How the split was made, ending with the engine's notes for this proposal. */
 export function methodText(g: DistGrouping, notes: readonly string[] = []): string {
-  // The notes on a published table say whose it is and what was done to it.
-  if (g.engine === "published") return notes.join(" ");
-  if (g.engine === "score") {
-    return ["The score adds up families one by one, so this table is the score itself, split by income.", ...notes].join(" ");
-  }
+  // The notes on a published table say whose it is and what was done to it. Those on a table
+  // that is the score itself begin with how the score counts families.
+  if (g.engine === "published" || g.engine === "score") return notes.join(" ");
   const microsim = g.engine === "microsim";
   const year = incomeYear(g);
   const parts = [

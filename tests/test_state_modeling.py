@@ -11,6 +11,9 @@ Covers:
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
@@ -23,10 +26,10 @@ from fiscal_model.models.state.database import (
 )
 from fiscal_model.models.state.salt_interaction import (
     SALTInteractionResult,
-    _approx_filers_millions,
-    compute_salt_across_states,
-    compute_salt_interaction,
+    compute_salt_lift,
 )
+
+ROOT = Path(__file__).resolve().parents[1]
 
 # ─── Fixtures ──────────────────────────────────────────────────────────────
 
@@ -128,39 +131,40 @@ def test_flat_rate_pa(db):
 def test_flat_rate_il(db):
     il = db.get_state("IL")
     assert il.flat_rate == pytest.approx(0.0495, abs=1e-4)
-    # IL has personal exemption of $2,425 single
-    tax = il.calculate_state_tax(100_000, married=False)
-    expected = (100_000 - 2_425) * 0.0495
-    assert tax == pytest.approx(expected, rel=0.01)
+    # An exemption of $2,850 a person, lost above $250,000 (a couple: $500,000)
+    assert il.calculate_state_tax(100_000) == pytest.approx((100_000 - 2_850) * 0.0495)
+    assert il.calculate_state_tax(300_000) == pytest.approx(300_000 * 0.0495)
+    assert il.calculate_state_tax(300_000, married=True) == pytest.approx(294_300 * 0.0495)
 
 
 def test_flat_rate_nc(db):
     nc = db.get_state("NC")
-    assert nc.flat_rate == pytest.approx(0.045, abs=1e-4)
-    # NC has standard deduction of $10,750 single
-    tax = nc.calculate_state_tax(100_000, married=False)
-    expected = (100_000 - 10_750) * 0.045
-    assert tax == pytest.approx(expected, rel=0.01)
+    assert nc.flat_rate == 0.0425
+    assert nc.calculate_state_tax(100_000) == pytest.approx((100_000 - 12_750) * 0.0425)
+
+
+def test_flat_rate_ga(db):
+    """The law of 2025 cut the rate for the whole year, and the deduction is that of 2024."""
+    ga = db.get_state("GA")
+    assert ga.flat_rate == 0.0519
+    assert ga.calculate_state_tax(100_000) == pytest.approx((100_000 - 12_000) * 0.0519)
+    assert ga.calculate_state_tax(100_000, married=True) == pytest.approx(76_000 * 0.0519)
 
 
 def test_flat_rate_mi(db):
     mi = db.get_state("MI")
-    assert mi.flat_rate == pytest.approx(0.0405, abs=1e-4)
-    # MI has personal exemption of $5,600 single
-    tax = mi.calculate_state_tax(80_000, married=False)
-    expected = (80_000 - 5_600) * 0.0405
-    assert tax == pytest.approx(expected, rel=0.01)
+    assert mi.flat_rate == 0.0425
+    assert mi.calculate_state_tax(80_000) == pytest.approx((80_000 - 5_800) * 0.0425)
 
 
 def test_progressive_ca_single(db):
     ca = db.get_state("CA")
     assert ca.has_income_tax
     assert ca.flat_rate is None
-    # At $50,000: should be in the 4-6% range
-    tax = ca.calculate_state_tax(50_000, married=False)
-    # Standard deduction: $5,202 → taxable = $44,798
-    # Bracket check: above $24,684, below $38,959 → at least part at 4%
-    assert 1_000 < tax < 5_000, f"CA tax on $50K unexpected: ${tax:,.0f}"
+    # $50,000 less the deduction of $5,706 is $44,294, which reaches the 6% bracket.
+    by_hand = 0.01 * 11_079 + 0.02 * 15_185 + 0.04 * 15_188 + 0.06 * (44_294 - 41_452)
+    assert ca.calculate_state_tax(50_000) == pytest.approx(by_hand - 153)
+    assert ca.calculate_state_tax(10_000) == 0.0  # the credit is not paid out
 
 
 def test_progressive_ca_high_income(db):
@@ -176,10 +180,9 @@ def test_progressive_ny_single(db):
     ny = db.get_state("NY")
     assert ny.has_income_tax
     tax = ny.calculate_state_tax(100_000, married=False)
-    # NY standard deduction $8,000 → taxable $92,000
-    # Effective rate should be ~5-6%
-    effective_rate = tax / 100_000
-    assert 0.04 < effective_rate < 0.07, f"NY effective rate at $100K: {effective_rate:.2%}"
+    # $100,000 less the deduction of $8,000 is $92,000, in the 6% bracket.
+    by_hand = 340 + 144 + 115.5 + 0.055 * (80_650 - 13_900) + 0.06 * (92_000 - 80_650)
+    assert tax == pytest.approx(by_hand)
 
 
 def test_oh_zero_bracket(db):
@@ -187,9 +190,34 @@ def test_oh_zero_bracket(db):
     # OH has 0% on first $26,050
     tax_low = oh.calculate_state_tax(20_000)
     assert tax_low == 0.0, f"OH tax on $20K should be 0, got ${tax_low}"
-    # Above threshold: small tax
-    tax_mid = oh.calculate_state_tax(50_000)
-    assert tax_mid > 0
+    # Above it: $342 and 2.75% of the rest (Ohio Revised Code, section 5747.02)
+    assert oh.calculate_state_tax(50_000) == pytest.approx(342 + 0.0275 * (47_600 - 26_050))
+
+
+def test_every_state_names_its_sources():
+    """No parameter without a document, and the documents are the ones on file."""
+    folder = ROOT / "fiscal_model" / "data_files" / "state_taxes"
+    on_file = json.loads((folder / "state_tables_2025.provenance.json").read_text())
+    documents = on_file["state_tax_rates_2025.csv"]["documents"]
+    rates = pd.read_csv(folder / "state_tax_rates_2025.csv")
+    for source in rates["source"]:
+        assert any(name in source for name in documents), source
+    assert set(pd.read_csv(folder / "state_salt_rates.csv")["state"]) == set(SUPPORTED_STATES)
+
+
+def test_deductions_come_from_the_irs_and_incomes_from_the_census_bureau(db):
+    shares = {code: round(db.get_state(code).salt_deduction_share, 3) for code in SUPPORTED_STATES}
+    assert (shares["CA"], shares["NY"], shares["OH"]) == (0.153, 0.102, 0.051)
+    california = db.get_state("CA")
+    # The IRS's count and amount for 2022: 2,831,780 returns, before the limit of $10,000.
+    assert 30_000 < california.salt_paid_per_deduction < 40_000
+    assert california.median_household_income == 102_159
+
+
+def test_the_federal_part_is_the_law_of_2025():
+    """The law of July 2025 raised the standard deduction of that year to $15,750."""
+    curve = FederalStateCalculator("TX", 2025).effective_rate_curve([20_000.0])
+    assert curve["federal_rate"][0] * 20_000 == pytest.approx(0.10 * (20_000 - 15_750))
 
 
 def test_effective_state_rate_zero_agi(db):
@@ -315,72 +343,10 @@ def test_calculator_local_tax_caveat_tx():
 # ─── SALT interaction tests ────────────────────────────────────────────────
 
 
-def test_salt_interaction_ca_cap_lift():
-    """Lifting SALT cap in CA should be costly to federal revenue."""
-    result = compute_salt_interaction("CA", baseline_cap=10_000, reform_cap=None)
+def test_salt_lift_result_description():
+    result = compute_salt_lift("CA", 2030)
     assert isinstance(result, SALTInteractionResult)
-    # Lifting cap → more deduction → federal revenue loss (negative change)
-    assert result.federal_revenue_change_billions < 0
-    assert result.affected_filers > 0
-    assert result.avg_deduction_change > 0
-
-
-def test_salt_interaction_tx_no_income_tax():
-    """TX has low SALT deduction usage; revenue impact should be smaller than CA."""
-    ca_result = compute_salt_interaction("CA", baseline_cap=10_000, reform_cap=None)
-    tx_result = compute_salt_interaction("TX", baseline_cap=10_000, reform_cap=None)
-    # CA should have larger (more negative) federal revenue impact
-    assert ca_result.federal_revenue_change_billions < tx_result.federal_revenue_change_billions
-
-
-def test_salt_interaction_no_change():
-    """If baseline_cap equals reform_cap, no change."""
-    result = compute_salt_interaction("CA", baseline_cap=10_000, reform_cap=10_000)
-    assert result.avg_deduction_change == pytest.approx(0.0, abs=0.01)
-    assert result.federal_revenue_change_billions == pytest.approx(0.0, abs=0.01)
-
-
-def test_salt_interaction_lower_cap_raises_revenue():
-    """Lowering the SALT cap raises federal revenue."""
-    result = compute_salt_interaction("NY", baseline_cap=10_000, reform_cap=5_000)
-    # Lower cap → less deduction → positive revenue change
-    assert result.federal_revenue_change_billions > 0
-    assert result.avg_deduction_change < 0
-
-
-def test_salt_interaction_result_description():
-    result = compute_salt_interaction("CA", baseline_cap=10_000, reform_cap=None)
-    desc = result.description
-    assert "CA" in desc or "$10,000" in desc
-
-
-def test_salt_across_states_returns_dataframe():
-    df = compute_salt_across_states(baseline_cap=10_000, reform_cap=None)
-    assert isinstance(df, pd.DataFrame)
-    assert len(df) == 10
-    assert "State" in df.columns
-    assert "Federal Revenue Change ($B)" in df.columns
-
-
-def test_salt_across_states_ca_ny_biggest_impact():
-    """CA and NY should have the largest negative revenue impact."""
-    df = compute_salt_across_states(baseline_cap=10_000, reform_cap=None)
-    top_impact = df.sort_values("Federal Revenue Change ($B)").head(2)
-    top_states = set(top_impact["State"].tolist())
-    # CA and NY should be in the top 2 most impacted
-    assert len(top_states.intersection({"CA", "NY"})) >= 1, (
-        f"Expected CA or NY in top 2, got {top_states}"
-    )
-
-
-def test_approx_filers_ca():
-    assert _approx_filers_millions("CA") == pytest.approx(18.2, abs=1.0)
-
-
-def test_approx_filers_unknown_state():
-    # Unknown state should return a default
-    result = _approx_filers_millions("ZZ")
-    assert result > 0
+    assert "$10,000" in result.description and "uncapped" in result.description
 
 
 # ─── JSON parsing helper tests ─────────────────────────────────────────────
@@ -436,11 +402,3 @@ def test_high_income_filer_ca_vs_tx(sample_pop):
 
     assert ca_state_tax > 50_000, f"CA $1M state tax too low: ${ca_state_tax:,.0f}"
     assert tx_state_tax == 0.0
-
-
-def test_salt_interaction_all_states_no_error():
-    """Should compute SALT interaction for all states without raising."""
-    for state in SUPPORTED_STATES:
-        result = compute_salt_interaction(state, baseline_cap=10_000, reform_cap=None)
-        assert result is not None
-        assert isinstance(result.federal_revenue_change_billions, float)

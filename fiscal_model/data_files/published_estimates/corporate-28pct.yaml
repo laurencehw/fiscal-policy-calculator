@@ -518,8 +518,7 @@ estimates:
       to: 28.0
     scope: rate_plus_gilti
     scope_notes: >-
-      The repository's `biden_corporate_28` target, carried as -$1,347B (the
-      printed figure rounded, 0.2%). Scope is NOT rate-only: "The effective
+      The repository's `biden_corporate_28` target. Scope is NOT rate-only: "The effective
       global intangible low-taxed income (GILTI) rate would increase to 14
       percent under the proposal. The proposal Revise the Global Minimum Tax
       Regime ... would further increase the effective GILTI rate to 21

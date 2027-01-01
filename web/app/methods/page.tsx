@@ -365,8 +365,9 @@ export default function Methods() {
           {maximum ? (
             <p>
               A higher Social Security maximum is the other weak spot. The Penn Wharton Budget Model puts{" "}
-              {Math.round(maximum.published)}% of the tax on families between the 80th and the 95th percentile of income,
-              and my calculation puts {Math.round(maximum.calculated)}% there and more on the families above them. Penn
+              {Math.round(maximum.published)}% of the tax on two of its groups, the families between the 80th and the
+              95th percentile of income. My calculation puts {Math.round(maximum.calculated)}% there and more on the
+              families above them, where the largest gap of a single group is. Penn
               Wharton does not say how it ranks families, so I cannot tell why.
             </p>
           ) : null}

@@ -1,7 +1,10 @@
 """
 State tax parameter database for the top 10 US states by population.
 
-Data sourced from Tax Foundation State Tax Rates (2025) and Census ACS.
+The tax parameters are those of tax year 2025, and the median incomes are the Census
+Bureau's for 2025: ``state_tables_2025.provenance.json`` names every document. How many
+returns deducted state and local taxes, and how much those had paid, come from the IRS's
+state tables for 2022 (``soi_state_salt_ty2022.csv``).
 Covers: CA, TX, FL, NY, PA, IL, OH, GA, NC, MI (~55% of US population).
 """
 
@@ -11,6 +14,7 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 _DATA_DIR = Path(__file__).parent.parent.parent / "data_files" / "state_taxes"
@@ -55,66 +59,68 @@ class StateTaxProfile:
     std_ded_married: float = 0.0
     personal_exemption_single: float = 0.0
     personal_exemption_married: float = 0.0
+    # Income above which the exemption is lost (Illinois)
+    exemption_ends_above_single: float = float("inf")
+    exemption_ends_above_married: float = float("inf")
+    # An exemption given as a credit against the tax (California)
+    exemption_credit_single: float = 0.0
+    exemption_credit_married: float = 0.0
+    # An amount owed by everybody whose taxable income passes a limit (Ohio)
+    fixed_amount: float = 0.0
+    fixed_amount_above: float = 0.0
 
     # Conformity flags
     allows_federal_deduction: bool = False  # Some states allow deducting federal taxes
     conforms_to_federal_agi: bool = True    # Most states start from federal AGI
 
-    # SALT context (from state_salt_rates.csv)
-    effective_salt_rate: float = 0.0
-    avg_salt_deduction_itemizers: float = 0.0
-    pct_itemizers: float = 0.0
+    # Returns with a deduction for state and local taxes in 2022, as a share of all
+    # returns, and what each of them had paid on average, before the limit
+    salt_deduction_share: float = 0.0
+    salt_paid_per_deduction: float = 0.0
 
-    # Income distribution context (from ACS / Piketty-Saez)
+    # Census Bureau, 2025
     median_household_income: float = 0.0
-    gini_coefficient: float = 0.0
-    top_1pct_income_share: float = 0.0
 
     # Notes
     notes: str = ""
 
     def calculate_state_tax(self, agi: float, married: bool = False) -> float:
-        """
-        Compute state income tax for a single filer given AGI.
+        """The state's income tax on one return."""
+        return float(self.tax_on([agi], [married])[0])
 
-        Uses the state's brackets/rates with standard deduction or personal exemption.
-        For flat-rate states, applies rate to (AGI - personal_exemption).
-        For no-income-tax states, returns 0.
+    def tax_on(self, agi, married) -> np.ndarray:
+        """The state's income tax on many returns: their incomes, and which are couples.
+
+        Taxable income is the income less the larger of the state's deduction and its
+        exemption. A flat rate or the brackets apply to it, then a fixed amount is added
+        and a credit taken off where the state has them.
         """
+        income = np.asarray(agi, dtype=float)
+        couple = np.asarray(married).astype(bool)
         if not self.has_income_tax:
-            return 0.0
+            return np.zeros(len(income))
 
-        exemption = (
-            self.personal_exemption_married if married else self.personal_exemption_single
+        exemption = np.where(
+            couple, self.personal_exemption_married, self.personal_exemption_single
         )
-        std_ded = self.std_ded_married if married else self.std_ded_single
-
-        # Taxable income: AGI minus the larger of standard deduction or personal exemption
-        # (states vary; we use the available deduction/exemption)
-        total_offset = max(std_ded, exemption)
-        taxable = max(0.0, agi - total_offset)
+        limit = np.where(
+            couple, self.exemption_ends_above_married, self.exemption_ends_above_single
+        )
+        exemption = np.where(income > limit, 0.0, exemption)
+        deduction = np.where(couple, self.std_ded_married, self.std_ded_single)
+        taxable = np.maximum(0.0, income - np.maximum(deduction, exemption))
 
         if self.flat_rate is not None:
-            return taxable * self.flat_rate
-
-        # Progressive brackets
-        brackets = self.brackets_mfj if married else self.brackets_single
-        rates = self.rates_mfj if married else self.rates_single
-
-        if not brackets or not rates:
-            return 0.0
-
-        tax = 0.0
-        for i in range(len(brackets)):
-            lower = brackets[i]
-            upper = brackets[i + 1] if i + 1 < len(brackets) else float("inf")
-            rate = rates[i]
-            if taxable <= lower:
-                break
-            income_in_bracket = min(taxable, upper) - lower
-            tax += income_in_bracket * rate
-
-        return tax
+            tax = taxable * self.flat_rate
+        else:
+            tax = np.where(
+                couple,
+                _tax_in_brackets(taxable, self.brackets_mfj, self.rates_mfj),
+                _tax_in_brackets(taxable, self.brackets_single, self.rates_single),
+            )
+        tax = tax + np.where(taxable > self.fixed_amount_above, self.fixed_amount, 0.0)
+        credit = np.where(couple, self.exemption_credit_married, self.exemption_credit_single)
+        return np.maximum(0.0, tax - credit)
 
     def effective_state_rate(self, agi: float, married: bool = False) -> float:
         """Return effective state tax rate = state_tax / AGI."""
@@ -175,14 +181,13 @@ class StateTaxDatabase:
     # ------------------------------------------------------------------
 
     def _load(self) -> dict[str, StateTaxProfile]:
-        rates_path = _DATA_DIR / "state_tax_rates_2025.csv"
-        salt_path = _DATA_DIR / "state_salt_rates.csv"
-
-        rates_df = pd.read_csv(rates_path)
-        salt_df = pd.read_csv(salt_path)
-
-        # Merge on state
-        salt_df_indexed = salt_df.set_index("state")
+        rates_df = pd.read_csv(_DATA_DIR / "state_tax_rates_2025.csv")
+        incomes = pd.read_csv(_DATA_DIR / "state_salt_rates.csv").set_index("state")
+        claims = (
+            pd.read_csv(_DATA_DIR / "soi_state_salt_ty2022.csv")
+            .groupby("state")[["returns", "salt_returns", "salt_amount"]]
+            .sum()
+        )
 
         result: dict[str, StateTaxProfile] = {}
         for _, row in rates_df.iterrows():
@@ -201,8 +206,7 @@ class StateTaxDatabase:
                 else None
             )
 
-            # SALT data
-            salt_row = salt_df_indexed.loc[state] if state in salt_df_indexed.index else None
+            claimed = claims.loc[state]
 
             profile = StateTaxProfile(
                 state=state,
@@ -218,19 +222,39 @@ class StateTaxDatabase:
                 std_ded_married=float(row.get("std_ded_married", 0) or 0),
                 personal_exemption_single=float(row.get("personal_exemption_single", 0) or 0),
                 personal_exemption_married=float(row.get("personal_exemption_married", 0) or 0),
+                exemption_ends_above_single=_limit(row["exemption_ends_above_single"]),
+                exemption_ends_above_married=_limit(row["exemption_ends_above_married"]),
+                exemption_credit_single=float(row["exemption_credit_single"]),
+                exemption_credit_married=float(row["exemption_credit_married"]),
+                fixed_amount=float(row["fixed_amount"]),
+                fixed_amount_above=float(row["fixed_amount_above"]),
                 allows_federal_deduction=bool(row.get("allows_federal_deduction", False)),
                 conforms_to_federal_agi=bool(row.get("conforms_to_federal_agi", True)),
-                effective_salt_rate=float(salt_row["effective_salt_rate"]) if salt_row is not None else 0.0,
-                avg_salt_deduction_itemizers=float(salt_row["avg_salt_deduction_itemizers"]) if salt_row is not None else 0.0,
-                pct_itemizers=float(salt_row["pct_itemizers"]) if salt_row is not None else 0.0,
-                median_household_income=float(salt_row["median_household_income"]) if salt_row is not None else 0.0,
-                gini_coefficient=float(salt_row["gini_coefficient"]) if salt_row is not None else 0.0,
-                top_1pct_income_share=float(salt_row["top_1pct_income_share"]) if salt_row is not None else 0.0,
+                salt_deduction_share=float(claimed["salt_returns"] / claimed["returns"]),
+                # The IRS prints amounts in thousands of dollars.
+                salt_paid_per_deduction=float(
+                    1_000 * claimed["salt_amount"] / claimed["salt_returns"]
+                ),
+                median_household_income=float(incomes.loc[state, "median_household_income"]),
                 notes=str(row.get("notes", "") or ""),
             )
             result[state] = profile
 
         return result
+
+
+def _tax_in_brackets(taxable: np.ndarray, starts: list[float], rates: list[float]) -> np.ndarray:
+    """Tax on each amount of taxable income, with the rates that begin at ``starts``."""
+    tax = np.zeros(len(taxable))
+    ends = [*starts[1:], np.inf]
+    for start, end, rate in zip(starts, ends, rates, strict=True):
+        tax += np.clip(taxable - start, 0.0, end - start) * rate
+    return tax
+
+
+def _limit(value) -> float:
+    """An income limit, or infinity where the cell is empty."""
+    return float("inf") if pd.isna(value) else float(value)
 
 
 def _parse_json_list(value) -> list[float]:

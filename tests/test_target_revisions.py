@@ -111,9 +111,15 @@ _SET_FROM_AN_OLDER_FIGURE = frozenset(
         "biden_full_international",
         "biden_gilti_reform",
         "extend_enhanced_ptc",
+        "repeal_corporate_amt",
         "repeal_ira_credits",
     }
 )
+
+#: The two revisions that only put a figure as its table prints it. The site showed the
+#: document's figure in one place and the older, slightly different one in another
+#: (``planning/lanes/REVIEW_second_reading.md`` §3 and §5).
+_ONLY_A_ROUNDING = frozenset({"biden_corporate_28", "repeal_corporate_amt"})
 
 
 @pytest.mark.parametrize("policy_id", sorted(REVISED_POLICY_IDS))
@@ -149,7 +155,13 @@ _RANGE_REVISIONS = sorted(
 #: Revised onto the figure the document prints, although the document scores a
 #: broader reform than the calculator builds. The source record says how.
 _REVISED_WITH_A_SCOPE_VERDICT = frozenset(
-    {"biden_estate_reform", "carbon_tax_50", "extend_tcja_amt", "tcja_full_extension"}
+    {
+        "biden_corporate_28",
+        "biden_estate_reform",
+        "carbon_tax_50",
+        "extend_tcja_amt",
+        "tcja_full_extension",
+    }
 )
 
 
@@ -201,7 +213,7 @@ def test_a_range_revision_publishes_its_bounds_and_keeps_the_gap_visible(
     assert entry.provenance != LINE_ITEM
 
 
-@pytest.mark.parametrize("policy_id", _POINT_REVISIONS)
+@pytest.mark.parametrize("policy_id", sorted(set(_POINT_REVISIONS) - _ONLY_A_ROUNDING))
 def test_a_revision_moves_the_figure_by_more_than_rounding(policy_id):
     """A "revision" that restates the old number is noise. Each of these has to
     be a change a reader would care about."""
@@ -288,6 +300,9 @@ _LEDGER: dict[str, tuple[float, float | None]] = {
     # and a figure no document prints onto the 2025 budget's own line.
     "ira_enforcement": (-180.4, -100.8),
     "double_enforcement": (-340.0, -236.7),
+    # REVIEW-second-reading -- two figures onto the amount their table prints.
+    "biden_corporate_28": (-1_347.0, -1_349.9),
+    "repeal_corporate_amt": (220.0, 222.2),
 }
 
 #: The label each revised benchmark is shown under, since a label embeds the
@@ -301,6 +316,7 @@ _REVISED_LABELS: dict[str, str] = {
     "extend_tcja_amt": "⚖️ AMT: Extend TCJA Relief ($1.36T)",
     "pillar_two_adoption": "\U0001f30d Pillar Two Adoption",
     "reciprocal_tariffs": "\U0001f3ed Reciprocal Tariffs (-$1.5T)",
+    "repeal_corporate_amt": "⚖️ Repeal Corporate AMT (+$222B)",
     "repeal_ev_credits": "\U0001f331 Repeal EV Credits (-$182B)",
     "trump_universal_10": "\U0001f3ed Trump Universal 10% Tariff (-$2.17T)",
     # H9 moved these six targets and renamed nothing; the 2026-09-11
@@ -336,12 +352,13 @@ _REVISED_LABELS: dict[str, str] = {
 }
 
 #: Revised rows no page shows any more, so no label carries their figure. Each
-#: page moved to a comparison on today's law with a row of its own (lanes
+#: page moved to a comparison on today's law with a row of its own (lanes REVIEW-todays-law,
 #: REVIEW-foreign-income, REVIEW-corporate-receipts, REVIEW-typed-in-pages,
 #: REVIEW-irs-funding, REVIEW-older-figures and REVIEW-drug-pages), and the row
 #: keeps the figure for the law its document measured, in the scenario itself.
 _REVISED_WITHOUT_A_PAGE = frozenset(
     {
+        "biden_corporate_28",
         "biden_eitc_childless",
         "biden_gilti_reform",
         "double_enforcement",
@@ -390,6 +407,7 @@ _STABLE_IDS_FOR_REVISED: dict[str, str] = {
     "ira_enforcement": "irs-enforcement-ira",
     "pillar_two_adoption": "pillar-two-adoption",
     "reciprocal_tariffs": "tariff-reciprocal",
+    "repeal_corporate_amt": "amt-repeal-corporate",
     "repeal_ev_credits": "ev-credit-repeal",
     "trump_universal_10": "tariff-universal-10pct",
     "eliminate_estate_tax": "estate-repeal",
@@ -438,7 +456,7 @@ def test_the_ledger_holds_exactly_the_revisions_these_passes_made():
     # and no predecessor, which is what distinguishes it from a supersession.
     # Owner decision (4) added the first two, and the third repeats an option
     # check; see tests/test_target_retirement.
-    assert len(REVISED_POLICY_IDS) == len(_LEDGER) == 32
+    assert len(REVISED_POLICY_IDS) == len(_LEDGER) == 34
     assert len(RETIRED_POLICY_IDS) == 3
     # Plus one row per *second* revision of a policy already in the ledger, which
     # adds a live row without adding a policy, and one per row that replaced
@@ -450,7 +468,7 @@ def test_the_ledger_holds_exactly_the_revisions_these_passes_made():
         + len(RETIRED_POLICY_IDS)
         + len(SECOND_REVISIONS)
         + len(FIRST_ROWS)
-        == 71
+        == 75
     )
     for policy_id in FIRST_ROWS:
         assert live_target_for(policy_id).is_range, policy_id

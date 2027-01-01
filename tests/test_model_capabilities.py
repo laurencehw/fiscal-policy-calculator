@@ -78,7 +78,9 @@ def test_ctc_and_eitc_map_to_microsim_reforms():
     # mapped to a single multiplier over all four child counts.
     assert "eitc_childless_max_credit" in policy_to_microsim_law(eitc, 2024).reform
     assert support_label(ctc) == "CBO+TPC"
-    assert support_label(eitc) == "CBO+TPC"
+    # Its score is already the sum over these families, so a second estimate would be the score again.
+    assert support_label(eitc) == "CBO only"
+    assert "this would be the score again" in tpc_support(eitc).reason
 
 
 def test_a_capital_gains_rate_change_is_declined_for_want_of_a_response():

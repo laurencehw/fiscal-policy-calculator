@@ -20,7 +20,10 @@ export function SyllabusMap({ rows }: { rows: SyllabusRow[] }) {
   return (
     <details className="whytip syllabus">
       <summary>Map to your syllabus</summary>
-      <p>Standard course topics, with the problem sets and pages of this site that fit each.</p>
+      <p>
+        Standard course topics, with the problem sets and pages of this site that fit each. A problem set can run on a
+        simpler model than the page beside it, and then its text says so.
+      </p>
       <div className="tablewrap">
         <table className="sheet words stack syllabustable">
           <caption className="sr-only">Map to your syllabus</caption>

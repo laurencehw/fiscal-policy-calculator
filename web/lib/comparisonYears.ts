@@ -89,12 +89,12 @@ export function scopeSentence(cred: WithScope | null | undefined): string {
 
 /**
  * The terms the check ran the calculator on: the published estimate's own, with
- * the run's years in place of the published ones where the two differ
- * ("FY2026-2035, against an extended-TCJA baseline"). Empty when not recorded.
+ * the run's years ("FY2026-2035, against an extended-TCJA baseline"). Some documents
+ * print "2026-2035" and do not say whether the years are fiscal or calendar ones, and the
+ * run's years do. Empty when not recorded.
  */
 export function termsOfRun(cred: WithYears | null | undefined): string {
-  const { published, run, same } = comparisonYears(cred);
-  if (same) return publishedWindow(cred);
+  const { published, run } = comparisonYears(cred);
   return run ? `${run}${publishedWindow(cred).slice(published.length)}` : "";
 }
 

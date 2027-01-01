@@ -623,7 +623,7 @@ def test_decision_1_ranks_the_two_modes_on_the_registered_targets(scorer):
     # 62.75% / 40.43% until 2026-12-12, when trump_corporate_15's factory
     # became rate-only and that row fell 121.6% -> 77.9% (reported) and
     # 80.9% -> 38.0% (derived).
-    assert means[CORPORATE_MODE_REPORTED] == pytest.approx(0.4818, abs=0.0002)
+    assert means[CORPORATE_MODE_REPORTED] == pytest.approx(0.4810, abs=0.0002)
     # 26.13% until 2026-12-28, when Treasury's 28% rate moved to its own years
     # and went from 11.4% over to 23.8% under. The older method reads no
     # forecast, so it gives the same amount for any decade.
@@ -679,8 +679,8 @@ def test_the_corporate_runner_prints_both_modes():
     # Reported was 1.92% before the offset-sign sweep signed its offset and
     # 13.02% after it; both readings scored `trump_corporate_15` against this
     # model's own +$1,920B. These are the figures against published targets.
-    assert means[CORPORATE_MODE_REPORTED] == pytest.approx(48.18, abs=0.01)
-    assert means[CORPORATE_MODE_DERIVED] == pytest.approx(30.27, abs=0.05)
+    assert means[CORPORATE_MODE_REPORTED] == pytest.approx(48.10, abs=0.01)
+    assert means[CORPORATE_MODE_DERIVED] == pytest.approx(30.32, abs=0.05)
 
     # On Tax Foundation's two July 2026 figures the older method is the closer one,
     # because it reads no forecast: it gives the same amount for any decade. It is
@@ -690,7 +690,7 @@ def test_the_corporate_runner_prints_both_modes():
     assert newer[CORPORATE_MODE_DERIVED] == pytest.approx([31.97, 15.59], abs=0.01)
     over_five = {mode: (means[mode] * 3 + sum(newer[mode])) / 5 for mode in means}
     assert over_five[CORPORATE_MODE_DERIVED] == pytest.approx(27.7, abs=0.05)
-    assert over_five[CORPORATE_MODE_REPORTED] == pytest.approx(30.8, abs=0.05)
+    assert over_five[CORPORATE_MODE_REPORTED] == pytest.approx(30.73, abs=0.05)
 
     default = validate_all_corporate(verbose=False)
     reported = validate_all_corporate(verbose=False, mode=CORPORATE_APP_MODE)

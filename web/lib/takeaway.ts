@@ -168,10 +168,7 @@ export function checkClause(
       const pageOff = Math.round((Math.abs(page.point - published) / Math.abs(published)) * 100);
       const elsewhere = [years.published, years.run].some((w) => w !== "" && !sameYears(w, page.window));
       const older = otherProjection(cred, page.baseline);
-      // The same years and projection, and still another run: the check has the published terms.
-      const run = cred.own_row_model_billions ?? page.point;
-      const reran = Math.abs(page.point - run) > 0.005 * Math.abs(run);
-      if ((elsewhere || older || reran) && pageOff !== off) {
+      if (pageOff !== off) {
         const lead = `${capitalized(whose)} published score is ${money(published)}.`;
         const own = off < 1 ? "within 1% of it" : `about ${off}% from it`;
         const below = pageOff < 1 ? "within 1% of it" : `${pageOff}% from it`;

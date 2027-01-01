@@ -254,11 +254,11 @@ TARIFFS_IN_FORCE_FIRST_SCORED_COMMIT = "7b9e7f373bacbcd6f3f7fd129b608ac8f1dc5d7c
 #: place of the same one rounded — lane ``planning/lanes/REVIEW_second_reading.md`` §3. The
 #: two-commit split applies: the ledger row lands here and a later commit writes the figure
 #: into ``scenarios.py`` and ``CBO_SCORE_MAP`` and scores the row.
-SECOND_READING_ENTERED_COMMIT = "pending (stamped in a following commit)"
+SECOND_READING_ENTERED_COMMIT = "122634b7242bfe8921dc1c666db1c865675d07b6"
 SECOND_READING_ENTERED_DATE = "2027-01-01"
 
 #: Commit that entered the Treasury's corporate figure in the same way (§5 of that plan).
-SECOND_READING_CORPORATE_ENTERED_COMMIT = "pending (stamped in a following commit)"
+SECOND_READING_CORPORATE_ENTERED_COMMIT = "b7ac6fe8b00adeb08943d137542d4f58576409ab"
 
 #: Commit in which both rows were first actually scored.
 SECOND_READING_FIRST_SCORED_COMMIT = "pending (stamped in a following commit)"

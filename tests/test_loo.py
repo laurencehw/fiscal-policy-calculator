@@ -224,7 +224,7 @@ def test_leakage_guard_excludes_target_restating_constants(suite):
     """
     Cases whose 'base data' is the published target restated are excluded.
 
-    ``repeal_corporate_amt`` ($22B/yr vs $220B) and ``eliminate_step_up``
+    ``repeal_corporate_amt`` ($22B/yr vs $220B, its figure until 2027) and ``eliminate_step_up``
     ($50B/yr vs $500B) both fail this check by construction. ``expand_niit``
     is excluded by hand: it repeats the CBO estimate it is compared with.
     """

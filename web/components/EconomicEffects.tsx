@@ -13,6 +13,7 @@ import {
   jobs,
   largest,
   responsesText,
+  totalAlone,
 } from "@/lib/economy";
 import { money, signed } from "@/lib/format";
 import type { Derivation, Economic } from "@/lib/types";
@@ -76,7 +77,7 @@ export function EconomicEffects({ econ, derivation }: { econ: Economic; derivati
       <p className="note">
         With economic feedback, the score is the conventional one plus these effects on the deficit:{" "}
         {formatSum(econ.conventional_billions, lines, econ.dynamic_total_billions)}. {responsesText(econ)}{" "}
-        <Link href={ECONOMY_METHODS_HREF}>Methods</Link> has the steps{parts.length ? "" : " for the other proposals"}, and
+        <Link href={ECONOMY_METHODS_HREF}>Methods</Link> has the steps{totalAlone(econ) ? " for the other proposals" : ""}, and
         how far they are from CBO&apos;s own estimates for three laws.
       </p>
       {steps ? <Arithmetic steps={steps} joined={lines.length < 3} /> : null}

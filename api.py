@@ -415,7 +415,7 @@ class DynamicAssumptionsModel(BaseModel):
     ``whose_money`` is ``households`` where the calculator works out each household's tax, or
     the kind of money: ``top_third``, ``middle_third``, ``broad``, ``benefits``, ``premiums``,
     ``providers``, ``purchases``, ``staff_and_top_third`` or ``tariffs``. ``work_from`` is
-    ``households``, ``law_of_2017``, ``same_pay``, ``tariffs`` or ``not_counted``.
+    ``households``, ``law_of_2017``, ``tariffs`` or ``not_counted``.
     """
 
     whose_money: str

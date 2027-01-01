@@ -241,10 +241,17 @@ class TestSiteTables:
         shares, credit_in_law = SCORED_FAMILY_PAGES[preset_id]
         fifths = view["groupings"]["quintile"]["groups"]
         assert [g["share_of_total"] for g in fifths] == pytest.approx(shares, abs=0.001)
-        assert credit_in_law in view["notes"][0]
-        assert "do not file a tax return" in view["notes"][1]
+        if preset_id == "keep-your-pay-act":
+            # Only the two credits are worked out family by family, and the note says so.
+            law, who = view["notes"][:2]
+            assert law.startswith("The score works out the two credits family by family")
+        else:
+            opening, law, who = view["notes"][:3]
+            assert opening.startswith("The score adds up families one by one")
+        assert credit_in_law in law
+        assert "do not file a tax return" in who
         nothing_taxed = families["weight"][families["agi"] == 0].sum() / 1e6
-        assert f"About {nothing_taxed:.0f} million of the families" in view["notes"][1]
+        assert f"About {nothing_taxed:.0f} million of the families" in who
         # The note says that they make up about a third of the lowest fifth.
         assert nothing_taxed / fifths[0]["returns_millions"] == pytest.approx(1 / 3, abs=0.02)
 
@@ -262,7 +269,8 @@ class TestSiteTables:
         fifths = view["groupings"]["quintile"]
         assert [g["share_of_total"] for g in fifths["groups"]] == pytest.approx(shares, abs=0.001)
         assert fifths["pct_with_decrease"] == pytest.approx(paying_less, abs=0.1)
-        assert "For 2029 they have the number of people" in view["notes"][1]
+        assert view["notes"][0].startswith("The score adds up families one by one")
+        assert "For 2029 they have the number of people" in view["notes"][2]
 
     @pytest.mark.parametrize("preset_id", sorted(BRACKET_PAGES))
     def test_the_bracket_method_counts_nobody(self, preset_id):

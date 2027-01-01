@@ -1,0 +1,18 @@
+{
+ "read_on": "2027-01-01",
+ "state_tax_rates_2025.csv": {
+  "what": "Income tax rates, brackets, deductions and exemptions of ten states for tax year 2025. The column source names the document behind each row.",
+  "documents": {
+   "Tax Foundation, State Individual Income Tax Rates and Brackets, 2025": "https://taxfoundation.org/data/all/state/state-income-tax-rates/",
+   "Tax Foundation, State Individual Income Tax Rates and Brackets, 2026": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/",
+   "Franchise Tax Board, Tax News, October 2025": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2025/10.html",
+   "Ohio Revised Code, section 5747.02": "https://codes.ohio.gov/ohio-revised-code/section-5747.02/9-30-2025"
+  },
+  "left_out": "New York's rule that takes back the lower brackets from high incomes, the income steps of Ohio's exemption (it falls to $1,900), the end of California's exemption credit at high incomes, and every other credit, add-back and local tax."
+ },
+ "state_salt_rates.csv": {
+  "what": "Median household income in 2025, in dollars of 2025.",
+  "document": "Census Bureau, Household Income in States and Metropolitan Areas: 2025 (ACSBR-028), appendix table 1",
+  "url": "https://www2.census.gov/library/publications/2026/demo/acsbr-028.pdf"
+ }
+}

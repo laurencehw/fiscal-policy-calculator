@@ -750,8 +750,9 @@ class PayrollTaxPolicy(TaxPolicy):
             return None
         if self.ocact_provision is not None:
             if not self.ss_rate_change:
-                # Jobs that enter Social Security. Nobody's rate changes in the job they have.
-                return []
+                # Jobs that enter Social Security. The tax falls on people hired later, and
+                # the household file cannot say who they will be.
+                return None
             from .social_security.options import share_phased_in
 
             rate = self.ss_rate_change * share_phased_in(self.ocact_provision, year)

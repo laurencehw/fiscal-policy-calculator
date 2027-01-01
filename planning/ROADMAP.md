@@ -12,6 +12,8 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 
 1. **The clean-energy credits.** `climate.py` holds amounts for them without a source. Three pages on the
    law before July 2025 use them.
+2. **The 28% limit on gifts to charity.** Its page rests on a typed amount, $12.5 billion a year, and not on
+   the returns with gifts under today's law.
 
 ## On a date
 

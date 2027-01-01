@@ -75,8 +75,8 @@ def test_metric_one_derived_is_nearer_on_the_published_targets():
     assert derived < reported
     # 62.75 / 40.43 until the 15% preset became rate-only (2026-12-12). Derived
     # was 26.13 until Treasury's 28% moved to its book's own years (2026-12-28).
-    assert reported == pytest.approx(48.18, abs=0.05)
-    assert derived == pytest.approx(30.27, abs=0.05)
+    assert reported == pytest.approx(48.10, abs=0.05)
+    assert derived == pytest.approx(30.32, abs=0.05)
 
 
 def test_metric_one_wins_on_the_mean_and_on_two_of_three_rows():

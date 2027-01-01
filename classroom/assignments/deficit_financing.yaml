@@ -29,7 +29,8 @@ exercises:
     complexity: undergraduate
     prompt: >
       The government proposes a $100 billion per year infrastructure investment
-      package, deficit-financed (no offsetting tax increases).
+      package, deficit-financed (no offsetting tax increases). The amount grows by
+      2% a year.
 
       The spending multiplier is the extra GDP from each dollar of spending:
         ΔGDP = Multiplier × ΔSpending
@@ -132,7 +133,7 @@ exercises:
         label: "Crowding-out coefficient ($ capital per $ debt)"
         min: 0.0
         max: 1.0
-        step: 0.05
+        step: 0.01
         default: 0.33
         unit: "$ per $"
     hints:

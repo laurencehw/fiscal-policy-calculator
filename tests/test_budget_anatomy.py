@@ -543,6 +543,14 @@ def test_tax_expenditures_table1_header_and_parsing() -> None:
     assert income_security[149]["group"] == "Net exclusion of pension contributions and earnings"
     assert income_security[149]["value"] == pytest.approx(156.48, abs=1e-3)
 
+    # Two sub-headings cover only the first lines after them. The earned income credit is not
+    # an employee benefit.
+    assert income_security[156]["group"] == "Exclusion of other employee benefits"
+    assert income_security[164]["name"] == "Earned income tax credit"
+    assert [income_security[line]["group"] for line in range(157, 166)] == [None] * 9
+    retirement = {item["line"]: item["group"] for item in by_function["Social Security"]}
+    assert retirement == {166: "Exclusion of social security benefits", 167: None}
+
     health = {item["line"]: item for item in by_function["Health"]}
     assert health[130]["footnotes"] == ["6/"]
     assert "6/" not in health[130]["name"]
