@@ -3,9 +3,9 @@
   "within_5pct": 49,
   "within_10pct": 77,
   "within_15pct": 85,
-  "within_20pct": 92,
+  "within_20pct": 93,
   "direction_match": 139,
-  "poor": 47,
+  "poor": 46,
   "by_tier": {
     "out_of_sample": {
       "n": 50,
@@ -21,7 +21,7 @@
     },
     "reconstruction": {
       "n": 75,
-      "mean_abs_percent_difference": 26.82134995,
+      "mean_abs_percent_difference": 26.35271028,
       "median_abs_percent_difference": 16.81259176,
       "within_15pct": 34
     },
@@ -37,9 +37,9 @@
   "holdout_entries": 10,
   "validation_note": "Scorecard entries compare the calculator with a figure on file, published except where target_is_published is false. The post-lock holdout protocol revenue-scorecard-post-lock-2026-05-02 was locked on 2026-05-02; holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.",
   "ratings_breakdown": {
-    "Acceptable": 15,
+    "Acceptable": 16,
     "Good": 28,
-    "Poor": 47,
+    "Poor": 46,
     "Excellent": 49
   },
   "provenance_breakdown": {
@@ -200,10 +200,11 @@
     },
     "Deductions": {
       "n": 4,
-      "mean_abs_percent_difference": 51.36600282,
+      "mean_abs_percent_difference": 42.57975363,
       "within_15pct": 0,
       "ratings": {
-        "Poor": 4
+        "Poor": 3,
+        "Acceptable": 1
       }
     },
     "Social Security": {
@@ -225,7 +226,7 @@
     },
     "Tax Limits": {
       "n": 1,
-      "mean_abs_percent_difference": 0.992773941,
+      "mean_abs_percent_difference": 0.9892114879,
       "within_15pct": 1,
       "ratings": {
         "Excellent": 1
@@ -233,7 +234,7 @@
     },
     "Standard Deduction": {
       "n": 1,
-      "mean_abs_percent_difference": 11.34886204,
+      "mean_abs_percent_difference": 11.34944589,
       "within_15pct": 1,
       "ratings": {
         "Acceptable": 1
@@ -3491,17 +3492,17 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2025-08",
       "benchmark_url": "https://www.cbo.gov/publication/61466",
-      "model_10yr_billions": 36.79655107,
-      "difference_billions": -15.20344893,
-      "percent_difference": -29.2374018,
-      "abs_percent_difference": 29.2374018,
+      "model_10yr_billions": 38.42407483,
+      "difference_billions": -13.57592517,
+      "percent_difference": -26.1075484,
+      "abs_percent_difference": 26.1075484,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
         "CBO's August 2025 figure predates the first filing season.",
         "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
       ],
-      "notes": "Priced from tax year 2025 claims; planning/lanes/BL1_deduction_extension_scores.md.",
+      "notes": "Worked out family by family from the claims for tax year 2025; planning/lanes/REVIEW_temporary_deductions.md.",
       "scored_window": "FY2025-2034",
       "scored_baseline": "February 2026",
       "provenance": "line_item",
@@ -3537,17 +3538,17 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2025-08",
       "benchmark_url": "https://www.cbo.gov/publication/61466",
-      "model_10yr_billions": 80.7012732,
-      "difference_billions": -56.2987268,
-      "percent_difference": -41.09396117,
-      "abs_percent_difference": 41.09396117,
+      "model_10yr_billions": 81.63635343,
+      "difference_billions": -55.36364657,
+      "percent_difference": -40.41142085,
+      "abs_percent_difference": 40.41142085,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
         "CBO's August 2025 figure predates the first filing season.",
         "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
       ],
-      "notes": "Priced from tax year 2025 claims; planning/lanes/BL1_deduction_extension_scores.md.",
+      "notes": "Worked out family by family from the claims for tax year 2025; planning/lanes/REVIEW_temporary_deductions.md.",
       "scored_window": "FY2025-2034",
       "scored_baseline": "February 2026",
       "provenance": "line_item",
@@ -3583,18 +3584,18 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2025-08",
       "benchmark_url": "https://www.cbo.gov/publication/61466",
-      "model_10yr_billions": 199.1772535,
-      "difference_billions": 70.17725345,
-      "percent_difference": 54.40097167,
-      "abs_percent_difference": 54.40097167,
-      "rating": "Poor",
+      "model_10yr_billions": 154.6781334,
+      "difference_billions": 25.6781334,
+      "percent_difference": 19.90552977,
+      "abs_percent_difference": 19.90552977,
+      "rating": "Acceptable",
       "direction_match": true,
       "known_limitations": [
-        "The census survey behind the tax value has about 60% of the pension income that CBO counts, so older people's tax rates are uncertain.",
-        "The $6,000 amount and its income limits are not indexed. The average deduction is held at its 2025 level, which overstates the cost as incomes rise into the phase-out.",
+        "CBO's August 2025 figure predates the first filing season. The cost of every year is raised by 5%, so that 2025 matches the claims of about 35 million returns.",
+        "Later estimates by Tax Foundation and the Tax Policy Center are also below the calculator's.",
         "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
       ],
-      "notes": "Priced from tax year 2025 claims; planning/lanes/BL1_deduction_extension_scores.md.",
+      "notes": "Worked out family by family from the claims for tax year 2025; planning/lanes/REVIEW_temporary_deductions.md.",
       "scored_window": "FY2025-2034",
       "scored_baseline": "February 2026",
       "provenance": "line_item",
@@ -3630,17 +3631,17 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2025-08",
       "benchmark_url": "https://www.cbo.gov/publication/61466",
-      "model_10yr_billions": 12.71709341,
-      "difference_billions": -53.28290659,
-      "percent_difference": -80.73167665,
-      "abs_percent_difference": 80.73167665,
+      "model_10yr_billions": 10.62961977,
+      "difference_billions": -55.37038023,
+      "percent_difference": -83.89451551,
+      "abs_percent_difference": 83.89451551,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
-        "Claims grow only because each year adds another year of loans made after 2024. About 1.4 million returns claimed the deduction for 2025, far fewer than CBO and JCT's 2025 estimates imply.",
+        "Claims grow because each year adds another year of loans made after 2024, and a new loan grows with prices. About 1.4 million returns claimed the deduction for 2025, far fewer than CBO and JCT's 2025 estimates imply.",
         "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
       ],
-      "notes": "Priced from tax year 2025 claims; planning/lanes/BL1_deduction_extension_scores.md.",
+      "notes": "Worked out family by family from the claims for tax year 2025; planning/lanes/REVIEW_temporary_deductions.md.",
       "scored_window": "FY2025-2034",
       "scored_baseline": "February 2026",
       "provenance": "line_item",
@@ -3861,14 +3862,14 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-03",
       "benchmark_url": "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
-      "model_10yr_billions": 1578.517057,
-      "difference_billions": 15.5170567,
-      "percent_difference": 0.992773941,
-      "abs_percent_difference": 0.992773941,
+      "model_10yr_billions": 1578.461376,
+      "difference_billions": 15.46137556,
+      "percent_difference": 0.9892114879,
+      "abs_percent_difference": 0.9892114879,
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
-        "Penn Wharton Budget Model has $1,366.5B for the ten fiscal years from 2026 to 2035, where the calculator's page has $1,522.9B. The Budget Lab at Yale has about $1.6T."
+        "Penn Wharton Budget Model has $1,366.5B for the ten fiscal years from 2026 to 2035, where the calculator's page has $1,522.8B. The Budget Lab at Yale has about $1.6T."
       ],
       "notes": "Section 2 of S. 4083: the income tax before credits may not exceed 25.5% of income above $46,000 for one person, $92,000 for couples and $64,400 for heads of household, for incomes up to 175% of those amounts, from 2026.",
       "scored_window": "CY2026-2035",
@@ -3906,10 +3907,10 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-03",
       "benchmark_url": "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
-      "model_10yr_billions": 5950.707636,
-      "difference_billions": -761.7923642,
-      "percent_difference": -11.34886204,
-      "abs_percent_difference": 11.34886204,
+      "model_10yr_billions": 5950.668444,
+      "difference_billions": -761.8315557,
+      "percent_difference": -11.34944589,
+      "abs_percent_difference": 11.34944589,
       "rating": "Acceptable",
       "direction_match": true,
       "known_limitations": [
@@ -7405,7 +7406,7 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 29.2374018,
+        "abs_percent_difference": 26.1075484,
         "known_limitations": [
           "CBO's August 2025 figure predates the first filing season.",
           "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
@@ -7423,28 +7424,9 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 41.09396117,
+        "abs_percent_difference": 40.41142085,
         "known_limitations": [
           "CBO's August 2025 figure predates the first filing season.",
-          "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
-        ],
-        "holdout_status": "calibration_reference"
-      }
-    },
-    {
-      "surface": "revenue_scorecard",
-      "severity": "warn",
-      "policy_id": "keep_senior_deduction",
-      "category": "Deductions",
-      "rating": "Poor",
-      "message": "keep_senior_deduction has a Poor revenue scorecard rating.",
-      "details": {
-        "reason": "documented_or_generic_poor",
-        "direction_match": true,
-        "abs_percent_difference": 54.40097167,
-        "known_limitations": [
-          "The census survey behind the tax value has about 60% of the pension income that CBO counts, so older people's tax rates are uncertain.",
-          "The $6,000 amount and its income limits are not indexed. The average deduction is held at its 2025 level, which overstates the cost as incomes rise into the phase-out.",
           "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
         ],
         "holdout_status": "calibration_reference"
@@ -7460,9 +7442,9 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 80.73167665,
+        "abs_percent_difference": 83.89451551,
         "known_limitations": [
-          "Claims grow only because each year adds another year of loans made after 2024. About 1.4 million returns claimed the deduction for 2025, far fewer than CBO and JCT's 2025 estimates imply.",
+          "Claims grow because each year adds another year of loans made after 2024, and a new loan grows with prices. About 1.4 million returns claimed the deduction for 2025, far fewer than CBO and JCT's 2025 estimates imply.",
           "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
         ],
         "holdout_status": "calibration_reference"

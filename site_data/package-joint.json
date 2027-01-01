@@ -372,7 +372,7 @@
       "a": "charitable-deduction-cap",
       "b": "mortgage-deduction-eliminate",
       "kind": "interacting",
-      "share": -0.01494920399,
+      "share": -0.01494924004,
       "reference": "mortgage-deduction-eliminate",
       "method": "microsim"
     },
@@ -388,7 +388,7 @@
       "a": "charitable-deduction-cap",
       "b": "salt-cap-repeal",
       "kind": "interacting",
-      "share": -0.01042331677,
+      "share": -0.010423318,
       "reference": "salt-cap-repeal",
       "method": "microsim"
     },
@@ -396,7 +396,7 @@
       "a": "charitable-deduction-cap",
       "b": "salt-deduction-eliminate",
       "kind": "interacting",
-      "share": -0.006240690962,
+      "share": -0.006240712846,
       "reference": "salt-deduction-eliminate",
       "method": "microsim"
     },
@@ -404,7 +404,7 @@
       "a": "charitable-deduction-cap",
       "b": "top-rate-39-6",
       "kind": "interacting",
-      "share": 0.04059237629,
+      "share": 0.04059237767,
       "reference": "top-rate-39-6",
       "method": "microsim"
     },
@@ -620,7 +620,7 @@
       "a": "mortgage-deduction-eliminate",
       "b": "top-rate-39-6",
       "kind": "interacting",
-      "share": 0.009627400195,
+      "share": 0.009627395511,
       "reference": "top-rate-39-6",
       "method": "microsim"
     },
@@ -644,7 +644,7 @@
       "a": "salt-cap-40k-permanent",
       "b": "top-rate-39-6",
       "kind": "interacting",
-      "share": -7.468438902e-05,
+      "share": -7.468439155e-05,
       "reference": "top-rate-39-6",
       "method": "microsim"
     },
@@ -660,7 +660,7 @@
       "a": "salt-cap-repeal",
       "b": "top-rate-39-6",
       "kind": "interacting",
-      "share": -0.1480632612,
+      "share": -0.1480632567,
       "reference": "top-rate-39-6",
       "method": "microsim"
     },
@@ -676,7 +676,7 @@
       "a": "salt-deduction-eliminate",
       "b": "top-rate-39-6",
       "kind": "interacting",
-      "share": 0.004112882876,
+      "share": 0.004112875518,
       "reference": "top-rate-39-6",
       "method": "microsim"
     },

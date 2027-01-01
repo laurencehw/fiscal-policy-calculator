@@ -1040,7 +1040,7 @@
     "subsumes": [],
     "tags": {
       "direction": "cut_revenue",
-      "progressivity": "progressive",
+      "progressivity": "strong_progressive",
       "govt_size": "shrink",
       "base": "individual",
       "generational": "current"
