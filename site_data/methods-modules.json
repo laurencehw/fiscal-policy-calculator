@@ -647,7 +647,7 @@
       "validation_classes": [],
       "worked_example": "ctc-expansion-2021",
       "shortcuts": [
-        "I sort the people in the survey into tax returns by CBO's published rules and match the returns that are filed to IRS totals. Families that file no return stay in, because these credits reach them. For each year I then change the weights and the incomes, so that the families have the number of children, adults and returns and the amount of each kind of income that CBO projects.",
+        "I sort the people in the survey into tax returns by CBO's published rules and match the returns that are filed to IRS totals. Families that file no return stay in, because these credits reach them. For the restored child credit I then change the weights of families with children, so that each age group has as many children as CBO projects for the year.",
         "Both credits need a Social Security number. The survey does not ask who has one, so I work it out from other answers, such as citizenship and the year of arrival. How many of the people who show no sign of legal residence have no number is an assumption.",
         "Everyone who qualifies is assumed to claim the credit, and nobody works more or less because of it.",
         "People tell the survey too little about their pensions, benefits, gains and business income. I give the families who do report them more weight, until each class of income has the IRS's amount of each kind. Fewer families than in life then stand for that income, small businesses above all.",
@@ -680,8 +680,8 @@
         },
         {
           "text": "cost(year) = sum(weight * (new_credits - todays_credits))",
-          "where": "weight is how many families a survey family stands for, once there are as many children of each age group and as many adults as CBO projects for the year. Both sides include the smaller credit for other dependents, which the bill keeps.",
-          "source_symbol": "families_in"
+          "where": "weight is how many families a survey family stands for, once each age group has as many children as CBO projects for the year. Both sides include the smaller credit for other dependents, which the bill keeps.",
+          "source_symbol": "with_projected_children"
         }
       ],
       "source_file": "fiscal_model/monthly_child_credit.py",

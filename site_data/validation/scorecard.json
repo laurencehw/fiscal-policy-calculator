@@ -1,11 +1,11 @@
 {
   "total_entries": 135,
-  "within_5pct": 49,
-  "within_10pct": 73,
-  "within_15pct": 81,
-  "within_20pct": 88,
+  "within_5pct": 48,
+  "within_10pct": 74,
+  "within_15pct": 82,
+  "within_20pct": 89,
   "direction_match": 135,
-  "poor": 47,
+  "poor": 46,
   "by_tier": {
     "out_of_sample": {
       "n": 47,
@@ -21,9 +21,9 @@
     },
     "reconstruction": {
       "n": 73,
-      "mean_abs_percent_difference": 27.37844574,
-      "median_abs_percent_difference": 20.12229432,
-      "within_15pct": 32
+      "mean_abs_percent_difference": 27.2064909,
+      "median_abs_percent_difference": 16.81259176,
+      "within_15pct": 33
     },
     "retired": {
       "n": 3,
@@ -38,9 +38,9 @@
   "validation_note": "Scorecard entries compare the calculator with a figure on file, published except where target_is_published is false. The post-lock holdout protocol revenue-scorecard-post-lock-2026-05-02 was locked on 2026-05-02; holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.",
   "ratings_breakdown": {
     "Acceptable": 15,
-    "Good": 24,
-    "Poor": 47,
-    "Excellent": 49
+    "Good": 26,
+    "Poor": 46,
+    "Excellent": 48
   },
   "provenance_breakdown": {
     "line_item": 115,
@@ -86,12 +86,11 @@
     },
     "Credits": {
       "n": 6,
-      "mean_abs_percent_difference": 7.42592511,
-      "within_15pct": 5,
+      "mean_abs_percent_difference": 5.292878847,
+      "within_15pct": 6,
       "ratings": {
-        "Excellent": 3,
-        "Good": 2,
-        "Poor": 1
+        "Excellent": 2,
+        "Good": 4
       }
     },
     "Estate": {
@@ -233,7 +232,7 @@
     },
     "Standard Deduction": {
       "n": 1,
-      "mean_abs_percent_difference": 11.34874632,
+      "mean_abs_percent_difference": 11.59432061,
       "within_15pct": 1,
       "ratings": {
         "Acceptable": 1
@@ -758,15 +757,15 @@
       "benchmark_kind": "Published administration estimate",
       "benchmark_date": "2024-03",
       "benchmark_url": "https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf",
-      "model_10yr_billions": 170.0886952,
-      "difference_billions": 7.488695219,
-      "percent_difference": 4.605593616,
-      "abs_percent_difference": 4.605593616,
-      "rating": "Excellent",
+      "model_10yr_billions": 153.0104587,
+      "difference_billions": -9.589541321,
+      "percent_difference": -5.897626889,
+      "abs_percent_difference": 5.897626889,
+      "rating": "Good",
       "direction_match": true,
       "known_limitations": [
-        "The White House counted 19 million workers and couples who would gain, by about $800 each. Here 19 million would gain in 2024, by $846 each.",
-        "Full-time students under 24 are left out. The budget restores the credit of 2021, which left out most students of that age. With them 22 million would gain and the figure would be $201.0B.",
+        "The White House counted 19 million workers and couples who would gain, by about $800 each. Here 17 million would gain in 2024, by $873 each.",
+        "Full-time students under 24 are left out. The budget restores the credit of 2021, which left out most students of that age. With them 19 million would gain and the figure would be $181.2B.",
         "For the credit that was paid in 2021 the same method gives $14.7B, where the IRS paid $12.4B. One reason is that many people had unemployment pay in 2021, which lowers this credit. The file has the incomes of 2023.",
         "Everyone who qualifies is counted as claiming the credit, which makes the figure larger, and nobody changes how much they work because of it."
       ],
@@ -806,17 +805,17 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-12",
       "benchmark_url": "https://taxfoundation.org/blog/child-tax-credit-expansion-cost/",
-      "model_10yr_billions": 558.6287334,
-      "difference_billions": 5.428733372,
-      "percent_difference": 0.9813328583,
-      "abs_percent_difference": 0.9813328583,
+      "model_10yr_billions": 550.6101578,
+      "difference_billions": -2.589842152,
+      "percent_difference": -0.4681565713,
+      "abs_percent_difference": 0.4681565713,
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
         "In 2026 about 4% of the cost goes to families that file no tax return today.",
         "Nobody changes how much they work because of the credit, and everyone who qualifies claims it.",
-        "Today's credit needs a Social Security number for the child and for one parent. The proposal's own page keeps both rules, and with them the calculator would give $514.7B here.",
-        "The same table has four smaller options, which keep today's rules. Two are within 8%: $196.4B against $205.5B for paying today's credit in full to every family, and $15.9B against $14.8B for paying it from the first dollar of earnings. Two are not: $12.6B against $22.7B for removing the limit on the refundable part, and $32.0B against $42.7B for that and the first dollar together."
+        "Today's credit needs a Social Security number for the child and for one parent. The proposal's own page keeps both rules, and with them the calculator would give $506.7B here.",
+        "The same table has four smaller options, which keep today's rules. Two are within 8%: $189.7B against $205.5B for paying today's credit in full to every family, and $15.3B against $14.8B for paying it from the first dollar of earnings. Two are not: $12.3B against $22.7B for removing the limit on the refundable part, and $30.8B against $42.7B for that and the first dollar together."
       ],
       "notes": "$3,000 a child and $3,600 under six, paid in full and not indexed, against today's credit, which is $2,300 in 2027 and rises with prices. Families without a Social Security number could get it, as in the published estimate. Worked out family by family and year by year; nothing fitted.",
       "scored_window": "CY2027-2036",
@@ -854,18 +853,17 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-12",
       "benchmark_url": "https://taxfoundation.org/blog/arpa-eitc-expansion-cost-analysis/",
-      "model_10yr_billions": 174.9234971,
-      "difference_billions": 31.72349714,
-      "percent_difference": 22.15328013,
-      "abs_percent_difference": 22.15328013,
-      "rating": "Poor",
+      "model_10yr_billions": 156.0081351,
+      "difference_billions": 12.80813508,
+      "percent_difference": 8.944228405,
+      "abs_percent_difference": 8.944228405,
+      "rating": "Good",
       "direction_match": true,
       "known_limitations": [
-        "The law of 2021 left out students under 24 who study at least half time. The file says who studies full time, and they are left out. With them the calculator would give $207.6B. The published page does not say how it treats them.",
+        "The law of 2021 left out students under 24 who study at least half time. The file says who studies full time, and they are left out. With them the calculator would give $185.3B. The published page does not say how it treats them.",
         "Nobody changes how much they work because of the credit, and everyone who qualifies claims it.",
         "For the credit that was paid in 2021 the same method gives $14.7B, where the IRS paid $12.4B. One reason is that many people had unemployment pay in 2021, which lowers this credit. The file has the incomes of 2023.",
-        "The same method gives $93.7B for the cheaper version in the same table, which keeps the 2021 dollar amounts until 2027. The published figure is $80.1B.",
-        "Treasury has $162.6B for the same credit over fiscal 2025 to 2034, and the same method gives $170.1B there."
+        "The same method gives $83.3B for the cheaper version in the same table, which keeps the 2021 dollar amounts until 2027. The published figure is $80.1B."
       ],
       "notes": "The 2021 earned income credit for workers without children, with its amounts raised for prices since 2021. In 2027 the most a worker can get is $1,883, against $681 today. Worked out family by family and year by year; nothing fitted.",
       "scored_window": "CY2027-2036",
@@ -903,14 +901,14 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-12",
       "benchmark_url": "https://www.urban.org/sites/default/files/2026-12/Review-of-Child-Tax-Credit-And-Earned-Income-Tax-Credit-Legislation-in-the-119th-Congress-and-a-Look-Ahead.pdf",
-      "model_10yr_billions": 1478.472638,
-      "difference_billions": 124.9726382,
-      "percent_difference": 9.233294286,
-      "abs_percent_difference": 9.233294286,
+      "model_10yr_billions": 1473.490637,
+      "difference_billions": 119.9906369,
+      "percent_difference": 8.865211444,
+      "abs_percent_difference": 8.865211444,
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [
-        "The survey file has $1,330.6B of today's credits for children and other dependents over the ten years, where CBO projects $1,345.2B. With CBO's amount the calculator would give $1,461.4B, 8.0% over the estimate.",
+        "The survey file has $1,337.0B of today's credits for children and other dependents over the ten years, where CBO projects $1,345.2B. With CBO's amount the calculator would give $1,463.4B, 8.1% over the estimate.",
         "Today's credit needs a Social Security number for the child and for one parent, and the bill would need neither. The survey does not ask about it, so who has no number is worked out.",
         "Nobody changes how much they work because of the credit, and everyone who qualifies claims it. In 2026 about 3% of the cost goes to families that file no tax return today, and the brief does not say how many of them the center counts.",
         "The center used its model of March 2025, so its incomes and prices come from an older projection. The brief does not say how it raises the $300 with prices."
@@ -3862,15 +3860,15 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-03",
       "benchmark_url": "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
-      "model_10yr_billions": 5950.715403,
-      "difference_billions": -761.784597,
-      "percent_difference": -11.34874632,
-      "abs_percent_difference": 11.34874632,
+      "model_10yr_billions": 5934.231229,
+      "difference_billions": -778.2687711,
+      "percent_difference": -11.59432061,
+      "abs_percent_difference": 11.59432061,
       "rating": "Acceptable",
       "direction_match": true,
       "known_limitations": [
-        "Most of the gap is the child credit. Tax Foundation has $1,795B for it, the calculator $1,388B and Penn Wharton Budget Model $1,262B.",
-        "Penn Wharton has $4,985B for the whole bill. It counts most of a year's tax cut in the next fiscal year. On that timing the calculator's three tax cuts would come to $6,476B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill."
+        "Most of the gap is the child credit. Tax Foundation has $1,795B for it, the calculator $1,383B and Penn Wharton Budget Model $1,262B.",
+        "Penn Wharton has $4,985B for the whole bill. It counts most of a year's tax cut in the next fiscal year. On that timing the calculator's three tax cuts would come to $6,460B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill."
       ],
       "notes": "S. 4042 from 2026: a standard deduction of $37,500 for one person and $75,000 for a couple, a monthly child credit that is paid out in full, a credit of 15.3% for workers without children, and rates of 41% and 43% in place of 35% and 37%.",
       "scored_window": "CY2026-2035",
@@ -6677,27 +6675,6 @@
           "How much a point of corporate rate raises is set from two 2024 estimates of a 28% rate, Tax Foundation's and the Penn Wharton Budget Model's, so this comparison is not independent of Tax Foundation's model.",
           "Tax Foundation's own estimate of a 28% rate rose from $935.8B over 2025-2034 (June 2024) to $1,410.0B over 2027-2036 (July 2026). Its guide does not say why, and CBO's projected corporate receipts fell by 6.3% over 2027-2034, the years both estimates cover.",
           "The corporate minimum tax is left out. Fewer companies would owe it at a 28% rate, which would lower the revenue."
-        ],
-        "holdout_status": "calibration_reference"
-      }
-    },
-    {
-      "surface": "revenue_scorecard",
-      "severity": "warn",
-      "policy_id": "eitc_childless_2021_indexed",
-      "category": "Credits",
-      "rating": "Poor",
-      "message": "eitc_childless_2021_indexed has a Poor revenue scorecard rating.",
-      "details": {
-        "reason": "documented_or_generic_poor",
-        "direction_match": true,
-        "abs_percent_difference": 22.15328013,
-        "known_limitations": [
-          "The law of 2021 left out students under 24 who study at least half time. The file says who studies full time, and they are left out. With them the calculator would give $207.6B. The published page does not say how it treats them.",
-          "Nobody changes how much they work because of the credit, and everyone who qualifies claims it.",
-          "For the credit that was paid in 2021 the same method gives $14.7B, where the IRS paid $12.4B. One reason is that many people had unemployment pay in 2021, which lowers this credit. The file has the incomes of 2023.",
-          "The same method gives $93.7B for the cheaper version in the same table, which keeps the 2021 dollar amounts until 2027. The published figure is $80.1B.",
-          "Treasury has $162.6B for the same credit over fiscal 2025 to 2034, and the same method gives $170.1B there."
         ],
         "holdout_status": "calibration_reference"
       }
