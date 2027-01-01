@@ -115,6 +115,18 @@ DIRECTIONS: tuple[tuple[str, tuple[str, ...], str], ...] = (
         ),
         "",
     ),
+    (
+        "CBO's carbon taxes",
+        (
+            "carbon_tax_25_cbo_2026",
+            "cbo_opt73_carbon_tax_25_rising_5pct",
+            "cbo_opt73_carbon_tax_25_rising_2pct",
+            "cbo_opt73_carbon_tax_15_rising_8pct",
+        ),
+        "CBO's amounts are 27% to 30% under the tax on the emissions that are left, and the "
+        "calculator takes 24% off for other taxes. Tax Foundation's estimate is missed in the "
+        "other direction.",
+    ),
 )
 
 _HEADER = (

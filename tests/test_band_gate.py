@@ -15,6 +15,7 @@ from typing import Any
 import pytest
 
 import api as api_module
+from fiscal_model.carbon_tax import create_carbon_tax_25
 from fiscal_model.corporate import CorporateTaxPolicy
 from fiscal_model.employer_health_limit import create_employer_health_limit
 from fiscal_model.policies import (
@@ -54,6 +55,9 @@ EXPECTED_CLASSES: dict[str, tuple[int, int, int, bool, bool]] = {
     "corporate": (4, 1, 0, False, False),
     "tax_expenditure": (4, 3, 0, True, False),
     "enacted_law_spending": (3, 1, 2, False, False),
+    # Three rows of one option, in planning/lanes/REVIEW_carbon_tax.md. A tax that rises
+    # faster is the same design, so there is no band.
+    "carbon_tax": (3, 1, 0, False, False),
 }
 
 # Registered prediction from planning/lanes/NICHE_C_band_gate.md section 3.2.
@@ -137,6 +141,8 @@ def _probe_policy(slug: str) -> Any:
         assert label is not None
         policy, _ = api_module._build_preset_policy(label)
         return policy
+    if slug == "carbon_tax":
+        return create_carbon_tax_25()
     raise ValueError(f"no live policy routes to {slug!r}")
 
 

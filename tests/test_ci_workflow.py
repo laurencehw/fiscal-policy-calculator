@@ -452,6 +452,12 @@ def test_the_tax_expenditure_ceiling_records_lane_r1s_tightening():
     assert "tax_expenditure ceil(7.1 x 1.25) = 9" in workflow
 
 
+def test_the_class_of_carbon_taxes_has_a_limit_by_the_same_rule():
+    workflow = VALIDATION_DASHBOARD_WORKFLOW_PATH.read_text(encoding="utf-8")
+    assert _per_class_ceilings(workflow)["carbon_tax"] == 11
+    assert "carbon_tax            ceil(8.1 x 1.25)  = 11" in workflow
+
+
 def test_the_tax_expenditure_ceiling_was_raised_by_the_owner():
     """Raised 9 -> 20 on 2026-12-29, for one of two rows that joined on that day.
 
@@ -508,7 +514,10 @@ def test_the_pooled_gate_records_the_battery_that_shrank():
     #   ceiling  ceil(7.9 x 1.25) = 10 -> nearest 5 = 10. Lowered 15 -> 10.
     # Lane REVIEW_option_40_checks then added two rows, one of them within 25%:
     #   floor    43 - 1 = 42. Raised 41 -> 42.
-    assert "--max-mean-error 10 --min-within-25pct 42" in workflow
+    # Lane REVIEW_carbon_tax then added three rows, all within 25%:
+    #   floor    45 - 1 = 44. Raised 42 -> 44.
+    assert "floor    45 - 1 = 44. Raised 42 -> 44" in workflow
+    assert "--max-mean-error 10 --min-within-25pct 44" in workflow
     assert "floor    43 - 1 = 42. Raised 41 -> 42" in workflow
     assert "ceiling  ceil(7.9 x 1.25) = 10 -> nearest 5 = 10. Lowered 15 -> 10" in workflow
     assert "floor    42 - 1 = 41. Raised 38 -> 41" in workflow

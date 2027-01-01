@@ -326,6 +326,15 @@ _PHARMA = (
     "2022, and the calculator gives about a fifth of it. Read these figures as "
     "sketches."
 )
+_CARBON = (
+    "Only carbon dioxide from burning fuel is taxed. Other gases, a duty at the border "
+    "and any use of the money, such as payments to households, are left out. So are the "
+    "benefits and government purchases that cost more when prices rise.",
+    "How far the tax lowers emissions comes from CBO's equations. They rest on a study of "
+    "2018 with more than a dozen models of the energy system.",
+    "I assume that three quarters of a year's tax arrive in the same fiscal year. That "
+    "matters most in the first year.",
+)
 
 PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     # --- Individual income tax -------------------------------------------
@@ -1077,23 +1086,19 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     # --- Climate / energy ---------------------------------------------------
     "carbon-tax-50": (
-        "How far the tax cuts emissions is one rough assumption, set so that a "
-        "$50 tax raises about $1.7 trillion over ten years.",
-        "Tax Foundation's estimate covers 2020 to 2029, an earlier decade. It "
-        "also takes off the income and payroll taxes that a carbon tax lowers, "
-        "and the calculator does not. So the two being close says little.",
-        "The calculator leaves out any rebate or other use of the revenue.",
+        *_CARBON,
+        "CBO says that for a $50 tax its equations bring in about 6% too much after ten "
+        "years. I use them as they are.",
+        "Tax Foundation's estimate is for 2020 to 2029. For the comparison I score the same "
+        "tax from 2020, with the emissions and energy prices projected at that time.",
     ),
     "carbon-tax-25": (
-        _NO_ROW,
-        "How far the tax cuts emissions is one rough assumption, set from a $50 "
-        "tax.",
-        "CBO's option raises the tax by 5% a year plus inflation. This page "
-        "raises it by 5% a year in all, so the two taxes are the same only in "
-        "the first year.",
-        "The calculator leaves out the fall in income and payroll taxes as a "
-        "carbon tax raises prices, which CBO takes off, as well as any rebate or "
-        "other use of the revenue.",
+        *_CARBON,
+        "CBO's tax rises by 5% a year on top of inflation, starts a year later and reaches "
+        "some other gases. This page's tax rises by 5% a year in all. The comparison scores "
+        "CBO's tax and not this one.",
+        "For the comparison I take CBO's own inputs, so it says little about whether the "
+        "emissions or the response to the tax are right.",
     ),
     "ira-clean-energy-repeal": (
         "The calculator does not work this score out. It spreads one typed-in "

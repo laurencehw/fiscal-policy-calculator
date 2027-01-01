@@ -290,7 +290,7 @@ OPTION_73_ENTERED_COMMIT = "4f7c62a3b9deefd24f1ad36f8b3dbcfe85a02a08"
 OPTION_73_ENTERED_DATE = "2027-01-01"
 
 #: Commit in which the three designs of option 73 were first scored.
-OPTION_73_FIRST_SCORED_COMMIT = "0000000000000000000000000000000000000000"
+OPTION_73_FIRST_SCORED_COMMIT = "d71d258d2efd3e0b67c49ccfd756b2dcb7cdc24d"
 
 #: Commit that entered the two option checks that moved to the ten years of
 #: their own figure in December 2026 (``fra_2023_discretionary_caps.v2`` and

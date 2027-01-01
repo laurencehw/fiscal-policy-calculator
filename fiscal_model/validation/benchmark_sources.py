@@ -3802,7 +3802,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
     ),
     BenchmarkSource(
         policy_id="carbon_tax_50",
-        provenance=LINE_ITEM,
+        provenance=LINE_ITEM_DIFFERS,
         document=(
             "Kyle Pomerleau and Elke Asen, 'Carbon Tax and Revenue Recycling: "
             "Revenue, Economic, and Distributional Implications', Tax "
@@ -3819,21 +3819,30 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         page="web page; the table has no number",
         window="2020-2029",
         published_10yr_billions=-1_877.0,
+        scope_differs=(
+            "Tax Foundation's tax also applies at the border: imported goods pay for the "
+            "carbon in them, and exported goods get a credit. Its page does not say how much "
+            "of the money comes from that. The calculator leaves it out."
+        ),
         note=(
             "Target revised 2026-12-23 (target_revisions.carbon_tax_50.v2) "
             "from -$1,700B, which was the climate module's own calibration. The "
-            "module's response factor was set by hand to come to that total, so "
-            "the row is grouped with the tuned ones "
-            "(planning/lanes/REVIEW_older_figures.md). "
+            "module's response factor was set by hand to come to that total, and "
+            "the row was grouped with the tuned ones "
+            "(planning/lanes/REVIEW_older_figures.md). Since January 2027 the tax "
+            "is worked out from emissions and energy prices, with no input from "
+            "this figure, so the row is a test (planning/lanes/REVIEW_carbon_tax.md). "
             "Lane H9 searched on 2026-09-09, recorded that no published "
             "ten-year estimate of this design existed, and missed this one. "
             "It is the same design, $50 a metric ton rising 5 percent a year, "
-            "on energy-related emissions, with a border adjustment. By year, "
-            "2020-2029: 181, 180, 180, 179, 178, 184, 190, 195, 202, 209, each "
-            "rounded, so they add to 1,878. The gross row is $2,607B. The "
-            "window is five years earlier than the row's, and the figure is "
-            "net of the income and payroll taxes the tax lowers where the "
-            "calculator's is not."
+            "on energy-related emissions. By year, 2020-2029: 181, 180, 180, 179, "
+            "178, 184, 190, 195, 202, 209, each rounded, so they add to 1,878. The "
+            "gross row is $2,607B. It starts at $251B, which is $50 on 5.0 billion "
+            "tons, about what the United States gives off from energy in a year. So "
+            "the first year holds a full year of the tax, and the border can't add "
+            "much. The page does not say whether its years are calendar or fiscal "
+            "years. The row counts calendar years, on the emissions and prices that "
+            "the Energy Information Administration projected in January 2020."
         ),
         alternatives=(
             "Treasury, Office of Tax Analysis Working Paper 115 (January "
@@ -3847,6 +3856,36 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "rising 5 percent a year plus inflation, -$980.6B over "
             "FY2027-2036. The December 2024 volume's Option 73 has -$919.3B "
             "for $25 a ton over FY2025-2034.",
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="carbon_tax_25_cbo_2026",
+        provenance=LINE_ITEM,
+        document=(
+            "CBO, Options for Reducing the Deficit: 2027 to 2036, "
+            "publication 62259, Option 61"
+        ),
+        publisher="Congressional Budget Office",
+        url="https://www.cbo.gov/budget-options/63008",
+        date="2026-12",
+        table="Option 61 table, change in the deficit, column 2027-2036",
+        row="Impose a tax of $25 per metric ton, rising 5 percent a year above inflation",
+        page="option page 63008",
+        window="FY2027-2036",
+        published_10yr_billions=-980.6,
+        note=(
+            "From January 2027, and net of the income and payroll taxes that the tax "
+            "lowers. By fiscal year: 53.2, 84.1, 88.2, 93.0, 97.6, 100.8, 105.4, 111.8, "
+            "119.1 and 127.3. The figure was read before the method was chosen, so this is "
+            "no blind test. The row takes the emissions, the prices and the other gases from "
+            "the files of CBO's own model. What it tests is the use of that model, the "
+            "share of a year that arrives in the same fiscal year, and the share lost in "
+            "other taxes."
+        ),
+        alternatives=(
+            "CBO, same option, 2 percent a year above inflation: $865.5B.",
+            "CBO, same option, $15 a ton rising 8 percent a year above inflation: $689.2B.",
+            "CBO, same option, $25 a ton without gasoline: $760.9B.",
         ),
     ),
     # ------------------------------------------------------------------

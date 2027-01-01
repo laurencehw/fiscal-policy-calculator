@@ -47,7 +47,6 @@ CLIMATE_BASELINE = {
 
     # U.S. emissions baseline
     "us_co2_emissions_gt_per_year": 5.0,    # U.S. CO2 emissions (gigatons/year)
-    "us_co2_emissions_tons_per_year": 5.0e9,  # Same in metric tons
 
     # Social cost of carbon (EPA 2023, Biden administration)
     "social_cost_of_carbon_per_ton": 51.0,  # $/ton CO2

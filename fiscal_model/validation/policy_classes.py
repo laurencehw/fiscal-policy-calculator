@@ -1,4 +1,4 @@
-"""The eight policy classes Tier 1 is reported as, and the two ways in.
+"""The policy classes Tier 1 is reported as, and the two ways in.
 
 ``planning/HIGH_STAKES_ACCURACY.md`` §2 reports the out-of-sample tier as eight
 populations rather than one, because the pooled mean cannot see a class
@@ -6,7 +6,8 @@ regressing while the mean improves -- which is what happened to
 ``medicare_surcharge_2pp`` in Wave 7 and again to
 ``warren_ultramillionaire_surtax_3pp`` in Wave B. §3 process rule 4 put a
 per-class floor in CI on the strength of it, and Wave C's H4 puts the same
-classes behind the accuracy band the app prints.
+classes behind the accuracy band the app prints. A ninth class, carbon taxes,
+joined in January 2027 (``planning/lanes/REVIEW_carbon_tax.md``).
 
 Two callers, two entry points, **one vocabulary**:
 

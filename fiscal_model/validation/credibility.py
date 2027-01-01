@@ -712,11 +712,16 @@ _POLICY_CLASS_LIMITATIONS: dict[str, list[str]] = {
     "enacted_law_spending": [
         "Mandatory and enacted-law spending paths rely on simplified growth and spend-out assumptions rather than program-level microsimulation.",
     ],
+    "carbon_tax": [
+        "A carbon tax is priced on the CO2 of three groups, with the sensitivities of CBO's own model. Benefits and government purchases that cost more with higher prices are left out.",
+        "The part of a calendar year's tax that arrives in the same fiscal year is an assumption.",
+    ],
 }
 
 _POLICY_CLASS_NAME_TO_CATEGORY: dict[str, str] = {
     "TariffPolicy": "Trade",
     "ClimateEnergyPolicy": "Climate",
+    "CarbonTaxPolicy": "Climate",
     "InternationalTaxPolicy": "International",
     "ForeignIncomePolicy": "International",
     "DrugPricingPolicy": "Pharma",

@@ -116,6 +116,7 @@ def _module_for_policy(policy: Any) -> str:
     """Map a policy object to its parameter-registry module id, or ``'other'``."""
     try:
         from fiscal_model.buyback_tax import BuybackTaxPolicy
+        from fiscal_model.carbon_tax import CarbonTaxPolicy
         from fiscal_model.corporate import CorporateTaxPolicy
         from fiscal_model.payroll import PayrollTaxPolicy
         from fiscal_model.policies_core import (
@@ -134,6 +135,8 @@ def _module_for_policy(policy: Any) -> str:
             return "tariffs"
         if isinstance(policy, BuybackTaxPolicy):
             return "buyback_tax"
+        if isinstance(policy, CarbonTaxPolicy):
+            return "carbon_tax"
         if isinstance(policy, PayrollTaxPolicy) and policy.counts_calendar_years():
             return "payroll"
         if (
@@ -175,6 +178,21 @@ def _buyback_behavior(policy: Any, years: list[dict[str, Any]]) -> dict[str, Any
         "lost_to_fewer_buybacks": fewer,
         "lost_in_other_taxes": other_taxes,
         "from_dividends": dividends,
+    }
+
+
+def _carbon_behavior(policy: Any, years: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """The offset of a carbon tax in its two parts, when they add up to the exported one."""
+    parts = [policy.in_year(row["year"]) for row in years]
+    less_co2 = sum(part.lost_to_less_co2 for part in parts)
+    other_taxes = sum(part.lost_in_other_taxes for part in parts)
+    offset = sum(row["behavioral_offset"] for row in years)
+    if abs(less_co2 + other_taxes - offset) > IDENTITY_TOLERANCE:
+        return None
+    return {
+        "kind": "carbon",
+        "lost_to_less_co2": less_co2,
+        "lost_in_other_taxes": other_taxes,
     }
 
 
@@ -326,8 +344,8 @@ def _behavior_block(
     """The behavioral offset taken apart, when the parts reproduce the exported one.
 
     For a change in ordinary rates that is the elasticity and its weight, for a surtax
-    what gains and other income each lose, and for a tariff or a tax on buybacks the things
-    that change what it brings in. For an end to the deduction for mortgage interest it is
+    what gains and other income each lose, and for a tariff, a tax on buybacks or a carbon tax
+    the things that change what it brings in. For an end to the deduction for mortgage interest it is
     one share. Any other policy has none.
     """
     if not years:
@@ -338,6 +356,8 @@ def _behavior_block(
             return _tariff_behavior(policy, years)
         if module == "buyback_tax":
             return _buyback_behavior(policy, years)
+        if module == "carbon_tax":
+            return _carbon_behavior(policy, years)
         if _ends_mortgage_interest(policy):
             return _mortgage_behavior(years)
 
@@ -549,6 +569,15 @@ def _parameters_for_policy(
                     "buyback_more_dividends_per_point",
                     "buyback_dividends_per_dollar",
                     "buyback_dividend_tax_gap",
+                ]
+            )
+        elif module == "carbon_tax":
+            ids.extend(
+                [
+                    "carbon_same_fiscal_year",
+                    "carbon_response",
+                    "tariff_offset_2025",
+                    "tariff_offset_2035",
                 ]
             )
         elif behavior is not None and behavior["kind"] == "mortgage_paid_down":

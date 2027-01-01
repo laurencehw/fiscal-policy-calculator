@@ -22,8 +22,8 @@ An option is runnable only if **all** of the following hold.
 1. **The shape exists.** ``create_policy_from_score`` can build it from the
    record's own fields: an ordinary-rate change, an AGI-inclusive surtax, an
    LTCG/QDIV rate change, a deemed-realization-at-death reform, a corporate
-   rate change, a flat payroll-tax rate on all earnings, or a spending level
-   change.
+   rate change, a flat payroll-tax rate on all earnings, a carbon tax, or a
+   spending level change.
 2. **No parameter is fitted to the target.** Behavioural parameters are the
    frozen module defaults (ETI 0.25; capital-gains elasticities 0.8/0.4;
    corporate elasticity 0.25). Where a module constant was *calibrated to
@@ -49,7 +49,9 @@ An option is runnable only if **all** of the following hold.
    read off a premium distribution, so nothing calibrated to a target sits in
    the path and the option is runnable. Option 53 still is not. Option 62 lost
    its fitted constants too, and is left out because the payroll scenarios
-   already score both of its alternatives.
+   already score both of its alternatives. Option 73 was excluded until January
+   2027, because the carbon tax was set to give a chosen total. It is now worked
+   out from emissions and energy prices.
 
    The budget authority a runnable spending option states is now spent out
    into outlays rather than booked as one (:mod:`fiscal_model.spending_outlays`),

@@ -8,9 +8,9 @@ export type GroupingKey = "quintile" | "decile" | "jct_dollar";
 
 const REASONS: Record<string, string> = {
   not_a_tax_policy:
-    "I cannot yet split this kind of proposal by income, so there is no table here. Social Security benefits, drug prices, carbon taxes and clean-energy credits are examples.",
+    "I cannot yet split this kind of proposal by income, so there is no table here. Social Security benefits, drug prices and clean-energy credits are examples.",
   not_representable:
-    "I cannot yet split this kind of proposal by income. Estate tax, tariffs, international taxes and enforcement are examples. A table of zeros would look as if nobody pays, so I do not show one.",
+    "I cannot yet split this kind of proposal by income. Estate tax, tariffs, carbon taxes, international taxes and enforcement are examples. A table of zeros would look as if nobody pays, so I do not show one.",
 };
 
 /** Whether there is a table by income group to show. */

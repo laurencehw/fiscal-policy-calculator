@@ -110,7 +110,6 @@ _SET_FROM_AN_OLDER_FIGURE = frozenset(
     {
         "biden_full_international",
         "biden_gilti_reform",
-        "carbon_tax_50",
         "extend_enhanced_ptc",
         "repeal_ira_credits",
     }
@@ -150,7 +149,7 @@ _RANGE_REVISIONS = sorted(
 #: Revised onto the figure the document prints, although the document scores a
 #: broader reform than the calculator builds. The source record says how.
 _REVISED_WITH_A_SCOPE_VERDICT = frozenset(
-    {"biden_estate_reform", "extend_tcja_amt", "tcja_full_extension"}
+    {"biden_estate_reform", "carbon_tax_50", "extend_tcja_amt", "tcja_full_extension"}
 )
 
 

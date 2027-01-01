@@ -1949,7 +1949,11 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "A tax of \\$50 per metric ton of carbon dioxide, rising 5% a year. The figure shown is this calculator's own estimate. The closest published estimate is Tax Foundation's, from November 2019: it raises \\$1.88T over 2020-2029, an earlier decade."
+            "A tax of \\$50 per metric ton of carbon dioxide from burning fuel, rising 5% a year. "
+            "The figure shown is this calculator's own estimate, before any payments to "
+            "households or other use of the money. The closest published estimate is Tax "
+            "Foundation's, from November 2019: it raises \\$1.88T over 2020-2029, an earlier "
+            "decade."
         ),
         "is_tcja": False,
         "is_climate": True,
@@ -1959,7 +1963,11 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "A tax of \\$25 per metric ton of carbon dioxide, rising 5% a year. The figure shown is this calculator's own estimate. The closest published estimate is CBO's Option 61 (December 2026): it raises \\$981B over 2027-2036, for a \\$25 tax that rises 5% a year plus inflation."
+            "A tax of \\$25 per metric ton of carbon dioxide from burning fuel, rising 5% a year. "
+            "The figure shown is this calculator's own estimate, before any payments to "
+            "households or other use of the money. The closest published estimate is CBO's "
+            "Option 61 (December 2026): it raises \\$981B over 2027-2036, for a \\$25 tax that "
+            "rises 5% a year plus inflation."
         ),
         "is_tcja": False,
         "is_climate": True,

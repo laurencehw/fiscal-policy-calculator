@@ -216,6 +216,7 @@ const CLASS_WORDS: Record<string, string> = {
   "tax expenditure": "changes to deductions and exclusions",
   "enacted-law spending": "spending laws",
   "discretionary spending": "discretionary spending changes",
+  "carbon tax": "carbon taxes",
 };
 
 export function pluralClass(label: string): string {

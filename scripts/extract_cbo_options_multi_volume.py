@@ -225,9 +225,14 @@ R_CARRYOVER = (
 R_CREDIT = "Refundable-credit rule change; no Tier 1 credit shape."
 R_EXCISE = "Excise tax; the generic path has no excise base."
 R_NEW_TAX = (
-    "A new tax on a base the model does not carry (consumption, greenhouse-gas "
-    "emissions, financial transactions, derivatives, large financial "
-    "institutions)."
+    "A new tax on a base the model does not carry (consumption, financial "
+    "transactions, derivatives, large financial institutions)."
+)
+# The carbon tax is worked out from emissions and energy prices since 2027-01-01
+# (planning/lanes/REVIEW_carbon_tax.md).
+R_GREENHOUSE = (
+    "A tax on greenhouse gases. It needs the emissions and energy prices that were "
+    "projected when CBO priced it, and they are not on file for this volume."
 )
 # Kept as lane R3 recorded it in September 2026. The constants it names left
 # the module on 2026-12-23 (planning/lanes/REVIEW_social_security_cap.md), so a
@@ -325,7 +330,7 @@ OPTION_INDEX += _opts("2018", "Revenues", [
     (32, "Impose an Excise Tax on Overland Freight Transport", R_EXCISE),
     (33, "Impose Fees to Cover the Costs of Government Regulations and Charge for Services Provided to the Private Sector", R_FEE),
     (34, "Impose a 5 Percent Value-Added Tax", R_NEW_TAX),
-    (35, "Impose a Tax on Emissions of Greenhouse Gases", R_NEW_TAX),
+    (35, "Impose a Tax on Emissions of Greenhouse Gases", R_GREENHOUSE),
     (36, "Impose a Fee on Large Financial Institutions", R_NEW_TAX),
     (37, "Impose a Tax on Financial Transactions", R_NEW_TAX),
     (38, "Tax Gains From Derivatives as Ordinary Income on a Mark-to-Market Basis", R_NEW_TAX),
@@ -361,7 +366,7 @@ OPTION_INDEX += _opts("2020", "Revenues", [
     (25, "Increase Excise Taxes on Motor Fuels and Index for Inflation", R_EXCISE),
     (26, "Impose an Excise Tax on Overland Freight Transport", R_EXCISE),
     (27, "Impose a 5 Percent Value-Added Tax", R_NEW_TAX),
-    (28, "Impose a Tax on Emissions of Greenhouse Gases", R_NEW_TAX),
+    (28, "Impose a Tax on Emissions of Greenhouse Gases", R_GREENHOUSE),
     (29, "Impose a Tax on Financial Transactions", R_NEW_TAX),
     (30, "Increase Federal Civilian Employees' Contributions to the Federal Employees Retirement System", R_FEE),
     (31, "Increase Appropriations for the Internal Revenue Service's Enforcement Initiatives", R_ENFORCEMENT),
@@ -373,7 +378,7 @@ OPTION_INDEX += _opts("2022", "Volume I", [
     (14, "Eliminate or Limit Itemized Deductions", R_BASE),
     (15, "Impose a New Payroll Tax", ""),
     (16, "Impose a Tax on Consumption", R_NEW_TAX),
-    (17, "Impose a Tax on Emissions of Greenhouse Gases", R_NEW_TAX),
+    (17, "Impose a Tax on Emissions of Greenhouse Gases", R_GREENHOUSE),
 ])
 
 OPTION_INDEX += _opts("2022", "Volume II, Revenues", [
