@@ -9,7 +9,7 @@
   "by_tier": {
     "out_of_sample": {
       "n": 54,
-      "mean_abs_percent_difference": 8.84179309,
+      "mean_abs_percent_difference": 8.877372591,
       "median_abs_percent_difference": 6.144642105,
       "within_15pct": 47
     },
@@ -21,7 +21,7 @@
     },
     "reconstruction": {
       "n": 75,
-      "mean_abs_percent_difference": 26.32849793,
+      "mean_abs_percent_difference": 26.33340904,
       "median_abs_percent_difference": 16.81259176,
       "within_15pct": 34
     },
@@ -191,7 +191,7 @@
     },
     "Climate": {
       "n": 4,
-      "mean_abs_percent_difference": 11.11210258,
+      "mean_abs_percent_difference": 11.20418592,
       "within_15pct": 3,
       "ratings": {
         "Good": 3,
@@ -260,7 +260,7 @@
     },
     "Generic": {
       "n": 54,
-      "mean_abs_percent_difference": 8.84179309,
+      "mean_abs_percent_difference": 8.877372591,
       "within_15pct": 47,
       "ratings": {
         "Poor": 6,
@@ -3401,10 +3401,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2026-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/63008",
-      "model_10yr_billions": -1030.598125,
-      "difference_billions": -49.99812455,
-      "percent_difference": -5.098727774,
-      "abs_percent_difference": 5.098727774,
+      "model_10yr_billions": -1034.210002,
+      "difference_billions": -53.61000152,
+      "percent_difference": -5.467061138,
+      "abs_percent_difference": 5.467061138,
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [
@@ -6650,16 +6650,16 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2024-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/60962",
-      "model_10yr_billions": -982.8771783,
-      "difference_billions": -63.57717833,
-      "percent_difference": -6.915824903,
-      "abs_percent_difference": 6.915824903,
+      "model_10yr_billions": -986.307709,
+      "difference_billions": -67.00770904,
+      "percent_difference": -7.288992607,
+      "abs_percent_difference": 7.288992607,
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [
         "From the second year on, CBO's amounts are 28% to 30% under the tax that the calculator finds on the emissions that are left. The calculator takes 24% off for lower income and payroll taxes. CBO also counts what higher prices add to benefits and to the government's own purchases.",
         "The emissions are CBO's, of November 2024. The energy prices are those of the Energy Information Administration's outlook of March 2023. I found no document that says which prices CBO used.",
-        "Three quarters of a calendar year's tax count in the same fiscal year, which is an assumption. CBO's first fiscal year holds less."
+        "Of a calendar year's tax 78% counts in the same fiscal year, as in two of the Joint Committee's scores of a tax on coal. CBO's first fiscal year holds less."
       ],
       "notes": "CBO Options 2025-2034 (pub. 60557), option 73, alternative 1 (report p. 84). All increases are adjusted for inflation. The tax starts in January 2025 and covers CO2 from energy and some other gases from large manufacturing facilities.",
       "scored_window": "FY2025-2034",
@@ -6697,10 +6697,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2024-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/60962",
-      "model_10yr_billions": -868.8657116,
-      "difference_billions": -55.26571159,
-      "percent_difference": -6.792737413,
-      "abs_percent_difference": 6.792737413,
+      "model_10yr_billions": -871.5751829,
+      "difference_billions": -57.97518291,
+      "percent_difference": -7.125759944,
+      "abs_percent_difference": 7.125759944,
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [
@@ -6742,10 +6742,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2024-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/60962",
-      "model_10yr_billions": -695.6566388,
-      "difference_billions": -50.25663884,
-      "percent_difference": -7.786897867,
-      "abs_percent_difference": 7.786897867,
+      "model_10yr_billions": -698.3750267,
+      "difference_billions": -52.97502674,
+      "percent_difference": -8.20809215,
+      "abs_percent_difference": 8.20809215,
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [
@@ -6787,15 +6787,15 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2018-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/54821",
-      "model_10yr_billions": -1025.129493,
-      "difference_billions": 73.87050731,
-      "percent_difference": 6.72161122,
-      "abs_percent_difference": 6.72161122,
+      "model_10yr_billions": -1028.326785,
+      "difference_billions": 70.67321522,
+      "percent_difference": 6.430683823,
+      "abs_percent_difference": 6.430683823,
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [
         "CBO expected in 2018 that taxed emissions would fall by about 4% in the first year and 11% in the tenth. With the sensitivities of CBO's model of December 2026 they fall by 8% and 16% here. That accounts for four fifths of the gap.",
-        "Three quarters of a calendar year's tax count in the same fiscal year, which is an assumption. CBO's first fiscal year holds less."
+        "Of a calendar year's tax 78% counts in the same fiscal year, as in two of the Joint Committee's scores of a tax on coal. CBO's first fiscal year holds less."
       ],
       "notes": "CBO Options 2019-2028 (pub. 54667), option 35 (report p. 292). The increase is adjusted for inflation. The tax starts in January 2019 and covers most CO2 from energy and some other gases from large manufacturing facilities.",
       "scored_window": "FY2019-2028",
@@ -6833,15 +6833,15 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2020-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/56873",
-      "model_10yr_billions": -1072.1858,
-      "difference_billions": -39.68580004,
-      "percent_difference": -3.843661021,
-      "abs_percent_difference": 3.843661021,
+      "model_10yr_billions": -1075.888461,
+      "difference_billions": -43.38846128,
+      "percent_difference": -4.202272279,
+      "abs_percent_difference": 4.202272279,
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
         "From the second year on, CBO's amounts are 26% under the tax that the calculator finds on the emissions that are left. The calculator takes 23% off for lower income and payroll taxes.",
-        "Three quarters of a calendar year's tax count in the same fiscal year, which is an assumption. CBO's first fiscal year holds less, and a quarter of the gap is there."
+        "Of a calendar year's tax 78% counts in the same fiscal year, as in two of the Joint Committee's scores of a tax on coal. CBO's first fiscal year holds less, and more than a quarter of the gap is there."
       ],
       "notes": "CBO Options 2021-2030 (pub. 56783), option 28 (report p. 85). The increase is adjusted for inflation. The tax starts in January 2021.",
       "scored_window": "FY2021-2030",
@@ -6879,16 +6879,16 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2022-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/58638",
-      "model_10yr_billions": -978.2627595,
-      "difference_billions": -112.8627595,
-      "percent_difference": -13.04168702,
-      "abs_percent_difference": 13.04168702,
+      "model_10yr_billions": -981.5889696,
+      "difference_billions": -116.1889696,
+      "percent_difference": -13.42604224,
+      "abs_percent_difference": 13.42604224,
       "rating": "Acceptable",
       "direction_match": true,
       "known_limitations": [
         "About as many tons are left as CBO says, 3.9 billion a year on average. CBO's amounts are 34% under the tax on them, and the calculator takes 25% off for lower income and payroll taxes. CBO's page names nothing else that it takes off.",
         "The emissions and energy prices are those of the Energy Information Administration's outlook of March 2023, three months younger than CBO's volume. It is the first outlook with the law of August 2022.",
-        "Three quarters of a calendar year's tax count in the same fiscal year, which is an assumption. CBO's first fiscal year holds less."
+        "Of a calendar year's tax 78% counts in the same fiscal year, as in two of the Joint Committee's scores of a tax on coal. CBO's first fiscal year holds less."
       ],
       "notes": "CBO Options 2023-2032 Volume I (pub. 58164), option 17, first alternative (report p. 88). The increase is adjusted for inflation. The tax starts in January 2023 and leaves out methane that the law of August 2022 charges.",
       "scored_window": "FY2023-2032",
@@ -6926,10 +6926,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2022-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/58638",
-      "model_10yr_billions": -866.8154504,
-      "difference_billions": -97.91545038,
-      "percent_difference": -12.73448438,
-      "abs_percent_difference": 12.73448438,
+      "model_10yr_billions": -869.4440842,
+      "difference_billions": -100.5440842,
+      "percent_difference": -13.07635378,
+      "abs_percent_difference": 13.07635378,
       "rating": "Acceptable",
       "direction_match": true,
       "known_limitations": [
