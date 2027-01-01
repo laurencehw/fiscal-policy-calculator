@@ -12,8 +12,6 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 
 1. **The clean-energy credits.** `climate.py` holds amounts for them without a source. Three pages on the
    law before July 2025 use them.
-2. **The 28% limit on gifts to charity.** Its page rests on a typed amount, $12.5 billion a year, and not on
-   the returns with gifts under today's law.
 
 ## On a date
 
@@ -96,6 +94,14 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **What the 2025 law does to tax rates and work.** CBO prints both for the whole law
   ([working paper 2026-06](https://www.cbo.gov/publication/62267), pp. 6 and 7). `law_of_2017.py` has
   that law's amounts too, and nothing compares the two yet.
+- **A limit on deductions.** From a limit of 22% on all itemized deductions the calculator raises a third
+  less than CBO, and from one of 28% a third more than Tax Foundation. No table was found of how unequal gifts
+  are inside a class of income, or of how many people have both large gifts and large gains. Both matter for
+  the page on gifts ([plan](lanes/REVIEW_gift_limit.md)).
+- **The ceiling on gifts in the older scores.** Nobody may deduct gifts of more than 60% of income. The page on
+  gifts and the two option checks on all itemized deductions have that, and the pages on state and local taxes and on
+  mortgage interest don't. With it the deduction for state and local taxes would cost 0.5% more in 2026 and 1.2%
+  more in 2031 (the same plan).
 - **How many people have a kind of income.** The household file has the IRS's amount of each kind in every
   class of income. But 12 million of its returns have a profit from the owner's own business, where the IRS
   counts 21 million, and 91 million have interest, where the IRS counts 55 million

@@ -213,6 +213,9 @@
 # worked out family by family. The reason that the approved note on keep_senior_deduction gave is
 # gone, and a third of the gap is left, so a new note arrives as a draft, with the old words kept
 # in a comment. The notes on the other three stay as they are.
+# 2027-01-01, lane REVIEW-gift-limit: the limit on gifts to charity is worked out on tax returns, so
+# cap_charitable is a test again. Both reasons in its approved note were about the amount that was set
+# by hand, so a new note arrives as a draft, with the old words kept in a comment.
 
 schema_version: 1
 entries:
@@ -350,19 +353,15 @@ entries:
           - known_limitations
 
   cap_charitable:
-    tier: fitted
-    status: approved
-    approved_at: "2026-12-29"
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    # Approved on 2026-12-29 and replaced on 2027-01-01, when the limit was worked out on tax returns: "The yearly amount was set by hand so that the score would land on $200B with a response of 40 percent. The response is now 22 percent, from the Congressional Research Service's review of studies of giving." and "Since then 40 percent of each year's tax arrives in the next fiscal year, so part of the last year's falls outside the ten years." with "The $200B figure has no document behind it that I could find."
     needs: null
     causes:
-      - code: behavioral_response
-        summary: "The yearly amount was set by hand so that the score would land on $200B with a response of 40 percent. The response is now 22 percent, from the Congressional Research Service's review of studies of giving."
+      - code: scope_mismatch
+        summary: "I found no document that prints $200B for this limit, so I can't say what it counts. CBO expected $171.5B over FY2017-2026 from the same limit on every itemized deduction. So $200B is probably not a score of gifts alone."
         share_note: null
-        drawn_from:
-          - known_limitations
-      - code: timing_or_phase_in
-        summary: "Since then 40 percent of each year's tax arrives in the next fiscal year, so part of the last year's falls outside the ten years."
-        share_note: "The $200B figure has no document behind it that I could find."
         drawn_from:
           - known_limitations
 

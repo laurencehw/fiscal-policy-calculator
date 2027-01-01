@@ -443,6 +443,9 @@ def test_no_other_row_left_the_fitted_tier():
     Lane REVIEW-carbon-tax works ``carbon_tax_50`` out from emissions and energy
     prices, in place of a factor set by hand, and registered
     ``carbon_tax_25_cbo_2026``. Counts 11/78.
+
+    Lane REVIEW-gift-limit works ``cap_charitable`` out on tax returns, in place of an
+    amount typed in to reach its figure. Counts 10/79.
     """
     from fiscal_model.validation import GENERIC_CATEGORY, cached_default_scorecard
 
@@ -452,7 +455,7 @@ def test_no_other_row_left_the_fitted_tier():
     specialized = [e for e in summary.entries if e.category != GENERIC_CATEGORY]
     fitted = [e for e in specialized if e.calibrated_to_target]
     reconstructions = [e for e in specialized if not e.calibrated_to_target]
-    assert len(fitted) == 11, [e.policy_id for e in fitted]
+    assert len(fitted) == 10, [e.policy_id for e in fitted]
     # 41 since the credit-factor lane. It was 40 from 2026-09-11 (H7
     # ``cap_charitable``), 34 from 2026-09-05 when the corporate/PTC
     # provenance lane registered the FY2022 Green Book's rate-only row as a
@@ -471,9 +474,9 @@ def test_no_other_row_left_the_fitted_tier():
     # REVIEW-congress-keep-your-pay one, REVIEW-congress-bonus-depreciation one and
     # REVIEW-congress-buyback-tax one. Lane REVIEW-law-of-2017-from-returns brought ten
     # over from the fitted rows, lanes REVIEW-gift-rules and
-    # REVIEW-end-two-deductions added one each, and lane REVIEW-carbon-tax brought
-    # one over and added one.
-    assert len(reconstructions) == 78, len(reconstructions)
+    # REVIEW-end-two-deductions added one each, lane REVIEW-carbon-tax brought
+    # one over and added one, and lane REVIEW-gift-limit brought one over.
+    assert len(reconstructions) == 79, len(reconstructions)
     # And every row that left is named, so "the tier shrank" can never be a diff
     # nobody had to explain. H9 moved one more that is back among the fitted
     # rows: ``repeal_ira_credits`` still carries the amount set from the old one.
@@ -516,10 +519,10 @@ def test_no_other_row_left_the_fitted_tier():
     assert {
         "biden_full_international",
         "biden_gilti_reform",
-        "cap_charitable",
         "extend_enhanced_ptc",
         "repeal_ira_credits",
     } <= {e.policy_id for e in fitted if not e.carried_from_published}
+    assert "cap_charitable" in reconstruction_ids
     assert {e.policy_id for e in fitted if e.carried_from_published} == {"expand_niit"}
     assert {
         "extend_tcja_exemption",

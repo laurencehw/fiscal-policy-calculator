@@ -1404,7 +1404,7 @@ PRESET_POLICIES = {
     "📋 Cap Charitable Deduction": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Limit the value of the charitable deduction to 28 cents on the dollar, even for people in higher tax brackets.",
+        "description": "Limit what a deducted dollar of gifts to charity may save in income tax to 28 cents. Today it saves people in the two highest tax brackets up to 35 cents. Gifts of people who take the standard deduction keep the small deduction they have.",
         "is_tcja": False,
         "is_corporate": False,
         "is_expenditure": True,

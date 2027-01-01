@@ -867,7 +867,7 @@ OFFSET_MAGNITUDES: dict[tuple[TaxExpenditureType, str], OffsetMagnitudeRule] = {
         price_elasticity=GIVING_FALLS_BY,
         cap_unit=CapUnit.BENEFIT_RATE,
         source=(
-            "Congressional Research Service, R40518, Charitable Contributions: "
+            "Congressional Research Service (CRS), R40518, Charitable Contributions: "
             "The Itemized Deduction Cap and Other FY2011 Budget Options -- a "
             "whole report on this reform, a 28 percent ceiling on the value of "
             "itemized deductions. Appendix A reviews the panel literature study "
@@ -877,7 +877,7 @@ OFFSET_MAGNITUDES: dict[tuple[TaxExpenditureType, str], OffsetMagnitudeRule] = {
             "PRICE elasticity of giving, not a share of a revenue effect; "
             "charitable_gifts.price_gifts applies it to each return whose last "
             "dollar of gifts saves more than the limit, and taxes what is no "
-            "longer given at the limit's rate. Until December 2026 this module "
+            "longer given at the limit's rate. Until September 2026 this module "
             "carried a share of 0.40 without a source."
         ),
     ),

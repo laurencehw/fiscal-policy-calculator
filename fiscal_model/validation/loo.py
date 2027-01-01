@@ -965,7 +965,7 @@ def derive_expenditure_annual(case_id: str) -> float | None:
     Rebuild a tax-expenditure benchmark from the module's yearly costs.
 
     The typed-in annuals are independent free parameters — there is no shared
-    mechanism linking, say, the employer health cap to the charitable one — so
+    mechanism linking, say, the employer health cap to the tax at death — so
     LOO can only mean: drop the calibrated constant and let the module's own
     reform-action rules run against ``JCT_TAX_EXPENDITURES``, the module's table
     of yearly costs. The amounts were typed in and credited to JCT's 2024 list,
@@ -1000,11 +1000,12 @@ def run_tax_expenditure_loo() -> LOOReport:
     """
     Leave-one-out over the tax-expenditure benchmarks.
 
-    Three still carry a typed-in annual. Two are rebuilt from the yearly costs, and
-    the leakage guard leaves out the third, the older row on gains at death.
-    The mortgage row and the two older SALT rows have none since theirs went, so
-    their held-out score is the scored one, worked out on tax returns
-    (``mortgage_interest`` and ``salt_itemizers``). The employer health limit
+    Two still carry a typed-in annual. One is rebuilt from the yearly costs, and
+    the leakage guard leaves out the other, the older row on gains at death.
+    The mortgage row, the two older SALT rows and the limit on gifts have none
+    since theirs went, so their held-out score is the scored one, worked out on tax
+    returns (``mortgage_interest``, ``salt_itemizers`` and ``charitable_gifts``).
+    The employer health limit
     and the tax on gains at death that CBO scored in December 2026 never had one,
     and are listed with that reason.
     """
@@ -1013,9 +1014,9 @@ def run_tax_expenditure_loo() -> LOOReport:
         mechanism=(
             "Bottom-up from JCT_TAX_EXPENDITURES, the module's yearly costs (typed in, "
             "credited to JCT's 2024 list), through its own eliminate/cap/expand action "
-            "rules, and for the mortgage and SALT rows from who would itemize on 2023 tax "
-            "returns (mortgage_interest and salt_itemizers). The annuals that are still typed in "
-            "are independent constants, so "
+            "rules, and for the mortgage, SALT and gifts rows from who would itemize on 2023 tax "
+            "returns (mortgage_interest, salt_itemizers and charitable_gifts). The annuals that "
+            "are still typed in are independent constants, so "
             "nothing is 'held out' from a shared fit — the test is whether the yearly "
             "cost plus the reform rule reaches the score."
         ),

@@ -86,7 +86,7 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: set, so a change here needs the owner's word, not a reviewer's.
 #: A new qualifying row arrives as a draft and must be added here until the owner
 #: approves it.
-STILL_DRAFT: frozenset[str] = frozenset({"keep_senior_deduction"})
+STILL_DRAFT: frozenset[str] = frozenset({"cap_charitable", "keep_senior_deduction"})
 
 #: Everything else was approved on 2026-12-07. The first four are three of lane BL1's four
 #: rows and one of lane BL2's two. The next passed 15% when the income-class fix
@@ -104,7 +104,6 @@ APPROVED_LATER = {
     "amt_repeal_current_law": "2026-12-23",
     "biden_corporate_28_fy2022": "2026-12-29",
     "biden_estate_reform": "2026-12-23",
-    "cap_charitable": "2026-12-29",
     "cbo2021_opt2_ltcg_qdiv_2pp": "2026-12-29",
     "cbo2023_opt37_ltcg_qdiv_2pp": "2026-12-29",
     "cbo2027_opt40_itemized_worth_22pct": "2026-12-29",

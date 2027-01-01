@@ -3351,7 +3351,10 @@ EXAMINED_NOT_REVISED: dict[str, str] = {
         "Recorded so the next pass does not re-find it and decide otherwise. "
         "Adjacent and also not adopted: Tax Foundation *Options 3.0* (July "
         "2026) Option 24 tightens the OBBBA limitation 'to 28 cents on the "
-        "dollar' at -$169.0B over 2027-2036 -- all itemized deductions again."
+        "dollar' at -$169.0B over 2027-2036 -- all itemized deductions again. "
+        "Searched again on 2027-01-01 (lane REVIEW-gift-limit), when the "
+        "calculator began to work the limit out: nothing for gifts alone, so "
+        "the figure stays and its row is a test of a figure of unknown origin."
     ),
     "cap_employer_health": (
         "Searched on 2026-09-09 and the carried -$450B now has a most likely "

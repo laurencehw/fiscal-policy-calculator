@@ -782,7 +782,7 @@ TAG_SOURCES: dict[str, dict[str, str]] = {
     },
     'charitable-deduction-cap': {
         'direction': 'derived:deficit_sign',
-        'progressivity': 'engine:synthetic',
+        'progressivity': 'engine:microsim',
         'govt_size': 'derived:direction',
         'base': 'derived:policy_module',
         'generational': 'derived:policy_module',

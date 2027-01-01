@@ -214,12 +214,10 @@ def test_a_deduction_cap_is_not_year_indexed():
         0.0, year=dollar_cap.start_year + 6
     ) == pytest.approx(dollar_cap.estimate_static_revenue_effect(0.0))
 
-    # And the rate ceiling, which has no dollars in it at all.
-    rate_cap = create_cap_charitable_deduction(mode=EXPENDITURE_MODE_DERIVED)
-    rate_cap.annual_revenue_change_billions = None
-    assert rate_cap.estimate_static_revenue_effect(
-        0.0, year=rate_cap.start_year + 6
-    ) == pytest.approx(rate_cap.estimate_static_revenue_effect(0.0))
+    # The rate ceiling has no dollars in it, and the gifts under it are each year's own.
+    rate_cap = create_cap_charitable_deduction(start_year=2026)
+    first, later = (rate_cap.estimate_static_revenue_effect(0.0, year=y) for y in (2026, 2032))
+    assert later > 1.2 * first
 
 
 # ---------------------------------------------------------------------------

@@ -936,13 +936,18 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         *_fewer_years_than_cbo("The limits start in 2030", 2030, of="them"),
     ),
     "charitable-deduction-cap": (
-        "The yearly amount was set to match a $200B reference figure that I could "
-        "not trace to any document, so this score is not built up from tax "
-        "returns. It is probably too high: Tax Foundation ($169.0B over 2027-2036) "
-        "and CBO ($171.5B over FY2017-2026) each have about as much for a 28% limit on "
-        "every itemized deduction as this page has for charitable gifts alone.",
-        "Giving responds to the cap through one price elasticity (0.5, from "
-        "CRS).",
+        "Within a class of income, gifts are the same part of everybody's list of deductions, "
+        "because I found no table of how unequal they are. If gifts had nothing to do with the "
+        "rest of a list, the limit would raise about 6% more.",
+        "Everybody in a class has the same share of capital gains. Somebody who lives on gains "
+        "alone saves 20 cents on a dollar of gifts and would pay nothing more, so the score may "
+        "be too high.",
+        "Other estimates of a limit on all itemized deductions lie on both sides. With the same "
+        "method I have a third less than CBO for a limit of 22%, and a third more than Tax "
+        "Foundation for one of 28%.",
+        "People give less when it costs them more. I take the middle value of a range from the "
+        "Congressional Research Service. With its low and high values the score would be $106.5B "
+        "and $134.6B.",
     ),
     "tips-deduction-permanent": (
         _CLAIMS,

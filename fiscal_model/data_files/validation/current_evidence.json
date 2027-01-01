@@ -3,11 +3,11 @@
   "calibrated": {
     "carried_from_published": 1,
     "fitted": {
-      "mean_abs_error": 10.6,
-      "median_abs_error": 4.0,
-      "n": 11,
+      "mean_abs_error": 10.1,
+      "median_abs_error": 3.0,
+      "n": 10,
       "within_15pct": 8,
-      "within_25pct": 9
+      "within_25pct": 8
     },
     "fitted_published_targets": {
       "mean_abs_error": 13.9,
@@ -19,23 +19,22 @@
     "no_longer_tested_ids": [
       "biden_full_international",
       "biden_gilti_reform",
-      "cap_charitable",
       "extend_enhanced_ptc",
       "repeal_ira_credits"
     ],
     "reconstruction": {
-      "mean_abs_error": 26.3,
-      "median_abs_error": 16.8,
-      "n": 75,
+      "mean_abs_error": 26.5,
+      "median_abs_error": 18.4,
+      "n": 76,
       "within_15pct": 34,
       "within_25pct": 47
     },
     "reconstruction_carried_put_back": {
-      "mean_abs_error": 26.0,
-      "median_abs_error": 16.2,
+      "mean_abs_error": 26.4,
+      "median_abs_error": 18.4,
       "n": 80,
-      "within_15pct": 37,
-      "within_25pct": 50
+      "within_15pct": 36,
+      "within_25pct": 49
     },
     "reconstruction_over_100pct": {
       "rows": [
@@ -53,9 +52,9 @@
         }
       ],
       "without_them": {
-        "mean_abs_error": 21.0,
+        "mean_abs_error": 21.2,
         "median_abs_error": 15.6,
-        "n": 72,
+        "n": 73,
         "within_15pct": 34,
         "within_25pct": 47
       }
@@ -68,9 +67,9 @@
       "within_25pct": 45
     },
     "reconstruction_retired_held_in_place": {
-      "mean_abs_error": 35.7,
-      "median_abs_error": 18.4,
-      "n": 78,
+      "mean_abs_error": 35.8,
+      "median_abs_error": 19.9,
+      "n": 79,
       "within_15pct": 34,
       "within_25pct": 48
     },
@@ -84,12 +83,12 @@
     },
     "unpublished_target_ids": {
       "fitted": [
-        "cap_charitable",
         "cap_employer_health",
         "eliminate_step_up",
         "repeal_individual_amt"
       ],
       "reconstruction": [
+        "cap_charitable",
         "pillar_two_adoption",
         "repeal_ptc"
       ]
@@ -595,13 +594,87 @@
       "source": "Joint Committee on Taxation",
       "source_document": "Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26), Tables 2 and 3",
       "source_url": "https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf"
+    },
+    {
+      "analysis_year": 2026,
+      "average_gap_pp": 0.9,
+      "groups": [
+        {
+          "calculated_pct": 0.0,
+          "group": "Under $15,000",
+          "published_pct": 0.0
+        },
+        {
+          "calculated_pct": 0.0,
+          "group": "$15,000 to $30,000",
+          "published_pct": 0.1
+        },
+        {
+          "calculated_pct": 0.0,
+          "group": "$30,000 to $40,000",
+          "published_pct": 0.2
+        },
+        {
+          "calculated_pct": 0.1,
+          "group": "$40,000 to $50,000",
+          "published_pct": 0.3
+        },
+        {
+          "calculated_pct": 0.4,
+          "group": "$50,000 to $60,000",
+          "published_pct": 0.4
+        },
+        {
+          "calculated_pct": 1.5,
+          "group": "$60,000 to $80,000",
+          "published_pct": 1.1
+        },
+        {
+          "calculated_pct": 1.9,
+          "group": "$80,000 to $100,000",
+          "published_pct": 1.5
+        },
+        {
+          "calculated_pct": 6.2,
+          "group": "$100,000 to $150,000",
+          "published_pct": 4.8
+        },
+        {
+          "calculated_pct": 6.5,
+          "group": "$150,000 to $200,000",
+          "published_pct": 5.2
+        },
+        {
+          "calculated_pct": 21.7,
+          "group": "$200,000 to $500,000",
+          "published_pct": 19.5
+        },
+        {
+          "calculated_pct": 8.4,
+          "group": "$500,000 to $1,000,000",
+          "published_pct": 11.3
+        },
+        {
+          "calculated_pct": 53.4,
+          "group": "$1,000,000 and over",
+          "published_pct": 55.6
+        }
+      ],
+      "in_another_group_pct": 5.6,
+      "largest_gap_group": "$500,000 to $1,000,000",
+      "largest_gap_pp": -2.9,
+      "policy_id": "jct_gifts_to_charity_2026",
+      "policy_name": "End the deduction for gifts to charity",
+      "source": "Joint Committee on Taxation",
+      "source_document": "Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26), Tables 2 and 3",
+      "source_url": "https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf"
     }
   ],
   "generated_by": "scripts/build_current_evidence.py",
   "leave_one_out": {
-    "held_out_mean_abs_error": 57.8,
-    "held_out_n": 4,
-    "mean_abs_error": 42.3,
+    "held_out_mean_abs_error": 68.2,
+    "held_out_n": 3,
+    "mean_abs_error": 43.0,
     "median_abs_error": 21.0,
     "n": 18,
     "not_cross_validatable": 12,
@@ -609,24 +682,24 @@
   },
   "out_of_sample": {
     "by_design": {
-      "mean_abs_error": 10.8,
-      "median_abs_error": 5.8,
+      "mean_abs_error": 10.7,
+      "median_abs_error": 6.6,
       "n": 26,
       "within_15pct": 21,
       "within_25pct": 22
     },
     "corporate_credit_factor": 0.739,
     "distinct_designs": 26,
-    "error_mass": 470.3,
+    "error_mass": 468.1,
     "mean_abs_error": 8.7,
-    "median_abs_error": 5.5,
+    "median_abs_error": 5.8,
     "n": 54,
     "tax_cuts": 0,
     "within_15pct": 47,
     "within_25pct": 49,
     "without_corporate_credit_factor": {
       "mean_abs_error": 11.0,
-      "median_abs_error": 5.8,
+      "median_abs_error": 6.0,
       "n": 54,
       "within_15pct": 43,
       "within_25pct": 46
@@ -752,10 +825,10 @@
       "designs_deficit_increasing": 0,
       "designs_deficit_reducing": 3,
       "distinct_designs": 3,
-      "error_mass": 59.8,
+      "error_mass": 57.6,
       "label": "tax expenditure",
-      "mean_abs_error": 15.0,
-      "median_abs_error": 8.0,
+      "mean_abs_error": 14.4,
+      "median_abs_error": 11.2,
       "n": 4,
       "within_15pct": 3,
       "within_25pct": 3
@@ -960,15 +1033,15 @@
     },
     {
       "class": "tax_expenditure",
-      "error": 3.1,
-      "model": -1203.8,
+      "error": 9.7,
+      "model": -1362.3,
       "policy_id": "cbo2027_opt40_end_itemized_deductions",
       "published": -1242.1
     },
     {
       "class": "tax_expenditure",
-      "error": 42.6,
-      "model": -408.4,
+      "error": 33.8,
+      "model": -471.1,
       "policy_id": "cbo2027_opt40_itemized_worth_22pct",
       "published": -711.2
     },
@@ -1221,7 +1294,7 @@
             "key": "reduces_deficit",
             "label": "Reduces the deficit",
             "mean_abs_error": 8.8,
-            "median_abs_error": 5.5,
+            "median_abs_error": 5.8,
             "n": 52,
             "within_15pct": 45,
             "worst_abs_error": 43.9,
@@ -1254,11 +1327,11 @@
             "worst_policy_id": "cbo2023_opt37_ltcg_qdiv_2pp"
           },
           {
-            "design_weighted_mean_abs_error": 14.6,
+            "design_weighted_mean_abs_error": 14.0,
             "designs": 14,
             "key": "200_to_1000",
             "label": "$200B to $1,000B",
-            "mean_abs_error": 11.0,
+            "mean_abs_error": 10.6,
             "median_abs_error": 4.8,
             "n": 24,
             "within_15pct": 20,
@@ -1266,16 +1339,16 @@
             "worst_policy_id": "cbo_opt51_gains_at_death"
           },
           {
-            "design_weighted_mean_abs_error": 4.3,
+            "design_weighted_mean_abs_error": 5.1,
             "designs": 8,
             "key": "over_1000",
             "label": "Over $1,000B",
-            "mean_abs_error": 4.7,
-            "median_abs_error": 5.4,
+            "mean_abs_error": 5.1,
+            "median_abs_error": 5.6,
             "n": 15,
             "within_15pct": 15,
-            "worst_abs_error": 6.7,
-            "worst_policy_id": "cbo2019_opt35_carbon_tax_25_rising_2pct"
+            "worst_abs_error": 9.7,
+            "worst_policy_id": "cbo2027_opt40_end_itemized_deductions"
           }
         ],
         "by_source": [
@@ -1292,16 +1365,16 @@
             "worst_policy_id": "cbo_opt51_gains_at_death"
           },
           {
-            "design_weighted_mean_abs_error": 11.3,
+            "design_weighted_mean_abs_error": 11.1,
             "designs": 12,
             "key": "jct",
             "label": "JCT",
-            "mean_abs_error": 8.9,
-            "median_abs_error": 4.8,
+            "mean_abs_error": 8.8,
+            "median_abs_error": 5.4,
             "n": 26,
             "within_15pct": 22,
-            "worst_abs_error": 42.6,
-            "worst_policy_id": "cbo2027_opt40_itemized_worth_22pct"
+            "worst_abs_error": 42.5,
+            "worst_policy_id": "jct2021_bbba_high_income_surcharge"
           },
           {
             "design_weighted_mean_abs_error": 15.3,
@@ -1346,13 +1419,13 @@
       "reconstruction": {
         "by_direction": [
           {
-            "design_weighted_mean_abs_error": 24.1,
-            "designs": 39,
+            "design_weighted_mean_abs_error": 24.5,
+            "designs": 40,
             "key": "reduces_deficit",
             "label": "Reduces the deficit",
-            "mean_abs_error": 24.1,
-            "median_abs_error": 20.6,
-            "n": 39,
+            "mean_abs_error": 24.5,
+            "median_abs_error": 21.8,
+            "n": 40,
             "within_15pct": 17,
             "worst_abs_error": 115.6,
             "worst_policy_id": "jct2024_buyback_tax_4pct"
@@ -1384,13 +1457,13 @@
             "worst_policy_id": "pwbm_39_with_stepup"
           },
           {
-            "design_weighted_mean_abs_error": 21.8,
-            "designs": 28,
+            "design_weighted_mean_abs_error": 22.4,
+            "designs": 29,
             "key": "200_to_1000",
             "label": "$200B to $1,000B",
-            "mean_abs_error": 21.8,
-            "median_abs_error": 20.4,
-            "n": 28,
+            "mean_abs_error": 22.4,
+            "median_abs_error": 20.6,
+            "n": 29,
             "within_15pct": 13,
             "worst_abs_error": 72.5,
             "worst_policy_id": "amt_repeal_current_law"
@@ -1458,19 +1531,19 @@
             "worst_policy_id": "pwbm_39_with_stepup"
           },
           {
-            "design_weighted_mean_abs_error": 23.6,
-            "designs": 2,
+            "design_weighted_mean_abs_error": 28.6,
+            "designs": 3,
             "key": "unpublished",
             "label": "No published score",
-            "mean_abs_error": 23.6,
-            "median_abs_error": null,
-            "n": 2,
+            "mean_abs_error": 28.6,
+            "median_abs_error": 23.6,
+            "n": 3,
             "within_15pct": 0,
-            "worst_abs_error": 23.6,
-            "worst_policy_id": "repeal_ptc"
+            "worst_abs_error": 38.6,
+            "worst_policy_id": "cap_charitable"
           }
         ],
-        "n": 75,
+        "n": 76,
         "n_unsigned": 0
       }
     }

@@ -72,6 +72,17 @@ _ENTRIES: dict[str, NoPublishedScore] = {
                 ),
             ),
             ClosestFigure(
+                source="Congressional Research Service, March 2010",
+                url=(
+                    "https://www.everycrsreport.com/files/20100318_R40518_"
+                    "b1b5c6b46658e5ae1c6e8d56218a8270224e893c.html"
+                ),
+                text=(
+                    "Leaving gifts out of a 28% limit on all itemized deductions would cost about "
+                    "$7B a year, worked out from the share of gifts in those deductions."
+                ),
+            ),
+            ClosestFigure(
                 source="Tax Foundation, July 2026",
                 url="https://taxfoundation.org/wp-content/uploads/2026/07/Options3_book_7-22.pdf",
                 text=(

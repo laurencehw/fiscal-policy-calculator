@@ -3,6 +3,32 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2027-01-01 — The 28% limit on gifts to charity, worked out on tax returns
+
+The page `charitable-deduction-cap` added up $12.5 billion a year, typed in so that the score would land on $200 billion. No
+document prints that figure for this policy. The score now works out on tax returns what the gifts of each year save under that
+year's law, and takes what is above 28 cents on the dollar (`fiscal_model/charitable_gifts.py`). The plan, the ranges written
+down before the first run and the outcome are in `planning/lanes/REVIEW_gift_limit.md`. No amount was set to reach a
+published figure.
+
+- **The page** raises $122.8B over fiscal 2026 to 2035, where it said $168.8B, and $158.6B with economic feedback ($220.2B
+  before). Of the $122.8B, $20.4B is there because people would give less. In 2026, 2.3 million returns would pay more.
+- **Who pays.** Of the tax of 2026, 88.0% falls on families with $1 million of income and more (91.2% before), 9.6% on those
+  with $500,000 to $1 million (8.8%) and 2.5% on those with $200,000 to $500,000 (nothing before). The table comes from the
+  household calculation. It used to take the tax rate at the bottom of each class of income.
+- **Comparisons.** `cap_charitable` was tuned to $200B. Now it is a real-policy check, 38.6% below that figure. So the
+  real-policy checks average 26.5% over 76 (26.3% over 75 before), and the tuned ones 10.1% over 10 (10.6% over 11).
+- **A ceiling on gifts.** Nobody may deduct gifts of more than 60% of income, and some of the largest lists of deductions
+  in the calculation had more. With the ceiling, two option checks on CBO's volume of December 2026 move. Ending all itemized
+  deductions is 9.7% above CBO's figure (3.1% below before), and limiting what they save to 22% is 33.8% below (42.6%). The
+  option checks average 8.7% over 54, as before. The pages on state and local taxes and on mortgage interest don't have the
+  ceiling yet and did not move.
+- **A ninth published table of who pays.** The deduction for gifts in the household file stands beside the Joint Committee's
+  table for 2026 (JCX-56-26, p. 37). The average gap is 0.9 points, and the total is $77.0B in both.
+- **Work and overlaps.** The view with economic feedback counts a change in work on this page too, so 38 of the 75 pages count
+  none (39 before). Build's overlaps of this page with five others are worked out on the same rule. The largest is with the
+  39.6% rate, 4.7% of that page's score (4.1% before).
+
 ## 2027-01-01 — A second reading of the whole site
 
 The text of all 108 pages was read again for contradictions, outdated sentences and sums that don't add up, with a second

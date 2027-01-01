@@ -642,6 +642,13 @@ const DEDUCTION_REASONS: Record<string, string> = {
 };
 for (const [id, text] of Object.entries(DEDUCTION_REASONS)) CHANGE_REASONS[`${DEDUCTIONS_DAY}:${id}`] = { text, href: `${REPO}/491` };
 
+/** The limit on gifts to charity, worked out on tax returns in place of an amount that was typed in. */
+const GIFTS_DAY = "2027-01-01";
+CHANGE_REASONS[`${GIFTS_DAY}:charitable-deduction-cap`] = {
+  text: "The old score added up an amount that had been set long ago to come near a figure I could trace to no document. The score now works out on tax returns what the gifts of each year save under that year's law, and takes what is above 28 cents on the dollar. That comes to about a quarter less",
+  href: `${REPO}/494`,
+};
+
 /**
  * The view with economic feedback, worked out anew. It moved the second figure of all 73 pages and no
  * score. A page whose score had moved earlier that day keeps the reason and the link for that, with a
