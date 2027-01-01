@@ -261,7 +261,7 @@ SECOND_READING_ENTERED_DATE = "2027-01-01"
 SECOND_READING_CORPORATE_ENTERED_COMMIT = "b7ac6fe8b00adeb08943d137542d4f58576409ab"
 
 #: Commit in which both rows were first actually scored.
-SECOND_READING_FIRST_SCORED_COMMIT = "pending (stamped in a following commit)"
+SECOND_READING_FIRST_SCORED_COMMIT = "b562d605613e329286c7c7102bd2045bffb80507"
 
 #: Commit of owner decision (4) — ``planning/HIGH_STAKES_ACCURACY.md`` §4 —
 #: which withdraws the two pharma targets H9 searched and recommended
