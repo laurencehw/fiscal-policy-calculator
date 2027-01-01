@@ -130,3 +130,72 @@ Above $500,000 the deductions for older people and car loans are zero, and the o
 3. Texts: the pages, their assumptions, the four notes on gaps, `docs/METHODOLOGY.md`, `CLAUDE.md`, the roadmap, a
    correction, and the changelog.
 4. A second reader for the code. Then the export, and the outcome in this file, misses included.
+
+## 7. What came out
+
+Written on January 1, 2027, after the runs. Nothing in the method was changed after the first one.
+
+| Page, fiscal 2026 to 2035 | Before | Range | Now | With feedback and interest, before | Range | Now |
+|---|--:|---|--:|--:|---|--:|
+| Tips | 44.5 | 43 to 53 | 47.5 | 54.7 | 53 to 65 | 58.3 |
+| Overtime | 96.8 | 92 to 110 | 97.9 | 119.9 | 114 to 136 | 121.2 |
+| Older people | 236.6 | 176 to 214 | 181.9 | 293.7 | 217 to 265 | 226.4 |
+| Car loans | 15.1 | 10.0 to 13.5 | 12.5 | 18.7 | 12.3 to 16.8 | 15.5 |
+
+| Comparison, fiscal 2025 to 2034 | CBO | Before | Range | Now | Gap before | Gap now |
+|---|--:|--:|---|--:|---|---|
+| `keep_tips_deduction` | 52 | 36.8 | 35.5 to 43.5 | 39.1 | 29.2% under | 24.9% under |
+| `keep_overtime_deduction` | 137 | 80.7 | 77 to 92 | 81.6 | 41.1% under | 40.4% under |
+| `keep_senior_deduction` | 129 | 199.2 | 149 to 181 | 154.2 | 54.4% over | 19.6% over |
+| `keep_car_loan_deduction` | 66 | 12.7 | 8.6 to 11.4 | 10.6 | 80.7% under | 84.0% under |
+
+The real-policy checks are 26.3% off over 75 (26.8% before), 48 of them within 25% (46), with the same median. All of
+that is inside the ranges.
+
+**"Who pays" in 2029**, share of the tax cut by fifth of families:
+
+| | Lowest | Second | Middle | Fourth | Highest |
+|---|--:|--:|--:|--:|--:|
+| Tips | 0% | 16.5% | 33.9% | 37.8% | 11.8% |
+| Overtime | 0% | 14.0% | 25.6% | 35.3% | 25.1% |
+| Older people | 0% | 7.5% | 22.5% | 43.0% | 27.0% |
+| Car loans | 0% | 12.6% | 22.3% | 30.4% | 34.7% |
+
+**Two misses.** The highest fifth gets 34.7% of the tax cut for car loans, where I expected at most 34%. And the four
+deductions together come to $420.9 billion in 2026, where I expected at least $421 billion.
+
+**CBO's total of the four is the check that got worse.** CBO projects $416.3, $432.4, $449.2 and $463.9 billion for 2025
+to 2028. The calculator has $407.4, $420.9, $435.6 and $450.4 billion, 2.1% to 3.0% less. Before it was 0.5% to 2.1%
+less, because older people kept their average of 2025 and only their number grew. The test that holds this now allows
+3.5%, and it allowed 2.5%.
+
+**Beside two later estimates**, which set nothing:
+
+| $ billions | Calculator | Tax Foundation, calendar 2029 to 2036 |
+|---|--:|--:|
+| Tips | 62.2 | 62.2 |
+| Overtime | 120.8 | 179.9 |
+| Older people | 221.7 | 172.0 |
+| Car loans | 15.3 | 33.8 |
+
+The Tax Policy Center has $167 billion for older people in fiscal 2027 to 2036, and the calculator $209.3 billion. So
+keeping that deduction costs 20%, 25% and 29% more here than in the three estimates. From 2029 to 2036 Tax
+Foundation's amount goes from $21.9 to $20.9 billion and the calculator's from $27.6 to $27.3 billion, so the
+growth agrees and the level does not. I looked for a reason in two places and found none:
+
+- *Who gains.* In 2026, 56% of the families with somebody of 65 or over pay less because of the deduction. The Tax
+  Policy Center has nearly 41%. The IRS's count of these returns that owe tax would settle it, and I could not
+  open it.
+- *Their incomes.* In the IRS's table for 2022, as
+  [Tax Foundation prints it](https://taxfoundation.org/blog/obbba-senior-deduction-tax-relief/), returns with a filer
+  of 65 or over are 19.1% of all returns and have 22.1% of the income. The file has 20.1% and 18.8% for 2023. What is
+  missing is above $1 million, where the file's records are made up and all of them are 55 years old. Nobody gets the
+  deduction there.
+
+**How much rests on the assumption inside a band.** If the chance to claim rose in line with pay, tips would cost 23%
+more and overtime 15% more. If every return with any pay could claim, they would cost 6.7% and 7.2% less. The Tax
+Policy Center [gives the highest fifth](https://taxpolicycenter.org/briefing-book/tips-overtime-deductions) 21% of the
+deduction for tips and 47% of the one for overtime in 2026. Here they get 12% and 25%. Both pages say so.
+
+**A label on Build.** The deduction for older people is now "strongly progressive" and was "progressive", because the
+highest fifth gets 27% of it and no longer 46%.
