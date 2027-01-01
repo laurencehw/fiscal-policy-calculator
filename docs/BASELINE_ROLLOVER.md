@@ -202,6 +202,10 @@ new export at phone width too, because the first and last year change in every c
   own files shows only on the day.
 - It can't serve two projections side by side. The switch is one value for the whole
   site.
+- The household file has a fixed number of families. On the projection of February 2026 it
+  has room for 8.4% more tax returns than CBO expects for 2026 and for 7.5% more in 2036.
+  CBO's last three projections differ by 2.5% at most. If a new one needs more families than
+  there are, `microsim/families_by_year.py` stops and says so.
 - A frozen Build link is not locked on the website (`web/components/PackageBuilder.tsx`
   doesn't use `web/lib/frozen.ts`). The older app locks it.
 - The table of snapshots on `/data` doesn't show which projection each one used. The
