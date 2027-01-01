@@ -372,7 +372,7 @@
       "a": "charitable-deduction-cap",
       "b": "mortgage-deduction-eliminate",
       "kind": "interacting",
-      "share": -0.01494924004,
+      "share": -0.01720586264,
       "reference": "mortgage-deduction-eliminate",
       "method": "microsim"
     },
@@ -380,7 +380,7 @@
       "a": "charitable-deduction-cap",
       "b": "salt-cap-40k-permanent",
       "kind": "interacting",
-      "share": 0.0005102034486,
+      "share": 1.842959696e-05,
       "reference": "salt-cap-40k-permanent",
       "method": "microsim"
     },
@@ -388,7 +388,7 @@
       "a": "charitable-deduction-cap",
       "b": "salt-cap-repeal",
       "kind": "interacting",
-      "share": -0.010423318,
+      "share": -0.007913199231,
       "reference": "salt-cap-repeal",
       "method": "microsim"
     },
@@ -396,7 +396,7 @@
       "a": "charitable-deduction-cap",
       "b": "salt-deduction-eliminate",
       "kind": "interacting",
-      "share": -0.006240712846,
+      "share": -0.008532686163,
       "reference": "salt-deduction-eliminate",
       "method": "microsim"
     },
@@ -404,7 +404,7 @@
       "a": "charitable-deduction-cap",
       "b": "top-rate-39-6",
       "kind": "interacting",
-      "share": 0.04059237767,
+      "share": 0.04695132062,
       "reference": "top-rate-39-6",
       "method": "microsim"
     },
