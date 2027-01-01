@@ -10,16 +10,10 @@ This is the one list of what comes next for the Fiscal Policy Calculator, last r
 Each item is one pull request. One that can move a score starts with a plan in [`lanes/`](lanes/) that
 is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rules.
 
-1. **One rate of growth in the credits' scores.** The scores of the child credit, of the credit for workers
-   without children and of the credits in S. 4042 raise all incomes at one rate, CBO's wages per return, and
-   leave the number of families without children at its level of 2023 (`credits_current_law.py`). "Who pays"
-   has a rate for each kind of income and CBO's growing number of returns
-   ([plan](lanes/REVIEW_incomes_of_each_year.md), section 7).
-2. **The carbon tax.** Both pages repeat one amount in all ten years, and its response was set by hand to
+1. **The carbon tax.** Both pages repeat one amount in all ten years, and its response was set by hand to
    give a round total. The amount should come from emissions data instead, and the clean-energy credits
    typed into `climate.py` need a source. Its comparison is the last one that runs on other years than its
-   published figure (`tests/test_comparison_years.py`). It comes second because the data have to be fetched
-   from www.eia.gov first.
+   published figure (`tests/test_comparison_years.py`). The data have to be fetched from www.eia.gov first.
 
 ## On a date
 
@@ -111,8 +105,8 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   state tax, so what that class itemizes for state and local taxes is 19% above the IRS's amount. The
   added records above it share out their draws, and the same could be tried here
   ([plan](lanes/REVIEW_income_mix.md), section 9).
-- **The number of families.** The file has 174 million of them, people who file nothing included. The
-  Treasury counts 189 million for 2025, and the Joint Committee 192 million for 2026.
+- **The number of families.** The file has 174 million of them for 2023 and 179 million for 2026, people
+  who file nothing included. The Treasury counts 189 million for 2025, and the Joint Committee 192 million for 2026.
 - **Large families in the household file.** Those with three or more children get 17% more of the earned
   income credit of 2023 than the IRS paid them, those with two get 5% less and those with one 2% less. The
   rule on Social Security numbers explains a small part of the excess. Matching the IRS's returns by the
@@ -139,8 +133,11 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   older people take the tax saved by a deducted dollar from the calculator's own amounts for 2025 and the
   incomes of 2023 (`scripts/build_deduction_inputs.py`). "Who pays" has the law and the incomes of each
   year.
-- **Children of 17 in the household file.** It has 3.8 million, and CBO counts 4.4 million. The credit
-  pages give those families more weight and the file does not.
+- **Children of 17 in the household file.** The file of 2023 has 3.8 million, and CBO counts 4.4 million.
+  For later years those families get more weight.
+- **The tax behind the credits' scores.** It has the standard deduction and none of the others. With all of
+  today's law, as in "Who pays", the child credit of 2021 would cost 0.8% more in 2026 and the American
+  Family Act 0.5% ([plan](lanes/REVIEW_families_in_credit_scores.md), section 7).
 - **The same number of children in every year.** Two pages keep it: the archived one on the 2017 law's
   child credit, and the one on the Working Americans' Tax Cut Act, for each return. CBO projects 8% fewer
   children in 2035 than in 2026. With that the second would cost about 1% less.

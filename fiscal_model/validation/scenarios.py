@@ -622,11 +622,11 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "notes": "Triple max credit to ~$1,500, expand age range 19-65+.",
         "limitations": [
             "The White House counted 19 million workers and couples who would "
-            "gain, by about $800 each. Here 17 million would gain in 2024, by "
-            "$873 each.",
+            "gain, by about $800 each. Here 19 million would gain in 2024, by "
+            "$846 each.",
             "Full-time students under 24 are left out. The budget restores the "
             "credit of 2021, which left out most students of that age. With them "
-            "19 million would gain and the figure would be $181.2B.",
+            "22 million would gain and the figure would be $201.0B.",
             "For the credit that was paid in 2021 the same method gives $14.7B, where the "
             "IRS paid $12.4B. One reason is that many people had unemployment pay in 2021, "
             "which lowers this credit. The file has the incomes of 2023.",
@@ -668,12 +668,12 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
             "everyone who qualifies claims it.",
             "Today's credit needs a Social Security number for the child and for "
             "one parent. The proposal's own page keeps both rules, and with them "
-            "the calculator would give $506.7B here.",
+            "the calculator would give $514.7B here.",
             "The same table has four smaller options, which keep today's rules. "
-            "Two are within 8%: $189.7B against $205.5B for paying today's credit in full "
-            "to every family, and $15.3B against $14.8B for paying it from the "
-            "first dollar of earnings. Two are not: $12.3B against $22.7B for "
-            "removing the limit on the refundable part, and $30.8B against $42.7B "
+            "Two are within 8%: $196.4B against $205.5B for paying today's credit in full "
+            "to every family, and $15.9B against $14.8B for paying it from the "
+            "first dollar of earnings. Two are not: $12.6B against $22.7B for "
+            "removing the limit on the refundable part, and $32.0B against $42.7B "
             "for that and the first dollar together.",
         ],
     },
@@ -699,16 +699,18 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "limitations": [
             "The law of 2021 left out students under 24 who study at least half "
             "time. The file says who studies full time, and they are left out. "
-            "With them the calculator would give $185.3B. The published page "
+            "With them the calculator would give $207.6B. The published page "
             "does not say how it treats them.",
             "Nobody changes how much they work because of the credit, and "
             "everyone who qualifies claims it.",
             "For the credit that was paid in 2021 the same method gives $14.7B, where the "
             "IRS paid $12.4B. One reason is that many people had unemployment pay in 2021, "
             "which lowers this credit. The file has the incomes of 2023.",
-            "The same method gives $83.3B for the cheaper version in the same "
+            "The same method gives $93.7B for the cheaper version in the same "
             "table, which keeps the 2021 dollar amounts until 2027. The "
             "published figure is $80.1B.",
+            "Treasury has $162.6B for the same credit over fiscal 2025 to 2034, and "
+            "the same method gives $170.1B there.",
         ],
     },
     "tpc2026_american_family_act": {
@@ -733,9 +735,9 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
             "fitted."
         ),
         "limitations": [
-            "The survey file has $1,337.0B of today's credits for children and other "
+            "The survey file has $1,330.6B of today's credits for children and other "
             "dependents over the ten years, where CBO projects $1,345.2B. With CBO's amount "
-            "the calculator would give $1,463.4B, 8.1% over the estimate.",
+            "the calculator would give $1,461.4B, 8.0% over the estimate.",
             "Today's credit needs a Social Security number for the child and for one parent, "
             "and the bill would need neither. The survey does not ask about it, so who has no "
             "number is worked out.",
@@ -2526,10 +2528,10 @@ STANDARD_DEDUCTION_VALIDATION_SCENARIOS_COMPARE = {
         ),
         "limitations": [
             "Most of the gap is the child credit. Tax Foundation has $1,795B for it, the "
-            "calculator $1,383B and Penn Wharton Budget Model $1,262B.",
+            "calculator $1,388B and Penn Wharton Budget Model $1,262B.",
             "Penn Wharton has $4,985B for the whole bill. It counts most of a year's tax cut in "
             "the next fiscal year. On that timing the calculator's three tax cuts would come to "
-            "$6,460B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill.",
+            "$6,476B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill.",
         ],
     },
 }

@@ -206,6 +206,8 @@
 # tf3_opt8_cg_top_rate_30 and yale2025_agi_surtax_10pp). Three more lose a statement that no
 # longer holds (cbo2027_opt40_itemized_worth_22pct, pl119_21_standard_deduction and
 # tf2026_agi_surtax_5_10_12), and their old words are kept in a comment too.
+# 2027-01-01, lane REVIEW-families-in-credit-scores: the credits take CBO's people and incomes of
+# each year. eitc_childless_2021_indexed passes 15 percent for the first time and arrives as a draft.
 
 schema_version: 1
 entries:
@@ -484,6 +486,18 @@ entries:
       - code: behavioral_response
         summary: "The Treasury expected more tax from each dollar for the IRS than CBO does, and this calculator follows CBO. The same budget has taking back $20.2B of the 2022 law's money lose $126.6B of tax through 2034. CBO had $20B lose $43.6B."
         share_note: "On the budget's $104.3B of new money, it expects $3.27 of tax for each dollar where this calculator has $2.59."
+        drawn_from:
+          - known_limitations
+
+  eitc_childless_2021_indexed:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: base_definition_gap
+        summary: "I count everyone who qualifies as claiming the credit. For the credit that was paid in 2021 the same method gives $14.7B, where the IRS paid $12.4B, so my figure may be too high. One reason for that gap is unemployment pay, which many people had in 2021 and which lowers this credit."
+        share_note: "Published figures differ too. Treasury has $162.6B for the same credit over fiscal 2025 to 2034, where I have $170.1B."
         drawn_from:
           - known_limitations
 

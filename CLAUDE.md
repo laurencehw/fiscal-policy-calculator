@@ -118,13 +118,13 @@ where it also writes every comparison (`scripts/validation_tables.py`).
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 47 | 8.9% | 5.6% | 40 | 42 |
-| Real-policy checks (`reconstruction`) | 73 | 27.2% | 16.8% | 33 | 44 |
+| Real-policy checks (`reconstruction`) | 73 | 27.4% | 20.1% | 32 | 44 |
 | Tuned to match (`fitted`) | 12 | 10.5% | 4.3% | 9 | 10 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 36.8% over 76. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.6% over 79.
-- **Gaps above 100%.** 3 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.7%.
-- **Published figures.** Of the 132 comparisons that count, 126 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.3% (71 of them) and the tuned ones 13.3% (8).
-- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 42.4% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 37.0% over 76. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.8% over 79.
+- **Gaps above 100%.** 3 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.9%.
+- **Published figures.** Of the 132 comparisons that count, 126 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.5% (71 of them) and the tuned ones 13.3% (8).
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 42.3% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
 - **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
@@ -192,10 +192,8 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   the response is checked on the part that responds (`REVIEW_congress_keep_your_pay.md`).
 - A behavioral response has the sign of the change it shrinks. The exceptions are the ones a source
   describes (`SWEEP_offset_sign.md`, `tests/test_offset_sign_contract.py`).
-- Household credits, the estate tax and the AMT are scored against today's law. A child credit
-  counts as many children as CBO projects for the year (`REVIEW_congress_child_credit.md`). What CBO
-  projects a tax to collect is an input. A copied score of the same policy is not
-  (`REVIEW_todays_law.md`).
+- Household credits, the estate tax and the AMT are scored against today's law. What CBO projects a tax
+  to collect is an input. A copied score of the same policy is not (`REVIEW_todays_law.md`).
 - The household file has every family. Refundable credits and "Who pays" need the ones that file nothing
   (`load_default_population`), a comparison with IRS tables the filed returns alone
   (`load_filed_returns`). `microsim/data_builder.py` makes the file (`REVIEW_household_file.md`).
@@ -250,8 +248,9 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   one year (`REVIEW_distribution_sources.md`, `REVIEW_who_pays_tables.md`).
 - The household tables, the change in work, the second estimate and Build's overlaps take a year's
   families from `microsim/families_by_year.py` and its law from `microsim/year_law.py`. The families have
-  CBO's numbers and the incomes of the returns behind the scores. A table older than 2023 is compared on
-  2023. No input is set to come closer to a published table (`REVIEW_families_of_each_year.md`).
+  CBO's numbers and the incomes of the returns behind the scores. The credits' scores take them too
+  (`REVIEW_families_in_credit_scores.md`). A table older than 2023 is compared on 2023. No input is set to
+  come closer to a published table (`REVIEW_families_of_each_year.md`).
 - A payroll tax table goes by each person's pay (`pay_by_income.py`). For these tables alone the household
   file is weighted to the IRS's wages, self-employment tax and extra Medicare tax by class of income. The
   tables of Penn Wharton and the Treasury are checks and set nothing (`REVIEW_who_pays_payroll.md`).

@@ -23,7 +23,7 @@ published rules and weights the returns that are filed to the IRS's totals. Amon
 its returns with a child credit and its workers without children who get the earned income
 credit. Families that file no return stay in, because a refundable credit reaches them.
 Published estimates put 28% of children in families that earn too little for the full
-credit. This file has 29% (``planning/lanes/REVIEW_children_on_returns.md``).
+credit. This file has 30% in 2026.
 
 **How they change.** All returns together have CBO's amount of each kind of income in the
 year, and the top 1% to 50% of them its shares. There are as many children under 6, from 6
@@ -38,10 +38,11 @@ credit for other dependents (``planning/lanes/REVIEW_who_can_claim.md``).
 **What is left out.** Nobody works more or less because of the credit, and
 everyone who qualifies claims it. The Treasury's rule of December 23, 2026, which ends
 refunds for some immigrants who have a number, is not counted while courts look at it.
-The survey reports a third of the business income and three fifths of the pension income
-that CBO counts, so some families look poorer than they are. Full-time students under 24
-get no credit for workers without children. Half-time students, whom the 2021 law also
-left out, are counted as workers.
+The tax that a credit comes off is the one of a family with the standard deduction. With
+the deductions of the 2025 law and those of people who itemize it would be lower, and a
+larger credit that is paid out would cost a little more. Full-time students under 24 get no
+credit for workers without children. Half-time students, whom the 2021 law also left out,
+are counted as workers.
 """
 
 from __future__ import annotations

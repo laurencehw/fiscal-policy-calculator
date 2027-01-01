@@ -17,6 +17,7 @@ from fiscal_model.cbo_income_detail import series
 from fiscal_model.credits import create_restore_2021_child_credit
 from fiscal_model.credits_current_law import (
     CHILD_BANDS,
+    _families,
     calculator_for,
     child_credit_today,
     children_who_count,
@@ -141,7 +142,6 @@ CHANGES = {
 def test_the_change_for_families_worked_by_hand(monkeypatch):
     families = pd.DataFrame([row for row, _ in CHANGES.values()], index=list(CHANGES))
     monkeypatch.setattr(monthly_child_credit, "families_in", lambda year: families)
-    monkeypatch.setattr(monthly_child_credit, "with_projected_children", lambda f, year: f)
     # The undecorated function, so that these families stay out of the cache.
     changes = monthly_child_credit._changes.__wrapped__(AMERICAN_FAMILY_ACT, 2026, "by hand")
     expected = {name: change for name, (_, change) in CHANGES.items()}
@@ -167,13 +167,16 @@ def test_no_family_gets_less_than_nothing_or_more_than_its_allowance(year):
 
 @pytest.mark.parametrize("year", [2026, 2030, 2035])
 def test_the_number_of_children_is_cbos(year):
-    survey = families_in(year)
-    families = with_projected_children(survey, year)
+    """In the scores, and where the file takes another year's children and nothing else, as
+    the checks of 2021 do (``fiscal_model/validation/household_checks.py``).
+    """
     projected = cbo_population.children(year)
-    counted = (families[CHILD_BANDS].mul(families["weight"], axis=0)).sum()
-    assert list(counted) == pytest.approx(
-        [projected.under_6, projected.age_6_to_16, projected.age_17], rel=1e-9
-    )
+    expected = [projected.under_6, projected.age_6_to_16, projected.age_17]
+    survey = _families()
+    families = with_projected_children(survey, year)
+    for counted in (families_in(year), families):
+        children = counted[CHILD_BANDS].mul(counted["weight"], axis=0).sum()
+        assert list(children) == pytest.approx(expected, rel=1e-9)
     childless = survey[CHILD_BANDS].sum(axis=1) == 0
     assert (families["weight"] == survey["weight"])[childless].all()
     # The match to the IRS's returns leaves too few children of 17, so their families gain most
@@ -183,8 +186,8 @@ def test_the_number_of_children_is_cbos(year):
 
 
 def test_the_size_of_a_family_does_not_change_its_weight():
-    families = with_projected_children(families_in(2035), 2035)
-    change = families["weight"] / families_in(2035)["weight"]
+    families = with_projected_children(_families(), 2035)
+    change = families["weight"] / _families()["weight"]
     only_older = (families["dependents_6_to_16"] > 0) & (
         families[["dependents_under_6", "dependents_age_17"]].sum(axis=1) == 0
     )
@@ -197,13 +200,13 @@ def test_the_size_of_a_family_does_not_change_its_weight():
 
 def test_the_score_is_the_one_in_the_plan():
     result = _score()
-    by_tax_year = [141.9, 141.8, 147.6, 140.6, 146.3, 148.2, 153.6, 147.2, 152.4, 152.9]
+    by_tax_year = [143.1, 142.7, 148.5, 141.3, 147.0, 148.5, 153.7, 147.2, 152.3, 152.7]
     assert list(-result.tax_year_revenue_effect) == pytest.approx(by_tax_year, abs=0.06)
-    # With today's rules on Social Security numbers (planning/lanes/REVIEW_who_can_claim.md),
-    # 1,462.0 before them.
-    expected = [140.1, 142.9, 145.9, 143.4, 144.6, 148.6, 152.1, 149.7, 150.9, 153.6]
+    # On the families of each year (planning/lanes/REVIEW_families_in_credit_scores.md), 1,471.6
+    # before them.
+    expected = [140.6, 143.9, 146.8, 144.2, 145.3, 149.1, 152.2, 149.7, 150.8, 153.5]
     assert list(result.final_deficit_effect) == pytest.approx(expected, abs=0.06)
-    assert result.total_10_year_cost == pytest.approx(1471.6, abs=0.1)
+    assert result.total_10_year_cost == pytest.approx(1476.0, abs=0.1)
     assert float(np.abs(result.behavioral_offset).sum()) == 0.0
 
 
@@ -239,7 +242,7 @@ def test_the_policy_answers_for_itself():
     families = policy.changes_by_family(2026)
     total = (families["tax_change"] * families["weight"]).sum() / 1e9
     # The sign of a tax: a credit lowers it.
-    assert total == pytest.approx(policy.annual_effect(2026)) == pytest.approx(-141.9, abs=0.1)
+    assert total == pytest.approx(policy.annual_effect(2026)) == pytest.approx(-143.1, abs=0.1)
     today, proposal = policy.laws_in(2026)
     assert today["ctc_amount"] == 2_200
     assert proposal["monthly_child_credit"].amount == 310
@@ -257,7 +260,7 @@ def test_which_proposals_it_replaces():
 def _todays_credit_in_the_file() -> float:
     total = 0.0
     for year in YEARS:
-        families = with_projected_children(families_in(year), year)
+        families = families_in(year)
         families = families[families["dependent_count"] > 0]
         law = child_credit_today(year)
         before = calculator_for(year).apply_reform(families, law)
@@ -317,8 +320,7 @@ def test_the_older_page_uses_the_same_children():
     policy.takes_any_number = True  # and its families, those without a Social Security number too
     scorer = FiscalPolicyScorer(start_year=2027, use_real_data=False)
     score = scorer.score_policy(policy, dynamic=False).total_10_year_cost
-    assert -0.01 < score / 553.2 - 1 < 0
-    assert f"${score:.0f} billion, less than 1% below it" in text
+    assert f"${score:.0f} billion, {score / 553.2 - 1:.0%} above it" in text
 
 
 def test_a_year_cbo_does_not_project_is_refused():

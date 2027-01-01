@@ -107,3 +107,63 @@ No other page and no other comparison moves. If one does, the change is wrong.
 2. The change, the two checks, and a run of every page and comparison, set beside the ranges.
 3. Texts, tests, the correction entry, the export.
 4. The outcome, here.
+
+## 7. The outcome
+
+Written on January 1, 2027, after the run. All 21 ranges for scores, parts and comparisons held, and no other page
+and no other comparison moved. What I expected of "Who pays" was wrong in one place.
+
+| Page | Before | Now | Range |
+|---|--:|--:|--:|
+| Workers without children | 140.4 | 156.9 | 151 to 168 |
+| with economic feedback | 198.1 | 219.7 | 212 to 238 |
+| Child credit of 2021 | 606.2 | 614.6 | 608 to 628 |
+| with economic feedback | 865.6 | 877.2 | 864 to 900 |
+| American Family Act | 1,471.6 | 1,476.0 | 1,472 to 1,502 |
+| with economic feedback | 2,033.1 | 2,039.7 | 2,030 to 2,080 |
+| S. 4042 | 5,770.9 | 5,786.0 | 5,776 to 5,816 |
+| with economic feedback | 7,559.7 | 7,580.3 | 7,560 to 7,630 |
+| its child credit | 1,384.2 | 1,389.5 | 1,385 to 1,414 |
+| its credit for workers without children | 81.0 | 90.8 | 87 to 98 |
+
+| Comparison | Published | Before | Gap | Now | Gap | Range |
+|---|--:|--:|--:|--:|--:|--:|
+| `biden_eitc_childless` | 162.6 | 153.0 | -5.9% | 170.1 | +4.6% | 165 to 184 |
+| `eitc_childless_2021_indexed` | 143.2 | 156.0 | +8.9% | 174.9 | +22.2% | 168 to 188 |
+| `ctc_2021_current_law` | 553.2 | 550.6 | -0.5% | 558.6 | +1.0% | 551 to 573 |
+| `tpc2026_american_family_act` | 1,353.5 | 1,473.5 | +8.9% | 1,478.5 | +9.2% | 1,474 to 1,504 |
+| `tf2026_keep_your_pay_act` | 6,712.5 | 5,934.2 | -11.6% | 5,950.7 | -11.3% | 5,940 to 5,982 |
+
+The average gap of the 73 real-policy checks rises from 27.2% to 27.4%, the middle one from 16.8% to 20.1%, and 32
+of them are within 15% where 33 were. The credit for workers without children is the reason for all three. It is
+now 22% above Tax Foundation's estimate and 5% above the Treasury's for nearly the same credit, so the two
+published figures are further apart than mine is from the Treasury's. The same steps put the credit that was paid
+in 2021 18% above what the IRS paid. None of this is a reason to change an input.
+
+**What I got wrong.** I expected no fifth of a "Who pays" table to move by more than 3 points. The lowest fifth got
+35.6% of the larger credit for workers without children and now gets 49.0%. Its share of the child credit of 2021
+goes from 15.1% to 18.9% and its share of the American Family Act from 11.5% to 14.7%. I had written down in the same
+line that the lowest fifth would end at $14,900 in place of $13,500, and had not worked out what that does. Many
+workers who gain most earn just that much. The dollar classes, whose limits are fixed, moved by at most 2.1 points.
+
+**The note under those tables.** About 12 million families have no income that counts for tax, and they are a third
+of the lowest fifth. Both are in their ranges.
+
+**The checks that decide nothing.**
+
+- CBO's earned income credit grows by 17.6% from 2023 to 2035. On the old families today's credit grew by 8.2%, and
+  it ended 8.0% behind. On the new ones it grows by 12.3% and ends 4.5% behind. In 2026 it is ahead: 12.4% above
+  2023, where CBO has 9.4%.
+- Today's credits for children and other dependents come to $1,330.6B over the ten years, where CBO has $1,345.2B. That
+  is inside the range, and a little further from CBO than the $1,337.0B of before.
+- The White House counted 19 million workers and couples who would gain from the credit in the budget of 2025. The
+  file had 17 million, and now it has 19 million.
+
+**All of today's law behind the tax.** With `year_law.calculator_in` the child credit of 2021 would cost 0.8% more in
+2026, 0.3% in 2030 and 0.4% in 2035, the American Family Act 0.5%, 0.1% and 0.1%, and the credit for workers without
+children the same as now. Less tax is then left for today's credit to come off. It is not adopted here, and the
+methods document says so.
+
+**How long a page takes.** `households_in(year)` also fills in every deduction, which these scores don't read, and made
+a page take three to four times as long. So `families_by_year.without_deductions_in` stops after the weights and the
+incomes. It gives the same scores to the last digit.

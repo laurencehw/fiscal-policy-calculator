@@ -637,9 +637,10 @@ modules:
       - >-
         I sort the people in the survey into tax returns by CBO's published rules
         and match the returns that are filed to IRS totals. Families that file no
-        return stay in, because these credits reach them. For the restored child
-        credit I then change the weights of families with children, so that each
-        age group has as many children as CBO projects for the year.
+        return stay in, because these credits reach them. For each year I then
+        change the weights and the incomes, so that the families have the number
+        of children, adults and returns and the amount of each kind of income
+        that CBO projects.
       - >-
         Both credits need a Social Security number. The survey does not ask who
         has one, so I work it out from other answers, such as citizenship and
@@ -691,10 +692,11 @@ modules:
         source_symbol: _raised
       - text: "cost(year) = sum(weight * (new_credits - todays_credits))"
         where: >-
-          weight is how many families a survey family stands for, once each age
-          group has as many children as CBO projects for the year. Both sides
-          include the smaller credit for other dependents, which the bill keeps.
-        source_symbol: with_projected_children
+          weight is how many families a survey family stands for, once there are
+          as many children of each age group and as many adults as CBO projects
+          for the year. Both sides include the smaller credit for other
+          dependents, which the bill keeps.
+        source_symbol: families_in
     source_file: fiscal_model/monthly_child_credit.py
     parameter_modules: []
     validation_classes: []

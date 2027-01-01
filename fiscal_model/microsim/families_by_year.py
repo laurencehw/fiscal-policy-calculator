@@ -1,14 +1,15 @@
 """
 The household file's families of 2023, carried to a later year.
 
-"Who pays", the second estimate, the change in work and Build's overlaps need the families of the
-year they are about. This module gives every row of the file its numbers, its incomes and its
-deductions of that year. :mod:`fiscal_model.microsim.year_law` has the tax. The year 2023 stays as
-the file has it.
+"Who pays", the second estimate, the change in work, Build's overlaps and the scores of the
+credits need the families of the year they are about. This module gives every row of the file its
+numbers, its incomes and its deductions of that year. :mod:`fiscal_model.microsim.year_law` has the
+tax. The credits' scores take the first two alone (:func:`without_deductions_in`). The year 2023
+stays as the file has it.
 
 **People.** CBO projects how many children and how many adults there will be
-(:mod:`fiscal_model.cbo_population`). Families with children are reweighted as in the scores of
-child credits, so that each age band has as many children as CBO expects. The filers and spouses
+(:mod:`fiscal_model.cbo_population`). Families with children are reweighted so that each age band
+has as many children as CBO expects. The filers and spouses
 under 65 grow in number as CBO's adults of that age do, and those of 65 and over as its older
 people. For that, families without children get one factor where somebody is 65 or more and
 another one where nobody is. A dependent's own return goes with the adults under 65.
@@ -36,7 +37,8 @@ business income is a share of income by class and filing status (IRS, 2023). The
 overtime and car loans are what people claimed for 2025 in three bands of income (the Treasury),
 spread in proportion to income over the families without anybody of 65 or more.
 
-Plans: ``planning/lanes/REVIEW_who_pays_year.md`` and ``REVIEW_families_of_each_year.md``.
+Plans: ``planning/lanes/REVIEW_who_pays_year.md``, ``REVIEW_families_of_each_year.md`` and
+``REVIEW_families_in_credit_scores.md``.
 """
 
 from __future__ import annotations

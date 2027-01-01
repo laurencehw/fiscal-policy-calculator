@@ -84,12 +84,12 @@ COUNTED_PAGES = {**HOUSEHOLD_PAGES, **PAYROLL_PAGES}
 #: in law its first note names.
 SCORED_FAMILY_PAGES = {
     "american-family-act-child-credit": (
-        [0.115, 0.305, 0.210, 0.218, 0.152],
+        [0.147, 0.295, 0.204, 0.216, 0.137],
         "$2,200 a child in 2026",
     ),
-    "ctc-expansion-2021": ([0.151, 0.343, 0.197, 0.203, 0.107], "$2,200 a child in 2026"),
-    "eitc-childless-expansion": ([0.356, 0.644, 0.0, 0.0, 0.0], "at most $664 in 2026"),
-    "keep-your-pay-act": ([0.043, 0.128, 0.212, 0.342, 0.275], "today's law in 2026"),
+    "ctc-expansion-2021": ([0.189, 0.326, 0.191, 0.200, 0.094], "$2,200 a child in 2026"),
+    "eitc-childless-expansion": ([0.490, 0.510, 0.0, 0.0, 0.0], "at most $664 in 2026"),
+    "keep-your-pay-act": ([0.056, 0.128, 0.210, 0.349, 0.257], "today's law in 2026"),
 }
 #: Pages whose split comes from IRS income classes.
 BRACKET_PAGES = {
@@ -235,8 +235,8 @@ class TestSiteTables:
         assert "do not file a tax return" in view["notes"][1]
         nothing_taxed = families["weight"][families["agi"] == 0].sum() / 1e6
         assert f"About {nothing_taxed:.0f} million of the families" in view["notes"][1]
-        # The note says that they make up about 40% of the lowest fifth.
-        assert nothing_taxed / fifths[0]["returns_millions"] == pytest.approx(0.40, abs=0.03)
+        # The note says that they make up about a third of the lowest fifth.
+        assert nothing_taxed / fifths[0]["returns_millions"] == pytest.approx(1 / 3, abs=0.02)
 
     @pytest.mark.parametrize("preset_id", sorted(BRACKET_PAGES))
     def test_the_bracket_method_counts_nobody(self, preset_id):
