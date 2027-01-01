@@ -203,7 +203,7 @@ deduction for tips and 47% of the one for overtime in 2026. Here they get 12% an
 **A label on Build.** The deduction for older people is now "strongly progressive" and was "progressive", because the
 highest fifth gets 27% of it and no longer 46%.
 
-## 8. A second reader, January 1, 2027, 15:10 UTC, before the new run
+## 8. A second reader, January 1, 2027, 15:01 UTC, before the new run
 
 Another model went through the code and the texts of section 7. It also worked out tax year 2029 for older people and
 for overtime in a script of its own, without `temporary_deductions.py`: $27.624 and $13.100 billion, the same as the
@@ -271,3 +271,51 @@ document spoke of fiscal years where these tables show a tax year. The methods p
   households. By family it would be 39 to 43 cents. That view has its own plan.
 - The file does not show couples who file separately. The law gives them none of the first three.
 - Scores that reach past 2036 stop with a message, as on the other pages that need CBO's tax brackets.
+
+## 9. What came out of the new run
+
+Written on January 1, 2027, after the run. Nothing was changed after it.
+
+| Page, fiscal 2026 to 2035 | First run | Range | Now | With feedback and interest, first run | Range | Now |
+|---|--:|---|--:|--:|---|--:|
+| Tips | 47.5 | 47.1 to 48.2 | **46.7** | 58.3 | 57.8 to 59.2 | **57.3** |
+| Overtime | 97.9 | 97.8 to 98.1 | 97.9 | 121.2 | 121.0 to 121.5 | 121.3 |
+| Older people | 181.9 | 182.0 to 182.6 | 182.3 | 226.4 | 226.5 to 227.3 | 227.1 |
+| Car loans | 12.5 | 12.4 to 12.7 | 12.5 | 15.5 | 15.4 to 15.8 | 15.6 |
+
+| Comparison, fiscal 2025 to 2034 | CBO | First run | Range | Now | Gap now |
+|---|--:|--:|---|--:|---|
+| `keep_tips_deduction` | 52 | 39.1 | 38.8 to 39.8 | **38.4** | 26.1% under |
+| `keep_overtime_deduction` | 137 | 81.6 | 81.5 to 81.8 | 81.6 | 40.4% under |
+| `keep_senior_deduction` | 129 | 154.2 | 154.4 to 155.0 | 154.7 | 19.9% over |
+| `keep_car_loan_deduction` | 66 | 10.6 | 10.5 to 10.9 | 10.6 | 83.9% under |
+
+**Tips came out below the range, and further from CBO.** I had expected that people who work for themselves save
+about as much as others with the same deduction. On the file many of them have too little income to owe any tax, so
+what goes to them saves less, and the whole costs 2% less. The law lets them claim, so they stay in. For the same
+reason the real-policy checks are 26.4% off on average and not 26.3%, and 47 of them are within 25% and not 48.
+
+**The late share for tips is 63%.** Section 8 said 64%, from a growth of wages that I had guessed. CBO's wages grow
+by 5% from 2027 to 2028.
+
+**"Who pays" in 2029** now, share of the tax cut by fifth of families:
+
+| | Lowest | Second | Middle | Fourth | Highest |
+|---|--:|--:|--:|--:|--:|
+| Tips | 0% | 16.7% | 33.7% | 37.5% | 12.1% |
+| Overtime | 0% | 14.0% | 25.6% | 35.3% | 25.1% |
+| Older people | 0% | 7.5% | 22.5% | 43.0% | 27.0% |
+| Car loans | 0% | 12.1% | 21.1% | 31.3% | 35.5% |
+
+No share moved by more than the plan allowed. The families that pay less because of a car loan are 3.0%, inside the
+range: each loan now counts for itself, and there are more of them, because loans made in December count from January.
+Dependents get 1.1% of the tax cut for tips, 1.0% for overtime and for car loans, and 0.3% for older people.
+
+**Why car loans cost less than before this work.** The pages said that the income limit is the reason, and the reader
+asked for the evidence. Without the limit in any year the page would be at $17.0 billion. It was at $15.1 billion, so
+the limit explains all of the fall. Larger new loans and rising incomes push the other way.
+
+**The other checks** are as in section 7, with these changes. The four together are 2.1% to 3.0% under CBO's total, as
+before. In the calendar years 2029 to 2036 tips cost $60.9 billion (Tax Foundation: $62.2 billion) and car loans $15.2
+billion ($33.8 billion). Older people cost $209.7 billion in fiscal 2027 to 2036, 26% more than the Tax Policy Center
+has. If the chance to claim tips rose in line with pay, they would cost 25% more.

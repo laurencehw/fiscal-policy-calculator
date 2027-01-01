@@ -2695,8 +2695,9 @@ DEDUCTION_VALIDATION_SCENARIOS_COMPARE = {
         "senior",
         "Keep the senior deduction after 2028",
         "\U0001f4cb Keep the Senior Deduction After 2028 ($129B)",
-        "CBO's August 2025 figure predates the first filing season, in which "
-        "about 35 million returns claimed the deduction.",
+        "CBO's August 2025 figure predates the first filing season. The cost of "
+        "every year is raised by 5%, so that 2025 matches the claims of about 35 "
+        "million returns.",
         "Later estimates by Tax Foundation and the Tax Policy Center are also "
         "below the calculator's.",
     ),

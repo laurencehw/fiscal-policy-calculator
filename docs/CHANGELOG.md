@@ -9,12 +9,14 @@ Four pages keep a deduction of the July 2025 law after 2028: for tips, for overt
 the interest on car loans. Their cost was the claims of 2025, times a growth, times one tax saving per dollar for every
 year, from the law of 2025 and the incomes of 2023. `fiscal_model/temporary_deductions.py` now works out each year's
 tax of every family without the deduction and with it, on the household file with CBO's people and incomes and the law
-of that year, credits included. The law's own amounts and income limits stay in dollars. The plan with its ranges and
-the outcome is `planning/lanes/REVIEW_temporary_deductions.md`, and the correction notice is ERR-2027-003.
+of that year, credits included. The law's own amounts and income limits stay in dollars. How much of a tax year arrives
+in the next fiscal year now allows for the growth of the claims, as on the other pages. The plan with its ranges, the
+outcome and what a second reader found is `planning/lanes/REVIEW_temporary_deductions.md`, and the correction notice is
+ERR-2027-003.
 
-- **Scores.** Over ten years tips cost $47.5B ($44.5B before), overtime $97.9B ($96.8B), older people $181.9B ($236.6B)
-  and car loans $12.5B ($15.1B). With economic feedback and interest they cost $58.3B ($54.7B), $121.2B ($119.9B),
-  $226.4B ($293.7B) and $15.5B ($18.7B). The tax cut of S. 4083 costs $1,522.8B ($1,522.9B), because today's law has the
+- **Scores.** Over ten years tips cost $46.7B ($44.5B before), overtime $97.9B ($96.8B), older people $182.3B ($236.6B)
+  and car loans $12.5B ($15.1B). With economic feedback and interest they cost $57.3B ($54.7B), $121.3B ($119.9B),
+  $227.1B ($293.7B) and $15.6B ($18.7B). The tax cut of S. 4083 costs $1,522.8B ($1,522.9B), because today's law has the
   same larger car loans until 2028. No other score moved.
 - **Why.** The old score for older people kept their average deduction of 2025, although the law takes it away above an
   income that is fixed in dollars. The one for car loans counted claims of full size above $100,000 of income, where the
@@ -22,16 +24,19 @@ the outcome is `planning/lanes/REVIEW_temporary_deductions.md`, and the correcti
 - **"Who pays".** The four tables add up the same families and show 2029, the first year that changes. They showed the
   IRS's income classes of 2022, and a small part of the deductions for older people and car loans went to families above
   $500,000, who cannot have them. The Tax Policy Center gives the highest fifth of families 21% of the deduction for
-  tips and 47% of the one for overtime. Here they get 12% and 25%, and both pages say so.
-- **Comparisons.** Beside CBO's estimates of August 2025 the gap for older people falls from 54.4% to 19.6%, the one for
-  tips from 29.2% to 24.9% and the one for overtime from 41.1% to 40.4%. The one for car loans grows from 80.7% to
-  84.0%. The 75 real-policy checks are 26.3% off on average (26.8% before), 48 of them within 25% (46), and their median
+  tips and 47% of the one for overtime. Here they get 12% and 25%, and both pages say so. Dependents who file their own
+  return are no families of their own in the tables, so the 1% that they get is spread over all groups.
+- **Comparisons.** Beside CBO's estimates of August 2025 the gap for older people falls from 54.4% to 19.9%, the one for
+  tips from 29.2% to 26.1% and the one for overtime from 41.1% to 40.4%. The one for car loans grows from 80.7% to
+  83.9%. The 75 real-policy checks are 26.4% off on average (26.8% before), 47 of them within 25% (46), and their median
   is still 16.8%.
 - **Assumptions.** Inside each of the Treasury's three bands of income everyone who could claim tips, overtime or car
-  loans has the same chance, and every claim the same size. New car loans grow with consumer prices.
+  loans has the same chance, and every claim the same size. Tips also count in a person's own business, and a car loan
+  needs no pay. New car loans are as many each year, and they grow with consumer prices.
 - **What got worse.** CBO projects what the four deductions together take off incomes until 2028. The calculator has
   2.1% to 3.0% less, where it had 0.5% to 2.1% less.
-- **Still open.** Keeping the deduction for older people costs 20% more here than CBO says, 25% more than the Tax Policy
+- **The methods page** has a part on these four deductions.
+- **Still open.** Keeping the deduction for older people costs 20% more here than CBO says, 26% more than the Tax Policy
   Center and 29% more than Tax Foundation. I found no reason. The note on the gap gave one that is gone now, so there is
   a new draft. Two data files of the old method, `marginal_values.csv` and `population_65_plus.csv`, are read by nothing
   any more.

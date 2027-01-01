@@ -143,7 +143,7 @@ A score is set beside a published one wherever a document prints one for the pol
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 50 | 8.8% | 6.0% | 43 | 45 |
-| Real-policy checks (`reconstruction`) | 75 | 26.3% | 16.8% | 34 | 48 |
+| Real-policy checks (`reconstruction`) | 75 | 26.4% | 16.8% | 34 | 47 |
 | Tuned to match (`fitted`) | 11 | 10.7% | 4.0% | 8 | 9 |
 
 - **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.7% over 78. Another 5 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.0% over 80.
@@ -433,7 +433,7 @@ The range for taxable income is the one in Saez, Slemrod and Giertz (2012). The 
 3. **State modeling approximate** — Ten states only. The rate curves are for one single filer with wages, and local taxes and state credits are left out
 4. **Economic feedback is a scenario** — The responses are CBO's, but beside CBO's own estimates for three laws the amounts are far off. On 38 of the 75 pages the calculator can't work out how much more or less people would work, and counts no change
 5. **Aging source data** — Individual returns are for tax year 2023, corporate returns and deductions by state for 2022. Scores grow them with CBO's projections
-6. **Distributional tests are still narrow** — Eight published tables, with average gaps of 0.5 to 3.9 share points. The SALT cap is the weak one: returns above \$1 million get 40% of the tax cut here and 52% in the Joint Committee's table. The four temporary deductions and the limit on gifts are shared out by IRS income class, and the investment tax on active owners goes by the IRS's count of S corporation profits. Neither has been compared with a published table
+6. **Distributional tests are still narrow** — Eight published tables, with average gaps of 0.5 to 3.9 share points. The SALT cap is the weak one: returns above \$1 million get 40% of the tax cut here and 52% in the Joint Committee's table. The limit on gifts is shared out by IRS income class, and the investment tax on active owners goes by the IRS's count of S corporation profits. Neither has been compared with a published table. The highest fifth of families gets about half the share of the deductions for tips and overtime that the Tax Policy Center gives it
 
 ### Data freshness
 

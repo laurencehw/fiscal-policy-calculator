@@ -8,7 +8,9 @@ several times over. Here one factor puts every group on the score's own effect i
 one fiscal year, before any behavioral response. Shares do not change, and the
 table adds up to the page. See ``planning/lanes/REVIEW_who_pays_tables.md``.
 
-A proposal scored family by family needs none of that. Its table is the score.
+A proposal scored family by family needs none of that. Its table is the score, but for the
+returns that dependents file themselves. A family's table has no row for those, so the factor
+spreads what they get over all groups.
 """
 
 from __future__ import annotations
@@ -95,6 +97,11 @@ CLAIMS_NOTE = (
 OLDER_PEOPLE_NOTE = (
     "Each person of 65 and over gets the deduction that the law allows at the family's income. "
     "It saves nothing to a family that owes no income tax."
+)
+#: ``tests/test_temporary_deductions.py`` checks the two sizes.
+DEPENDENTS_NOTE = (
+    "Dependents who file their own return, such as {who}, are not families here. They get {share} "
+    "of this tax cut, and the table spreads it over all groups in proportion."
 )
 #: The Tax Policy Center's shares are in its Briefing Book, "What are the tax deductions for tips
 #: and overtime pay, and who benefits from them?" (August 2026, from its tables T26-0082 and
@@ -241,8 +248,10 @@ def _temporary_deduction_notes(policy: TemporaryDeductionPolicy, year: int) -> l
     """Who gets one of the four deductions that end after 2028, and the check on it."""
     families = FAMILIES_NOTE.format(year=year)
     if policy.deduction == "senior":
-        return [OLDER_PEOPLE_NOTE, families]
-    notes = [CLAIMS_NOTE, families]
+        parents = DEPENDENTS_NOTE.format(who="parents who live with a child", share="less than 1%")
+        return [OLDER_PEOPLE_NOTE, families, parents]
+    students = DEPENDENTS_NOTE.format(who="students with a job", share="about 1%")
+    notes = [CLAIMS_NOTE, families, students]
     if policy.deduction in HIGHEST_FIFTH_SHARES:
         published, calculated = HIGHEST_FIFTH_SHARES[policy.deduction]
         notes.append(HIGHEST_FIFTH_NOTE.format(published=published, calculated=calculated))

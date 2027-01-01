@@ -297,9 +297,9 @@ _CLAIMS = (
     "counts as minimums, so late-filed returns are missing."
 )
 _WHO_CLAIMS = (
-    "The survey behind the score does not say who claims the deduction. In each of the "
-    "Treasury's three classes of income I give everyone who could claim it the same chance, and "
-    "every claim the same size."
+    "The survey behind the score does not say who claims the deduction. The Treasury counted "
+    "claims below $100,000 of income, from there to $200,000, and above. In each of these classes "
+    "I give everyone who could claim it the same chance, and every claim the same size."
 )
 _SALT_ITEMIZERS = (
     "After 2029, when the cap falls back to $10,000, the calculator has far fewer "
@@ -944,7 +944,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     "tips-deduction-permanent": (
         _CLAIMS,
         f"{_WHO_CLAIMS} If the chance rose in line with pay inside a class, the cost would be about "
-        "23% higher.",
+        "25% higher.",
         "The model leaves out pay relabeled as tips if the deduction became "
         "permanent, which would raise the cost.",
     ),
@@ -957,8 +957,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     "senior-deduction-permanent": (
         "Each person of 65 and over gets what the law allows at the family's income. For 2025 "
-        "that comes to 5% less than the Treasury Department counted in claims, so I raise the "
-        "cost of every year by that much.",
+        "the Treasury Department counted 5% more in claims than that comes to, so I raise the "
+        "cost of every year by 5%.",
         "The families come from Census survey data, where people report about 60% of the pension "
         "income that CBO counts. I give the returns with pensions more weight, until each class of "
         "income has the IRS's amount, so the saving of older filers is less certain than that of "

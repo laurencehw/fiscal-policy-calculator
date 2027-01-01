@@ -25,6 +25,7 @@ const EXPECTED_MODULE_ORDER = [
   "mortgage_interest",
   "tax_limit",
   "standard_deduction",
+  "temporary_deductions",
   "law_of_2017",
   "tariffs",
   "health",

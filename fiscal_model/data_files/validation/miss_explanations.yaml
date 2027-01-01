@@ -748,7 +748,7 @@ entries:
     # The note until 2027-01-01, approved on 2026-12-21, named only base_definition_gap: "I hold
     # the average deduction at its 2025 level, which overstates the cost as incomes rise into the
     # phase-out. I have not measured how much of the gap that explains." The score now follows the
-    # law's income limits year by year, and the gap fell from 54.4 to 19.6 percent.
+    # law's income limits year by year, and the gap fell from 54.4 to 19.9 percent.
     # Approved on 2026-12-21 as "The survey behind my tax value leaves out pension income, and I
     # hold the average deduction at its 2025 level, which overstates the cost as incomes rise
     # into the phase-out."
@@ -758,7 +758,7 @@ entries:
     needs: null
     causes:
       - code: baseline_vintage
-        summary: "CBO's estimate is from August 2025, before anyone had claimed this deduction. I raise the cost until the claims for 2025 match the 35 million that the Treasury counted."
+        summary: "CBO's estimate is from August 2025, before anyone had claimed this deduction. I raise the cost by 5%, so that it matches what the Treasury counted in claims for 2025."
         share_note: "I found no document that says how many claims CBO expected, so I can't say how much of the gap this explains."
         drawn_from:
           - known_limitations

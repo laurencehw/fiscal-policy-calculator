@@ -969,7 +969,7 @@ arrives in (`fiscal_model/receipts_timing.py`).
 | A child credit claimed on the return | 47% | the same table, row C.1 |
 | The individual AMT | 30%, and 10% in the first year of a change | the same table, row G |
 | Capital gains and dividends, and a surtax on them | 45% | CBO's [letter of February 23, 2006](https://corpora.tika.apache.org/base/docs/govdocs1/145/145858.pdf), with the tax on gains by calendar year beside the receipts by fiscal year, 1990 to 2005 |
-| Four deductions that end after 2028 | 35% for tips, 65% for overtime, 46% for car loans, 54% for older people | Joint Committee on Taxation, [JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/): fiscal 2029 beside 2028 ([how](#the-four-deductions-that-end-after-2028)) |
+| Four deductions that end after 2028 | 37% for tips, 65% for overtime, 52% for car loans, 56% for older people | Joint Committee on Taxation, [JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/): fiscal 2029 beside 2028 ([how](#the-four-deductions-that-end-after-2028)) |
 | Credits that are mostly refunded | 10% | Tax Policy Center, [methodology](https://taxpolicycenter.org/resources/tpcs-methodology-model-revenue-estimates) |
 | Gains taxed at death | 0% | the last return is due on April 15 of the next year: IRS [Publication 559](https://www.irs.gov/pub/irs-prior/p559--2025.pdf), p. 5 |
 | A credit paid every month from January | 75% | nine of the calendar year's twelve months are in the fiscal year |
@@ -1294,11 +1294,12 @@ and [`planning/lanes/REVIEW_who_pays_year.md`](../planning/lanes/REVIEW_who_pays
    - *Shared out by IRS income class* for 2022: the 28 percent limit on charitable
      deductions.
 3. **The score's dollars.** One factor multiplies every group so that the table
-   adds up to the score's effect in one fiscal year, before any behavioral
-   response. Shares do not change. No factor is applied when some groups gain
+   adds up to the score's effect in one year, before any behavioral response. That
+   is a tax year where the score is worked out by tax year, and a fiscal year
+   elsewhere. Shares do not change. No factor is applied when some groups gain
    while others lose, or when the two totals have opposite signs, and the page
    says so.
-4. **The year** is the first fiscal year whose effect is at least 90% of the next
+4. **The year** is the first one whose effect is at least 90% of the next
    year's. That is the last year of the window for a change still phasing in.
 5. **Averages** divide by every family in the group, whether or not it files a return, or by
    every return where the table rests on IRS classes. Families, incomes and the cutoffs
@@ -1338,6 +1339,7 @@ For each income group:
 | `TaxPolicy` | Household file: the added rate on ordinary income, or on all taxable income or AGI where the score uses that base |
 | `CapitalGainsPolicy` | Household file: the added rate on gains and dividends stacked above the threshold. No table for a tax on gains at death |
 | `TaxCreditPolicy` | Household file: credit phase-in and phase-out, return by return. The 2021 child credit and the 2021 credit for workers without children use their scores' own families, counted as families, with no tax rates |
+| `TemporaryDeductionPolicy` | The score's own families: people of 65 and over by their age and income, and the Treasury's claims of 2025 for tips, overtime and car loans. Dependents who file their own return get about 1% of the tax cut, spread over all groups |
 | `TCJAExtensionPolicy` | Whole law: the Treasury's table of January 2025, plus the Joint Committee's of June 2019 where the SALT cap ends. Rates only runs on the household file |
 | `TaxExpenditurePolicy` | SALT on the household file. A limit on the rate a deduction is worth: what each IRS income class deducts, times how far its tax rate is above the limit. No table for any other tax break |
 | `CorporateTaxPolicy` | The Joint Committee's table of August 2021 for a 28 percent rate, effect in 2031 |
@@ -2761,12 +2763,13 @@ law's own amounts stay in dollars, so its income limits take more away as income
 | Tips ([26 U.S.C. 224](https://www.law.cornell.edu/uscode/text/26/224)) | $25,000 | $150,000 and $300,000 | $100 |
 | The extra half of overtime pay ([225](https://www.law.cornell.edu/uscode/text/26/225)) | $12,500, or $25,000 for a couple | $150,000 and $300,000 | $100 |
 | People of 65 and over ([151(d)(5)(C)](https://www.law.cornell.edu/uscode/text/26/151)) | $6,000 each | $75,000 and $150,000 | $60 |
-| Interest on a loan for a new car ([163(h)(4)](https://www.law.cornell.edu/uscode/text/26/163)) | $10,000 | $100,000 and $200,000 | $200, also for a part of it |
+| Interest on a loan for a new car ([163(h)(4)](https://www.law.cornell.edu/uscode/text/26/163)) | $10,000 | $100,000 and $200,000 | $200, and a part of $1,000 counts in full |
 
 The first three need a Social Security number.
 
-- **People of 65 and over** get what the law allows. For 2025 that is $250 billion on the household file, and the
-  Treasury counted $262.5 billion, so the cost of every year is raised by 5.1%.
+- **People of 65 and over** get what the law allows. For 2025 that is $249.7 billion on the household file. The
+  Treasury counted $262.5 billion, 5.1% more, so the cost of every year is raised by 5.1%. Most of the difference is
+  in the number of returns: 33.6 million on the file, and 35 million in the Treasury's count.
 - **Tips, overtime and car loans** are not in the survey behind the file. It gets the claims for 2025 that
   [the Treasury counted](https://home.treasury.gov/news/press-releases/sb0553) in three bands of income:
 
@@ -2777,19 +2780,21 @@ The first three need a Social Security number.
 | Car loans | 1.4 million | $1,800 | 62% | 36% | 2% |
 
 - **Who claims inside a band** is an assumption: everyone who could claim has the same chance, and every claim the
-  same size before the income limit. A return could claim tips if its pay is at least the average claim, and
-  overtime if its pay is three times that, because the extra half is a third of overtime pay. With claims of one size
-  the law's largest amounts never matter. If the chance rose in line with pay inside a band, tips would cost 23%
-  more and overtime 15% more.
+  same size before the income limit. A return could claim tips if its pay is at least the average claim, counting
+  the profit of a person's own business. It could claim overtime if its wages are three times the average claim,
+  because the extra half is a third of overtime pay. Anyone who files can have a car loan. With claims of one size the
+  law's largest amounts never matter. If the chance rose in line with pay inside a band, tips would cost 25% more and
+  overtime 15% more.
 - **Later years.** The same returns claim. Tips and overtime grow with the wages that CBO projects. Interest on car
   loans builds up, because only loans made after 2024 count. Each year brings as many new loans as 2025, each
   larger by the rise in consumer prices, which is an assumption too. A loan is paid off over 66.6 months, the average
   of finance companies in September 2026 ([G.20](https://www.federalreserve.gov/releases/g20/current/)), at 7.54%,
   the rate of commercial banks in August 2026 ([G.19](https://www.federalreserve.gov/releases/g19/current/)).
-- **Timing.** Part of a tax year's money moves in the next fiscal year: 65% for tips, 35% for overtime and 54% for car
-  loans, as in the Joint Committee's estimate of the law
-  ([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/)). It prints no line for older people, who get the
-  46% of the three together.
+- **Timing.** Part of a tax year's money moves in the next fiscal year: 63% for tips, 35% for overtime and 48% for car
+  loans. That follows from how the Joint Committee's estimate of the law ends
+  ([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/)). Fiscal 2029 has only the late part of tax year
+  2028. Fiscal 2028 has the rest of it and the late part of 2027, which was smaller by the growth of the claims. The
+  committee prints no line for older people, who get the 44% of the three together.
 - **No response.** Pay that is relabeled as tips or overtime is left out, and it would raise the cost.
 
 No input is set to reach a published score. Beside them:
@@ -2797,14 +2802,14 @@ No input is set to reach a published score. Beside them:
 | $ billions | Calculator | CBO, August 2025 | Calculator | Tax Foundation, December 2026 |
 |---|--:|--:|--:|--:|
 | Years | fiscal 2025–2034 | | calendar 2029–2036 | |
-| Tips | 39.1 | 52 | 62.2 | 62.2 |
+| Tips | 38.4 | 52 | 60.9 | 62.2 |
 | Overtime | 81.6 | 137 | 120.8 | 179.9 |
-| People of 65 and over | 154.2 | 129 | 221.7 | 172.0 |
-| Car loans | 10.6 | 66 | 15.3 | 33.8 |
+| People of 65 and over | 154.7 | 129 | 221.7 | 172.0 |
+| Car loans | 10.6 | 66 | 15.2 | 33.8 |
 
 The figures are [CBO's](https://www.cbo.gov/publication/61466) and
 [Tax Foundation's](https://taxfoundation.org/blog/obbba-tax-cuts-expiring-2028/). The cost for older people is also
-25% above the [Tax Policy Center's](https://taxpolicycenter.org/taxvox/extending-senior-deduction-costly-support-higher-income-older-adults)
+26% above the [Tax Policy Center's](https://taxpolicycenter.org/taxvox/extending-senior-deduction-costly-support-higher-income-older-adults)
 $167 billion for fiscal 2027 to 2036. In both the calculator and Tax Foundation's estimate it hardly changes from year
 to year, so the gap is one of level. I found no reason for it. CBO also projects what the four together take off
 incomes until 2028, $432 billion in 2026. The calculator has 2% to 3% less in each of the four years.
