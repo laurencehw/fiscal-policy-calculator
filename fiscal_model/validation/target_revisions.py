@@ -250,6 +250,16 @@ TARIFFS_IN_FORCE_ENTERED_DATE = "2026-12-27"
 #: Commit in which the row was first actually scored.
 TARIFFS_IN_FORCE_FIRST_SCORED_COMMIT = "7b9e7f373bacbcd6f3f7fd129b608ac8f1dc5d7c"
 
+#: Commit that entered the Joint Committee's own figure for the company minimum tax, in
+#: place of the same one rounded — lane ``planning/lanes/REVIEW_second_reading.md`` §3. The
+#: two-commit split applies: the ledger row lands here and a later commit writes the figure
+#: into ``scenarios.py`` and ``CBO_SCORE_MAP`` and scores the row.
+SECOND_READING_ENTERED_COMMIT = "pending (stamped in a following commit)"
+SECOND_READING_ENTERED_DATE = "2027-01-01"
+
+#: Commit in which the row was first actually scored.
+SECOND_READING_FIRST_SCORED_COMMIT = "pending (stamped in a following commit)"
+
 #: Commit of owner decision (4) — ``planning/HIGH_STAKES_ACCURACY.md`` §4 —
 #: which withdraws the two pharma targets H9 searched and recommended
 #: retiring. These are the ledger's **first two retirements**.
@@ -2994,6 +3004,62 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
             "`annual_cost = 25.0` is a pre-P.L.119-21 level, and "
             "`annual_cost_no_limit = 100.0` is a pre-TCJA-LAW level whose "
             "name misdescribes it."
+        ),
+    ),
+    # ------------------------------------------------------------------
+    # The company minimum tax: the figure as its table prints it
+    # ------------------------------------------------------------------
+    CalibratedTarget(
+        revision_id="repeal_corporate_amt.v1",
+        policy_id="repeal_corporate_amt",
+        official_10yr_billions=220.0,
+        source_name="Joint Committee on Taxation (JCX-18-22)",
+        source_date="2022-08",
+        window="FY2022-2031",
+        entered_commit="unknown (predates the validation manifest)",
+        entered_date="2025-12-08",
+        first_scoring_run_commit="unknown (predates the validation manifest)",
+        superseded_by="repeal_corporate_amt.v2",
+        reason=(
+            "The figure is the Joint Committee's, rounded from $222,248 million. The "
+            "page on repeal quoted both, and told readers to cite the rounded one."
+        ),
+    ),
+    CalibratedTarget(
+        revision_id="repeal_corporate_amt.v2",
+        policy_id="repeal_corporate_amt",
+        official_10yr_billions=222.2,
+        source_name="Joint Committee on Taxation (JCX-18-22)",
+        source_document=(
+            "Joint Committee on Taxation, JCX-18-22, 'Estimated Budget Effects of the "
+            "Revenue Provisions of Title I - Committee on Finance, of an Amendment in the "
+            "Nature of a Substitute to H.R. 5376 ... as Passed by the Senate on August 7, "
+            "2022'"
+        ),
+        source_url=(
+            "https://www.jct.gov/getattachment/"
+            "efcca154-9fc1-4e72-83c0-d78b9e7372eb/x-18-22.pdf"
+        ),
+        source_date="2022-08",
+        source_table="Fiscal Years 2022 - 2031 [Millions of Dollars]",
+        source_row=(
+            "Part 1 - Corporate Tax Reform - Corporate Alternative Minimum Tax "
+            "(tyba 12/31/22)"
+        ),
+        source_page="p. 1",
+        window="FY2022-2031",
+        entered_commit=SECOND_READING_ENTERED_COMMIT,
+        entered_date=SECOND_READING_ENTERED_DATE,
+        first_scoring_run_commit=SECOND_READING_FIRST_SCORED_COMMIT,
+        reason=(
+            "The amount as the table prints it, $222,248 million, which the page on "
+            "repeal already gave in its text."
+        ),
+        note=(
+            "The id is one of those in `holdout.py`, which are meant to keep their "
+            "targets. The document, the table and the line stay the same, and only "
+            "the rounding goes. The model's amount was set from the rounded figure "
+            "and does not change, so the row stays fitted."
         ),
     ),
     # ------------------------------------------------------------------
