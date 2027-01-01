@@ -152,7 +152,7 @@
         "Published estimates of this change are far apart. Tax Foundation has about $167 billion over 2027 to 2036. An estimate made with the Penn Wharton Budget Model has $710 billion over 2030 to 2039, as part of a plan that first raises the corporate rate to 27% or more for large companies, which makes the deduction worth more.",
         "The calculator takes 17% off for profits that companies would then report in other countries, based on a review of 27 studies. Income from patents and brands moves more easily than most, so the score may be too high. It also leaves out the corporate minimum tax and the minimum tax on payments abroad (BEAT)."
       ],
-      "caption": "No error range: none of the option checks is on the tax on foreign income. A range comes from how far the calculator has missed on 47 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on the tax on foreign income. A range comes from how far the calculator has missed on 50 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,
@@ -322,7 +322,7 @@
         "Published estimates of this change are far apart. Tax Foundation has about $167 billion over 2027 to 2036. An estimate made with the Penn Wharton Budget Model has $710 billion over 2030 to 2039, as part of a plan that first raises the corporate rate to 27% or more for large companies, which makes the deduction worth more.",
         "The calculator takes 17% off for profits that companies would then report in other countries, based on a review of 27 studies. Income from patents and brands moves more easily than most, so the score may be too high. It also leaves out the corporate minimum tax and the minimum tax on payments abroad (BEAT)."
       ],
-      "caption": "No error range: none of the option checks is on the tax on foreign income. A range comes from how far the calculator has missed on 47 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on the tax on foreign income. A range comes from how far the calculator has missed on 50 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,

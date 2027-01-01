@@ -483,6 +483,78 @@
       "validation": []
     },
     {
+      "id": "carbon_tax",
+      "title": "A tax on carbon dioxide",
+      "summary": "I start from the carbon dioxide that burning fuel will give off in each year, as the Energy Information Administration projects it under today's rules. It comes in three groups, which are electric power, transportation, and homes, offices and industry. A tax makes the energy behind each ton more expensive, so people and companies burn less of it. How much less comes from equations that the Congressional Budget Office published with its own model of a carbon tax. The score is the tax on the tons that are left, less the income and payroll taxes lost because the tax takes part of people's incomes.",
+      "equations": [
+        {
+          "text": "tax(year) = tax_at_the_start * (1 + rise) ^ years",
+          "where": "years counts from the first year of the tax. The pages here have a rise of 5% in all. In CBO's own options the rise comes on top of consumer prices.",
+          "source_symbol": "tax_in"
+        },
+        {
+          "text": "left = (1 + tax * (1 - saved) / price) ^ response",
+          "where": "left is the share of a group's CO2 that still comes out, and price is what its buyers pay without the tax for the energy that a ton of CO2 comes from. saved is the part of the tax that companies save in income tax. Dollars are those of the year before the start.",
+          "source_symbol": "_share_left"
+        },
+        {
+          "text": "response = a + b * ln(1 + years) + c * ln(1 + years) * ln(price * (price + tax))",
+          "where": "a, b and c are CBO's for each group, and the response is a negative number. Here the first year of the tax counts as one. This is the equation for the first nine years. From the tenth on, years stays at nine and two more terms are added.",
+          "source_symbol": "sensitivity"
+        },
+        {
+          "text": "revenue(year) = 0.75 * net(year) + 0.25 * net(year - 1)",
+          "where": "net is the tax on the CO2 that is left in a calendar year, less the share lost in income and payroll taxes, which the Joint Committee on Taxation publishes for each year. The two weights turn calendar years into fiscal years.",
+          "source_symbol": "in_year"
+        }
+      ],
+      "source_file": "fiscal_model/carbon_tax.py",
+      "parameter_modules": [
+        "carbon_tax"
+      ],
+      "validation_classes": [
+        "carbon_tax"
+      ],
+      "worked_example": "carbon-tax-50",
+      "shortcuts": [
+        "Only carbon dioxide from burning fuel is taxed. CBO's own options also reach some other gases.",
+        "Three quarters of a year's tax arrive in the same fiscal year, and the rest in the next. That is an assumption of mine.",
+        "Any use of the money, such as payments to households, is left out. So is a duty at the border on goods from countries without such a tax.",
+        "Higher prices raise some benefits and what the government pays for its own purchases. CBO takes that off as well, and I do not.",
+        "CBO says that its equations bring in several percent too much by the tenth year for a tax as high as the one in the worked example. I use them as they are."
+      ],
+      "drawn_from": [
+        "fiscal_model/carbon_tax.py",
+        "fiscal_model/data_files/energy/co2_by_group.csv",
+        "scripts/build_energy_inputs.py",
+        "fiscal_model/tariff_model.py",
+        "fiscal_model/data_files/trade/income_payroll_offset_path.csv"
+      ],
+      "parameters": [
+        {
+          "id": "carbon_same_fiscal_year",
+          "name": "Carbon tax that arrives in the fiscal year of the same number",
+          "display": "75%",
+          "source": ""
+        },
+        {
+          "id": "carbon_response",
+          "name": "Fall in CO2 when energy costs more",
+          "display": "CBO's equation for each of three groups, by year and price",
+          "source": "CBO, Carbon Price Model"
+        }
+      ],
+      "validation": [
+        {
+          "key": "carbon_tax",
+          "label": "carbon tax",
+          "n": 3,
+          "mean_abs_error": 7.2,
+          "within_15pct": 3
+        }
+      ]
+    },
+    {
       "id": "foreign_income",
       "title": "Foreign income of American companies",
       "summary": "Two deductions lower the tax on what American companies earn from the rest of the world. One is for the profits of their foreign subsidiaries, and the other is for what they earn at home from foreign customers. I start from what the Joint Committee on Taxation says each deduction costs, and grow that with CBO's projection of corporate tax receipts once the committee's figures end. For foreign profits I then work out the foreign tax that companies could credit. For export income I take off the profits they would report in other countries instead.",
@@ -993,13 +1065,13 @@
         },
         {
           "id": "tariff_offset_2025",
-          "name": "Tariff income and payroll offset, 2025",
+          "name": "Income and payroll taxes lost to a tariff or carbon tax, 2025",
           "display": "0.244",
           "source": "JCT, via CBO's tariff model"
         },
         {
           "id": "tariff_offset_2035",
-          "name": "Tariff income and payroll offset, 2035",
+          "name": "Income and payroll taxes lost to a tariff or carbon tax, 2035",
           "display": "0.241",
           "source": "JCT, via CBO's tariff model"
         },

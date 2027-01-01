@@ -355,6 +355,22 @@
         "economics"
       ]
     },
+    "eitc_childless_2021_indexed": {
+      "tier": "reconstruction",
+      "approved_at": "2027-01-01",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "I count everyone who qualifies as claiming the credit. For the credit that was paid in 2021 I get $14.7B, where the IRS paid $12.4B, so my figure may be too high. One reason for that gap is unemployment pay, which many people had in 2021 and which lowers this credit.",
+          "share_note": "Published figures differ too. Treasury has $162.6B for the same credit over fiscal 2025 to 2034, where I have $170.1B."
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
+      ]
+    },
     "employer_health_limit_median": {
       "tier": "reconstruction",
       "approved_at": "2026-12-23",
