@@ -309,3 +309,54 @@ an assumption, and the page says so.
   CBO's tax is another one: it rises by 5% a year on top of inflation and not in all. On CBO's tax the calculator
   has $1,030.8 billion and on the page's $901.9 billion. So the page says that I found no score of this exact tax,
   names CBO's as the closest and points to the Audit page, where the comparison is. Build does not change.
+
+## 12. A second reader, 1 January 2027, before the new run
+
+Another model went through the code and the texts at the state of this morning. It also worked out fiscal years
+2026 and 2031 of the $50 tax from the data files alone, without `carbon_tax.py`. Both came out the same to the
+cent. I checked each finding in the code or at the source.
+
+**Three change a number.** None of them is an input, and none was found by looking at a comparison.
+
+1. **Consumer prices a year too early, in the three designs of December 2024.** CBO's model raises the tax by
+   last year's consumer prices. For these designs the prices come from CBO's table of tax parameters. Its value
+   for a tax year is the average of the 12 months to August of the year before, so the year before is already in
+   it. The code went back one more. The tax of 2026 rose by inflation of 3.3%, and it should be 2.6%.
+2. **The price index goes by fiscal years**, and the tax and the energy prices belong to calendar years. Three
+   quarters of a calendar year lie in the fiscal year of the same number and one quarter in the next, so the index
+   of a calendar year is now made of those two. The sets that bring their own price index do not change.
+3. **The share for other taxes goes by the calendar year in which the tax is owed**, as under the tariff pages.
+   The code took the share of the fiscal year in which the money arrives.
+
+The reader had the effect of each alone. The first takes $8.0, $7.0 and $5.9 billion off the three designs. The
+second takes $0.5 billion off the $50 page and $0.2 billion off the $25 page, and the third $0.3 and $0.2 billion.
+So I expect, in billions over ten years:
+
+| | First run | Range now |
+|---|--:|--:|
+| `carbon-tax-50` | -1,684.9 | -1,683.5 to -1,684.5 |
+| `carbon-tax-25` | -901.9 | -901.2 to -901.8 |
+| Tax Foundation's tax | -1,729.1 | the same |
+| CBO, December 2026 | -1,030.8 | -1,030.0 to -1,031.5 |
+| CBO, December 2024, $25 and 5% | -991.4 | -982 to -984 |
+| CBO, December 2024, $25 and 2% | -876.3 | -868 to -870 |
+| CBO, December 2024, $15 and 8% | -701.8 | -695 to -697 |
+
+The limit for the carbon taxes follows by the same rule as before, 1.25 times their average, rounded up. It can
+only get tighter. Nothing else moves.
+
+**One changes no number on the site.** With a phase-in, which no page has, the response was that of the whole tax.
+It now has the size of the part that is in force.
+
+**Left as they are.**
+
+- A tax that ends loses the quarter of its last year that arrives after the end, because the scoring engine stops
+  with the last year. The tax on buybacks and the tariffs do the same. No page has a carbon tax that ends.
+- `docs/VALIDATION.md` names CBO's projection of February 2026 beside two rows that take nothing from it. Their
+  notes say which emissions and prices they run on.
+- The growth since 2024 is counted from CBO's file for the pages too, because EIA's file begins with 2025. In 2025
+  the two have the same emissions to 0.1 million tons.
+
+**Corrections to this plan.** The comparison of section 1, point 5, ran on fiscal years 2025 to 2034, and the page
+on 2026 to 2035. The 974 and 673 million tons in section 8 are EIA's own amounts. Counted from the inventory of
+2024 they are 970 and 670, as in the data file.
