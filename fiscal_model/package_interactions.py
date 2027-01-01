@@ -247,12 +247,6 @@ MICROSIM_MEASURABLE_IDS: frozenset[str] = frozenset(
     }
 )
 
-#: Reforms built here because the "Who pays" tables work them out another way, which this
-#: must not change (lane BL3). They are the same in every year.
-_OVERLAP_ONLY_REFORMS: dict[str, dict[str, Any]] = {
-    "charitable-deduction-cap": {"charitable_value_cap": 0.28},
-}
-
 #: Corporate rates the Build options set, and the foreign-income options whose
 #: value depends on them. The archived Biden package and Pillar Two are left out:
 #: neither has a score on today's law, so Build never adds them up.
@@ -500,8 +494,6 @@ def _share(interaction: float, standalone: float) -> float | None:
 @lru_cache(maxsize=64)
 def _reforms_of(edition: str, build_id: str) -> dict[int, dict[str, Any]]:
     del edition  # the key only: the amounts in a year's dollars come from it
-    if build_id in _OVERLAP_ONLY_REFORMS:
-        return {year: dict(_OVERLAP_ONLY_REFORMS[build_id]) for year in _years()}
     from fiscal_model.app_data import PRESET_POLICIES
     from fiscal_model.composer.composer import _build_preset_policy
     from fiscal_model.distribution_laws import first_year_in_force, policy_to_microsim_law
@@ -530,7 +522,7 @@ def microsim_reforms(build_id: str) -> dict[int, dict[str, Any]]:
     Empty when the policy has no microsim path here (or no preset to build one from). The
     laws are the ones its "Who pays" table runs
     (:func:`fiscal_model.distribution_laws.policy_to_microsim_law`); nothing here translates
-    a policy itself, except the entries of ``_OVERLAP_ONLY_REFORMS``.
+    a policy itself.
     """
     return dict(_reforms_of(current_edition(), build_id))
 

@@ -265,16 +265,19 @@ class TPCMicrosimModel(BaseScoringModel):
         )
         has_deductions = population is not None and "itemized_deductions" in population.columns
         levers = {*law.baseline, *law.reform}
-        if levers & {"salt_cap", "mortgage_interest_limit"} and not has_deductions:
+        deductions = {
+            "mortgage_interest_limit": "mortgage interest",
+            "charitable_value_cap": "charitable gifts",
+            "salt_cap": "state and local taxes",
+        }
+        if levers & deductions.keys() and not has_deductions:
             # The survey has no itemized deductions. In the "Who pays" table they come from
             # the IRS's tables that the score itself uses, so a second estimate from them
             # would be the first one again. Without them a change to the SALT cap scores
             # exactly $0, which reads as total disagreement.
             raise UnsupportedModelPolicyError(
                 missing_from_the_data(
-                    "mortgage interest"
-                    if "mortgage_interest_limit" in levers
-                    else "state and local taxes"
+                    next(name for lever, name in deductions.items() if lever in levers)
                 )
             )
         if population is not None and not has_deductions:
