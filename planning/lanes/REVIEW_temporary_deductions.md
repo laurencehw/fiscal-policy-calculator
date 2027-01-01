@@ -57,7 +57,9 @@ three bands of income, and the average.
   loans.
 - A return whose filer has no Social Security number cannot deduct tips, overtime or the amount for older people.
 
-**"Who pays"** counts the same families, so the table and the score come from one calculation.
+**"Who pays"** counts the same families, so the table and the score come from one calculation. The score is handed
+over by tax year, as on the pages that are worked out on returns, so the table shows 2029, the first tax year that the
+proposal changes, instead of fiscal 2030. I expect the same shares for both.
 
 The equal chance within a band, the equal amount and the size of new car loans are assumptions. The first two are in
 the pages already. All three go on the pages and into `docs/METHODOLOGY.md`.
@@ -108,7 +110,7 @@ The gap on car loans grows, and I expect it to. The real-policy checks are 26.8%
 to 26.8%, with 46 to 48 of them within 25% (46 today) and the same median. No other comparison and no other page's
 score moves.
 
-| "Who pays" in 2030, share of the tax cut by fifth of families | Lowest | Second | Middle | Fourth | Highest |
+| "Who pays" (today 2030, then 2029), share of the tax cut by fifth of families | Lowest | Second | Middle | Fourth | Highest |
 |---|--:|--:|--:|--:|--:|
 | Tips, today | 0.6% | 20.7% | 26.8% | 36.3% | 15.6% |
 | expected | 0 to 1% | 10 to 22% | 26 to 38% | 28 to 42% | 8 to 20% |
