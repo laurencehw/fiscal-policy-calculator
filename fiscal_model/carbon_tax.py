@@ -25,8 +25,9 @@ The money
 ---------
 The tax of a calendar year times the CO2 that is left. CBO and the Joint Committee count a
 tax like this net of what it takes from the income and payroll taxes. The percentages are
-the ones under the tariff pages, each for its calendar year. Three quarters of a year's
-money arrive in the same fiscal year and the rest in the next.
+the ones under the tariff pages, each for its calendar year. Most of a year's money arrives
+in the same fiscal year and the rest in the next, in the proportion that the Joint Committee
+had for two taxes on coal that ran for one calendar year each.
 
 Older years
 -----------
@@ -137,11 +138,6 @@ CURVES = {
     OTHER: Curve(-0.1558319, years=0.0950861, years_by_price=-0.018075, later_by_price=0.0009574),
 }
 
-#: The part of a calendar year's tax that arrives in the same fiscal year. An assumption:
-#: companies pay by the quarter, as they do for other taxes on goods.
-IN_THE_SAME_FISCAL_YEAR = 0.75
-
-
 class Energy(NamedTuple):
     """One group in one calendar year, without the tax."""
 
@@ -165,6 +161,16 @@ class Besides(NamedTuple):
 def _rows(name: str) -> list[dict[str, str]]:
     with (FOLDER / name).open(encoding="utf-8") as handle:
         return list(csv.DictReader(line for line in handle if not line.startswith("#")))
+
+
+def _same_fiscal_year() -> float:
+    years = _rows("fuel_taxes_of_one_year.csv")
+    first = sum(float(row["same_fiscal_year"]) for row in years)
+    return first / (first + sum(float(row["next_fiscal_year"]) for row in years))
+
+
+#: The part of a calendar year's tax that arrives in the fiscal year of the same number.
+IN_THE_SAME_FISCAL_YEAR = _same_fiscal_year()
 
 
 @lru_cache(maxsize=1)
