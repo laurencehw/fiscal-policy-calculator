@@ -267,6 +267,22 @@
         "withdrawn"
       ]
     },
+    "cbo_opt47_ltcg_qdiv_2pp": {
+      "tier": "out_of_sample",
+      "approved_at": "2026-12-31",
+      "causes": [
+        {
+          "code": "behavioral_response",
+          "label": "Different behavioral response",
+          "gap_kind": "economics",
+          "summary": "I expect many people to sell a year early, before the higher rate. That loses $8.8B in fiscal 2026, where CBO gains $8.3B. For the same option in 2018 CBO said that its estimate leaves no time to sell early. Its page on this one says nothing about it.",
+          "share_note": "Without early sales my score would be 0.8% under CBO's."
+        }
+      ],
+      "gap_kinds": [
+        "economics"
+      ]
+    },
     "cbo_opt51_gains_at_death": {
       "tier": "out_of_sample",
       "approved_at": "2026-12-07",

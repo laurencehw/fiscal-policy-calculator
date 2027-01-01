@@ -2,6 +2,66 @@
   "threshold": 0.005,
   "items": [
     {
+      "date": "2027-01-01",
+      "category": "score",
+      "kind": "preset",
+      "id": "eitc-childless-expansion",
+      "title": "💼 Expand the Childless EITC ($143B)",
+      "old": 140.4,
+      "new": 140.4,
+      "old_dynamic": 195.4,
+      "new_dynamic": 198.1,
+      "href": "/explore/eitc-childless-expansion"
+    },
+    {
+      "date": "2027-01-01",
+      "category": "score",
+      "kind": "preset",
+      "id": "millionaire-surtax-5pp",
+      "title": "Progressive Millionaire Tax",
+      "old": -504.6,
+      "new": -504.6,
+      "old_dynamic": -620.9,
+      "new_dynamic": -616.8,
+      "href": "/explore/millionaire-surtax-5pp"
+    },
+    {
+      "date": "2027-01-01",
+      "category": "score",
+      "kind": "preset",
+      "id": "millionaires-surtax-act",
+      "title": "Millionaires Surtax Act (10 Points)",
+      "old": -935.6,
+      "new": -935.6,
+      "old_dynamic": -1148.6,
+      "new_dynamic": -1141.8,
+      "href": "/explore/millionaires-surtax-act"
+    },
+    {
+      "date": "2027-01-01",
+      "category": "score",
+      "kind": "preset",
+      "id": "top-rate-45",
+      "title": "Top Rate to 45%",
+      "old": -1142.0,
+      "new": -1142.0,
+      "old_dynamic": -1428.3,
+      "new_dynamic": -1419.3,
+      "href": "/explore/top-rate-45"
+    },
+    {
+      "date": "2027-01-01",
+      "category": "score",
+      "kind": "preset",
+      "id": "working-americans-surtax",
+      "title": "Working Americans' Tax Cut Act (Surtax Only)",
+      "old": -922.0,
+      "new": -922.0,
+      "old_dynamic": -1141.1,
+      "new_dynamic": -1134.6,
+      "href": "/explore/working-americans-surtax"
+    },
+    {
       "date": "2026-12-31",
       "category": "score",
       "kind": "preset",
