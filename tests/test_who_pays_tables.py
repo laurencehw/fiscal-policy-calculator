@@ -94,10 +94,10 @@ SCORED_FAMILY_PAGES = {
 #: The same for the deductions that end after 2028, which cost nothing before 2029: the shares of
 #: the five groups, and the share of families that pay less.
 TEMPORARY_DEDUCTION_PAGES = {
-    "car-loan-interest-deduction-permanent": ([0.0, 0.126, 0.223, 0.304, 0.347], 3.0),
+    "car-loan-interest-deduction-permanent": ([0.0, 0.121, 0.211, 0.313, 0.355], 3.0),
     "overtime-deduction-permanent": ([0.0, 0.140, 0.256, 0.353, 0.251], 13.6),
     "senior-deduction-permanent": ([0.0, 0.075, 0.225, 0.430, 0.270], 15.1),
-    "tips-deduction-permanent": ([0.0, 0.165, 0.339, 0.378, 0.118], 3.4),
+    "tips-deduction-permanent": ([0.0, 0.167, 0.337, 0.375, 0.121], 3.3),
 }
 #: Pages whose split comes from IRS income classes.
 BRACKET_PAGES = {"charitable-deduction-cap"}
