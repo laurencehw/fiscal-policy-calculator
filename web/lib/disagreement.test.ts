@@ -268,10 +268,10 @@ test("baseline law reads as values and baseline vintage as data (owner, 12 Dec 2
 });
 
 test("a large gap with no approved note says so instead of calling itself small", () => {
-  const senior = forPreset("senior-deduction-permanent", false)!;
-  const why = senior.steps.at(-1)!.why;
+  const overtime = forPreset("overtime-deduction-permanent", false)!;
+  const why = overtime.steps.at(-1)!.why;
   assert.doesNotMatch(why, /Gaps this small/);
   assert.match(why, /I have not written up the reasons for this gap yet/);
   // The owner approved this row's note on 2026-12-21, so the page shows it.
-  assert.match(forPreset("senior-deduction-permanent")!.steps.at(-1)!.why, /overstates the cost as incomes rise into the phase-out/);
+  assert.match(forPreset("overtime-deduction-permanent")!.steps.at(-1)!.why, /relabeling pay as overtime/);
 });

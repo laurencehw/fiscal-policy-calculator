@@ -1288,10 +1288,11 @@ and [`planning/lanes/REVIEW_who_pays_year.md`](../planning/lanes/REVIEW_who_pays
      [the incomes and the law of the table's year](#the-families-and-the-law-of-a-year):
      income tax rates, surtaxes, capital gains
      rates, the child credit, the EITC, the deductions for state and local taxes and for
-     mortgage interest, and
+     mortgage interest, [the four deductions that end after
+     2028](#the-four-deductions-that-end-after-2028), and
      [payroll taxes and the investment tax on active owners](#pay-by-income-class).
-   - *Shared out by IRS income class* for 2022: the four temporary deductions and
-     the 28 percent limit on charitable deductions.
+   - *Shared out by IRS income class* for 2022: the 28 percent limit on charitable
+     deductions.
 3. **The score's dollars.** One factor multiplies every group so that the table
    adds up to the score's effect in one fiscal year, before any behavioral
    response. Shares do not change. No factor is applied when some groups gain
@@ -1811,9 +1812,8 @@ Taxable income is the other check:
 
 ### 2025 Parameters Built In
 
-Without a year's law the calculator has the amounts below. The States page uses them, and so does
-`scripts/build_deduction_inputs.py`, which finds what a dollar of the four temporary deductions
-saves. No "Who pays" table does.
+Without a year's law the calculator has the amounts below. The States page uses them. No "Who pays"
+table does.
 
 - Brackets: 10%, 12%, 22%, 24%, 32%, 35% and 37%, at the 2025 thresholds
 - Standard deduction: $15,000 single and $30,000 joint, the 2025 amounts before the July 2025
@@ -2748,6 +2748,69 @@ CBO's amounts the first score would be −$1,759.6B and the second −$535.0B. T
 written down first and what was looked at afterward are in
 [`planning/lanes/REVIEW_end_two_deductions.md`](../planning/lanes/REVIEW_end_two_deductions.md),
 sections 9 to 11.
+
+### The Four Deductions That End after 2028
+
+Four deductions of the July 2025 law are in force for 2025 to 2028. `fiscal_model/temporary_deductions.py`
+prices keeping each of them. It adds up the families of [each year](#the-families-and-the-law-of-a-year), with
+that year's incomes and law: a family's tax without the deduction less its tax with it, credits included. The
+law's own amounts stay in dollars, so its income limits take more away as incomes rise:
+
+| Deduction | At most | It shrinks above, single and joint | For each $1,000 |
+|---|--:|--:|--:|
+| Tips ([26 U.S.C. 224](https://www.law.cornell.edu/uscode/text/26/224)) | $25,000 | $150,000 and $300,000 | $100 |
+| The extra half of overtime pay ([225](https://www.law.cornell.edu/uscode/text/26/225)) | $12,500, or $25,000 for a couple | $150,000 and $300,000 | $100 |
+| People of 65 and over ([151(d)(5)(C)](https://www.law.cornell.edu/uscode/text/26/151)) | $6,000 each | $75,000 and $150,000 | $60 |
+| Interest on a loan for a new car ([163(h)(4)](https://www.law.cornell.edu/uscode/text/26/163)) | $10,000 | $100,000 and $200,000 | $200, also for a part of it |
+
+The first three need a Social Security number.
+
+- **People of 65 and over** get what the law allows. For 2025 that is $250 billion on the household file, and the
+  Treasury counted $262.5 billion, so the cost of every year is raised by 5.1%.
+- **Tips, overtime and car loans** are not in the survey behind the file. It gets the claims for 2025 that
+  [the Treasury counted](https://home.treasury.gov/news/press-releases/sb0553) in three bands of income:
+
+| Claims for 2025 | Returns | On average | Below $100,000 | $100,000 to $200,000 | Above |
+|---|--:|--:|--:|--:|--:|
+| Tips | 7.5 million | $7,000 | 90% | 9% | 1% |
+| Overtime | 29.0 million | $3,100 | 75% | 21% | 4% |
+| Car loans | 1.4 million | $1,800 | 62% | 36% | 2% |
+
+- **Who claims inside a band** is an assumption: everyone who could claim has the same chance, and every claim the
+  same size before the income limit. A return could claim tips if its pay is at least the average claim, and
+  overtime if its pay is three times that, because the extra half is a third of overtime pay. With claims of one size
+  the law's largest amounts never matter. If the chance rose in line with pay inside a band, tips would cost 23%
+  more and overtime 15% more.
+- **Later years.** The same returns claim. Tips and overtime grow with the wages that CBO projects. Interest on car
+  loans builds up, because only loans made after 2024 count. Each year brings as many new loans as 2025, each
+  larger by the rise in consumer prices, which is an assumption too. A loan is paid off over 66.6 months, the average
+  of finance companies in September 2026 ([G.20](https://www.federalreserve.gov/releases/g20/current/)), at 7.54%,
+  the rate of commercial banks in August 2026 ([G.19](https://www.federalreserve.gov/releases/g19/current/)).
+- **Timing.** Part of a tax year's money moves in the next fiscal year: 65% for tips, 35% for overtime and 54% for car
+  loans, as in the Joint Committee's estimate of the law
+  ([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/)). It prints no line for older people, who get the
+  46% of the three together.
+- **No response.** Pay that is relabeled as tips or overtime is left out, and it would raise the cost.
+
+No input is set to reach a published score. Beside them:
+
+| $ billions | Calculator | CBO, August 2025 | Calculator | Tax Foundation, December 2026 |
+|---|--:|--:|--:|--:|
+| Years | fiscal 2025–2034 | | calendar 2029–2036 | |
+| Tips | 39.1 | 52 | 62.2 | 62.2 |
+| Overtime | 81.6 | 137 | 120.8 | 179.9 |
+| People of 65 and over | 154.2 | 129 | 221.7 | 172.0 |
+| Car loans | 10.6 | 66 | 15.3 | 33.8 |
+
+The figures are [CBO's](https://www.cbo.gov/publication/61466) and
+[Tax Foundation's](https://taxfoundation.org/blog/obbba-tax-cuts-expiring-2028/). The cost for older people is also
+25% above the [Tax Policy Center's](https://taxpolicycenter.org/taxvox/extending-senior-deduction-costly-support-higher-income-older-adults)
+$167 billion for fiscal 2027 to 2036. In both the calculator and Tax Foundation's estimate it hardly changes from year
+to year, so the gap is one of level. I found no reason for it. CBO also projects what the four together take off
+incomes until 2028, $432 billion in 2026. The calculator has 2% to 3% less in each of the four years.
+
+The plan with its ranges, the outcome and the checks is
+[`planning/lanes/REVIEW_temporary_deductions.md`](../planning/lanes/REVIEW_temporary_deductions.md).
 
 ### Step-Up Basis
 

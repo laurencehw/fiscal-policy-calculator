@@ -209,6 +209,10 @@
 # 2027-01-01, lane REVIEW-families-in-credit-scores: the credits take CBO's people and incomes of
 # each year. eitc_childless_2021_indexed passes 15 percent for the first time and arrived as a draft.
 # The owner's merge of pull request 488 approved it on 2027-01-01.
+# 2027-01-01, lane REVIEW-temporary-deductions: the four deductions that end after 2028 are
+# worked out family by family. The reason that the approved note on keep_senior_deduction gave is
+# gone, and a third of the gap is left, so a new note arrives as a draft, with the old words kept
+# in a comment. The notes on the other three stay as they are.
 
 schema_version: 1
 entries:
@@ -739,8 +743,12 @@ entries:
 
   keep_senior_deduction:
     tier: reconstruction
-    status: approved
-    approved_at: "2026-12-21"
+    status: draft
+    approved_at: null
+    # The note until 2027-01-01, approved on 2026-12-21, named only base_definition_gap: "I hold
+    # the average deduction at its 2025 level, which overstates the cost as incomes rise into the
+    # phase-out. I have not measured how much of the gap that explains." The score now follows the
+    # law's income limits year by year, and the gap fell from 54.4 to 19.6 percent.
     # Approved on 2026-12-21 as "The survey behind my tax value leaves out pension income, and I
     # hold the average deduction at its 2025 level, which overstates the cost as incomes rise
     # into the phase-out."
@@ -749,9 +757,9 @@ entries:
     # cost as incomes rise into the phase-out."
     needs: null
     causes:
-      - code: base_definition_gap
-        summary: "I hold the average deduction at its 2025 level, which overstates the cost as incomes rise into the phase-out. I have not measured how much of the gap that explains."
-        share_note: null
+      - code: baseline_vintage
+        summary: "CBO's estimate is from August 2025, before anyone had claimed this deduction. I raise the cost until the claims for 2025 match the 35 million that the Treasury counted."
+        share_note: "I found no document that says how many claims CBO expected, so I can't say how much of the gap this explains."
         drawn_from:
           - known_limitations
 

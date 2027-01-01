@@ -2671,8 +2671,8 @@ def _deduction_scenario(
         "benchmark_url": "https://www.cbo.gov/publication/61466",
         "calibrated_to_target": False,
         "notes": (
-            "Priced from tax year 2025 claims; planning/lanes/"
-            "BL1_deduction_extension_scores.md."
+            "Worked out family by family from the claims for tax year 2025; "
+            "planning/lanes/REVIEW_temporary_deductions.md."
         ),
         "limitations": [*limitations, _DEDUCTION_LIMITATION],
     }
@@ -2695,18 +2695,18 @@ DEDUCTION_VALIDATION_SCENARIOS_COMPARE = {
         "senior",
         "Keep the senior deduction after 2028",
         "\U0001f4cb Keep the Senior Deduction After 2028 ($129B)",
-        "The census survey behind the tax value has about 60% of the pension "
-        "income that CBO counts, so older people's tax rates are uncertain.",
-        "The $6,000 amount and its income limits are not indexed. The average "
-        "deduction is held at its 2025 level, which overstates the cost as "
-        "incomes rise into the phase-out.",
+        "CBO's August 2025 figure predates the first filing season, in which "
+        "about 35 million returns claimed the deduction.",
+        "Later estimates by Tax Foundation and the Tax Policy Center are also "
+        "below the calculator's.",
     ),
     "keep_car_loan_deduction": _deduction_scenario(
         "car_loan",
         "Keep the car-loan interest deduction after 2028",
         "\U0001f4cb Keep the Car-Loan Interest Deduction After 2028 ($66B)",
-        "Claims grow only because each year adds another year of loans made "
-        "after 2024. About 1.4 million returns claimed the deduction for 2025, "
+        "Claims grow because each year adds another year of loans made after "
+        "2024, and a new loan grows with prices. About 1.4 million returns claimed "
+        "the deduction for 2025, "
         "far fewer than CBO and JCT's 2025 estimates imply.",
     ),
 }

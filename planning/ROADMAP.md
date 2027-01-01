@@ -10,13 +10,9 @@ This is the one list of what comes next for the Fiscal Policy Calculator, last r
 Each item is one pull request. One that can move a score starts with a plan in [`lanes/`](lanes/) that
 is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rules.
 
-1. **The four temporary deductions.** The pages on tips, overtime, car loans and older people take the tax
-   saved by a deducted dollar from the calculator's own amounts for 2025 and the incomes of 2023
-   (`scripts/build_deduction_inputs.py`). "Who pays" on the same pages has the law and the incomes of each
-   year already.
-2. **The clean-energy credits.** `climate.py` holds amounts for them without a source. Three pages on the
+1. **The clean-energy credits.** `climate.py` holds amounts for them without a source. Three pages on the
    law before July 2025 use them.
-3. **CBO's carbon tax in its older volumes.** The options of 2018, 2020 and 2022 can join the comparisons.
+2. **CBO's carbon tax in its older volumes.** The options of 2018, 2020 and 2022 can join the comparisons.
    They need EIA's outlooks of 2018 and 2022 and the other gases of their time
    ([plan](lanes/REVIEW_carbon_tax.md), section 9).
 
@@ -120,8 +116,9 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **Who has a Social Security number.** The file works it out from other answers
   ([plan](lanes/REVIEW_who_can_claim.md)). The rule on the child's number saves $6 billion over nine tax
   years here, where the Joint Committee and CBO expected $12 billion over ten years, so too few children
-  may be without one. Couples in which only one has a number are missing, and so is the rule on numbers for
-  the deductions for tips, overtime and older people.
+  may be without one. Couples in which only one has a number are missing. In today's law of 2025 to 2028 the
+  deductions for tips, overtime and older people lack the rule on numbers, and the pages that keep them
+  after 2028 have it.
 - **Who claims a credit.** The pages take everybody who qualifies to claim it. Two credits of 2021 come
   out 2% and 18% above what the IRS paid that way, and closer if only people who file a return claim.
   The IRS and the Census Bureau print
@@ -150,6 +147,14 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   leave out what older people and people with tips, overtime or a new car deduct until 2028. CBO's income
   by bracket corrects the base for it. The part that the minimum tax takes back is still worked out
   without them.
+- **Who claims tips and overtime.** Inside the Treasury's three bands of income everyone has the same chance
+  and every claim the same size. The Tax Policy Center gives the highest fifth of families nearly twice the
+  share of both deductions. The Census Bureau's monthly survey asks who usually gets overtime pay, tips or
+  commissions, which could replace the assumption ([plan](lanes/REVIEW_temporary_deductions.md)).
+- **The deduction for older people.** Keeping it costs 20% to 29% more here than in the estimates of CBO, the
+  Tax Policy Center and Tax Foundation, and no reason was found (the same plan).
+- **Today's deductions for tips, overtime and car loans.** For 2025 to 2028 `additional_deductions.py` still
+  takes the Treasury's shares of claims as shares of dollars, and spreads them by income inside a band.
 - **Older people in two bills.** On the pages for S. 4083 and S. 4042, 21 million returns take the 2025
   law's deduction for people of 65 and over, $159 billion of it in 2025. Treasury counted 35 million
   claims worth $262 billion (`data_files/deductions/claims_ty2025.csv`). The number comes from the

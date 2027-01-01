@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """
-Build the two derived inputs of the temporary-deduction module.
+Build two derived inputs of the older method for the temporary deductions.
+
+Nothing reads the two files any more. Since January 2027 ``fiscal_model/temporary_deductions.py``
+works the deductions out family by family (``planning/lanes/REVIEW_temporary_deductions.md``).
 
 Lane BL1 (``planning/lanes/BL1_deduction_extension_scores.md``). Writes, under
 ``fiscal_model/data_files/deductions/``:

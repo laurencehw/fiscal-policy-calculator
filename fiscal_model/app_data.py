@@ -1409,7 +1409,7 @@ PRESET_POLICIES = {
     "📋 Keep No Tax on Tips After 2028 ($52B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Keep the deduction for up to \\$25,000 of qualified tips a year after 2028, when it is due to end. The July 2025 law created it for 2025 through 2028. CBO and JCT put the cost at \\$52B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 7.5 million returns, averaging more than \\$7,000).",
+        "description": "Keep the deduction for up to \\$25,000 of qualified tips a year after 2028, when it is due to end. The July 2025 law created it for 2025 through 2028. CBO and JCT put the cost at \\$52B over FY2025-2034 (pub. 61466). This calculator starts from what filers claimed for 2025 (Treasury: more than 7.5 million returns, averaging more than \\$7,000) and works out the tax it saves them in each later year.",
         "is_tcja": False,
         "is_corporate": False,
         "is_expenditure": True,
@@ -1419,7 +1419,7 @@ PRESET_POLICIES = {
     "📋 Keep No Tax on Overtime After 2028 ($137B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Keep the deduction for the premium part of overtime pay, up to \\$12,500 a year (\\$25,000 for couples), after 2028, when it is due to end. The July 2025 law created it for 2025 through 2028. CBO and JCT put the cost at \\$137B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 29 million returns, averaging more than \\$3,100).",
+        "description": "Keep the deduction for the premium part of overtime pay, up to \\$12,500 a year (\\$25,000 for couples), after 2028, when it is due to end. The July 2025 law created it for 2025 through 2028. CBO and JCT put the cost at \\$137B over FY2025-2034 (pub. 61466). This calculator starts from what filers claimed for 2025 (Treasury: more than 29 million returns, averaging more than \\$3,100) and works out the tax it saves them in each later year.",
         "is_tcja": False,
         "is_corporate": False,
         "is_expenditure": True,
@@ -1429,7 +1429,7 @@ PRESET_POLICIES = {
     "📋 Keep the Senior Deduction After 2028 ($129B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Keep the extra \\$6,000 deduction for people 65 and over after 2028, when it is due to end. The July 2025 law created it for 2025 through 2028, and it phases out above \\$75,000 of income (\\$150,000 for couples). CBO and JCT put the cost at \\$129B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 35 million returns, averaging more than \\$7,500).",
+        "description": "Keep the extra \\$6,000 deduction for people 65 and over after 2028, when it is due to end. The July 2025 law created it for 2025 through 2028, and it phases out above \\$75,000 of income (\\$150,000 for couples). CBO and JCT put the cost at \\$129B over FY2025-2034 (pub. 61466). This calculator works out what it saves each family with someone 65 or over in each year, and raises the total by 5% to match what filers claimed for 2025 (Treasury: more than 35 million returns, averaging more than \\$7,500).",
         "is_tcja": False,
         "is_corporate": False,
         "is_expenditure": True,
@@ -1439,7 +1439,7 @@ PRESET_POLICIES = {
     "📋 Keep the Car-Loan Interest Deduction After 2028 ($66B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Keep the deduction for up to \\$10,000 a year of interest on loans for new US-assembled cars after 2028, when it is due to end. The July 2025 law created it for 2025 through 2028, for loans made after 2024. CBO and JCT put the cost at \\$66B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 1.4 million returns, averaging more than \\$1,800).",
+        "description": "Keep the deduction for up to \\$10,000 a year of interest on loans for new US-assembled cars after 2028, when it is due to end. The July 2025 law created it for 2025 through 2028, for loans made after 2024. CBO and JCT put the cost at \\$66B over FY2025-2034 (pub. 61466). This calculator starts from what filers claimed for 2025 (Treasury: more than 1.4 million returns, averaging more than \\$1,800), adds the loans of each later year, and works out the tax it saves.",
         "is_tcja": False,
         "is_corporate": False,
         "is_expenditure": True,

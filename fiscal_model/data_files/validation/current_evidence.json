@@ -24,18 +24,18 @@
       "repeal_ira_credits"
     ],
     "reconstruction": {
-      "mean_abs_error": 26.8,
+      "mean_abs_error": 26.3,
       "median_abs_error": 16.8,
       "n": 75,
       "within_15pct": 34,
-      "within_25pct": 46
+      "within_25pct": 48
     },
     "reconstruction_carried_put_back": {
-      "mean_abs_error": 26.5,
+      "mean_abs_error": 26.0,
       "median_abs_error": 16.2,
       "n": 80,
       "within_15pct": 37,
-      "within_25pct": 49
+      "within_25pct": 51
     },
     "reconstruction_over_100pct": {
       "rows": [
@@ -53,26 +53,26 @@
         }
       ],
       "without_them": {
-        "mean_abs_error": 21.5,
+        "mean_abs_error": 21.0,
         "median_abs_error": 15.6,
         "n": 72,
         "within_15pct": 34,
-        "within_25pct": 46
+        "within_25pct": 48
       }
     },
     "reconstruction_published_targets": {
-      "mean_abs_error": 26.9,
+      "mean_abs_error": 26.4,
       "median_abs_error": 15.6,
       "n": 73,
       "within_15pct": 34,
-      "within_25pct": 44
+      "within_25pct": 46
     },
     "reconstruction_retired_held_in_place": {
-      "mean_abs_error": 36.2,
-      "median_abs_error": 18.5,
+      "mean_abs_error": 35.7,
+      "median_abs_error": 18.2,
       "n": 78,
       "within_15pct": 34,
-      "within_25pct": 47
+      "within_25pct": 49
     },
     "retired_targets": {
       "n": 3,
@@ -1330,11 +1330,11 @@
             "worst_policy_id": "jct2024_buyback_tax_4pct"
           },
           {
-            "design_weighted_mean_abs_error": 29.7,
+            "design_weighted_mean_abs_error": 28.7,
             "designs": 36,
             "key": "adds_to_deficit",
             "label": "Adds to the deficit",
-            "mean_abs_error": 29.7,
+            "mean_abs_error": 28.7,
             "median_abs_error": 15.4,
             "n": 36,
             "within_15pct": 17,
@@ -1344,12 +1344,12 @@
         ],
         "by_size": [
           {
-            "design_weighted_mean_abs_error": 45.1,
+            "design_weighted_mean_abs_error": 43.5,
             "designs": 22,
             "key": "under_200",
             "label": "Under $200B",
-            "mean_abs_error": 45.1,
-            "median_abs_error": 27.2,
+            "mean_abs_error": 43.5,
+            "median_abs_error": 24.2,
             "n": 22,
             "within_15pct": 6,
             "worst_abs_error": 235.9,
@@ -1382,15 +1382,15 @@
         ],
         "by_source": [
           {
-            "design_weighted_mean_abs_error": 27.6,
+            "design_weighted_mean_abs_error": 26.0,
             "designs": 23,
             "key": "cbo",
             "label": "CBO",
-            "mean_abs_error": 27.6,
-            "median_abs_error": 20.6,
+            "mean_abs_error": 26.0,
+            "median_abs_error": 20.1,
             "n": 23,
             "within_15pct": 9,
-            "worst_abs_error": 80.7,
+            "worst_abs_error": 84.0,
             "worst_policy_id": "keep_car_loan_deduction"
           },
           {

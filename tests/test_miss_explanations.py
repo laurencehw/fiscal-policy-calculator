@@ -86,9 +86,9 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: set, so a change here needs the owner's word, not a reviewer's.
 #: A new qualifying row arrives as a draft and must be added here until the owner
 #: approves it.
-STILL_DRAFT: frozenset[str] = frozenset()
+STILL_DRAFT: frozenset[str] = frozenset({"keep_senior_deduction"})
 
-#: Everything else was approved on 2026-12-07. The first five are lane BL1's four
+#: Everything else was approved on 2026-12-07. The first four are three of lane BL1's four
 #: rows and one of lane BL2's two. The next passed 15% when the income-class fix
 #: landed (planning/lanes/REVIEW_income_class_split.md). The others were quoted in
 #: pull requests 402, 404, 405, 406, 407, 412, 413, 418, 421, 426, 434, 440, 448,
@@ -98,7 +98,6 @@ STILL_DRAFT: frozenset[str] = frozenset()
 APPROVED_LATER = {
     "keep_car_loan_deduction": "2026-12-21",
     "keep_overtime_deduction": "2026-12-21",
-    "keep_senior_deduction": "2026-12-21",
     "keep_tips_deduction": "2026-12-21",
     "ss_chained_cpi_cola": "2026-12-21",
     "biden_high_income_tax": "2026-12-22",
