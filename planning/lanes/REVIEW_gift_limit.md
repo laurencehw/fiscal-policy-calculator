@@ -220,3 +220,65 @@ It is a check of the gifts in the household file, not of the limit. No input cha
 I expect an average gap of 0.4 to 1.5 share points and no class more than 5 points off. The file gives every family
 that itemizes the average part of its class, while the IRS counts only some of them as givers, and the distribution of lists
 ends at 60% of income. Both make the top class a little too low or too high by chance, and I can't say which.
+
+## 10. Outcome (January 1, 2027, 22:55 UTC)
+
+Every range of sections 5, 8 and 9 that still stood held. In billions of dollars:
+
+| | Before | Range | Result |
+|---|---|---|---|
+| The page, ten years | −168.8 | −118 to −148 | **−122.8** |
+| With economic feedback | −220.2 | −148 to −202 | **−158.6** |
+| The limit in tax year 2026, before people give less | 12.5 | 8.8 to 10.8 | 9.1 |
+| What the response adds to it | 22.1% | 17% to 23% | 19.8% in 2026, 20.0% in 2035 |
+| Returns that pay more in 2026 | not given | 2.0 to 2.9 million | 2.3 million |
+| The row `cap_charitable`, beside 200 | 15.6% under | 26% to 41% under | 38.6% under |
+| Option check: end all itemized deductions, CBO −1,242.1 | 3.1% under | 6% to 15% over | 9.7% over, −1,362.3 |
+| Option check: limit them to 22%, CBO −711.2 | 42.6% under | 28% to 37% under | 33.8% under, −471.1 |
+| Changes to deductions and exclusions, 4 checks | 15.0% | 12% to 17% | 14.4% |
+| All option checks, 54 | 8.7% | 8.5% to 8.9% | 8.7% |
+| Real-policy checks | 26.3% over 75 | 26.2% to 26.6% over 76 | 26.5% over 76 |
+| Tuned to match | 10.6% over 11 | 10.1% over 10 | 10.1% over 10 |
+| One amount left out at a time, 18 policies | 42.3% | 42.0% to 43.3% | 43.0% |
+| The 3 of them with a typed amount (4 before) | 57.8% | about 68% | 68.2% |
+| "Who pays" in 2026: $1 million and more | 91.2% | 80% to 92% | 88.0% |
+| $500,000 to $1 million | 8.8% | 7% to 14% | 9.6% |
+| $200,000 to $500,000 | 0% | 1% to 7% | 2.5% |
+| The household file's own amount for 2026 | not run | 8.5 to 13.5 | 8.6 |
+| Hours worked by 2035 | not counted | 0 to −0.02% | −0.004% |
+| Overlap with the 39.6% rate, as a share of that page | 4.1% | 3.3% to 5.5% | 4.7% |
+| With the end of the SALT cap | −1.0% | −0.5% to −2.5% | −0.8% |
+| With the end of the deduction for mortgage interest | −1.5% | −1% to −3% | −1.7% |
+| With the end of the deduction for state and local taxes | −0.6% | −0.2% to −2% | −0.9% |
+| With the $40,000 cap kept | 0.1% | −0.5% to 0.5% | 0.0% |
+| The ninth table of who pays, average gap | none | 0.4 to 1.5 points, none above 5 | 0.9 points, 2.9 at most |
+
+The $200B is in no document, so the gap of 38.6% says little about the calculation. The deduction itself comes near the Joint
+Committee's figures: $350.8B over fiscal 2026 to 2030 for people who itemize, $41.1B in 2026 for people with $1 million and
+more (the Joint Committee has $42.8B) and $7.0B from $500,000 to $1 million ($8.7B).
+
+**The signs of a mistake.** None showed. On gifts alone the limit raises $122.8B over fiscal 2026 to 2035, and on all itemized
+deductions $210.9B. A limit of zero takes what the deduction is worth, $66.7B in 2026. A simulation that draws each return
+on its own has $9.12B for the limit, $1.81B for the response and 2.2 million returns in 2026, where the calculation has
+$9.09B, $1.80B and 2.3 million. The gifts deducted in 2023 are within 0.4% of the IRS's in every class. Counting all gifts
+together raises 14% less than counting each dollar. Cutting the gifts into 400 parts moves the limit by 0.1%.
+
+**What I did not foresee.**
+
+- Eight equal parts, as section 8 first meant them, were too coarse. The gifts are cut where income leaves the brackets above
+  the limit, which needs three parts.
+- Section 3 says that the last dollar given costs 63 to 68 cents today. For most of those who would pay more it is 65 or 68,
+  because the top bracket saves 35 cents and not 37. For one in fifteen of them it is 58 to 61, where the exemption of the
+  minimum tax shrinks.
+- The error ranges on the pages about ending the deductions for state and local taxes and for mortgage interest moved a
+  little with the four checks. The accuracy limit of that class of checks goes from 19% to 18%, as its rule gives.
+- No page takes its table of who pays from the IRS's classes of income alone any more. This one was the last.
+
+**The ceiling on the SALT pages.** They don't have it. With it today's deduction for state and local taxes would cost 0.5%
+more in 2026 and 1.2% more in 2031, and ending the cap would cost 0.1% to 0.3% less. That is on the
+[roadmap](../ROADMAP.md).
+
+**The records.** `cap_charitable` is a real-policy check now. Its note is a new draft, because the old one explained an
+amount that is gone. The list of corrections has ERR-2027-007. A second search on January 1, 2027, found no document with
+a score of this limit for gifts alone, but for a rough $75B over 2014 to 2023 from the Committee for a Responsible Federal
+Budget, which the page already quotes.

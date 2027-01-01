@@ -374,10 +374,11 @@ export default function Methods() {
           <p>
             Two kinds of proposal show a published split and not mine, so there is nothing in them to compare.
             Extending the whole 2017 tax law uses the Treasury&apos;s, and a corporate rate change uses the Joint
-            Committee&apos;s. The table for a limit on the deduction for gifts shares out the total by IRS income class,
-            and the one for taxing the investment income of active owners goes by the business profits that the IRS
-            counts. I have not compared those two with published tables. For the deductions for tips and overtime, the
-            Tax Policy Center gives the fifth of families with the highest incomes nearly twice the share that I do.
+            Committee&apos;s. For a limit on the deduction for gifts I found a table of the whole deduction, the one
+            above, and none of the limit. The table for taxing the investment income of active owners goes by the
+            business profits that the IRS counts, and I have not compared it with a published one. For the deductions
+            for tips and overtime, the Tax Policy Center gives the fifth of families with the highest incomes nearly
+            twice the share that I do.
           </p>
         </section>
       ) : null}

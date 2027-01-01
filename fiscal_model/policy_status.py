@@ -706,7 +706,7 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "President Obama's budgets, the last of them for fiscal 2017, proposed a 28% "
         "limit on all itemized deductions. From 2026 the July 2025 law (P.L. 119-21) "
         "limits what those deductions save people in the top bracket to 35 cents on the "
-        "dollar, and this score does not count that.",
+        "dollar, and this score starts from that.",
     ),
     # ── Drug prices ──────────────────────────────────────────────────────
     "💊 Expand Drug Negotiation": _drug_prices(

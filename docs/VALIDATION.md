@@ -510,19 +510,20 @@ that way.
   [most states](https://taxfoundation.org/blog/199a-deduction-pass-through-business-big-beautiful-bill/)
   began to let owners of a business pay their state tax through the business, where the cap does not
   apply. The two SALT pages on the site say so beside their tables.
-- **The two deductions of 2026 are close.** The 4.3 million returns with the highest incomes have 19% of
+- **The three deductions of 2026 are close.** The 4.3 million returns with the highest incomes have 19% of
   what the deduction for state and local taxes is worth here, and 20% in the committee's table. For
-  mortgage interest they have 29% here and 27% there. Both sides have the law and the incomes of 2026. A
-  split says nothing about the amount: what the two deductions cost in a year is a sixth to a fifth
+  mortgage interest they have 29% here and 27% there, and for gifts to charity 62% and 67%. Both sides have
+  the law and the incomes of 2026. A split says nothing about the amount. The deduction for gifts is worth
+  $77.0 billion on both sides, and what the other two cost in a year is a sixth to a fifth
   lower here than in the committee's list ([plan](../planning/lanes/REVIEW_gift_rules.md)).
 - **The higher Social Security maximum is the other weak one.** The calculation sees the tax higher up.
   Penn Wharton does not say what it counts as income or how it ranks people. The household file ranks
   families by adjusted gross income.
 - **Not tested.** Four pages show a published split and not a calculated one: the 2017-law extension
-  with and without the SALT cap, and the corporate rate at 28% and at 15%. The table for the limit on
-  gifts shares the total out by IRS income class, and the one for the investment tax on active owners
-  goes by the IRS's count of S corporation profits. Neither has been compared with a published table. A
-  credit, rate or capital gains change that looks like none of the eight is untested too.
+  with and without the SALT cap, and the corporate rate at 28% and at 15%. For the limit on gifts a table
+  of the whole deduction was found, the one above, and none of the limit. The table for the investment tax
+  on active owners goes by the IRS's count of S corporation profits and has not been compared with a
+  published one. A credit, rate or capital gains change that looks like none of the nine is untested too.
 - **The deductions for tips and overtime.** Their tables come from the families behind the scores. The
   Tax Policy Center [gives the highest fifth of
   families](https://taxpolicycenter.org/briefing-book/tips-overtime-deductions) 21% of the one for tips and
