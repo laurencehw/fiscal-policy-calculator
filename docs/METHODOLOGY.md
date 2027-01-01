@@ -69,7 +69,7 @@ schedule and IRS data. Other kinds of policy have response rules of their own (s
 2. **Ten years**: the site scores **fiscal years 2026 to 2035**, the first ten years of CBO's February 2026 projection. One setting in `fiscal_model/edition.py` says which projection the site runs on, and so which ten years ([what happens when CBO publishes a new one](BASELINE_ROLLOVER.md)). A comparison runs on the ten years of its published figure instead, and its record names them and the projection it starts from (`ScorecardEntry.scored_window` and `scored_baseline`). The tax on carbon is the one exception ([the rules](VALIDATION.md#the-rules)). A policy made with the library and without a year starts in 2025. The IRS's figures are for calendar years and a score is for fiscal years ([When the Money Arrives](#when-the-money-arrives))
 3. **Conventional Scoring**: Behavioral but not macroeconomic by default
 4. **Dynamic Scoring**: Optional economic feedback, worked out from responses that CBO has published
-5. **Three kinds of check, never averaged together**: comparisons where the calculator's amount was set from an existing figure for the policy, which test nothing; comparisons where it was worked out from data; and 47 option checks, each registered before it was first scored. The blind tests are reported apart from all three. See [Validation Results](#validation-results)
+5. **Three kinds of check, never averaged together**: comparisons where the calculator's amount was set from an existing figure for the policy, which test nothing; comparisons where it was worked out from data; and 50 option checks, each registered before it was first scored. The blind tests are reported apart from all three. See [Validation Results](#validation-results)
 
 The [README](../README.md) lists the proposals on the website by policy area.
 
@@ -3110,17 +3110,17 @@ spreadsheets and CBO's input file.
 
 ### What the tax does to it
 
-- **The price.** Companies deduct the tax from their income, which takes about 19% off it. What is left
-  of $50 a ton raises the price of the energy in 2026 by 17% for electric power, 11% for
-  transportation and 23% for the third group.
+- **The price.** Companies deduct the tax from their income, which takes about 19% off it. In dollars
+  of 2025, like the prices above, $50 a ton is $48.67 in 2026. What is left of that raises the price
+  of the energy by 17% for electric power, 11% for transportation and 23% for the third group.
 - **The response.** The CO2 that is left is (1 + the rise in price) to the power of a sensitivity. CBO
   has an equation for the sensitivity of each group, drawn from a study of 2018 with more than a dozen
   models of the energy system. It grows with the years since the start. For the $50 tax it goes from
   -1.58 in the first year to -3.72 in the tenth for electric power, from -0.31 to -0.33 for
   transportation, and from -0.22 to -0.38 for the third group.
-- **The result.** With $50 a ton 9.5% less CO2 comes out in 2026 and 15.7% less in 2035. With $25 it is
-  5.2% and 8.9%. Most of the fall is in electric power, which has 54% of its CO2 left in 2035 with the
-  higher tax. Transportation has 96%.
+- **The result.** With $50 a ton 9.5% less CO2 comes out in 2026 and 15.7% less in 2035. With $25 it
+  is 5.2% and 9.0%. Most of the fall is in electric power, which has 54% of its CO2 left in 2035 with
+  the higher tax. Transportation has 96%.
 
 CBO's notes say that for a tax of $50 that rises by 2% a year on top of inflation the equation brings in
 about 6% too much after ten years. It is used as it is.
@@ -3130,24 +3130,24 @@ about 6% too much after ten years. It is used as it is.
 The tax of a calendar year is its rate times the CO2 that is left. Three quarters of it count in the
 same fiscal year and the rest in the next. **That is an assumption**: companies would pay by the
 quarter, as they do for other taxes on goods. With 65% in the same year the $50 tax would raise
-$1,664.8B, and with all of it $1,735.0B.
+$1,663.9B, and with all of it $1,734.6B.
 
 CBO and the Joint Committee on Taxation count a tax like this after what it takes from income and
-payroll taxes. The yearly percentages are the ones under the tariff pages, 24.7% in 2026 and 24.1% in
-2035.
+payroll taxes. The percentages are the ones under the tariff pages, 24.7% for the tax of 2026 and
+24.1% for the one of 2035.
 
 | FY2026–2035, $ billions | $50 a ton | $25 a ton |
 |---|--:|--:|
 | The tax on the CO2 there would be without it | 2,586.5 | 1,293.3 |
-| Less CO2 | -358.9 | -100.9 |
-| Lower income and payroll taxes | -542.8 | -290.5 |
-| **What the tax raises** | **1,684.9** | **901.9** |
-| The same, with economic feedback | 2,220.0 | 1,186.8 |
+| Less CO2 | -359.4 | -101.1 |
+| Lower income and payroll taxes | -543.0 | -290.6 |
+| **What the tax raises** | **1,684.1** | **901.6** |
+| The same, with economic feedback | 2,219.0 | 1,186.4 |
 
 ### How far from the published figures
 
 - **CBO's option of December 2024**, $25 or $15 a ton from 2025. Its three designs that the calculator
-  can score come out 7.7% to 8.7% above CBO's figures. They run on the emissions that CBO projected in
+  can score come out 6.8% to 7.8% above CBO's figures. They run on the emissions that CBO projected in
   November 2024 and on EIA's prices of March 2023, and count what CBO's tax reaches besides CO2 from
   energy.
 - **CBO's option of December 2026**, $25 a ton from 2027: 5.1% above. The emissions, the prices and the
@@ -3155,10 +3155,10 @@ payroll taxes. The yearly percentages are the ones under the tariff pages, 24.7%
 - **Tax Foundation's estimate of 2019**, $50 a ton from 2020: 7.9% below. It starts from more CO2, lets
   it fall by a fixed share, and takes more off for other taxes. Its tax also applies at the border.
 
-CBO's amounts are 27% to 30% under the tax on the CO2 that is left, and the calculator takes 24% off. CBO
-also counts what higher prices add to benefits and to the government's own purchases. No document was
-found that gives the parts. In the first fiscal year of its 2026 option CBO has about 65% of the calendar
-year's tax. No input is set because of these gaps.
+Over ten years CBO's amounts are 28% to 30% under the tax on the CO2 that is left, and the calculator
+takes 24% off. CBO also counts what higher prices add to benefits and to the government's own
+purchases. No document was found that gives the parts. In the first fiscal year of its 2026 option CBO
+has about 65% of the calendar year's tax. No input is set because of these gaps.
 
 ### What the score leaves out
 

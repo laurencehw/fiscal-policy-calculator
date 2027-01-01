@@ -493,7 +493,7 @@ def _print_human(report: dict) -> None:
     if classes:
         print()
         print("  By policy class (HIGH_STAKES_ACCURACY.md section 2) - the tier is")
-        print("  eight populations, and the pooled mean above cannot see one of")
+        print("  nine populations, and the pooled mean above cannot see one of")
         print("  them regressing while the others carry it:")
         print()
         print(f"  {'Class':<24}{'n':>4}{'mean':>8}{'median':>8}{'mass':>8}{'w/in 15':>9}")

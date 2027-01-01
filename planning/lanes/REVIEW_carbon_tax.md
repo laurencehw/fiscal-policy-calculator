@@ -360,3 +360,26 @@ It now has the size of the part that is in force.
 **Corrections to this plan.** The comparison of section 1, point 5, ran on fiscal years 2025 to 2034, and the page
 on 2026 to 2035. The 974 and 673 million tons in section 8 are EIA's own amounts. Counted from the inventory of
 2024 they are 970 and 670, as in the data file.
+
+**Outcome of the new run.** All seven are inside their ranges. In billions over ten years:
+
+| | Now | Published | Gap now | Gap in the first run |
+|---|--:|--:|--:|--:|
+| `carbon-tax-50` | -1,684.1 | | | |
+| `carbon-tax-25` | -901.6 | | | |
+| Tax Foundation's tax | -1,729.1 | -1,877.0 | 7.9% under | 7.9% under |
+| CBO, December 2026 | -1,030.6 | -980.6 | 5.1% over | 5.1% over |
+| CBO, December 2024, $25 and 5% | -982.9 | -919.3 | 6.9% over | 7.8% over |
+| CBO, December 2024, $25 and 2% | -868.9 | -813.6 | 6.8% over | 7.7% over |
+| CBO, December 2024, $15 and 8% | -695.7 | -645.4 | 7.8% over | 8.7% over |
+
+With economic feedback the two pages have -2,219.0 and -1,186.4. The three designs of December 2024 are 7.2% off
+on average, so their limit is 9% and not 11%. The 50 option checks are 8.8% off on average, and their median stays
+at 6.0%. Emissions in 2035 are 9.0% lower with $25 a ton (8.96%). Over ten years CBO's amounts are 28% to 30%
+under the tax on the emissions that are left. Section 10 keeps the figures of the first run.
+
+**Sentences that were wrong or out of date**, all corrected: the number of option checks in `docs/METHODOLOGY.md`,
+how the Methods page counts the years in CBO's equation, the shares that the comparison with Tax Foundation takes
+off, how far CBO's yearly amounts lie under the tax, the years of the old comparison in the correction notice, and
+why the $25 page moved. Two more findings, the tests and Build's list after the change to the $25 page, were
+already settled when the report came (section 11).

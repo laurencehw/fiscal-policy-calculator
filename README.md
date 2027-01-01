@@ -142,7 +142,7 @@ A score is set beside a published one wherever a document prints one for the pol
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 50 | 8.9% | 6.0% | 43 | 45 |
+| Option checks (`out_of_sample`) | 50 | 8.8% | 6.0% | 43 | 45 |
 | Real-policy checks (`reconstruction`) | 75 | 26.8% | 16.8% | 34 | 46 |
 | Tuned to match (`fitted`) | 11 | 10.7% | 4.0% | 8 | 9 |
 
@@ -158,7 +158,7 @@ A score is set beside a published one wherever a document prints one for the pol
 | Changes to deductions and exclusions | 4 | 15.0% | 42.6% |
 | Income surtaxes | 5 | 11.5% | 42.5% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
-| Carbon taxes | 3 | 8.1% | 8.7% |
+| Carbon taxes | 3 | 7.2% | 7.8% |
 | Income tax rate changes | 11 | 5.6% | 27.5% |
 | Payroll tax changes | 8 | 5.0% | 6.6% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |

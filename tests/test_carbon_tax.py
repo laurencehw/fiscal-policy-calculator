@@ -19,9 +19,11 @@ from fiscal_model.carbon_tax import (
     POWER,
     TRANSPORT,
     CarbonTaxPolicy,
+    consumer_prices,
     energy_in,
     price_index,
 )
+from fiscal_model.cbo_tax_parameters import CPI_U, parameter
 from fiscal_model.policies import PolicyType
 from fiscal_model.tariff_model import offset_rate
 
@@ -162,6 +164,30 @@ class TestTheTables:
             assert energy_in("today", year)[POWER].co2 > energy_in("cbo_2026", year)[POWER].co2
 
 
+class TestPrices:
+    """The tax and the energy prices belong to calendar years, and so do the two indexes."""
+
+    def test_the_price_index_grows_as_the_one_in_cbos_model(self):
+        """CBO's file has its index by calendar year. Fiscal years grow 0.3% more by 2035."""
+        for year in range(2026, 2036):
+            own, cbo = (price_index(case, year) / price_index(case, 2025) for case in ("today", "cbo_2026"))
+            assert own == pytest.approx(cbo, rel=0.001)
+
+    def test_the_year_after_a_projection_grows_as_its_last_year(self):
+        growth = [price_index("cbo_2024", year) / price_index("cbo_2024", year - 1) for year in (2033, 2034)]
+        assert growth[0] == pytest.approx(growth[1], abs=0.0005)
+
+    def test_a_tax_rises_with_the_prices_of_the_year_before(self):
+        """The value of tax year 2026 is the average of the 12 months to August 2025."""
+        edition = CASES["cbo_2024"].edition
+        assert consumer_prices("cbo_2024", 2025) == parameter(edition, CPI_U, 2026)
+        policy = tax(start_year=2025, carbon_tax_per_ton=25.0, rises_with_prices=True, energy="cbo_2024")
+        assert policy.tax_in(2025) == 25.0
+        inflation = policy.tax_in(2026) / 25.0 / 1.05 - 1
+        assert inflation == pytest.approx(parameter(edition, CPI_U, 2026) / parameter(edition, CPI_U, 2025) - 1)
+        assert inflation == pytest.approx(0.026, abs=0.0005)
+
+
 class TestOneYear:
     def test_the_tax_starts_in_january_of_its_first_year(self):
         policy = sample_policy()
@@ -181,10 +207,14 @@ class TestOneYear:
         assert year.owed - year.lost_to_less_co2 == pytest.approx(after)
 
     def test_what_other_taxes_lose(self):
-        year = sample_policy().in_year(2031)
-        paid = year.owed - year.lost_to_less_co2
-        assert year.lost_in_other_taxes == pytest.approx(paid * offset_rate(2031))
-        assert year.revenue == pytest.approx(paid * (1 - offset_rate(2031)))
+        """Each calendar year has its own share, as under the tariff pages."""
+        policy = sample_policy()
+        year = policy.in_year(2032)
+        now, before = (policy.paid_in(number)[1] for number in (2032, 2031))
+        assert offset_rate(2031) != offset_rate(2032)
+        lost = 0.75 * now * offset_rate(2032) + 0.25 * before * offset_rate(2031)
+        assert year.lost_in_other_taxes == pytest.approx(lost)
+        assert year.revenue == pytest.approx(0.75 * now + 0.25 * before - lost)
 
     def test_no_tax_changes_nothing(self):
         policy = tax(start_year=2027, carbon_tax_per_ton=0.0)
@@ -212,6 +242,13 @@ class TestTheScore:
         years = [policy.in_year(year) for year in range(2027, 2037)]
         assert result.total_10_year_cost == pytest.approx(-sum(year.revenue for year in years))
         assert float(result.static_revenue_effect.sum()) == pytest.approx(sum(year.owed for year in years))
+
+    def test_a_phase_in_has_the_response_of_the_part_that_is_in_force(self):
+        whole, half = tax(start_year=2026), tax(start_year=2026, phase_in_years=2)
+        scorer = FiscalPolicyScorer(start_year=2026)
+        first = [scorer.score_policy(policy).final_deficit_effect for policy in (whole, half)]
+        assert first[1][0] == pytest.approx(first[0][0] / 2)
+        assert first[1][1] == pytest.approx(first[0][1])
 
     def test_it_is_a_tax_on_goods_without_an_income_tax_response(self):
         policy = tax(policy_type=PolicyType.INCOME_TAX)

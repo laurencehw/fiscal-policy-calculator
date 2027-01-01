@@ -1089,7 +1089,7 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "is why the two errors differ by half a point rather than not at all.",
     ],
     "cbo_opt73_carbon_tax_25_rising_5pct": [
-        "From the second year on, CBO's amounts are 29% to 30% under the tax that the "
+        "From the second year on, CBO's amounts are 28% to 30% under the tax that the "
         "calculator finds on the emissions that are left. The calculator takes 24% off for "
         "lower income and payroll taxes. CBO also counts what higher prices add to benefits "
         "and to the government's own purchases.",

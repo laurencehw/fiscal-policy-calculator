@@ -3839,8 +3839,8 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "178, 184, 190, 195, 202, 209, each rounded, so they add to 1,878. The "
             "gross row is $2,607B. It starts at $251B, which is $50 on 5.0 billion "
             "tons, about what the United States gives off from energy in a year. So "
-            "the first year holds a full year of the tax, and the border can't add "
-            "much. The page does not say whether its years are calendar or fiscal "
+            "the first year holds a full year of the tax. That leaves little room for "
+            "money from the border. The page does not say whether its years are calendar or fiscal "
             "years. The row counts calendar years, on the emissions and prices that "
             "the Energy Information Administration projected in January 2020."
         ),

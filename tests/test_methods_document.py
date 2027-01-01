@@ -392,6 +392,16 @@ def test_the_chapter_on_the_carbon_tax_has_todays_figures(text, monkeypatch) -> 
     assert f"which has {left[power]:.0f}% of its CO2 left in 2035 with the higher tax" in chapter
     assert f"Transportation has {left[transport]:.0f}%." in chapter
 
+    rises = {}
+    for group, energy in first.items():
+        price, tax = fifty._in_real_dollars(energy, 2026)
+        rises[group] = 100 * tax * (1 - energy.income_tax_saved) / price
+    assert f"$50 a ton is ${tax:.2f} in 2026" in chapter
+    assert (
+        f"raises the price of the energy by {rises[power]:.0f}% for electric power, {rises[transport]:.0f}% for "
+        f"transportation and {rises[other]:.0f}% for the third group"
+    ) in chapter
+
     now, then = fifty.sensitivity_in(2026), fifty.sensitivity_in(2035)
     assert (
         f"it goes from {now[power]:.2f} in the first year to {then[power]:.2f} in the tenth for electric power, "

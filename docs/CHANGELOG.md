@@ -14,29 +14,29 @@ the Joint Committee's yearly shares for what other taxes lose. For the sample po
 gives $992.3B over ten years, and CBO has $992.2B. The plan with its ranges and the outcome is
 `planning/lanes/REVIEW_carbon_tax.md`, and the correction notice is ERR-2027-002.
 
-- **Scores.** Over ten years $50 a ton raises $1,684.9B ($1,714.8B before) and $25 a ton $901.9B ($1,066.8B). The
-  first raises $117.3B in fiscal year 2026 and $199.7B in 2035, where every year had $171.5B. With economic feedback
-  the two raise $2,220.0B ($2,301.9B) and $1,186.8B ($1,432.0B).
+- **Scores.** Over ten years $50 a ton raises $1,684.1B ($1,714.8B before) and $25 a ton $901.6B ($1,066.8B). The
+  first raises $117.3B in fiscal year 2026 and $199.6B in 2035, where every year had $171.5B. With economic feedback
+  the two raise $2,219.0B ($2,301.9B) and $1,186.4B ($1,432.0B).
 - **Why.** There is less to tax: 4.6 billion tons in 2026 and 4.1 billion in 2035, where every year had 5.0 billion.
   The old response took off 45% of the money at $50 a ton and 32% at $25. Now less CO2 takes off 14% and 8%, and lower
   income and payroll taxes take 24% of the rest.
 - **Comparisons.** Tax Foundation's estimate of 2019 is now compared on its own years, 2020 to 2029. The calculator
   comes out 7.9% below it (8.6% before), and the row counts as a real-policy check and no longer as a tuned one. Four
   rows join. CBO's tax of $25 a ton in its volume of December 2026 is a real-policy check, and the calculator is 5.1%
-  above it. Three designs of the same option in the volume of December 2024 are option checks, and it is 7.7% to 8.7%
+  above it. Three designs of the same option in the volume of December 2024 are option checks, and it is 6.8% to 7.8%
   above those. The first of these two volumes shares its emissions, prices and equations with the calculator, so it
   tests the timing and the share for other taxes and little else.
 - **The $25 page.** It still has no published score of its own. CBO's tax rises by 5% a year on top of inflation and this
   one by 5% in all, so the page names CBO's figure as the closest and points to the comparison on the Audit page.
-- **Averages.** They moved because rows joined. The 50 option checks are 8.9% off on average (8.9% over 47 before),
+- **Averages.** They moved because rows joined. The 50 option checks are 8.8% off on average (8.9% over 47 before),
   and their median is 6.0% (5.6%). The 75 real-policy checks are 26.8% off (27.4% over 73), and their median is 16.8%
   (20.1%). The 11 tuned rows are 10.7% off (10.5% over 12). No comparison runs on other years than its published
   figure any more.
 - **Limits.** At least 44 option checks have to be within 25% (42 before), and carbon taxes get a limit of their own,
-  11% on average.
+  9% on average.
 - **An assumption and a choice.** Three quarters of a year's tax count in the same fiscal year, which is an
   assumption. CBO's figure for the first year of its 2026 option points to about 65%, and with that the $50 tax would
-  raise $1,664.8B. The base follows EIA's case without the limits on power plants, cars and trucks that were repealed
+  raise $1,663.9B. The base follows EIA's case without the limits on power plants, cars and trucks that were repealed
   or eased in 2026.
 - **The page.** Its working shows the tax without a response, what less CO2 takes off and what other taxes lose. The
   Methods page has a part on this tax with CBO's equations.

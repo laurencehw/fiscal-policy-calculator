@@ -46,7 +46,7 @@ python scripts/cold_holdout.py --max-mean-error 10 --min-within-25pct 44
 python scripts/cold_holdout.py --max-class-mean-error \
   agi_inclusive_surtax=15 ordinary_rate_change=7 capital_gains=24 corporate=11 \
   enacted_law_spending=6 discretionary_spending=6 payroll=7 tax_expenditure=19 \
-  carbon_tax=11
+  carbon_tax=9
 python scripts/run_loo.py --donor-matrix --max-mean-error 75
 
 # Every comparison by kind, the "Who pays" checks, and the release check
@@ -118,7 +118,7 @@ where it also writes every comparison (`scripts/validation_tables.py`).
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 50 | 8.9% | 6.0% | 43 | 45 |
+| Option checks (`out_of_sample`) | 50 | 8.8% | 6.0% | 43 | 45 |
 | Real-policy checks (`reconstruction`) | 75 | 26.8% | 16.8% | 34 | 46 |
 | Tuned to match (`fitted`) | 11 | 10.7% | 4.0% | 8 | 9 |
 
@@ -134,7 +134,7 @@ where it also writes every comparison (`scripts/validation_tables.py`).
 | Changes to deductions and exclusions | 4 | 15.0% | 42.6% |
 | Income surtaxes | 5 | 11.5% | 42.5% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
-| Carbon taxes | 3 | 8.1% | 8.7% |
+| Carbon taxes | 3 | 7.2% | 7.8% |
 | Income tax rate changes | 11 | 5.6% | 27.5% |
 | Payroll tax changes | 8 | 5.0% | 6.6% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |

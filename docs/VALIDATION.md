@@ -19,7 +19,7 @@ calculator has 84.3% of the published amount.
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 50 | 8.9% | 6.0% | 43 | 45 |
+| Option checks (`out_of_sample`) | 50 | 8.8% | 6.0% | 43 | 45 |
 | Real-policy checks (`reconstruction`) | 75 | 26.8% | 16.8% | 34 | 46 |
 | Tuned to match (`fitted`) | 11 | 10.7% | 4.0% | 8 | 9 |
 
@@ -35,7 +35,7 @@ calculator has 84.3% of the published amount.
 | Changes to deductions and exclusions | 4 | 15.0% | 42.6% |
 | Income surtaxes | 5 | 11.5% | 42.5% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
-| Carbon taxes | 3 | 8.1% | 8.7% |
+| Carbon taxes | 3 | 7.2% | 7.8% |
 | Income tax rate changes | 11 | 5.6% | 27.5% |
 | Payroll tax changes | 8 | 5.0% | 6.6% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
@@ -183,9 +183,9 @@ Published for a slightly different policy:
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
-| CBO Option 73: Carbon Tax of $25 a Ton, Rising 5% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/60962) | FY2025-2034 (February 2024) | -919.3 | -991.4 | 7.8% larger |
-| CBO Option 73: Carbon Tax of $25 a Ton, Rising 2% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/60962) | FY2025-2034 (February 2024) | -813.6 | -876.3 | 7.7% larger |
-| CBO Option 73: Carbon Tax of $15 a Ton, Rising 8% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/60962) | FY2025-2034 (February 2024) | -645.4 | -701.8 | 8.7% larger |
+| CBO Option 73: Carbon Tax of $25 a Ton, Rising 5% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/60962) | FY2025-2034 (February 2024) | -919.3 | -982.9 | 6.9% larger |
+| CBO Option 73: Carbon Tax of $25 a Ton, Rising 2% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/60962) | FY2025-2034 (February 2024) | -813.6 | -868.9 | 6.8% larger |
+| CBO Option 73: Carbon Tax of $15 a Ton, Rising 8% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/60962) | FY2025-2034 (February 2024) | -645.4 | -695.7 | 7.8% larger |
 <!-- end of option checks -->
 
 ## Real-policy checks
@@ -225,7 +225,7 @@ It is the larger one for:
 
 - **Social Security taxes above the maximum**: 9% to 31% in 3 rows. CBO takes a growing part off the tax over the ten years and does not say why.
 - **A new tax on all wages**: 6% to 7% in 4 rows.
-- **CBO's carbon taxes**: 5% to 9% in 4 rows. CBO's amounts are 27% to 30% under the tax on the emissions that are left, and the calculator takes 24% off for other taxes. Tax Foundation's estimate is missed in the other direction.
+- **CBO's carbon taxes**: 5% to 8% in 4 rows. Over ten years CBO's amounts are 28% to 30% under the tax on the emissions that are left, and the calculator takes 24% off for other taxes. Tax Foundation's estimate is missed in the other direction.
 <!-- end of which way the gaps go -->
 
 ### Every real-policy check
@@ -398,7 +398,7 @@ Published for a slightly different policy:
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
 | Carbon tax at $50/ton with a 5% escalator | [Tax Foundation (November 2019)](https://taxfoundation.org/carbon-tax/) | CY2020-2029 (February 2026) | -1,877.0 | -1,729.1 | 7.9% smaller |
-| Carbon tax of $25 a ton from 2027, rising 5% a year above inflation | [CBO, Options for Reducing the Deficit: 2027 to 2036, Option 61](https://www.cbo.gov/budget-options/63008) | FY2027-2036 (February 2026) | -980.6 | -1,030.8 | 5.1% larger |
+| Carbon tax of $25 a ton from 2027, rising 5% a year above inflation | [CBO, Options for Reducing the Deficit: 2027 to 2036, Option 61](https://www.cbo.gov/budget-options/63008) | FY2027-2036 (February 2026) | -980.6 | -1,030.6 | 5.1% larger |
 | Repeal the EV purchase tax credits | [Joint Committee on Taxation (JCX-35-25)](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (February 2026) | -182.3 | -228.4 | 25.3% larger |
 
 Published for a slightly different policy:
@@ -841,7 +841,7 @@ For 32 of these 136 comparisons, the figure has been corrected since it was firs
 | Dec 29 | Each kind of income above a surtax's threshold grows as CBO projects it (#482) | 47 | 8.5% |
 | Dec 29 | Changes to the tax rates on gains run on the gains that CBO projects, and two rows leave out early sales as their figures do (#483) | 47 | 8.9% |
 | Dec 31 | The tax returns behind surtaxes, gains and deductions have the incomes that CBO projects for each year (#486) | 47 | 8.9% |
-| Jan 1, 2027 | Three designs of CBO's carbon tax of December 2024 join, because that tax now comes from emissions and energy prices (#490) | 50 | 8.9% |
+| Jan 1, 2027 | Three designs of CBO's carbon tax of December 2024 join, because that tax now comes from emissions and energy prices (#490) | 50 | 8.8% |
 
 Part of this is which cases are counted. The step from 26 cases to 22 changed targets and not one
 score, and the steps to 44 and to 47 raised the average because the new cases were harder. Several

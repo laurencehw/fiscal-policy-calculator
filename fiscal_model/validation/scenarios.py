@@ -2825,8 +2825,8 @@ CLIMATE_VALIDATION_SCENARIOS_COMPARE = {
             "Tax Foundation has 80% of the emissions left in the first five years and 75% in "
             "the next five. The calculator works the response out from CBO's sensitivities.",
             "Tax Foundation takes 26% to 30% off for lower income and payroll taxes. The "
-            "calculator takes off 24%, the share that the Joint Committee on Taxation has for "
-            "2025.",
+            "calculator takes off 24% to 25%, the shares that the Joint Committee on Taxation has "
+            "for 2025 to 2029. The years before 2025 get the one of 2025.",
             "The page does not say whether its years are calendar or fiscal years. Its first "
             "year has a full year of the tax, so this row counts full calendar years.",
         ],

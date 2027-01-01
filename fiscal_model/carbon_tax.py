@@ -15,7 +15,7 @@ Information Administration (EIA) projects.
 What the tax does to it
 -----------------------
 Buyers already pay something for the energy that a ton of CO2 comes from: about $230 in
-electricity and $340 in gasoline. The tax raises that price. The CO2 that is left is the new
+electricity and $340 in fuel for cars, trucks and planes. The tax raises that price. The CO2 that is left is the new
 price over the old one, to the power of a sensitivity below zero, which CBO drew from a study
 of 2018 with more than a dozen models of the energy system. It is largest for electric power
 and grows with the years since the start.
@@ -23,10 +23,10 @@ Companies deduct the tax from their income, so its size after income tax is what
 
 The money
 ---------
-The tax of a calendar year times the CO2 that is left. Three quarters of it arrive in the
-same fiscal year and the rest in the next. CBO and the Joint Committee count a tax like
-this net of what it takes from the income and payroll taxes. The percentages are the ones
-under the tariff pages.
+The tax of a calendar year times the CO2 that is left. CBO and the Joint Committee count a
+tax like this net of what it takes from the income and payroll taxes. The percentages are
+the ones under the tariff pages, each for its calendar year. Three quarters of a year's
+money arrive in the same fiscal year and the rest in the next.
 
 Limits
 ------
@@ -84,8 +84,9 @@ CASES = {
 class Curve(NamedTuple):
     """How the CO2 of one group answers to its price: CBO's equation (``set_parameters.do``).
 
-    With ``a`` the log of one plus the years since the start, up to nine, and ``b`` the log
-    of one plus the years after those nine, the sensitivity at a price ``p`` is::
+    The first year of the tax is year one. With ``a`` the log of one plus the number of the
+    year, up to nine, and ``b`` the log of one plus the years after the ninth, the sensitivity
+    at a price ``p`` is::
 
         start + years * a + later * b + 2 * log(p) * (years_by_price * a + later_by_price * b)
     """
@@ -161,7 +162,11 @@ def energy_in(case: str, year: int) -> dict[str, Energy]:
 
 
 def price_index(case: str, year: int, edition: str | None = None) -> float:
-    """GDP price index that goes with ``case``. Only its ratio between two years is used."""
+    """GDP price index of a calendar year that goes with ``case``.
+
+    Only its ratio between two years is used. CBO's projections have it by fiscal year, and a
+    calendar year has nine months in the fiscal year of the same number and three in the next.
+    """
     own = CASES[case].edition
     if own == "":
         index = _besides()[case, year].price_index
@@ -169,16 +174,27 @@ def price_index(case: str, year: int, edition: str | None = None) -> float:
             raise ValueError(f"no price index for {year} in the set {case!r}")
         return index
     table = economic_tables()[edition or own or current_edition()]
-    return table["nominal_gdp"][year] / table["real_gdp"][year]
+
+    def of_fiscal(number: int) -> float:
+        return table["nominal_gdp"][number] / table["real_gdp"][number]
+
+    now = of_fiscal(year)
+    # After a projection's last year prices rise as in that year.
+    after = of_fiscal(year + 1) if year + 1 in table["real_gdp"] else now**2 / of_fiscal(year - 1)
+    return 0.75 * now + 0.25 * after
 
 
 def consumer_prices(case: str, year: int, edition: str | None = None) -> float:
-    """Consumer prices (CPI-U) that go with ``case``, or its price index where it has none."""
+    """Consumer prices (CPI-U) of a calendar year, or the price index where ``case`` has none.
+
+    CBO's table of tax parameters goes by tax year, and the value of one is the average of the
+    12 months to August of the year before it.
+    """
     own = CASES[case].edition
     if own == "":
         index = _besides()[case, year].consumer_prices
         return price_index(case, year) if index is None else index
-    return parameter(edition or own or current_edition(), CPI_U, year)
+    return parameter(edition or own or current_edition(), CPI_U, year + 1)
 
 
 def sensitivity(group: str, price: float, price_with_tax: float, years: int) -> float:
@@ -333,12 +349,14 @@ class CarbonTaxPolicy(TaxPolicy):
     def in_year(self, year: int) -> YearOfCarbonTax:
         """What the tax does to receipts in one fiscal year, or in one calendar year."""
         now = 1.0 if self.calendar_years else IN_THE_SAME_FISCAL_YEAR
-        owed, paid = (now * amount for amount in self.paid_in(year))
-        if now < 1.0:
-            owed_before, paid_before = self.paid_in(year - 1)
-            owed += (1 - now) * owed_before
-            paid += (1 - now) * paid_before
-        return YearOfCarbonTax(owed, owed - paid, paid * offset_rate(year))
+        owed = paid = other = 0.0
+        for share, number in ((now, year), (1 - now, year - 1)):
+            if share:
+                before, left = (share * amount for amount in self.paid_in(number))
+                owed += before
+                paid += left
+                other += left * offset_rate(number)
+        return YearOfCarbonTax(owed, owed - paid, other)
 
     def scores_by_year(self) -> bool:
         return True
@@ -363,8 +381,9 @@ class CarbonTaxPolicy(TaxPolicy):
         return static_effect * first.response / first.owed if first.owed else 0.0
 
     def estimate_behavioral_offset_for_year(self, static_effect: float, year: int) -> float:
-        """Less CO2, and lower income and payroll taxes."""
-        return self.in_year(int(year)).response
+        """Less CO2, and lower income and payroll taxes, for the part that is phased in."""
+        now = self.in_year(int(year))
+        return static_effect * now.response / now.owed if now.owed else 0.0
 
 
 def _rising_5_percent(per_ton: float) -> CarbonTaxPolicy:

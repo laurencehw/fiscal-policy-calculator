@@ -617,8 +617,8 @@
     },
     "corporate_credit_factor": 0.739,
     "distinct_designs": 26,
-    "error_mass": 444.1,
-    "mean_abs_error": 8.9,
+    "error_mass": 441.4,
+    "mean_abs_error": 8.8,
     "median_abs_error": 6.0,
     "n": 50,
     "tax_cuts": 0,
@@ -668,10 +668,10 @@
       "designs_deficit_increasing": 0,
       "designs_deficit_reducing": 1,
       "distinct_designs": 1,
-      "error_mass": 24.2,
+      "error_mass": 21.5,
       "label": "carbon tax",
-      "mean_abs_error": 8.1,
-      "median_abs_error": 7.8,
+      "mean_abs_error": 7.2,
+      "median_abs_error": 6.9,
       "n": 3,
       "within_15pct": 3,
       "within_25pct": 3
@@ -1051,22 +1051,22 @@
     },
     {
       "class": "carbon_tax",
-      "error": 8.7,
-      "model": -701.8,
+      "error": 7.8,
+      "model": -695.7,
       "policy_id": "cbo_opt73_carbon_tax_15_rising_8pct",
       "published": -645.4
     },
     {
       "class": "carbon_tax",
-      "error": 7.7,
-      "model": -876.3,
+      "error": 6.8,
+      "model": -868.9,
       "policy_id": "cbo_opt73_carbon_tax_25_rising_2pct",
       "published": -813.6
     },
     {
       "class": "carbon_tax",
-      "error": 7.8,
-      "model": -991.4,
+      "error": 6.9,
+      "model": -982.9,
       "policy_id": "cbo_opt73_carbon_tax_25_rising_5pct",
       "published": -919.3
     },
@@ -1188,7 +1188,7 @@
       "out_of_sample": {
         "by_direction": [
           {
-            "design_weighted_mean_abs_error": 11.3,
+            "design_weighted_mean_abs_error": 11.2,
             "designs": 24,
             "key": "reduces_deficit",
             "label": "Reduces the deficit",
@@ -1226,11 +1226,11 @@
             "worst_policy_id": "cbo2023_opt37_ltcg_qdiv_2pp"
           },
           {
-            "design_weighted_mean_abs_error": 14.6,
+            "design_weighted_mean_abs_error": 14.5,
             "designs": 14,
             "key": "200_to_1000",
             "label": "$200B to $1,000B",
-            "mean_abs_error": 11.3,
+            "mean_abs_error": 11.2,
             "median_abs_error": 6.2,
             "n": 22,
             "within_15pct": 18,
@@ -1256,7 +1256,7 @@
             "designs": 17,
             "key": "cbo",
             "label": "CBO",
-            "mean_abs_error": 8.0,
+            "mean_abs_error": 7.8,
             "median_abs_error": 6.4,
             "n": 21,
             "within_15pct": 19,
