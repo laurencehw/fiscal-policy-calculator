@@ -154,7 +154,7 @@
         "CBO's figure is for a 2022 bill that also barred rebates on the insulins it covered, which CBO said would raise premiums. Its cap was $35 or a quarter of the price after rebates, whichever was lower, and the calculator uses $35. Part of the gap comes from these differences in the policy. For the comparison the calculator starts the cap in January 2023, as that bill would have.",
         "Insulin has become cheaper for many patients since then. Makers announced cuts in list prices in 2023, and by October 2026, 29 states and the District of Columbia capped what some private plans may charge. The score does not take that out, which pushes it up."
       ],
-      "caption": "No error range: none of the option checks is on drug prices. A range comes from how far the calculator has missed on 50 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on drug prices. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,
@@ -326,7 +326,7 @@
         "CBO's figure is for a 2022 bill that also barred rebates on the insulins it covered, which CBO said would raise premiums. Its cap was $35 or a quarter of the price after rebates, whichever was lower, and the calculator uses $35. Part of the gap comes from these differences in the policy. For the comparison the calculator starts the cap in January 2023, as that bill would have.",
         "Insulin has become cheaper for many patients since then. Makers announced cuts in list prices in 2023, and by October 2026, 29 states and the District of Columbia capped what some private plans may charge. The score does not take that out, which pushes it up."
       ],
-      "caption": "No error range: none of the option checks is on drug prices. A range comes from how far the calculator has missed on 50 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on drug prices. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,

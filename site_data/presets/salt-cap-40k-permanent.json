@@ -154,7 +154,7 @@
         "States might raise taxes once people can deduct more of them, and that would make the cost larger. CBO describes this response but gives no size for it, so the score counts none.",
         "Since 2026 people who itemize may deduct only gifts to charity above 0.5% of income. The IRS counts how much they give. How unequal those gifts are is an assumption, and it moves this score by about 1% at most."
       ],
-      "caption": "No error range: the 4 option checks on changes to deductions and exclusions include no policy that increases the deficit, and this one does. A range comes from how far the calculator has missed on 50 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: the 4 option checks on changes to deductions and exclusions include no policy that increases the deficit, and this one does. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "untested_sign",
       "withheld_class": "tax_expenditure",
@@ -326,7 +326,7 @@
         "States might raise taxes once people can deduct more of them, and that would make the cost larger. CBO describes this response but gives no size for it, so the score counts none.",
         "Since 2026 people who itemize may deduct only gifts to charity above 0.5% of income. The IRS counts how much they give. How unequal those gifts are is an assumption, and it moves this score by about 1% at most."
       ],
-      "caption": "No error range: the 4 option checks on changes to deductions and exclusions include no policy that increases the deficit, and this one does. A range comes from how far the calculator has missed on 50 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: the 4 option checks on changes to deductions and exclusions include no policy that increases the deficit, and this one does. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "untested_sign",
       "withheld_class": "tax_expenditure",
