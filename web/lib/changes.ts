@@ -624,11 +624,9 @@ for (const [id, text] of Object.entries(CREDIT_REASONS)) CHANGE_REASONS[`${CREDI
 const CARBON_DAY = "2027-01-01";
 const CARBON =
   "The old figure had one number for carbon dioxide and one amount of money for every year, and a response to the tax that was set by hand. The score now starts from the carbon dioxide that the Energy Information Administration expects in each year, takes the response from CBO's own model and takes off what income and payroll taxes lose";
-const COAL =
-  "Of a year's tax 78% counts in the same fiscal year, as in two scores that the Joint Committee on Taxation made for a tax on coal";
 const CARBON_REASONS: Record<string, string> = {
-  "carbon-tax-50": `${CARBON}. There is less carbon dioxide to tax this way, and less of the money is lost, so the total hardly moved. The amount now grows from year to year. ${COAL}`,
-  "carbon-tax-25": `${CARBON}. There is less carbon dioxide to tax this way, and part of each year's tax arrives in the next year, so the tax raises less. The amount now grows from year to year. ${COAL}`,
+  "carbon-tax-50": `${CARBON}. There is less carbon dioxide to tax this way, and less of the money is lost, so the total hardly moved. The amount now grows from year to year`,
+  "carbon-tax-25": `${CARBON}. There is less carbon dioxide to tax this way, and part of each year's tax arrives in the next year, so the tax raises less. The amount now grows from year to year`,
 };
 for (const [id, text] of Object.entries(CARBON_REASONS)) CHANGE_REASONS[`${CARBON_DAY}:${id}`] = { text, href: `${REPO}/490` };
 
