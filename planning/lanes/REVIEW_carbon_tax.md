@@ -129,7 +129,7 @@ No other page and no other comparison moves. A package on Build that holds one o
 The amounts for clean-energy credits that are typed into `climate.py` (783, 200, 250, 100, 233 and 400). Three pages
 use them, all about the law before July 2025. They stay on the roadmap.
 
-## 8. Changed on 1 January 2027, 12:00 UTC, before any run
+## 8. Changed on 1 January 2027, 11:50 UTC, before any run
 
 CBO has put its own model on GitHub: [Carbon Price Model](https://github.com/US-CBO/carbon-price-model), with
 its code, its documents and its inputs of 2026. I found it while looking for the data behind figure 4 of the

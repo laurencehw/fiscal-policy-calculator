@@ -1,0 +1,69 @@
+# What a carbon tax of CBO's reaches besides CO2 from energy, and price indexes
+# Written by scripts/build_energy_inputs.py. Do not edit by hand.
+# Read by fiscal_model/carbon_tax.py. Plan: planning/lanes/REVIEW_carbon_tax.md.
+#
+# Cases and sources
+#   today     Energy Information Administration (EIA), Annual Energy Outlook 2026, Tables 2, 3, 6 and 18,
+#             case Alternative Electricity and Transportation,
+#             https://www.eia.gov/outlooks/aeo/tables_side_xls.php
+#   cbo_2026  CBO, Carbon Price Model, inputs/CPM_InputData2026.csv,
+#             https://github.com/US-CBO/carbon-price-model
+#   cbo_2024  CBO, publication 60862, November 2024, Table 1, https://www.cbo.gov/publication/60862
+#             Prices: EIA, Annual Energy Outlook 2023, Reference case, https://www.eia.gov/outlooks/archive/aeo23/
+#   eia_2020  EIA, Annual Energy Outlook 2020, Reference case, https://www.eia.gov/outlooks/archive/aeo20/
+#             Level: EPA, Inventory of U.S. Greenhouse Gas Emissions and Sinks 1990-2022, Table 2-1
+# The work of EIA, CBO and EPA is in the public domain.
+#
+# What one of CBO's carbon taxes reaches besides CO2 from energy, and the price indexes of a case.
+# co2_not_from_energy: the 78% of it, without farms, that CBO's model taxes, million metric tons
+# other_gases: methane and nitrous oxide from burning fuel, the parts that CBO's model taxes,
+#   million metric tons of CO2 with the same effect
+# price_index: GDP price index of the case, empty where CBO's projection of the economy gives it
+# consumer_prices: CPI-U, empty where it is not needed
+case,year,co2_not_from_energy,other_gases,price_index,consumer_prices
+today,2025,260.092,18.758,,
+today,2026,261.860,18.715,,
+today,2027,263.881,18.668,,
+today,2028,266.082,18.625,,
+today,2029,268.940,18.584,,
+today,2030,272.532,18.541,,
+today,2031,275.804,18.498,,
+today,2032,275.136,18.455,,
+today,2033,277.177,18.412,,
+today,2034,280.956,18.369,,
+today,2035,285.366,18.326,,
+today,2036,289.249,18.286,,
+cbo_2026,2025,260.092,18.758,1.28800,3.22300
+cbo_2026,2026,261.860,18.715,1.32200,3.31800
+cbo_2026,2027,263.881,18.668,1.35400,3.40200
+cbo_2026,2028,266.082,18.625,1.38300,3.48200
+cbo_2026,2029,268.940,18.584,1.41200,3.56200
+cbo_2026,2030,272.532,18.541,1.44000,3.64300
+cbo_2026,2031,275.804,18.498,1.46900,3.72500
+cbo_2026,2032,275.136,18.455,1.49800,3.80900
+cbo_2026,2033,277.177,18.412,1.52700,3.89500
+cbo_2026,2034,280.956,18.369,1.55700,3.98300
+cbo_2026,2035,285.366,18.326,1.58800,4.07300
+cbo_2026,2036,289.249,18.286,1.61900,4.16500
+cbo_2024,2025,273.526,18.758,,
+cbo_2024,2026,275.033,18.715,,
+cbo_2024,2027,277.293,18.668,,
+cbo_2024,2028,279.554,18.625,,
+cbo_2024,2029,282.568,18.584,,
+cbo_2024,2030,286.335,18.541,,
+cbo_2024,2031,289.349,18.498,,
+cbo_2024,2032,289.349,18.455,,
+cbo_2024,2033,290.857,18.412,,
+cbo_2024,2034,295.378,18.369,,
+eia_2020,2019,,,1.00000,
+eia_2020,2020,,,1.02439,
+eia_2020,2021,,,1.04961,
+eia_2020,2022,,,1.07593,
+eia_2020,2023,,,1.10211,
+eia_2020,2024,,,1.12726,
+eia_2020,2025,,,1.15284,
+eia_2020,2026,,,1.17986,
+eia_2020,2027,,,1.20808,
+eia_2020,2028,,,1.23708,
+eia_2020,2029,,,1.26661,
+eia_2020,2030,,,1.29614,

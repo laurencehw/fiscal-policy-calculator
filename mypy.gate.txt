@@ -20,6 +20,7 @@ fiscal_model/international.py
 fiscal_model/foreign_income.py
 fiscal_model/bonus_depreciation.py
 fiscal_model/buyback_tax.py
+fiscal_model/carbon_tax.py
 fiscal_model/enforcement.py
 fiscal_model/ptc.py
 fiscal_model/mortgage_interest.py
