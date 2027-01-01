@@ -526,6 +526,7 @@
       "drawn_from": [
         "fiscal_model/carbon_tax.py",
         "fiscal_model/data_files/energy/co2_by_group.csv",
+        "fiscal_model/data_files/energy/older_offsets.csv",
         "scripts/build_energy_inputs.py",
         "fiscal_model/tariff_model.py",
         "fiscal_model/data_files/trade/income_payroll_offset_path.csv"
@@ -548,9 +549,9 @@
         {
           "key": "carbon_tax",
           "label": "carbon tax",
-          "n": 3,
-          "mean_abs_error": 7.2,
-          "within_15pct": 3
+          "n": 7,
+          "mean_abs_error": 8.2,
+          "within_15pct": 7
         }
       ]
     },

@@ -152,7 +152,7 @@
         "The page gives every tax year the average of the ten, and the calculator assumes that nobody works more or less because of the credit.",
         "The Tax Policy Center's figure covers FY2025-2034, and the extension costs nothing in the first of those years. Over them this calculator would give $640B, 8% less than the published $692.8B."
       ],
-      "caption": "No error range: none of the option checks is on a refundable credit. A range comes from how far the calculator has missed on 50 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on a refundable credit. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,
@@ -322,7 +322,7 @@
         "The page gives every tax year the average of the ten, and the calculator assumes that nobody works more or less because of the credit.",
         "The Tax Policy Center's figure covers FY2025-2034, and the extension costs nothing in the first of those years. Over them this calculator would give $640B, 8% less than the published $692.8B."
       ],
-      "caption": "No error range: none of the option checks is on a refundable credit. A range comes from how far the calculator has missed on 50 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on a refundable credit. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,

@@ -24,7 +24,7 @@
       "repeal_ira_credits"
     ],
     "reconstruction": {
-      "mean_abs_error": 26.4,
+      "mean_abs_error": 26.3,
       "median_abs_error": 16.8,
       "n": 75,
       "within_15pct": 34,
@@ -53,7 +53,7 @@
         }
       ],
       "without_them": {
-        "mean_abs_error": 21.0,
+        "mean_abs_error": 20.9,
         "median_abs_error": 15.6,
         "n": 72,
         "within_15pct": 34,
@@ -617,19 +617,19 @@
     },
     "corporate_credit_factor": 0.739,
     "distinct_designs": 26,
-    "error_mass": 441.4,
+    "error_mass": 477.6,
     "mean_abs_error": 8.8,
-    "median_abs_error": 6.0,
-    "n": 50,
+    "median_abs_error": 6.1,
+    "n": 54,
     "tax_cuts": 0,
-    "within_15pct": 43,
-    "within_25pct": 45,
+    "within_15pct": 47,
+    "within_25pct": 49,
     "without_corporate_credit_factor": {
-      "mean_abs_error": 11.4,
-      "median_abs_error": 6.1,
-      "n": 50,
-      "within_15pct": 39,
-      "within_25pct": 42
+      "mean_abs_error": 11.2,
+      "median_abs_error": 6.3,
+      "n": 54,
+      "within_15pct": 43,
+      "within_25pct": 46
     }
   },
   "out_of_sample_classes": {
@@ -668,13 +668,13 @@
       "designs_deficit_increasing": 0,
       "designs_deficit_reducing": 1,
       "distinct_designs": 1,
-      "error_mass": 21.5,
+      "error_mass": 57.7,
       "label": "carbon tax",
-      "mean_abs_error": 7.2,
+      "mean_abs_error": 8.2,
       "median_abs_error": 6.9,
-      "n": 3,
-      "within_15pct": 3,
-      "within_25pct": 3
+      "n": 7,
+      "within_15pct": 7,
+      "within_25pct": 7
     },
     "corporate": {
       "band_shown_for": [],
@@ -826,6 +826,13 @@
       "published": -69.6
     },
     {
+      "class": "carbon_tax",
+      "error": 6.7,
+      "model": -1025.1,
+      "policy_id": "cbo2019_opt35_carbon_tax_25_rising_2pct",
+      "published": -1099.0
+    },
+    {
       "class": "payroll",
       "error": 3.1,
       "model": -850.1,
@@ -868,6 +875,13 @@
       "published": -203.3
     },
     {
+      "class": "carbon_tax",
+      "error": 3.8,
+      "model": -1072.2,
+      "policy_id": "cbo2021_opt28_carbon_tax_25_rising_5pct",
+      "published": -1032.5
+    },
+    {
       "class": "capital_gains",
       "error": 20.9,
       "model": -59.5,
@@ -908,6 +922,20 @@
       "model": -2402.0,
       "policy_id": "cbo2023_opt15_new_payroll_2pct",
       "published": -2252.7
+    },
+    {
+      "class": "carbon_tax",
+      "error": 12.7,
+      "model": -866.8,
+      "policy_id": "cbo2023_opt17_carbon_tax_25_rising_2pct",
+      "published": -768.9
+    },
+    {
+      "class": "carbon_tax",
+      "error": 13.0,
+      "model": -978.3,
+      "policy_id": "cbo2023_opt17_carbon_tax_25_rising_5pct",
+      "published": -865.4
     },
     {
       "class": "capital_gains",
@@ -1188,14 +1216,14 @@
       "out_of_sample": {
         "by_direction": [
           {
-            "design_weighted_mean_abs_error": 11.2,
+            "design_weighted_mean_abs_error": 11.3,
             "designs": 24,
             "key": "reduces_deficit",
             "label": "Reduces the deficit",
             "mean_abs_error": 9.0,
-            "median_abs_error": 6.0,
-            "n": 48,
-            "within_15pct": 41,
+            "median_abs_error": 6.2,
+            "n": 52,
+            "within_15pct": 45,
             "worst_abs_error": 43.9,
             "worst_policy_id": "cbo_opt51_gains_at_death"
           },
@@ -1226,28 +1254,28 @@
             "worst_policy_id": "cbo2023_opt37_ltcg_qdiv_2pp"
           },
           {
-            "design_weighted_mean_abs_error": 14.5,
+            "design_weighted_mean_abs_error": 14.7,
             "designs": 14,
             "key": "200_to_1000",
             "label": "$200B to $1,000B",
-            "mean_abs_error": 11.2,
-            "median_abs_error": 6.2,
-            "n": 22,
-            "within_15pct": 18,
+            "mean_abs_error": 11.3,
+            "median_abs_error": 6.5,
+            "n": 24,
+            "within_15pct": 20,
             "worst_abs_error": 43.9,
             "worst_policy_id": "cbo_opt51_gains_at_death"
           },
           {
-            "design_weighted_mean_abs_error": 4.2,
-            "designs": 7,
+            "design_weighted_mean_abs_error": 4.3,
+            "designs": 8,
             "key": "over_1000",
             "label": "Over $1,000B",
-            "mean_abs_error": 4.6,
+            "mean_abs_error": 4.7,
             "median_abs_error": 5.4,
-            "n": 13,
-            "within_15pct": 13,
-            "worst_abs_error": 6.6,
-            "worst_policy_id": "cbo_opt46_agi_surtax_1pp_20k"
+            "n": 15,
+            "within_15pct": 15,
+            "worst_abs_error": 6.7,
+            "worst_policy_id": "cbo2019_opt35_carbon_tax_25_rising_2pct"
           }
         ],
         "by_source": [
@@ -1256,10 +1284,10 @@
             "designs": 17,
             "key": "cbo",
             "label": "CBO",
-            "mean_abs_error": 7.8,
-            "median_abs_error": 6.4,
-            "n": 21,
-            "within_15pct": 19,
+            "mean_abs_error": 8.0,
+            "median_abs_error": 6.6,
+            "n": 25,
+            "within_15pct": 23,
             "worst_abs_error": 43.9,
             "worst_policy_id": "cbo_opt51_gains_at_death"
           },
@@ -1312,17 +1340,17 @@
             "worst_policy_id": null
           }
         ],
-        "n": 50,
+        "n": 54,
         "n_unsigned": 0
       },
       "reconstruction": {
         "by_direction": [
           {
-            "design_weighted_mean_abs_error": 24.2,
+            "design_weighted_mean_abs_error": 24.1,
             "designs": 39,
             "key": "reduces_deficit",
             "label": "Reduces the deficit",
-            "mean_abs_error": 24.2,
+            "mean_abs_error": 24.1,
             "median_abs_error": 20.6,
             "n": 39,
             "within_15pct": 17,
@@ -1368,11 +1396,11 @@
             "worst_policy_id": "amt_repeal_current_law"
           },
           {
-            "design_weighted_mean_abs_error": 16.4,
+            "design_weighted_mean_abs_error": 16.3,
             "designs": 25,
             "key": "over_1000",
             "label": "Over $1,000B",
-            "mean_abs_error": 16.4,
+            "mean_abs_error": 16.3,
             "median_abs_error": 9.5,
             "n": 25,
             "within_15pct": 15,
