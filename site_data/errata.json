@@ -2,6 +2,35 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2027-001",
+      "date_logged": "2027-01-01",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/tailor",
+        "/build",
+        "/methods",
+        "/data",
+        "/ask"
+      ],
+      "affected_presets": [
+        "american-family-act-child-credit",
+        "ctc-expansion-2021",
+        "eitc-childless-expansion",
+        "keep-your-pay-act"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The scores of four proposals with credits for families raised the incomes of 2023 at one rate, CBO's wages per return, and left the number of families without children at its level of 2023. The families now have CBO's projected numbers of children, adults and tax returns in each year, its amount of each kind of income and its shares of the top 1% to 50% of returns, as the \"Who pays\" tables of other pages do. Over ten years the larger credit for workers without children costs $156.9B (it was $140.4B), the child credit of 2021 $614.6B ($606.2B), the American Family Act's monthly child credit $1,476.0B ($1,471.6B) and the Keep Your Pay Act $5,786.0B ($5,770.9B). The first is now 22% above Tax Foundation's estimate (9% before). Against the Treasury's estimate of nearly the same credit, the calculator is 5% above (6% below before). On \"Who pays\" the lowest fifth of families gets 49% of the credit for workers without children (36% before), mostly because that fifth now ends at $14,900 of income, as on other pages, and not at $13,500.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_families_in_credit_scores.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_families_in_credit_scores.md",
+        "quote": "The number of families without children stays at the one of 2023."
+      }
+    },
+    {
       "id": "ERR-2026-060",
       "date_logged": "2027-01-01",
       "severity": "substantive",
