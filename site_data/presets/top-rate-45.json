@@ -153,7 +153,7 @@
         "The threshold is on taxable income without capital gains and dividends. CBO projects how much of that income each tax bracket holds, and IRS returns of 2023 say how it is spread inside a bracket. The model reads the threshold in 2023 dollars and lets it rise with incomes, so the change reaches about the same share of people every year. A threshold fixed in dollars would reach more people each year, and the estimate would be larger.",
         "The income people report responds to the rate with an elasticity of 0.25 for people in the top tax bracket and 0.03 for everybody else. The Joint Committee on Taxation measured a response that small at ordinary incomes. The score leaves out income that moves between the individual and the corporate tax, and responses that take several years to appear."
       ],
-      "caption": "No error range: the 11 option checks on income tax rate changes test changes of up to 2.6 points, and this one is 8 points. A range comes from how far the calculator has missed on 50 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: the 11 option checks on income tax rate changes test changes of up to 2.6 points, and this one is 8 points. A range comes from how far the calculator has missed on 47 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "step_size_out_of_range",
       "withheld_class": "ordinary_rate_change",
@@ -324,7 +324,7 @@
         "The threshold is on taxable income without capital gains and dividends. CBO projects how much of that income each tax bracket holds, and IRS returns of 2023 say how it is spread inside a bracket. The model reads the threshold in 2023 dollars and lets it rise with incomes, so the change reaches about the same share of people every year. A threshold fixed in dollars would reach more people each year, and the estimate would be larger.",
         "The income people report responds to the rate with an elasticity of 0.25 for people in the top tax bracket and 0.03 for everybody else. The Joint Committee on Taxation measured a response that small at ordinary incomes. The score leaves out income that moves between the individual and the corporate tax, and responses that take several years to appear."
       ],
-      "caption": "No error range: the 11 option checks on income tax rate changes test changes of up to 2.6 points, and this one is 8 points. A range comes from how far the calculator has missed on 50 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: the 11 option checks on income tax rate changes test changes of up to 2.6 points, and this one is 8 points. A range comes from how far the calculator has missed on 47 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "step_size_out_of_range",
       "withheld_class": "ordinary_rate_change",

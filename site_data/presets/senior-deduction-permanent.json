@@ -152,7 +152,7 @@
         "The tax saved per dollar comes from Census survey data, where people report about 60% of the pension income that CBO counts. I give the returns with pensions more weight, until each class of income has the IRS's amount, so the saving of older filers is less certain than that of others.",
         "The $6,000 amount and its income limits are not indexed to inflation. The model does not count the seniors who lose the deduction as their incomes rise, which overstates the cost in later years."
       ],
-      "caption": "No error range: none of the option checks is on a deduction for tips, overtime, seniors or car-loan interest. A range comes from how far the calculator has missed on 50 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on a deduction for tips, overtime, seniors or car-loan interest. A range comes from how far the calculator has missed on 47 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,
@@ -322,7 +322,7 @@
         "The tax saved per dollar comes from Census survey data, where people report about 60% of the pension income that CBO counts. I give the returns with pensions more weight, until each class of income has the IRS's amount, so the saving of older filers is less certain than that of others.",
         "The $6,000 amount and its income limits are not indexed to inflation. The model does not count the seniors who lose the deduction as their incomes rise, which overstates the cost in later years."
       ],
-      "caption": "No error range: none of the option checks is on a deduction for tips, overtime, seniors or car-loan interest. A range comes from how far the calculator has missed on 50 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on a deduction for tips, overtime, seniors or car-loan interest. A range comes from how far the calculator has missed on 47 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,

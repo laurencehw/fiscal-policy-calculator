@@ -152,7 +152,7 @@
         "Tax Foundation's July 2026 estimate of repeal is almost two thirds larger.",
         "Treasury guidance issued since 2022 has eased the tax for some companies, and the score does not count that."
       ],
-      "caption": "No error range: none of the option checks is on the alternative minimum tax. A range comes from how far the calculator has missed on 50 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on the alternative minimum tax. A range comes from how far the calculator has missed on 47 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,
@@ -322,7 +322,7 @@
         "Tax Foundation's July 2026 estimate of repeal is almost two thirds larger.",
         "Treasury guidance issued since 2022 has eased the tax for some companies, and the score does not count that."
       ],
-      "caption": "No error range: none of the option checks is on the alternative minimum tax. A range comes from how far the calculator has missed on 50 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on the alternative minimum tax. A range comes from how far the calculator has missed on 47 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,

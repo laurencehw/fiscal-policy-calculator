@@ -2,34 +2,6 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
-      "id": "ERR-2027-002",
-      "date_logged": "2027-01-01",
-      "severity": "substantive",
-      "affected_surfaces": [
-        "/explore",
-        "/compare",
-        "/tailor",
-        "/build",
-        "/audit",
-        "/methods",
-        "/data",
-        "/ask"
-      ],
-      "affected_presets": [
-        "carbon-tax-25",
-        "carbon-tax-50"
-      ],
-      "snapshot_before": null,
-      "snapshot_after": null,
-      "summary": "The scores of the two carbon taxes rested on a response to the tax that was set by hand, so that $50 a ton raised about $1.7 trillion, and they had the same amount in every year. They also took nothing off for lower income and payroll taxes, as CBO and the Joint Committee on Taxation do. The tax now falls on the carbon dioxide from energy that the Energy Information Administration expects under today's rules. How far that falls comes from CBO's own carbon tax model, and the part lost in other taxes from the Joint Committee's yearly shares. Over ten years the tax of $50 a ton raises $1,684.9B (it was $1,714.8B) and the one of $25 a ton $901.9B ($1,066.8B). The first raises $117.3B in fiscal year 2026 and $199.7B in 2035, where every year had $171.5B. With economic feedback the two raise $2,220.0B ($2,301.9B) and $1,186.8B ($1,432.0B). The page on the $50 tax also set its ten years from 2026 beside Tax Foundation's estimate for 2020 to 2029. The comparison now scores the tax for those years, and the calculator comes out 8% below Tax Foundation (9% before).",
-      "reported_by": "self-audit",
-      "reference": "planning/lanes/REVIEW_carbon_tax.md",
-      "support": {
-        "path": "planning/lanes/REVIEW_carbon_tax.md",
-        "quote": "Every year gets the same amount."
-      }
-    },
-    {
       "id": "ERR-2027-001",
       "date_logged": "2027-01-01",
       "severity": "substantive",

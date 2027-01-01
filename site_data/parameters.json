@@ -366,34 +366,6 @@
       "in_methods_table": false
     },
     {
-      "id": "carbon_same_fiscal_year",
-      "name": "Carbon tax that arrives in the fiscal year of the same number",
-      "module": "carbon_tax",
-      "value": 0.75,
-      "unit": "share",
-      "display": "75%",
-      "provenance": "assumption",
-      "source": "",
-      "notes": "Companies would pay by the quarter, as they do for other taxes on goods. The tax of October to December then falls in the next fiscal year.",
-      "source_file": "fiscal_model/carbon_tax.py",
-      "source_symbol": "IN_THE_SAME_FISCAL_YEAR",
-      "in_methods_table": false
-    },
-    {
-      "id": "carbon_response",
-      "name": "Fall in CO2 when energy costs more",
-      "module": "carbon_tax",
-      "value": null,
-      "unit": "formula",
-      "display": "CBO's equation for each of three groups, by year and price",
-      "provenance": "agency",
-      "source": "CBO, Carbon Price Model",
-      "notes": "CBO drew the equations from a study of 2018 with more than a dozen models of the energy system. The response grows with the years since the start, most of all for electric power.",
-      "source_file": "fiscal_model/carbon_tax.py",
-      "source_symbol": "sensitivity",
-      "in_methods_table": false
-    },
-    {
       "id": "tariff_same_fiscal_year",
       "name": "Duties that fall in the fiscal year of the same number",
       "module": "tariffs",
@@ -493,7 +465,7 @@
     },
     {
       "id": "tariff_offset_2025",
-      "name": "Income and payroll taxes lost to a tariff or carbon tax, 2025",
+      "name": "Tariff income and payroll offset, 2025",
       "module": "tariffs",
       "value": 0.244,
       "unit": "rate",
@@ -507,7 +479,7 @@
     },
     {
       "id": "tariff_offset_2035",
-      "name": "Income and payroll taxes lost to a tariff or carbon tax, 2035",
+      "name": "Tariff income and payroll offset, 2035",
       "module": "tariffs",
       "value": 0.241,
       "unit": "rate",
