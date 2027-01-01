@@ -32,6 +32,7 @@ from fiscal_model.salt_itemizers import (
 )
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.tax_expenditures_core import salt_cap_schedule
+from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
 from fiscal_model.validation.scorecard import row_for
 from tests.test_charitable_gifts import drawn_returns
 
@@ -146,6 +147,18 @@ def test_what_other_limits_raise_is_what_the_record_says():
     parts = [_policy(0.28).in_tax_year(year) for year in range(2027, 2037)]
     raised = sum(part.static - part.response for part in parts)
     assert f"where the calculator has ${raised:.1f}B" in said
+
+    # The same in words, in the methods document and on the page about gifts.
+    document = (Path(__file__).parents[1] / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8")
+    assert f"Tax Foundation's estimate is {1 - 169.0 / raised:.0%} below the calculator's." in document
+    assert "about a third above the calculator's" in " ".join(document.split())
+    for limit, penn_wharton in ((0.32, 110.4), (0.24, 475.3)):
+        assert penn_wharton / ten_years(limit) == pytest.approx(4 / 3, abs=0.05)
+    page = " ".join(PUBLIC_LIMITATIONS["charitable-deduction-cap"])
+    assert "a third less than CBO for a limit of 22%, and a third more than Tax Foundation" in page
+    cbo = row_for("cbo2027_opt40_itemized_worth_22pct")
+    assert cbo.model_10yr_billions / cbo.official_10yr_billions == pytest.approx(2 / 3, abs=0.02)
+    assert raised / 169.0 == pytest.approx(4 / 3, abs=0.02)
 
 
 def test_nearly_all_of_a_limit_comes_from_the_top_5_percent():

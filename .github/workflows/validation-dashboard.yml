@@ -583,13 +583,19 @@ jobs:
       # A NINTH CLASS, carbon taxes, from lane REVIEW_carbon_tax. Its three rows are the
       # designs of one option, registered before any was scored:
       #   carbon_tax            ceil(7.2 x 1.25)  = 9.
+      #
+      # Lane REVIEW_gift_limit holds gifts to charity to 60% of income on the tax returns,
+      # as the law does. Ending all itemized deductions moved from 3.1% under CBO's figure
+      # to 9.7% over it, and the limit of 22% from 42.6% under to 33.8%:
+      #   tax_expenditure       ceil(14.4 x 1.25) = 18, lowered 19 -> 18.
+      # Forced by the same two tests.
       - name: Cold-holdout per-class floor (out-of-sample tier)
         run: |
           python scripts/cold_holdout.py --max-class-mean-error \
             agi_inclusive_surtax=15 ordinary_rate_change=7 \
             capital_gains=24 corporate=11 \
             enacted_law_spending=6 discretionary_spending=6 \
-            payroll=7 tax_expenditure=19 carbon_tax=9
+            payroll=7 tax_expenditure=18 carbon_tax=9
 
       # Tier 2 (leave-one-out). Holds out one calibrated benchmark at a time and
       # asks whether the module's structural machinery — calibrated on the others

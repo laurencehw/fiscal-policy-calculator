@@ -455,6 +455,7 @@ class TestValuesTags:
             "tcja-extension-no-salt-cap",
         }
         assert measured_by("microsim") == {
+            "charitable-deduction-cap",
             "tcja-rates-only",
             "ctc-extension",
             "salt-cap-repeal",

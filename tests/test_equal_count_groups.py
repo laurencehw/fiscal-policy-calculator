@@ -80,7 +80,16 @@ def test_the_exported_quintiles_are_fifths(preset_id):
 
 
 def test_the_bracket_method_reports_no_paying_more_count():
-    quintile = _site_table("charitable-deduction-cap")["groupings"]["quintile"]
+    """No page rests on it since January 2027. The package still gives its tables."""
+    from fiscal_model.distribution import DistributionalEngine
+    from fiscal_model.result_views import _grouping_view
+    from fiscal_model.tax_expenditures import create_cap_employer_health_exclusion
+
+    policy = create_cap_employer_health_exclusion()
+    analysis = DistributionalEngine(data_year=2022).analyze_policy(
+        policy, group_type=IncomeGroupType.QUINTILE
+    )
+    quintile = _grouping_view(policy, analysis, None, None, 2022)
     assert quintile["engine"] == "synthetic"
     assert quintile["counts_measured"] is False
     assert all(g["pct_with_increase"] is None for g in quintile["groups"])

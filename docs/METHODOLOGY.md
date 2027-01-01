@@ -1103,7 +1103,7 @@ get to their new hours over three years, a third in each. One percent more hours
 output, and three quarters of the added hours come from people who join the workforce (working paper
 2026-01, pp. 15 and 16).
 
-- **Pages with a change in work.** Twenty pages have a law that the calculator can run on its
+- **Pages with a change in work.** Twenty-one pages have a law that the calculator can run on its
   [household file](#the-household-file), at the [incomes and on the law of each
   year](#the-families-and-the-law-of-a-year), and for four pages on Social Security taxes it works out
   the tax person by person. A payroll tax is measured on the same base, what is left after income
@@ -1420,7 +1420,7 @@ comes from:
 
 | Source of the first share | The fifth's share of after-tax income |
 |---|---|
-| The calculator's own "Who pays" table, which counts tax returns | 61% to 63%, from the same table |
+| The calculator's own "Who pays" table, which counts tax returns | 62% to 63%, from the same table |
 | A table or study of families or tax returns | 56% ([Treasury, January 2025](https://home.treasury.gov/system/files/131/The-Cost-and-Distribution-of-Extending-Expiring-Provisions-of-TCJA-01102025.pdf), Table 2) |
 | Figures on households from CBO or the Bureau of Labor Statistics | 48% ([CBO, 2019](https://www.cbo.gov/publication/58353), Exhibit 21) |
 

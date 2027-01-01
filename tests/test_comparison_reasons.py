@@ -106,7 +106,7 @@ def test_the_gain_taxed_at_death_raises_more_in_every_later_year(gains_runs) -> 
 
 
 def test_itemized_deductions_beside_cbo_in_each_year() -> None:
-    """Ending them is close after the first year. A limit of 22% is far under in every one."""
+    """Ending them raises more than CBO has after the first year. A limit of 22% raises far less."""
 
     def gaps(policy_id: str) -> np.ndarray:
         ours = -_option_run(policy_id).final_deficit_effect
@@ -116,11 +116,12 @@ def test_itemized_deductions_beside_cbo_in_each_year() -> None:
         "cbo2027_opt40_end_itemized_deductions"
     )
     assert f"In fiscal 2027 the calculator has {-ended[0]:.0%} less than CBO" in text
-    assert "In every other year it is within 5%." in text
-    assert np.abs(ended[1:]).max() < 0.05
+    assert (
+        f"In every other year it has {ended[1:].min():.0%} to {ended[1:].max():.0%} more."
+    ) in text
     under = -gaps("cbo2027_opt40_itemized_worth_22pct")
     assert (
-        f"This one is {under.min():.0%} to {under.max():.0%} under CBO's in every year"
+        f"It is {under.min():.0%} to {under.max():.0%} under CBO's in every year"
     ) in _text("cbo2027_opt40_itemized_worth_22pct")
 
 

@@ -53,6 +53,7 @@ pytestmark = pytest.mark.usefixtures("february_2026")
 #: for the table's year, in billions. Its incomes and its law of that year are CBO's.
 HOUSEHOLD_PAGES = {
     "across-the-board-rate-cut-5pp": -535.8,
+    "charitable-deduction-cap": 8.6,
     "ctc-extension": -67.6,
     "medicare-surcharge-2pp": 67.3,
     "middle-class-rate-cut-2pp": -142.6,
@@ -99,8 +100,6 @@ TEMPORARY_DEDUCTION_PAGES = {
     "senior-deduction-permanent": ([0.0, 0.075, 0.225, 0.430, 0.270], 15.1),
     "tips-deduction-permanent": ([0.0, 0.167, 0.337, 0.375, 0.121], 3.3),
 }
-#: Pages whose split comes from IRS income classes.
-BRACKET_PAGES = {"charitable-deduction-cap"}
 #: Pages that show somebody else's table, and that table's own total in billions.
 PUBLISHED_PAGES = {
     "corporate-15pct": -68.0,
@@ -113,7 +112,6 @@ PAGES = sorted(
         *COUNTED_PAGES,
         *SCORED_FAMILY_PAGES,
         *TEMPORARY_DEDUCTION_PAGES,
-        *BRACKET_PAGES,
         *PUBLISHED_PAGES,
     }
 )
@@ -272,14 +270,11 @@ class TestSiteTables:
         assert view["notes"][0].startswith("The score adds up families one by one")
         assert "For 2029 they have the number of people" in view["notes"][2]
 
-    @pytest.mark.parametrize("preset_id", sorted(BRACKET_PAGES))
-    def test_the_bracket_method_counts_nobody(self, preset_id):
-        table = _fifths(preset_id)
-        assert table["engine"] == "synthetic"
-        assert table["income_year"] == 2022
-        assert table["counts_measured"] is False
-        assert table["pct_with_increase"] is None
-        assert all(g["pct_with_decrease"] is None for g in table["groups"])
+    def test_no_page_takes_its_split_from_the_irss_classes_alone(self):
+        """The limit on gifts was the last one. It is worked out family by family since January 2027."""
+        for preset_id in PAGES:
+            for table in _page(preset_id)[2]["groupings"].values():
+                assert table["engine"] in {"microsim", "score", "published"}, preset_id
 
     @pytest.mark.parametrize("preset_id", sorted(PUBLISHED_PAGES))
     def test_a_published_table_is_the_sources_own(self, preset_id):
