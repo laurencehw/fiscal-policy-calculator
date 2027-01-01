@@ -137,8 +137,8 @@ and no other comparison moved. What I expected of "Who pays" was wrong in one pl
 The average gap of the 73 real-policy checks rises from 27.2% to 27.4%, the middle one from 16.8% to 20.1%, and 32
 of them are within 15% where 33 were. The credit for workers without children is the reason for all three. It is
 now 22% above Tax Foundation's estimate and 5% above the Treasury's for nearly the same credit, so the two
-published figures are further apart than mine is from the Treasury's. The same steps put the credit that was paid
-in 2021 18% above what the IRS paid. None of this is a reason to change an input.
+published figures are further apart than mine is from the Treasury's. A run for the credit that was paid in 2021
+comes out 18% above what the IRS paid. None of this is a reason to change an input.
 
 **What I got wrong.** I expected no fifth of a "Who pays" table to move by more than 3 points. The lowest fifth got
 35.6% of the larger credit for workers without children and now gets 49.0%. Its share of the child credit of 2021
@@ -167,3 +167,44 @@ methods document says so.
 **How long a page takes.** `households_in(year)` also fills in every deduction, which these scores don't read, and made
 a page take three to four times as long. So `families_by_year.without_deductions_in` stops after the weights and the
 incomes. It gives the same scores to the last digit.
+
+## 8. A second reader, and one change of the method
+
+Written on January 1, 2027, 01:24 UTC. Gemini 4 Neon High read the code and the texts, and nobody told it where a
+fault might be. It found eleven. I checked each of them.
+
+**In the code, to be corrected before this is live.**
+
+- The file says which part of a family's gains is taxed at the lower rates, between 78% and 89% of them by income.
+  `credit_columns` leaves that column out, so in the credits' scores all gains were taxed at those rates. That was so
+  before this plan too. With the column the child credits cost $0.008B less over ten years and the credit for workers
+  without children the same. No printed figure should move.
+- For 2023 `families_in` gave out the stored table itself, so a change to it would have reached every later year.
+  Nothing makes one. It will give out a copy.
+
+**In the code, left as it is.**
+
+- CBO's projection of February 2024 has no table of outlays on file, which benefits grow with. So the credits can no
+  longer be scored on it, and the code says why it stops. No page and no comparison asks for it.
+- The income limits of the rates on gains and those of the minimum tax are the ones of 2025 in these scores. With the
+  year's own the child credits would cost $0.002B more over ten years.
+- The law pays no earned income credit to a family whose investment income is above a limit
+  ([26 U.S.C. 32(i)](https://www.law.cornell.edu/uscode/text/26/32)). The household calculator leaves that out
+  everywhere. In 2026 it adds 0.1% to the cost of the credit for workers without children. That goes on the roadmap.
+
+**In the texts, to be corrected.**
+
+- Beside the American Family Act's comparison stood what the score would be with CBO's amount of today's credit,
+  taken from the page's score. The page starts the law a year later than the Tax Policy Center does. On the center's
+  terms it is 8.2% over and not 8.0%.
+- On the same page the families are ranked once as the center ranks them, and there the taxed part of Social Security
+  was counted twice. The top fifth gets 2% of the money and not 1%. That was so before this plan too.
+- Several texts said that "the same steps" give the credit paid in 2021. That run takes the families of 2023 back two
+  years at one rate, with CBO's number of children, because the new families only go forward.
+- The architecture document still had the old families, the roadmap an old gap, and the methods document the wrong
+  year for the wages behind the archived page on the 2017 credit. They are CBO's of 2026.
+
+**Two doubts, settled.** The larger share of the lowest fifth does come mostly from where the fifth ends. At a fixed
+limit its share of the credit for workers without children moves by 3 points at most: below $13,500 of income from
+43.2% to 40.2%, and below $14,900 from 51.6% to 53.0%. And the shares of the top incomes in 2036 are CBO's own. They
+are equal to those of 2035 because CBO prints one decimal.
