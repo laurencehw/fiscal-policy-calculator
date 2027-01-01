@@ -60,8 +60,9 @@ less a corporate tax increase looks like a tax on high incomes.
 ## How this calculator's tables work
 
 - The "Who pays" tables rank tax returns by adjusted gross income and show fifths,
-  tenths or income ranges. Most are computed from a household file, with the
-  incomes and the tax law of the year that the table shows.
+  tenths or income ranges. Most are computed from a household file, with CBO's
+  numbers of people and returns, CBO's amounts of each kind of income and shares
+  of the highest incomes, and the tax law of the year that the table shows.
 - A corporate rate change uses the shares JCT published in August 2021 for a 28
   percent rate, for 2031, when part of the tax falls on workers. Returns above \$1
   million bear 23.1% of it. For 2022 JCT puts all of it on owners of capital, and
@@ -69,8 +70,8 @@ less a corporate tax increase looks like a tax on high incomes.
   ([JCT, August 2021](https://www.finance.senate.gov/imo/media/doc/jct_analysis_on_corporate_tax_increase.pdf)).
 - The household calculation is compared with eight published tables. The average
   gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6
-  for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.8 for ending
-  the SALT deduction, 0.4 for ending the one for mortgage interest, 0.8 for today's
+  for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending
+  the SALT deduction, 0.7 for ending the one for mortgage interest, 0.7 for today's
   payroll taxes, and 3.4 for a higher Social Security maximum. For the SALT
   cap it gives returns of \$1 million and over 39% of the tax cut, and JCT gives
   them 52%

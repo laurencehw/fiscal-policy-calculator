@@ -295,7 +295,7 @@ def _misses_on_years_that_are_over() -> list[tuple[float, float, float]]:
         ways = (
             Growth(returns, income, taxable, (income,) * len(KINDS)),
             Growth(returns, income, taxable, kinds),
-            Growth(returns, income, taxable, kinds, 0.0, income_classes._groups_in_the_tables(end)),
+            Growth(returns, income, taxable, kinds, 0.0, income_classes.groups_in_the_tables(end)),
         )
         counted = classes_in(end, Growth()).by_status
         for line in (1e6, 2e6, 1e7):

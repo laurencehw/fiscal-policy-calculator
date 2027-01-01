@@ -45,11 +45,12 @@ test("supported set: the measured overlap is applied and nothing is left out", (
   // 14.1% of what the rate raises, on incomes that grow kind by kind. Since the household file has
   // the IRS's amount of each kind of income, the same day again, it is 16.2%. CBO's incomes of each
   // year, 30 December 2026, took the SALT score to +$1,085.9B and the total from +$620.4B to +$655.3B.
+  // With CBO's people and incomes of each year in the household file, 1 January 2027, it is 14.8%.
   assert.equal(Math.round(total(rows, s) * 10) / 10, 670.4);
-  assert.equal(Math.round(t.value * 10) / 10, 655.3);
+  assert.equal(Math.round(t.value * 10) / 10, 648.1);
   const notes = interactionNotes(rows, s, joint);
   assert.equal(notes.length, 1);
-  assert.match(notes[0], /about 16% of the standalone effect of Top Rate/);
+  assert.match(notes[0], /about 15% of the standalone effect of Top Rate/);
   assert.doesNotMatch(notes.join(" "), /not modeled/);
 });
 
@@ -59,7 +60,7 @@ test("the childless credit adds to a rate and a SALT change with no further over
   assert.ok(t);
   assert.equal(t.overlaps.length, 1);
   assert.equal(Math.round(total(rows, s) * 10) / 10, 813.6);
-  assert.equal(Math.round(t.value * 10) / 10, 795.7);
+  assert.equal(Math.round(t.value * 10) / 10, 788.6);
   // The law keeps the credit apart from the other two, so only their own overlap is named.
   const notes = interactionNotes(rows, s, joint);
   assert.equal(notes.length, 1);

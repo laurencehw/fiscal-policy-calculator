@@ -1,7 +1,7 @@
 # Roadmap
 
-This is the one list of what comes next for the Fiscal Policy Calculator, last reviewed on December 30,
-2026. The other documents in this folder are records of finished work. What has changed is in the
+This is the one list of what comes next for the Fiscal Policy Calculator, last reviewed on January 1,
+2027. The other documents in this folder are records of finished work. What has changed is in the
 [changelog](../docs/CHANGELOG.md), today's accuracy figures are in the
 [README](../README.md#how-close-the-estimates-come), and open pull requests are on GitHub.
 
@@ -10,21 +10,15 @@ This is the one list of what comes next for the Fiscal Policy Calculator, last r
 Each item is one pull request. One that can move a score starts with a plan in [`lanes/`](lanes/) that
 is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rules.
 
-1. **The household file on CBO's own incomes of each year.** "Who pays", Build's overlaps and the change in
-   work raise each kind of income from the IRS's amount of 2023 by CBO's growth since that year. But CBO's
-   amounts for 2023 were an estimate. It had $287 billion of interest and ordinary dividends, and the IRS
-   counted $482 billion. The tax returns behind the scores now take CBO's own amounts for each year, and the
-   file can take the same ones ([plan](lanes/REVIEW_incomes_of_each_year.md), sections 1 and 2). Its
-   deductions also grow at one rate, where the returns have a rate for each class of income.
-2. **One rate of growth in the credits' scores.** The scores of the child credit, of the credit for workers
+1. **One rate of growth in the credits' scores.** The scores of the child credit, of the credit for workers
    without children and of the credits in S. 4042 raise all incomes at one rate, CBO's wages per return, and
    leave the number of families without children at its level of 2023 (`credits_current_law.py`). "Who pays"
    has a rate for each kind of income and CBO's growing number of returns
    ([plan](lanes/REVIEW_incomes_of_each_year.md), section 7).
-3. **The carbon tax.** Both pages repeat one amount in all ten years, and its response was set by hand to
+2. **The carbon tax.** Both pages repeat one amount in all ten years, and its response was set by hand to
    give a round total. The amount should come from emissions data instead, and the clean-energy credits
    typed into `climate.py` need a source. Its comparison is the last one that runs on other years than its
-   published figure (`tests/test_comparison_years.py`). It comes third because the data have to be fetched
+   published figure (`tests/test_comparison_years.py`). It comes second because the data have to be fetched
    from www.eia.gov first.
 
 ## On a date
@@ -40,6 +34,10 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
   second suit is in Washington. The four pages on these credits name the rule and leave it out. Once the
   courts have ruled, its effect on today's credits needs a plan of its own
   ([plan](lanes/REVIEW_who_can_claim.md)).
+- **About March 2027.** The IRS posts its tables of returns for tax year 2024. Those of 2023 came in March
+  2026. On that day the year goes into `IRS_TABLES_POSTED` in `fiscal_model/data/freshness.py`, and a check
+  then says that the tables on file are out of date. The scores and the household file start from 2023, so
+  moving them to 2024 needs a plan of its own.
 - **Early in 2027.** CBO publishes its projections for 2027 to 2037. The steps are in
   [`docs/BASELINE_ROLLOVER.md`](../docs/BASELINE_ROLLOVER.md). Run `scripts/rehearse_new_edition.py`
   again in the weeks before.

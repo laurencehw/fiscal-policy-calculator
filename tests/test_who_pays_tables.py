@@ -52,31 +52,31 @@ pytestmark = pytest.mark.usefixtures("february_2026")
 #: Pages whose split comes from the household file, and that file's own total
 #: for the table's year, in billions. Its incomes and its law of that year are CBO's.
 HOUSEHOLD_PAGES = {
-    "across-the-board-rate-cut-5pp": -532.0,
-    "ctc-extension": -73.5,
-    "medicare-surcharge-2pp": 63.2,
-    "middle-class-rate-cut-2pp": -140.9,
-    "millionaire-surtax-5pp": 103.9,
-    "millionaires-surtax-act": 205.1,
-    "mortgage-deduction-eliminate": 40.1,
-    "salt-cap-40k-permanent": -36.8,
-    "salt-cap-repeal": -69.6,
-    "salt-deduction-eliminate": 48.1,
-    "tcja-rates-only": -320.0,
-    "top-rate-39-6": 49.7,
-    "top-rate-45": 115.6,
-    "ultra-millionaire-surtax-3pp": 53.3,
-    "working-americans-surtax": 216.7,
-    "working-americans-tax-cut": -125.5,
+    "across-the-board-rate-cut-5pp": -535.8,
+    "ctc-extension": -67.6,
+    "medicare-surcharge-2pp": 67.3,
+    "middle-class-rate-cut-2pp": -142.6,
+    "millionaire-surtax-5pp": 111.5,
+    "millionaires-surtax-act": 222.4,
+    "mortgage-deduction-eliminate": 37.9,
+    "salt-cap-40k-permanent": -33.7,
+    "salt-cap-repeal": -75.2,
+    "salt-deduction-eliminate": 44.6,
+    "tcja-rates-only": -319.0,
+    "top-rate-39-6": 54.9,
+    "top-rate-45": 129.7,
+    "ultra-millionaire-surtax-3pp": 57.0,
+    "working-americans-surtax": 232.4,
+    "working-americans-tax-cut": -129.4,
 }
 #: The same for the payroll taxes. The file is weighted to the IRS's counts of pay for them
 #: (``tests/test_pay_by_income.py``).
 PAYROLL_PAGES = {
-    "niit-expand": 30.4,
-    "ss-cap-90pct": 105.2,
-    "ss-cap-eliminate": 267.3,
-    "ss-donut-250k": 205.4,
-    "ss-payroll-rate-13-4": 124.9,
+    "niit-expand": 30.2,
+    "ss-cap-90pct": 105.7,
+    "ss-cap-eliminate": 268.0,
+    "ss-donut-250k": 205.8,
+    "ss-payroll-rate-13-4": 122.8,
 }
 COUNTED_PAGES = {**HOUSEHOLD_PAGES, **PAYROLL_PAGES}
 #: Pages whose score adds up families, so the table is the score itself.
@@ -295,9 +295,9 @@ class TestSiteTables:
             table = _fifths(preset_id)
             assert (table["unit"], table["counts_measured"]) == ("family", True)
         # Few people pay more than today's cap, and many would pay more than $10,000.
-        assert _fifths("salt-cap-repeal")["pct_with_decrease"] == pytest.approx(2.5, abs=0.05)
+        assert _fifths("salt-cap-repeal")["pct_with_decrease"] == pytest.approx(2.36, abs=0.05)
         kept = _fifths("salt-cap-40k-permanent")
-        assert kept["pct_with_decrease"] == pytest.approx(9.2, abs=0.05)
+        assert kept["pct_with_decrease"] == pytest.approx(8.64, abs=0.05)
         top_rate = _fifths("top-rate-39-6")
         assert 0 < top_rate["groups"][-1]["pct_with_increase"] < 100
         assert top_rate["groups"][0]["pct_with_increase"] == 0
@@ -380,10 +380,10 @@ class TestSiteTables:
     @pytest.mark.parametrize(
         ("preset_id", "shares"),
         [
-            ("ss-cap-eliminate", [0.004, 0.237, 0.272, 0.486]),
-            ("ss-donut-250k", [0.0, 0.128, 0.269, 0.602]),
-            ("ss-cap-90pct", [0.010, 0.526, 0.331, 0.132]),
-            ("niit-expand", [0.0, 0.090, 0.170, 0.740]),
+            ("ss-cap-eliminate", [0.005, 0.233, 0.248, 0.514]),
+            ("ss-donut-250k", [0.0, 0.125, 0.241, 0.635]),
+            ("ss-cap-90pct", [0.012, 0.518, 0.318, 0.152]),
+            ("niit-expand", [0.0, 0.093, 0.159, 0.748]),
         ],
     )
     def test_who_pays_a_tax_on_high_pay(self, preset_id, shares):

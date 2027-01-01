@@ -56,8 +56,8 @@ DEDUCTION_TEST_NOTE = (
     "$460,000, and the Joint Committee puts {published}% on them. In every class of income the "
     "two shares are within {points} points of each other."
 )
-SALT_DEDUCTION_TEST_NOTE = DEDUCTION_TEST_NOTE.format(calculated=19, published=20, points=4)
-MORTGAGE_TEST_NOTE = DEDUCTION_TEST_NOTE.format(calculated=29, published=27, points=3)
+SALT_DEDUCTION_TEST_NOTE = DEDUCTION_TEST_NOTE.format(calculated=20, published=20, points=3)
+MORTGAGE_TEST_NOTE = DEDUCTION_TEST_NOTE.format(calculated=31, published=27, points=4)
 
 
 #: The same for two published tables that split a payroll tax. The incomes are those of the

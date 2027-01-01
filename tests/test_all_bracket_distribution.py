@@ -85,7 +85,9 @@ def test_threshold_policies_are_byte_identical_to_before(engine):
     before the minimum tax, which a few families keep paying (121.456 -> 121.451). Since
     planning/lanes/REVIEW_incomes_by_kind.md pay grows more slowly than gains, which this rate
     doesn't reach (121.451 -> 114.824). Since planning/lanes/REVIEW_income_mix.md the file has
-    the IRS's amount of each kind of income in every class (114.824 -> 115.602)."""
+    the IRS's amount of each kind of income in every class (114.824 -> 115.602). Since
+    planning/lanes/REVIEW_families_of_each_year.md the highest incomes have CBO's share of all
+    income in the table's year (115.602 -> 129.708)."""
     top_45 = _policy(0.08, 609_350.0)
     assert policy_to_microsim_reforms(top_45) == {
         "income_rate_change": 0.08,
@@ -93,5 +95,5 @@ def test_threshold_policies_are_byte_identical_to_before(engine):
     }
     analysis = engine.analyze_policy(top_45, group_type=IncomeGroupType.QUINTILE)
     assert [r.tax_change_total for r in analysis.results] == pytest.approx(
-        [0.0, 0.0, 0.0, 0.0, 115.60174114098716], rel=1e-12, abs=0.0
+        [0.0, 0.0, 0.0, 0.0, 129.70786356454047], rel=1e-12, abs=0.0
     )

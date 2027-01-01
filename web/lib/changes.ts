@@ -596,6 +596,20 @@ const YEAR_REASONS: Record<string, string> = {
 };
 for (const [id, text] of Object.entries(YEAR_REASONS)) CHANGE_REASONS[`${YEAR_DAY}:${id}`] = { text, href: `${REPO}/486` };
 
+/** The household file behind "Who pays" and the view with economic feedback, with CBO's people and incomes of each year. */
+const FAMILIES_DAY = "2027-01-01";
+const HIGH_PAY_WORK =
+  "The household file behind the view with economic feedback now has CBO's people, returns and incomes of each year, so people with the highest pay keep a little less of one more dollar than before and have more of all pay, making work fall a little more. The score itself did not move";
+const FAMILIES_REASONS: Record<string, string> = {
+  "top-rate-45": HIGH_PAY_WORK,
+  "millionaire-surtax-5pp": HIGH_PAY_WORK,
+  "millionaires-surtax-act": HIGH_PAY_WORK,
+  "working-americans-surtax": HIGH_PAY_WORK,
+  "eitc-childless-expansion":
+    "The household file behind the view with economic feedback now has CBO's people, returns and incomes of each year, so among main earners with low pay, what is kept of one more dollar falls more than before. The score itself did not move",
+};
+for (const [id, text] of Object.entries(FAMILIES_REASONS)) CHANGE_REASONS[`${FAMILIES_DAY}:${id}`] = { text, href: `${REPO}/487` };
+
 /**
  * The view with economic feedback, worked out anew. It moved the second figure of all 73 pages and no
  * score. A page whose score had moved earlier that day keeps the reason and the link for that, with a

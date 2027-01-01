@@ -54,6 +54,7 @@ fiscal_model/standard_deduction.py
 fiscal_model/keep_your_pay.py
 fiscal_model/validation/bill_parts.py
 fiscal_model/pay_by_income.py
+fiscal_model/microsim/families_by_year.py
 fiscal_model/microsim/income_mix.py
 fiscal_model/payroll.py
 fiscal_model/payroll_offset.py

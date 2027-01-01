@@ -1,9 +1,10 @@
 """
 Each kind of income of the household file grows on CBO's path for it.
 
-The method is section 2 of ``planning/lanes/REVIEW_incomes_by_kind.md``. The first class works
-out three families by hand, the second sets the growth beside CBO's tables, and the third checks
-the file as a whole.
+The first class works out three families by hand (``planning/lanes/REVIEW_incomes_by_kind.md``).
+The second one is about the kinds and the benefits, and the third about the columns of the file.
+That the file has CBO's amounts of a year, its returns and its people is tested in
+``tests/test_families_by_year.py``.
 """
 
 from __future__ import annotations
@@ -15,24 +16,22 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from fiscal_model.cbo_income_detail import income_per_return_growth, series
+from fiscal_model.cbo_income_detail import series
 from fiscal_model.edition import on_edition
-from fiscal_model.microsim.population import load_default_population
-from fiscal_model.microsim.tax_units import taxed_benefits
-from fiscal_model.microsim.year_law import (
-    _PARTS as PARTS,
-)
-from fiscal_model.microsim.year_law import (
+from fiscal_model.microsim.families_by_year import (
     BENEFITS_PAID,
     DEDUCTIONS,
     KINDS,
+    PARTS,
     WEIGHTS,
     _grown,
-    _of_each_kind,
-    calculator_in,
-    growth_by_kind,
+    benefits_over_2023,
+    growth_of_families,
     households_in,
 )
+from fiscal_model.microsim.population import load_default_population
+from fiscal_model.microsim.tax_units import taxed_benefits
+from fiscal_model.microsim.year_law import calculator_in
 
 pytestmark = pytest.mark.usefixtures("february_2026")
 
@@ -41,24 +40,6 @@ SOURCES = (
     Path(__file__).resolve().parent.parent
     / "fiscal_model" / "data_files" / "budget_anatomy" / "sources"
 )
-
-#: Growth per return since 2023, from the plan's table in section 1. It was worked out from CBO's
-#: tables before the method was written.
-CBO_PER_RETURN = {
-    2026: (1.122, 1.097, 1.208, 1.099, 1.687, 1.394, 1.196),
-    2030: (1.281, 1.282, 1.524, 1.117, 1.485, 1.451, 1.450),
-    2035: (1.493, 1.522, 1.685, 1.443, 1.669, 1.627, 1.774),
-}
-IN_THAT_ORDER = (
-    "wages",
-    "self_employment",
-    "interest_income",
-    "dividend_income",
-    "capital_gains",
-    "retirement_income",
-    "social_security",
-)
-
 
 class TestThreeFamiliesByHand:
     #: Round numbers instead of CBO's.
@@ -121,29 +102,18 @@ class TestThreeFamiliesByHand:
         assert "wages_spouse" not in self._raised(wages=50_000.0, agi=50_000.0)
 
 
-class TestTheGrowthOfEachKind:
-    @pytest.mark.parametrize("year", CBO_PER_RETURN)
-    def test_it_is_cbos_growth_and_one_factor_for_all_but_the_benefits(self, year):
-        growth = growth_by_kind(year)
-        cbo = dict(zip(IN_THAT_ORDER, CBO_PER_RETURN[year], strict=True))
-        assert growth["social_security"] == pytest.approx(cbo.pop("social_security"), abs=6e-4)
-        factors = {name: growth[name] / grown for name, grown in cbo.items()}
-        assert max(factors.values()) / min(factors.values()) == pytest.approx(1.0, abs=1.5e-3)
-        # In 2023 each class of income has the IRS's amount of each kind, so together they
-        # grow almost as the average income does (``REVIEW_income_mix.md``).
-        assert 0.997 < factors["wages"] < 1.004
-        # CBO counts rents, estates and trusts as business income, and unemployment benefits
-        # have no line that grows with them.
-        assert growth["other_income"] == growth["self_employment"]
-        assert growth["unemployment"] == growth["wages"]
+class TestTheKinds:
+    def test_two_columns_go_with_a_larger_kind(self):
+        """CBO counts rents, estates and trusts as business income. That unemployment benefits
+        go with wages is an assumption."""
+        assert KINDS["other_income"] == KINDS["self_employment"] == "business"
+        assert KINDS["unemployment"] == KINDS["wages"] == "wages"
 
     def test_benefits_go_by_calendar_years(self):
         """A year has three quarters of its fiscal year and one of the next (billions of dollars)."""
         in_2023 = 0.75 * 1_347.961 + 0.25 * 1_454.382
         in_2026 = 0.75 * 1_665.942 + 0.25 * 1_768.983
-        returns = series(EDITION, "rev_iit_returns_total")
-        per_return = in_2026 / in_2023 / (returns[2026] / returns[2023])
-        assert growth_by_kind(2026)["social_security"] == pytest.approx(per_return, rel=1e-12)
+        assert benefits_over_2023(EDITION, 2026) == pytest.approx(in_2026 / in_2023, rel=1e-12)
 
     def test_the_benefits_already_paid_are_cbos(self):
         with (SOURCES / "historical_budget_annual_fy_2026-02.csv").open(newline="") as file:
@@ -165,33 +135,22 @@ class TestTheGrowthOfEachKind:
 
     def test_an_older_projection_gives_its_own_growth(self):
         """CBO expected much less from gains in January 2025."""
-        with on_edition("cbo_jan_2025"):
-            older = growth_by_kind(2026)["capital_gains"]
-        assert older == pytest.approx(1.44, abs=0.01)
-        assert growth_by_kind(2026)["capital_gains"] == pytest.approx(1.69, abs=0.01)
+        older, newer = (
+            growth_of_families(edition, 2026).incomes.kinds["capital_gains"]
+            for edition in ("cbo_jan_2025", EDITION)
+        )
+        assert older == pytest.approx(1.28, abs=0.01)
+        assert newer == pytest.approx(1.57, abs=0.01)
 
     def test_a_projection_without_outlays_says_so(self):
         with on_edition("cbo_feb_2024"), pytest.raises(KeyError, match="no table of CBO's outlays"):
-            growth_by_kind(2026)
+            households_in(2026)
 
 
 class TestTheWholeFile:
-    @pytest.mark.parametrize("edition", ["cbo_jan_2025", EDITION])
-    @pytest.mark.parametrize("year", [2025, 2026, 2030, 2035])
-    def test_the_average_return_grows_as_cbo_projects(self, edition, year):
-        file = load_default_population()
-        with on_edition(edition):
-            families = households_in(year)
-        average = [
-            np.average(frame["agi"], weights=frame["filing_weight"]) for frame in (file, families)
-        ]
-        expected = income_per_return_growth(edition, 2023, year)
-        assert average[1] / average[0] == pytest.approx(expected, rel=1e-9)
-
     def test_nothing_changes_in_2023(self):
         file, families = load_default_population(), households_in(2023)
-        incomes = [*KINDS, *PARTS, "investment_income", "social_security", "agi"]
-        pd.testing.assert_frame_equal(families[incomes], file[incomes].astype(float))
+        pd.testing.assert_frame_equal(families[file.columns], file)
 
     def test_an_income_is_the_sum_of_its_kinds(self):
         """The eight kinds and the taxed part of the benefits, to the dollar."""
@@ -199,16 +158,6 @@ class TestTheWholeFile:
         others = families[list(KINDS)].sum(axis=1).to_numpy()
         taxed = taxed_benefits(others, families["social_security"], families["married"] == 1)
         np.testing.assert_allclose(families["agi"], others + taxed, atol=1.0)
-
-    def test_deductions_grow_with_income_per_return_and_the_file_with_returns(self):
-        file, families, later = load_default_population(), households_in(2026), households_in(2030)
-        incomes = income_per_return_growth(EDITION, 2026, 2030)
-        # The deductions for tips, overtime and car loans end with 2028 and are tested apart.
-        for name in DEDUCTIONS[:-1]:
-            np.testing.assert_allclose(later[name], families[name] * incomes)
-        returns = series(EDITION, "rev_iit_returns_total")
-        for name in WEIGHTS:
-            np.testing.assert_allclose(families[name], file[name] * returns[2026] / returns[2023])
 
     def test_a_part_of_an_income_grows_with_it(self):
         """The second earner's pay with the couple's, and the gains at the lower rates with all."""
@@ -232,38 +181,11 @@ class TestTheWholeFile:
         pd.testing.assert_frame_equal(families[same], file[same])
 
 
-def test_the_methods_document_prints_the_growth_and_the_check_on_taxable_income():
-    """Its section "The Families and the Law of a Year" has a table of each."""
+def test_the_methods_document_prints_the_check_on_taxable_income():
+    """Its section "The Families and the Law of a Year" sets it beside CBO's."""
     path = Path(__file__).resolve().parent.parent / "docs" / "METHODOLOGY.md"
-    printed = path.read_text(encoding="utf-8")
-    lines = printed.splitlines()
-
-    years = (2026, 2030, 2035)
-    growth = [growth_by_kind(year) for year in years]
-    for name, kind in {
-        "Wages": "wages",
-        "Business income, rents, estates and trusts": "self_employment",
-        "Interest and other dividends": "interest_income",
-        "Qualified dividends": "dividend_income",
-        "Capital gains": "capital_gains",
-        "Pensions and withdrawals": "retirement_income",
-        "Social Security benefits": "social_security",
-    }.items():
-        cells = " | ".join(f"${100 * of[kind]:.0f}" for of in growth)
-        assert f"| {name} | {cells} |" in lines
-    everything = (income_per_return_growth(EDITION, 2023, year) for year in years)
-    cells = " | ".join(f"${100 * grown:.0f}" for grown in everything)
-    assert f"| All income on the return | {cells} |" in lines
-
-    factors = [
-        100 * (of["wages"] / _of_each_kind(EDITION, year)["wages"] - 1)
-        for of, year in zip(growth, years, strict=True)
-    ]
-    first, second, third = (f"{factor:.1f}%" for factor in factors)
-    sentence = f"but the benefits: {first} in 2026, {second} in 2030 and {third} in 2035."
-    assert sentence in " ".join(printed.split())
-
-    for year in (2023, *years):
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for year in (2023, 2026, 2030, 2035):
         calculator = calculator_in(year)
         tax = calculator.calculate(households_in(year))
         people = tax["filing_weight"] / 1e9

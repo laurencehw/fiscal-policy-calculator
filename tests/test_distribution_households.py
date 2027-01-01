@@ -38,7 +38,7 @@ from fiscal_model.distribution_households import (
     supports_household_universe,
 )
 from fiscal_model.microsim.data_builder import summarize_tax_units
-from fiscal_model.microsim.year_law import KINDS
+from fiscal_model.microsim.families_by_year import KINDS
 
 MICRODATA = pd.read_csv(
     Path(_microsim.__file__).parent / "tax_microdata_2024.csv"

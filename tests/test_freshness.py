@@ -4,8 +4,11 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
+import pytest
+
 from fiscal_model.data.freshness import (
     CBO_VINTAGE_PUBLICATION_DATES,
+    IRS_TABLES_POSTED,
     FreshnessLevel,
     evaluate_cbo_baseline,
     evaluate_irs_soi,
@@ -143,20 +146,38 @@ def test_shipped_calendar_marks_the_current_bundled_vintage_fresh_today():
     assert report.level is FreshnessLevel.FRESH
 
 
-def test_irs_fresh_within_two_years():
-    report = evaluate_irs_soi(2024, now=_utc(2026, 4, 13))
+@pytest.mark.parametrize("now", [_utc(2026, 4, 13), _utc(2026, 12, 31), _utc(2027, 1, 1)])
+def test_the_newest_irs_tables_stay_fresh_over_new_year(now):
+    """On January 1, 2027 a count of calendar years turned the tables of 2023 stale.
+
+    The IRS had posted them nine months before, and none for 2024.
+    """
+    report = evaluate_irs_soi(2023, now=now)
     assert report.level is FreshnessLevel.FRESH
+    assert report.age_days == (now - IRS_TABLES_POSTED[2023]).days
 
 
-def test_irs_aging_three_years():
-    report = evaluate_irs_soi(2023, now=_utc(2026, 4, 13))
-    assert report.level is FreshnessLevel.AGING
+def test_irs_tables_are_stale_once_later_ones_are_posted():
+    posted = IRS_TABLES_POSTED[2023]
+    assert evaluate_irs_soi(2022, now=posted - timedelta(days=1)).level is not FreshnessLevel.FRESH
+    for data_year in (2020, 2022):
+        report = evaluate_irs_soi(data_year, now=posted)
+        assert report.level is FreshnessLevel.STALE
+        assert "tables of 2023" in report.message and "refresh" in report.message
 
 
-def test_irs_stale_over_three_years():
-    report = evaluate_irs_soi(2020, now=_utc(2026, 4, 13))
+def test_irs_tables_are_flagged_when_no_later_ones_are_registered():
+    """Nobody may have added the release, so age still counts in the end."""
+    assert evaluate_irs_soi(2023, now=_utc(2027, 3, 28)).level is FreshnessLevel.AGING
+    assert evaluate_irs_soi(2023, now=_utc(2027, 9, 26)).level is FreshnessLevel.AGING
+    report = evaluate_irs_soi(2023, now=_utc(2027, 9, 27))
     assert report.level is FreshnessLevel.STALE
-    assert "refresh" in report.message.lower()
+    assert "no later tables on record" in report.message
+
+
+def test_irs_tables_newer_than_the_register_are_fresh():
+    report = evaluate_irs_soi(max(IRS_TABLES_POSTED) + 1)
+    assert report.level is FreshnessLevel.FRESH and report.age_days is None
 
 
 def test_irs_unknown_year():

@@ -53,6 +53,24 @@ def test_a_rate_moves_on_by_a_year():
     assert series == {2027: 4.4, 2028: 4.4}
 
 
+def test_a_made_up_number_of_returns_fits_the_household_file():
+    """It rises by as much as CBO has moved its own, not by what an amount of money does."""
+    change = rehearsal._change_for("cbo_income_detail/cbo_income_detail.csv", "rev_iit_returns_total")
+    series = rehearsal.made_up_series({2026: 169.5, 2027: 170.8}, **change, first_year=2026)
+    assert series == {2027: pytest.approx(1.025 * 170.8), 2028: pytest.approx(1.025 * 1.005 * 170.8)}
+    was, then = (
+        _series(
+            ROOT / "fiscal_model/data_files/cbo_income_detail/cbo_income_detail.csv",
+            "calendar_year",
+            edition,
+            "rev_iit_returns_total",
+        )
+        for edition in ("cbo_feb_2024", "cbo_jan_2025")
+    )
+    moved = max(abs(then[year] / was[year] - 1.0) for year in was.keys() & then.keys())
+    assert change["grow"] - 1.0 == pytest.approx(moved, abs=1e-3)
+
+
 def test_the_parts_of_a_total_still_add_up():
     one, other, total = (
         rehearsal.made_up_series(points, 1.03, first_year=2026)

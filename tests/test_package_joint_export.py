@@ -71,16 +71,18 @@ def test_measured_share_is_reproduced_exactly(shipped):
     # The export keeps ten digits (``scripts/export_static.py``).
     assert pair["share"] == pytest.approx(m.share, rel=1e-9, abs=0)
     assert pair["reference"] == m.reference == "top-rate-39-6"
-    assert round(m.share * 100, 1) == -16.2
+    assert round(m.share * 100, 1) == -14.8
 
 
 def test_pairwise_overlaps_stand_in_for_the_joint_run():
     """Build adds pairs. Lane BL3 registered 5% of the total as the most that may miss.
 
-    One set misses by more. In it a tax cut and three increases nearly cancel, and a share of a
-    small rest says little, so it is held to 0.5% of what its parts move. It is named here, so
-    a second set can't join it unseen. A package holds one of the three changes to the
-    deduction for state and local taxes.
+    Two sets miss by more. In both the end of the SALT cap and the tax increases beside it nearly
+    cancel, and a share of a small rest says little, so they are held to 0.5% of what their parts
+    move. They are named here, so a third set can't join them unseen. The second joined with
+    planning/lanes/REVIEW_families_of_each_year.md, when the end of the cap grew and left 2% of
+    what its parts move. A package holds one of the three changes to the deduction for state
+    and local taxes.
     """
     ids = sorted(pi.MICROSIM_MEASURABLE_IDS)
     one_of = {"salt-cap-repeal", "salt-cap-40k-permanent", "salt-deduction-eliminate"}
@@ -117,6 +119,7 @@ def test_pairwise_overlaps_stand_in_for_the_joint_run():
             assert abs(joint) < 0.05 * moved, chosen
             assert pairs == pytest.approx(joint, abs=0.005 * moved), chosen
     assert above_the_rule == [
+        ("mortgage-deduction-eliminate", "salt-cap-repeal", "top-rate-39-6"),
         (
             "charitable-deduction-cap",
             "mortgage-deduction-eliminate",
@@ -132,10 +135,11 @@ def test_pairwise_overlaps_stand_in_for_the_joint_run():
 #: planning/lanes/REVIEW_who_pays_year.md and REVIEW_income_mix.md beside it gave new ones for
 #: those of the household file. The three of the mortgage deduction with the deduction for state
 #: and local taxes moved again with planning/lanes/REVIEW_incomes_of_each_year.md, whose plan had
-#: no range for them.
+#: no range for them. REVIEW_families_of_each_year.md there gave the last ranges for those of the
+#: household file.
 NEW_SHARES = {
-    ("charitable-deduction-cap", "top-rate-39-6"): 0.0451,
-    ("charitable-deduction-cap", "salt-cap-repeal"): -0.0123,
+    ("charitable-deduction-cap", "top-rate-39-6"): 0.0406,
+    ("charitable-deduction-cap", "salt-cap-repeal"): -0.0104,
     ("corporate-28pct", "fdii-repeal"): 0.244,
     ("corporate-15pct", "fdii-repeal"): -0.245,
     ("corporate-28pct", "gilti-reform"): 0.394,
@@ -143,12 +147,12 @@ NEW_SHARES = {
     ("mortgage-deduction-eliminate", "salt-deduction-eliminate"): -0.3969,
     ("mortgage-deduction-eliminate", "salt-cap-repeal"): 0.4026,
     ("mortgage-deduction-eliminate", "salt-cap-40k-permanent"): 0.2519,
-    ("mortgage-deduction-eliminate", "top-rate-39-6"): 0.0100,
+    ("mortgage-deduction-eliminate", "top-rate-39-6"): 0.0096,
     ("salt-deduction-eliminate", "top-rate-39-6"): 0.0043,
-    ("charitable-deduction-cap", "mortgage-deduction-eliminate"): -0.0134,
-    ("charitable-deduction-cap", "salt-deduction-eliminate"): -0.0064,
+    ("charitable-deduction-cap", "mortgage-deduction-eliminate"): -0.0149,
+    ("charitable-deduction-cap", "salt-deduction-eliminate"): -0.0062,
     ("salt-cap-40k-permanent", "top-rate-39-6"): -0.0001,
-    ("charitable-deduction-cap", "salt-cap-40k-permanent"): 0.0004,
+    ("charitable-deduction-cap", "salt-cap-40k-permanent"): 0.0005,
 }
 
 

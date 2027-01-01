@@ -263,7 +263,7 @@ def older_returns(who: Returns) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
 def _benefits_growth(edition: str, year: int) -> float:
     """How much the benefits of one return grow after 2023: CBO's outlays, for each return."""
-    from .microsim.year_law import benefits_over_2023
+    from .microsim.families_by_year import benefits_over_2023
 
     more_returns = returns_of(edition, year).count.sum() / returns_of_2023().count.sum()
     return float(benefits_over_2023(edition, year) / more_returns)

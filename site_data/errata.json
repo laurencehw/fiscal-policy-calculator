@@ -2,6 +2,55 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-060",
+      "date_logged": "2027-01-01",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/tailor",
+        "/build",
+        "/methods",
+        "/data",
+        "/ask"
+      ],
+      "affected_presets": [
+        "across-the-board-rate-cut-5pp",
+        "american-family-act-child-credit",
+        "ctc-expansion-2021",
+        "ctc-extension",
+        "eitc-childless-expansion",
+        "medicare-surcharge-2pp",
+        "middle-class-rate-cut-2pp",
+        "millionaire-surtax-5pp",
+        "millionaires-surtax-act",
+        "mortgage-deduction-eliminate",
+        "niit-expand",
+        "salt-cap-40k-permanent",
+        "salt-cap-repeal",
+        "salt-deduction-eliminate",
+        "ss-cap-90pct",
+        "ss-cap-eliminate",
+        "ss-donut-250k",
+        "ss-payroll-rate-13-4",
+        "tcja-rates-only",
+        "top-rate-39-6",
+        "top-rate-45",
+        "ultra-millionaire-surtax-3pp",
+        "working-americans-surtax",
+        "working-americans-tax-cut"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The household file behind \"Who pays\", the totals with economic feedback, the second estimates and Build's overlaps starts from 2023 incomes and was carried to later years with four faults. Each kind of income grew from CBO's estimate for 2023 instead of the IRS's count, the highest incomes grew too little, the number of children grew with the number of tax returns, and deductions grew with average income. Each later year now has CBO's projected numbers of children, adults under 65, adults of 65 and over and tax returns, CBO's amount of each kind of income, CBO's shares of all income for the top 1% to 50% of returns, and deductions grown with the income of each class. No score and no comparison of a score moved. On \"Who pays\", the one-year total moves most for a 45% top rate ($129.7B, it was $115.6B), the Millionaires Surtax Act ($222.4B, it was $205.1B) and the surtax of the Working Americans' Tax Cut Act ($232.4B, it was $216.7B), and the tax cut of the archived child credit extension goes from $73.5B to $67.6B. With economic feedback over ten years, a 45% top rate moves from -$1,428.3B to -$1,419.3B, the Millionaires Surtax Act from -$1,148.6B to -$1,141.8B, and the credit for workers without children from $195.4B to $198.1B.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_families_of_each_year.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_families_of_each_year.md",
+        "quote": "The highest incomes grow too little."
+      }
+    },
+    {
       "id": "ERR-2026-059",
       "date_logged": "2026-12-30",
       "severity": "substantive",

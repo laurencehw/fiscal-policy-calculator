@@ -315,8 +315,9 @@ export default function Methods() {
           <h2>How close are the who-pays tables?</h2>
           <p>
             I compare my split of a tax change by income with {splits.length} published tables. For each row I run the
-            two laws that the published table compares through my household file. Its incomes are for 2023, and I raise
-            them to the year of a later table. A gap is in points of the whole change, and a minus sign means that my
+            two laws that the published table compares through my household file. Its families and incomes are for 2023,
+            and for a later table I give it CBO&apos;s people, returns and incomes of that year. A gap is in points of
+            the whole change, and a minus sign means that my
             split gives the group too little of it. For the rows on payroll taxes the file is weighted as it is on the
             pages about those taxes.
           </p>
@@ -514,8 +515,8 @@ export default function Methods() {
             returns, {v.microdata_agi_coverage_pct}% of income). In each class of income I also match the IRS&apos;s
             amount of every kind of income, such as wages, pensions and gains, and its number of returns with a child
             credit, of workers without children who get the earned income credit, and of returns filed without a Social
-            Security number. Families that file no return stay in. For later years I raise incomes and the number of families with
-            CBO&apos;s projection.
+            Security number. Families that file no return stay in. For later years I give the file CBO&apos;s numbers
+            of children, adults and returns, its amount of each kind of income, and its shares of the highest incomes.
           </li>
           <li>
             <b>FRED.</b> Series from the St. Louis Fed on who holds the federal debt, used beside Treasury&apos;s own

@@ -78,6 +78,9 @@ _RATE = re.compile(
     r"(^|_)(rates?|pct|percent|share|growth|inflation|participation|unemployment)(_|$)"
 )
 
+#: Counts of tax returns, which have to fit the number of families in the household file.
+_RETURNS = re.compile(r"(^|_)returns(_|$)")
+
 #: Exported files that describe the past or the comparisons, which keep their edition.
 _KEEPS_OLD_NAMES = re.compile(
     r"^(snapshots/|errata\.json|changes\.json|estimates\.json|ranges\.json|validation/)"
@@ -120,7 +123,12 @@ def _write(path: Path, comments: str, header: list[str], rows: list[list[str]]) 
 
 
 def made_up_series(
-    points: dict[int, float], grow: float, *, first_year: int
+    points: dict[int, float],
+    grow: float,
+    *,
+    first_year: int,
+    more_each_year: float = 1.005,
+    added_year: float = 1.04,
 ) -> dict[int, float]:
     """One series a year on: the first year dropped, one added, and ``first_year`` and after higher.
 
@@ -130,15 +138,21 @@ def made_up_series(
     kept = {year: points[year] for year in [*years[1:], last]}
     if grow == 1.0:
         return {**kept, last + 1: points[last]}
-    kept[last + 1] = points[last] * 1.04
+    kept[last + 1] = points[last] * added_year
     return {
-        year: value * grow * 1.005 ** (year - first_year) if year >= first_year else value
+        year: value * grow * more_each_year ** (year - first_year) if year >= first_year else value
         for year, value in kept.items()
     }
 
 
-def _growth_for(table: str, variable: str) -> float:
-    return 1.0 if "tax_parameters" in table or _RATE.search(variable.lower()) else 1.03
+def _change_for(table: str, variable: str) -> dict[str, float]:
+    """How much higher a made-up series is, by what it counts."""
+    if "tax_parameters" in table or _RATE.search(variable.lower()):
+        return {"grow": 1.0}
+    if _RETURNS.search(variable.lower()):
+        # From February 2024 to January 2025 CBO moved its number of returns by up to 2.5%.
+        return {"grow": 1.025, "more_each_year": 1.0, "added_year": 1.005}
+    return {"grow": 1.03}
 
 
 def add_edition(data_dir: Path, old: str, new: str) -> None:
@@ -156,8 +170,8 @@ def add_edition(data_dir: Path, old: str, new: str) -> None:
                 )
                 series[rest][int(row[at[year_column]])] = float(row[at["value"]])
         for rest, points in series.items():
-            grow = _growth_for(table, rest[at["variable"]])
-            for year, value in made_up_series(points, grow, first_year=first_year).items():
+            change = _change_for(table, rest[at["variable"]])
+            for year, value in made_up_series(points, **change, first_year=first_year).items():
                 row = list(rest)
                 row[at["vintage"]] = new
                 row[at[year_column]] = str(year)

@@ -387,7 +387,7 @@
     },
     {
       "analysis_year": 2025,
-      "average_gap_pp": 0.8,
+      "average_gap_pp": 0.7,
       "groups": [
         {
           "calculated_pct": 0.0,
@@ -395,17 +395,17 @@
           "published_pct": 0.4
         },
         {
-          "calculated_pct": 0.8,
+          "calculated_pct": 1.1,
           "group": "Second tenth",
           "published_pct": 2.3
         },
         {
-          "calculated_pct": 2.6,
+          "calculated_pct": 2.9,
           "group": "Third tenth",
           "published_pct": 3.9
         },
         {
-          "calculated_pct": 4.5,
+          "calculated_pct": 4.7,
           "group": "Fourth tenth",
           "published_pct": 4.7
         },
@@ -415,7 +415,7 @@
           "published_pct": 5.7
         },
         {
-          "calculated_pct": 8.4,
+          "calculated_pct": 8.3,
           "group": "Sixth tenth",
           "published_pct": 7.1
         },
@@ -425,24 +425,24 @@
           "published_pct": 9.7
         },
         {
-          "calculated_pct": 14.0,
+          "calculated_pct": 13.9,
           "group": "Eighth tenth",
           "published_pct": 13.2
         },
         {
-          "calculated_pct": 19.4,
+          "calculated_pct": 19.2,
           "group": "Ninth tenth",
           "published_pct": 19.0
         },
         {
-          "calculated_pct": 33.2,
+          "calculated_pct": 33.0,
           "group": "Highest tenth",
           "published_pct": 34.0
         }
       ],
-      "in_another_group_pct": 4.1,
+      "in_another_group_pct": 3.5,
       "largest_gap_group": "Second tenth",
-      "largest_gap_pp": -1.5,
+      "largest_gap_pp": -1.2,
       "policy_id": "treasury_payroll_taxes_2025",
       "policy_name": "Today's payroll taxes",
       "source": "U.S. Treasury, Office of Tax Analysis",
@@ -451,7 +451,7 @@
     },
     {
       "analysis_year": 2026,
-      "average_gap_pp": 0.8,
+      "average_gap_pp": 0.7,
       "groups": [
         {
           "calculated_pct": 0.0,
@@ -474,49 +474,49 @@
           "published_pct": 0.1
         },
         {
-          "calculated_pct": 0.3,
+          "calculated_pct": 0.4,
           "group": "$50,000 to $60,000",
           "published_pct": 0.2
         },
         {
-          "calculated_pct": 1.5,
+          "calculated_pct": 1.3,
           "group": "$60,000 to $80,000",
           "published_pct": 0.7
         },
         {
-          "calculated_pct": 1.7,
+          "calculated_pct": 1.5,
           "group": "$80,000 to $100,000",
           "published_pct": 1.5
         },
         {
-          "calculated_pct": 9.2,
+          "calculated_pct": 8.5,
           "group": "$100,000 to $150,000",
           "published_pct": 7.9
         },
         {
-          "calculated_pct": 9.2,
+          "calculated_pct": 8.8,
           "group": "$150,000 to $200,000",
           "published_pct": 9.7
         },
         {
-          "calculated_pct": 59.3,
+          "calculated_pct": 59.1,
           "group": "$200,000 to $500,000",
           "published_pct": 60.1
         },
         {
-          "calculated_pct": 14.2,
+          "calculated_pct": 15.2,
           "group": "$500,000 to $1,000,000",
           "published_pct": 17.3
         },
         {
-          "calculated_pct": 4.5,
+          "calculated_pct": 5.1,
           "group": "$1,000,000 and over",
           "published_pct": 2.3
         }
       ],
-      "in_another_group_pct": 4.5,
-      "largest_gap_group": "$500,000 to $1,000,000",
-      "largest_gap_pp": -3.2,
+      "in_another_group_pct": 4.1,
+      "largest_gap_group": "$1,000,000 and over",
+      "largest_gap_pp": 2.8,
       "policy_id": "jct_salt_deduction_2026",
       "policy_name": "End the deduction for state and local taxes",
       "source": "Joint Committee on Taxation",
@@ -525,7 +525,7 @@
     },
     {
       "analysis_year": 2026,
-      "average_gap_pp": 0.4,
+      "average_gap_pp": 0.7,
       "groups": [
         {
           "calculated_pct": 0.0,
@@ -553,44 +553,44 @@
           "published_pct": 0.2
         },
         {
-          "calculated_pct": 1.1,
+          "calculated_pct": 1.0,
           "group": "$60,000 to $80,000",
           "published_pct": 0.7
         },
         {
-          "calculated_pct": 1.8,
+          "calculated_pct": 1.5,
           "group": "$80,000 to $100,000",
           "published_pct": 1.6
         },
         {
-          "calculated_pct": 8.3,
+          "calculated_pct": 8.0,
           "group": "$100,000 to $150,000",
           "published_pct": 8.1
         },
         {
-          "calculated_pct": 9.7,
+          "calculated_pct": 8.9,
           "group": "$150,000 to $200,000",
           "published_pct": 9.6
         },
         {
-          "calculated_pct": 50.1,
+          "calculated_pct": 49.0,
           "group": "$200,000 to $500,000",
           "published_pct": 52.4
         },
         {
-          "calculated_pct": 17.9,
+          "calculated_pct": 18.6,
           "group": "$500,000 to $1,000,000",
           "published_pct": 17.8
         },
         {
-          "calculated_pct": 10.9,
+          "calculated_pct": 12.7,
           "group": "$1,000,000 and over",
           "published_pct": 9.3
         }
       ],
-      "in_another_group_pct": 2.6,
+      "in_another_group_pct": 4.5,
       "largest_gap_group": "$200,000 to $500,000",
-      "largest_gap_pp": -2.3,
+      "largest_gap_pp": -3.4,
       "policy_id": "jct_mortgage_interest_2026",
       "policy_name": "End the deduction for mortgage interest",
       "source": "Joint Committee on Taxation",

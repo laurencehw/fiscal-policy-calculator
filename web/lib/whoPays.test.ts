@@ -106,7 +106,7 @@ test("the method text gives the calculation's own total beside the scaled one", 
     "The split comes from a separate calculation on a file of families, built from Census survey data for 2023 and adjusted to match IRS totals. " +
       "It includes families who file no tax return. " +
       "I raise their incomes to 2026 with the Congressional Budget Office's projection and use the tax law of 2026. " +
-      "On its own, that calculation gives +$103.9B. I scale every group by the same factor so the table adds up to the score. " +
+      "On its own, that calculation gives +$111.5B. I scale every group by the same factor so the table adds up to the score. " +
       "The threshold rises with incomes, as in the score, and is about $1,191,000 in 2026. " +
       "The added rate also applies to capital gains and dividends above the threshold.",
   );
@@ -177,13 +177,18 @@ test("the full extension's top tenth gets the Treasury's share of the tax cut", 
   assert.equal((100 * brackets.at(-1)!.share_of_total).toFixed(1), "23.1");
 });
 
-test("the lowest tenth ends at a few dollars, and the text says why", () => {
-  // Rounded to thousands the first cutoff would read $0K.
+test("the lowest tenth ends at a low income, and the text says why", () => {
   const { quintile, decile } = views("top-rate-45")!.distribution.groupings;
-  assert.match(cutoffs(decile!), /^\$\d{1,3}, \$\d+K, /);
-  assert.match(readingText(decile!, "decile"), / The first cutoff is that low because many families have no income that counts for tax\. /);
+  assert.match(cutoffs(decile!), /^\$1K, \$\d+K, /);
+  const why = / The first cutoff is that low because many families have little or no income that counts for tax\. /;
+  assert.match(readingText(decile!, "decile"), why);
+  // Incomes grow, so a table for a later year starts higher.
+  const later = views("ss-payroll-rate-13-4")!.distribution.groupings.decile!;
+  assert.match(cutoffs(later), /^\$3K, \$\d+K, /);
+  assert.match(readingText(later, "decile"), why);
   assert.doesNotMatch(readingText(quintile!, "quintile"), /that low/);
-  // A table made from the score's own families says it in its notes.
+  // A table made from the score's own families says it in its notes. There the first cutoff is a
+  // few dollars, and rounded to thousands it would read $0K.
   const own = views("ctc-expansion-2021")!.distribution;
   assert.match(cutoffs(own.groupings.decile!), /^\$\d{1,3}, \$\d+K, /);
   assert.doesNotMatch(readingText(own.groupings.decile!, "decile"), /that low/);

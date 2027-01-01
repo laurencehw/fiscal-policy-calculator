@@ -15,7 +15,8 @@ since replaced with a count.
   of income, the taxed gains and dividends and the shares of the highest incomes. The
   IRS's classes of income get them for each year (:mod:`fiscal_model.income_classes`).
   A surtax, a change of the rates on gains and the returns that might itemize
-  (:mod:`fiscal_model.salt_itemizers`) all rest on those classes.
+  (:mod:`fiscal_model.salt_itemizers`) all rest on those classes. The household file
+  gets the same amounts for each year (:mod:`fiscal_model.microsim.families_by_year`).
 * The income in each tax bracket (``rev_iit_bracket_k``), which a change of the ordinary
   rates falls on (:mod:`fiscal_model.rate_base`). The brackets are never a growth index:
   their numbering changes meaning in CY2026 in the 2024-06 and 2025-01 editions.
@@ -25,8 +26,6 @@ since replaced with a count.
 
 **What is wired as growth, so that the level cancels:**
 
-* The kinds of income that a survey has move the household file
-  (:mod:`fiscal_model.microsim.year_law`).
 * ``rev_iit_wages`` and ``rev_iit_returns_total`` move the families of the credits
   scored on today's law (:mod:`fiscal_model.credits_current_law`).
 * ``rev_iit_agi`` and ``rev_iit_returns_total`` move a typed threshold.
