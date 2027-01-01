@@ -93,3 +93,19 @@ CBO's pages also print amounts of CO2, which test the response apart from the mo
 
 EIA's four tables of 2018 (26 to 62 KB each, eia.gov) are read by `scripts/build_energy_inputs.py` and pinned by their
 SHA-256. The spreadsheets themselves stay out of the repository.
+
+## 6. CBO's amounts
+
+Added on January 1, 2027, after the inputs were committed (`77bd6cb4`) and before the first score. Read on CBO's page
+of each option.
+
+| Row | CBO, ten years, $ billions | My range of section 4 against it |
+|---|--:|---|
+| `cbo2019_opt35_carbon_tax_25_rising_2pct` | -1,099.0 | 6% under to 6% over |
+| `cbo2021_opt28_carbon_tax_25_rising_5pct` | -1,032.5 | 3% to 17% over |
+| `cbo2023_opt17_carbon_tax_25_rising_5pct` | -865.4 | 3% to 19% over |
+| `cbo2023_opt17_carbon_tax_25_rising_2pct` | -768.9 | 3% to 20% over |
+
+The ranges stay as they were written. So do the inputs, whatever the first score says. The ten yearly amounts that CBO
+prints for 2018 add up to 1,098.5. The design of 2022 without gasoline is in the table of the volume's options with
+CBO's amount and the reason why it is not scored.
