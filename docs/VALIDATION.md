@@ -20,13 +20,13 @@ calculator has 84.3% of the published amount.
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 47 | 8.9% | 5.6% | 40 | 42 |
-| Real-policy checks (`reconstruction`) | 73 | 27.2% | 16.8% | 33 | 44 |
+| Real-policy checks (`reconstruction`) | 73 | 27.4% | 20.1% | 32 | 44 |
 | Tuned to match (`fitted`) | 12 | 10.5% | 4.3% | 9 | 10 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 36.8% over 76. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.6% over 79.
-- **Gaps above 100%.** 3 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.7%.
-- **Published figures.** Of the 132 comparisons that count, 126 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.3% (71 of them) and the tuned ones 13.3% (8).
-- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 42.4% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 37.0% over 76. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.8% over 79.
+- **Gaps above 100%.** 3 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.9%.
+- **Published figures.** Of the 132 comparisons that count, 126 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.5% (71 of them) and the tuned ones 13.3% (8).
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 42.3% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
 - **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
@@ -186,7 +186,7 @@ Published for a slightly different policy:
 |---|--:|--:|--:|--:|--:|
 | The 2017 and 2025 tax laws | 13 | 9.7% | 34.4% | 2 | 11 |
 | Surtaxes, larger deductions and a limit on the tax people owe | 8 | 36.8% | 80.7% | 2 | 6 |
-| Tax credits | 6 | 9.2% | 23.6% | 2 | 4 |
+| Tax credits | 6 | 11.4% | 23.6% | 4 | 2 |
 | Tax breaks | 7 | 23.9% | 55.0% | 4 | 3 |
 | Capital gains | 2 | 175.5% | 235.9% | 2 | 0 |
 | The minimum tax | 2 | 61.6% | 72.5% | 0 | 2 |
@@ -259,17 +259,17 @@ Close because larger gaps cancel:
 | 10% surtax on income above $1 million, as the Budget Lab priced it | [The Budget Lab at Yale](https://budgetlab.yale.edu/sites/default/files/2025-04/TBL-WhyNot-AGISurtax-20250505.pdf) | FY2026-2035 (February 2026) | -1,500.0 | -926.0 | 38.3% smaller |
 | Surtax of 5% to 12% on income above $1 million, S. 4083 | [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/) | CY2026-2035 (February 2026) | -1,476.7 | -912.0 | 38.2% smaller |
 | No income tax below $46,000 and a limit above it, S. 4083 | [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/) | CY2026-2035 (February 2026) | +1,563.0 | +1,578.5 | 1.0% larger |
-| $75,000 standard deduction, larger credits and higher top rates, S. 4042 | [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/) | CY2026-2035 (February 2026) | +6,712.5 | +5,934.2 | 11.6% smaller |
+| $75,000 standard deduction, larger credits and higher top rates, S. 4042 | [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/) | CY2026-2035 (February 2026) | +6,712.5 | +5,950.7 | 11.3% smaller |
 
 #### Tax credits
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
 | Extend current CTC beyond 2025 | [Tax Policy Center](https://taxpolicycenter.org/sites/default/files/2025-05/Options-to-Reform-the-Child-Tax-Credit-in-the-2025-Tax-Debate.pdf) | FY2025-2034 (February 2026) | +692.8 | +640.3 | 7.6% smaller |
-| Biden childless EITC expansion | [Treasury FY2025 Green Book (report p. 242)](https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf) | FY2025-2034 (February 2026) | +162.6 | +153.0 | 5.9% smaller |
-| Restore the 2021 child credit, against today's law | [Tax Foundation (4 December 2026), Table 1](https://taxfoundation.org/blog/child-tax-credit-expansion-cost/) | CY2027-2036 (February 2026) | +553.2 | +550.6 | 0.5% smaller |
-| Bring back the 2021 credit for workers without children | [Tax Foundation (15 December 2026), Table 1](https://taxfoundation.org/blog/arpa-eitc-expansion-cost-analysis/) | CY2027-2036 (February 2026) | +143.2 | +156.0 | 8.9% larger |
-| Monthly child credit of the American Family Act, H.R. 2763 | [Tax Policy Center (17 December 2026), Table 1](https://www.urban.org/sites/default/files/2026-12/Review-of-Child-Tax-Credit-And-Earned-Income-Tax-Credit-Legislation-in-the-119th-Congress-and-a-Look-Ahead.pdf) | FY2026-2035 (February 2026) | +1,353.5 | +1,473.5 | 8.9% larger |
+| Biden childless EITC expansion | [Treasury FY2025 Green Book (report p. 242)](https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf) | FY2025-2034 (February 2026) | +162.6 | +170.1 | 4.6% larger |
+| Restore the 2021 child credit, against today's law | [Tax Foundation (4 December 2026), Table 1](https://taxfoundation.org/blog/child-tax-credit-expansion-cost/) | CY2027-2036 (February 2026) | +553.2 | +558.6 | 1.0% larger |
+| Bring back the 2021 credit for workers without children | [Tax Foundation (15 December 2026), Table 1](https://taxfoundation.org/blog/arpa-eitc-expansion-cost-analysis/) | CY2027-2036 (February 2026) | +143.2 | +174.9 | 22.2% larger |
+| Monthly child credit of the American Family Act, H.R. 2763 | [Tax Policy Center (17 December 2026), Table 1](https://www.urban.org/sites/default/files/2026-12/Review-of-Child-Tax-Credit-And-Earned-Income-Tax-Credit-Legislation-in-the-119th-Congress-and-a-Look-Ahead.pdf) | FY2026-2035 (February 2026) | +1,353.5 | +1,478.5 | 9.2% larger |
 | Repeal premium tax credits | Reference figure, no published score | FY2026-2035 (February 2026) | -1,100.0 | -840.8 | 23.6% smaller |
 
 #### Tax breaks
@@ -437,13 +437,13 @@ the figure is the same as above, and only the ones with a star show what this te
 | Payroll taxes | 3 | 16.9% | SS cap to cover 90% of wages 31.4%; SS tax on wages above $250K 8.8%; Eliminate SS wage cap 10.5% |
 | Estate tax | 3 | 15.5% | Extend TCJA estate exemption (~$14M) 22.3%; 2021 estate tax bill ($3.5M exemption, rates of 45% to 65%) 22.9%; Eliminate the estate and gift taxes 1.1% |
 | Minimum tax | 2 | 71.1% | Extend TCJA AMT relief 50.7%; Repeal individual AMT (post-2025) 91.5%* |
-| Tax credits | 3 | 11.1% | Biden 2021 ARP-style CTC (permanent) 19.8%*; Extend current CTC beyond 2025 7.6%; Biden childless EITC expansion 5.9% |
+| Tax credits | 3 | 10.6% | Biden 2021 ARP-style CTC (permanent) 19.8%*; Extend current CTC beyond 2025 7.6%; Biden childless EITC expansion 4.6% |
 | Tax breaks | 5 | 28.0% | Cap employer health exclusion at $50K 93.2%*; Eliminate mortgage interest deduction 14.0%; Repeal SALT $10K cap 2.5%; Eliminate SALT deduction entirely 3.2%; Cap charitable deduction at 28% 26.9%* |
 | Capital gains | 2 | 175.5% | 39.6% capital gains rate with step-up at death (Penn Wharton) 235.9%; 39.6% capital gains rate without step-up (Penn Wharton) 115.0% |
 
 \* These had a typed-in amount to take away.
 
-Over all 18 the average gap is 42.4% and the median 21.0%, and 8 are within 15%. Another 12 policies can't be worked out this way.
+Over all 18 the average gap is 42.3% and the median 21.0%, and 8 are within 15%. Another 12 policies can't be worked out this way.
 <!-- end of one amount left out -->
 
 ## "Who pays"

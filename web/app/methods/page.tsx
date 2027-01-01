@@ -385,8 +385,8 @@ export default function Methods() {
           <h2>How close are the credits for families?</h2>
           <p>
             I work out credits for families with my household file, which holds the families of a Census Bureau survey.
-            The IRS has published what two such credits paid in 2021 and 2023. I put the law of those years through the
-            same steps, and the table sets the result beside the IRS&apos;s amounts.
+            The IRS has published what two such credits paid in 2021 and 2023. I worked them out under the law of those
+            years, and the table sets the result beside the IRS&apos;s amounts.
           </p>
           <div className="tablescroll">
             <table className="sheet named">

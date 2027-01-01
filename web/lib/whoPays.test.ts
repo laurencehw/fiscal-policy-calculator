@@ -187,10 +187,10 @@ test("the lowest tenth ends at a low income, and the text says why", () => {
   assert.match(cutoffs(later), /^\$3K, \$\d+K, /);
   assert.match(readingText(later, "decile"), why);
   assert.doesNotMatch(readingText(quintile!, "quintile"), /that low/);
-  // A table made from the score's own families says it in its notes. There the first cutoff is a
-  // few dollars, and rounded to thousands it would read $0K.
+  // A table made from the score's own families says it in its notes. Its tenths end where they
+  // do on the other pages.
   const own = views("ctc-expansion-2021")!.distribution;
-  assert.match(cutoffs(own.groupings.decile!), /^\$\d{1,3}, \$\d+K, /);
+  assert.equal(cutoffs(own.groupings.decile!), cutoffs(decile!));
   assert.doesNotMatch(readingText(own.groupings.decile!, "decile"), /that low/);
   assert.match(methodText(own.groupings.decile!, own.notes), /families have no income that counts for tax/);
 });

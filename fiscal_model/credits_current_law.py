@@ -16,32 +16,33 @@ parameters, so they rise with prices.
   and $800 in 2035. A proposal's amounts rise with prices too, from the year the
   policy states them for.
 
-**Who is counted.** Every family of the household file behind the "Who pays" tables,
-with its 2023 income grown by CBO's wages per return. The file sorts the people of the
-Census Bureau's survey (CPS ASEC 2024) into returns by CBO's published rules and weights
-the returns that are filed to the IRS's totals. Among those are its returns with a child
-credit and its workers without children who get the earned income credit. Families that file
-no return stay in, because a refundable credit reaches them.
+**Who is counted.** Every family of the household file behind the "Who pays" tables, with
+its number and its income of the year (:mod:`fiscal_model.microsim.families_by_year`). The
+file sorts the people of the Census Bureau's survey (CPS ASEC 2024) into returns by CBO's
+published rules and weights the returns that are filed to the IRS's totals. Among those are
+its returns with a child credit and its workers without children who get the earned income
+credit. Families that file no return stay in, because a refundable credit reaches them.
 Published estimates put 28% of children in families that earn too little for the full
-credit. This file has 29% (``planning/lanes/REVIEW_children_on_returns.md``).
+credit. This file has 30% in 2026.
+
+**How they change.** All returns together have CBO's amount of each kind of income in the
+year, and the top 1% to 50% of them its shares. There are as many children under 6, from 6
+to 16 and aged 17 as CBO projects, 8% fewer in 2035 than in 2026, and as many adults
+(``planning/lanes/REVIEW_families_in_credit_scores.md``).
 
 **Who can claim.** Both credits ask for a Social Security number that is valid for work. The
 file marks the people who may lack one (:mod:`fiscal_model.microsim.work_numbers`). A proposal
 keeps today's rules unless its bill says otherwise. A child who fails them brings the $500
 credit for other dependents (``planning/lanes/REVIEW_who_can_claim.md``).
 
-**How many children.** For a child credit, families with children are reweighted so
-that the children under 6, from 6 to 16 and aged 17 are as many as CBO projects for
-the year. CBO expects 8% fewer children in 2035 than in 2026
-(``planning/lanes/REVIEW_congress_child_credit.md``).
-
 **What is left out.** Nobody works more or less because of the credit, and
 everyone who qualifies claims it. The Treasury's rule of December 23, 2026, which ends
 refunds for some immigrants who have a number, is not counted while courts look at it.
-The survey reports a third of the business income and three fifths of the pension income
-that CBO counts, so some families look poorer than they are. Full-time students under 24
-get no credit for workers without children. Half-time students, whom the 2021 law also
-left out, are counted as workers.
+The tax that a credit comes off is the one of a family with the standard deduction. With
+the deductions of the 2025 law and those of people who itemize it would be lower, and a
+larger credit that is paid out would cost a little more. Full-time students under 24 get no
+credit for workers without children. Half-time students, whom the 2021 law also left out,
+are counted as workers.
 """
 
 from __future__ import annotations
@@ -62,7 +63,7 @@ from .cbo_tax_parameters import (
     years_available,
 )
 from .credits_core import CTC_CURRENT_LAW, CreditType
-from .credits_microdata import INCOME_COLUMNS, CreditSchedule, credit_columns
+from .credits_microdata import CreditSchedule, credit_columns
 from .edition import current_edition
 from .microsim import work_numbers
 
@@ -160,7 +161,10 @@ def schedules(policy: TaxCreditPolicy, year: int) -> tuple[Settings, Settings]:
 
 
 def income_growth(year: int) -> float:
-    """CBO's wages per return in ``year`` over the survey year's."""
+    """CBO's wages per return in ``year`` over the survey year's.
+
+    Only the older mode in :mod:`fiscal_model.credits_microdata` still raises incomes with it.
+    """
     edition = current_edition()
     wages = cbo_income_detail.series(edition, "rev_iit_wages")
     returns = cbo_income_detail.series(edition, "rev_iit_returns_total")
@@ -176,14 +180,20 @@ def _families() -> pd.DataFrame:
     """Every family on the household file, whether or not it files a return."""
     from .microsim.population import load_default_population, without_dependents
 
-    return credit_columns(without_dependents(load_default_population()))
+    families = without_dependents(load_default_population())
+    more = ("filing_weight", "gains_at_lower_rates")
+    return credit_columns(families).assign(**{name: families[name] for name in more})
 
 
 def families_in(year: int) -> pd.DataFrame:
-    """Every family with its income in ``year``."""
-    growth = income_growth(year)
-    families = _families()
-    return families.assign(**{name: families[name] * growth for name in INCOME_COLUMNS})
+    """Every family with its number and its income of ``year``.
+
+    The projection of February 2024 has no table of CBO's outlays on file, which benefits grow
+    with, so it stops here.
+    """
+    from .microsim.families_by_year import without_deductions_in
+
+    return without_deductions_in(_families(), year)
 
 
 def average_over_children(families: pd.DataFrame, by_band: np.ndarray) -> np.ndarray:
@@ -305,8 +315,6 @@ def tax_owed(before: pd.DataFrame) -> pd.Series:
 def _changes(today: Settings, proposal: Settings, year: int) -> pd.DataFrame:
     families = families_in(year)
     child_credit = "ctc_amount" in proposal
-    if child_credit:
-        families = with_projected_children(families, year)
     affected = families[families[CHILD_BANDS].sum(axis=1) > 0] if child_credit else families
 
     calculator = calculator_for(year)

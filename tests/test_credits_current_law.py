@@ -1,12 +1,13 @@
 """The 2021 credits against today's law.
 
-The plans are ``REVIEW_todays_law.md`` and ``REVIEW_typed_in_pages.md``, and since the household
-file was rebuilt the figures are those of the third run in ``REVIEW_household_file.md``.
+The plans are ``REVIEW_todays_law.md`` and ``REVIEW_typed_in_pages.md``. The figures are those of
+``REVIEW_families_in_credit_scores.md``, which gave the credits the families of each year.
 """
 
 from __future__ import annotations
 
 from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -24,11 +25,11 @@ from fiscal_model.credits import (
     estimate_credit_cost,
 )
 from fiscal_model.credits_current_law import annual_effect, changes_by_family, schedules
-from fiscal_model.credits_microdata import INCOME_COLUMNS, credit_columns
+from fiscal_model.credits_microdata import INCOME_COLUMNS
 from fiscal_model.data.cps_asec import DEPENDENT_COLUMNS
-from fiscal_model.edition import on_edition
+from fiscal_model.microsim import year_law
 from fiscal_model.microsim.engine import MicroTaxCalculator
-from fiscal_model.microsim.population import load_filed_returns
+from fiscal_model.microsim.population import without_dependents
 from fiscal_model.policies import PolicyType
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
@@ -55,10 +56,10 @@ def test_the_page_scores_what_the_plan_says():
     arrives by September and the rest in the next fiscal year.
     """
     result = _score(create_restore_2021_child_credit())
-    expected = [80.36, 74.23, 72.17, 66.61, 64.86, 60.41, 58.48, 54.19, 52.26, 48.18]
+    expected = [81.62, 75.27, 73.16, 67.74, 65.82, 61.28, 59.26, 54.73, 52.81, 48.73]
     assert list(_by_tax_year(result)) == pytest.approx(expected, abs=0.06)
-    assert result.final_deficit_effect[0] == pytest.approx(0.47 * 80.36, abs=0.01)
-    assert result.total_10_year_cost == pytest.approx(606.2, abs=0.1)
+    assert result.final_deficit_effect[0] == pytest.approx(0.47 * 81.62, abs=0.01)
+    assert result.total_10_year_cost == pytest.approx(614.6, abs=0.1)
     assert float(result.behavioral_offset.sum()) == 0.0
 
 
@@ -73,8 +74,8 @@ def test_the_published_comparison_scores_what_the_plan_says():
     note = " ".join(TAX_CREDIT_VALIDATION_SCENARIOS["ctc_2021_current_law"]["limitations"])
     assert f"with them the calculator would give ${todays_rules:.1f}B here" in note
     policy.takes_any_number = True
-    assert float(_by_tax_year(_score(policy)).sum()) == pytest.approx(550.6, abs=0.1)
-    assert row_for("ctc_2021_current_law").model_10yr_billions == pytest.approx(550.6, abs=0.1)
+    assert float(_by_tax_year(_score(policy)).sum()) == pytest.approx(558.6, abs=0.1)
+    assert row_for("ctc_2021_current_law").model_10yr_billions == pytest.approx(558.6, abs=0.1)
 
 
 def test_todays_credit_is_cbos_schedule():
@@ -129,12 +130,37 @@ def test_families_worked_by_hand(monkeypatch):
         }
         rows.append(row)
     families = pd.DataFrame(rows, index=list(FAMILIES))
-    monkeypatch.setattr(credits_current_law, "_families", lambda: families)
-    monkeypatch.setattr(credits_current_law, "income_growth", lambda year: 1.0)
+    monkeypatch.setattr(credits_current_law, "families_in", lambda year: families)
 
     changes = changes_by_family(create_restore_2021_child_credit(), 2026)["tax_change"]
     expected = {name: family[-1] for name, family in FAMILIES.items()}
     assert changes.to_dict() == pytest.approx(expected, abs=0.01)
+
+
+@pytest.mark.parametrize("year", [2023, 2026])
+def test_the_families_are_those_of_who_pays(year):
+    """The same file with the same numbers and incomes, without the deductions."""
+    families = credits_current_law.families_in(year)
+    of_the_tables = without_dependents(year_law.households_in(year))
+    assert {"gains_at_lower_rates", "filing_weight", *INCOME_COLUMNS} <= set(families)
+    pd.testing.assert_frame_equal(families, of_the_tables[list(families)], check_exact=True)
+    # A change to them stays here, and the next year's are made from the file.
+    families["agi"] = 0.0
+    assert credits_current_law.families_in(year)["agi"].sum() > 0
+
+
+def test_what_every_deduction_of_todays_law_would_add(monkeypatch):
+    """The scores take the tax with the standard deduction, and "Who pays" all of today's law."""
+    policy, year = create_restore_2021_child_credit(), 2026
+    scored = annual_effect(policy, year)
+    families = without_dependents(year_law.households_in(year))
+    calculator = year_law.calculator_in(year)
+    monkeypatch.setattr(credits_current_law, "families_in", lambda _: families)
+    monkeypatch.setattr(credits_current_law, "calculator_for", lambda _: calculator)
+    changes = changes_by_family(policy, year)
+    more = float((changes["tax_change"] * changes["weight"]).sum()) / 1e9 / scored - 1
+    methods = (Path(__file__).parent.parent / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8")
+    assert f"the proposal would cost {more:.1%} more in {year}" in methods
 
 
 def test_the_2021_credit_has_three_income_limits():
@@ -164,22 +190,19 @@ def test_the_2021_credit_has_three_income_limits():
         assert credit(120_000.0) == [3_000.0, 2_600.0, 2_000.0]
 
 
-@pytest.mark.parametrize(("year", "millions"), [(2026, 173.1), (2035, 169.9)])
+@pytest.mark.parametrize(("year", "millions"), [(2026, 179.2), (2035, 189.0)])
 def test_no_family_loses_and_the_families_add_up(year, millions):
     policy = create_restore_2021_child_credit()
     families = changes_by_family(policy, year)
     assert families["tax_change"].max() <= 1e-6
-    # The file has 173.8 million. Those with children follow CBO's number of children.
+    # The file has 173.8 million for 2023. They follow CBO's number of people.
     assert families["weight"].sum() == pytest.approx(millions * 1e6, rel=0.001)
     total = (families["tax_change"] * families["weight"]).sum() / 1e9
     assert total == pytest.approx(annual_effect(policy, year))
 
 
-def _share_short_of_the_full_credit(population: pd.DataFrame, year: int) -> float:
+def _share_short_of_the_full_credit(families: pd.DataFrame, year: int) -> float:
     """Children under 17 whose family earns too little for the full credit."""
-    growth = credits_current_law.income_growth(year)
-    families = credit_columns(population)
-    families = families.assign(**{name: families[name] * growth for name in INCOME_COLUMNS})
     today = credits_current_law.child_credit_today(year)
     calculator = credits_current_law.calculator_for(year)
     with_credit = calculator.apply_reform(families, today)
@@ -195,12 +218,12 @@ def _share_short_of_the_full_credit(population: pd.DataFrame, year: int) -> floa
 
 def test_the_file_has_the_children_the_credit_misses():
     """Columbia and the Tax Policy Center both put 28% of children below the full credit."""
-    families = credits_current_law._families()
-    assert _share_short_of_the_full_credit(families, 2025) == pytest.approx(0.289, abs=0.001)
-    assert _share_short_of_the_full_credit(families, 2026) == pytest.approx(0.284, abs=0.001)
+    of_2025, families = (credits_current_law.families_in(year) for year in (2025, 2026))
+    assert _share_short_of_the_full_credit(of_2025, 2025) == pytest.approx(0.301, abs=0.001)
+    assert _share_short_of_the_full_credit(families, 2026) == pytest.approx(0.296, abs=0.001)
     # Some of them are in families that file no return, so the filed ones miss a part.
-    filed = load_filed_returns()
-    assert _share_short_of_the_full_credit(filed, 2026) == pytest.approx(0.273, abs=0.001)
+    filed = families.assign(weight=families["filing_weight"])
+    assert _share_short_of_the_full_credit(filed, 2026) == pytest.approx(0.286, abs=0.001)
 
 
 def test_the_summary_helper_agrees_with_the_engine():
@@ -241,21 +264,26 @@ def test_the_older_proposal_is_unchanged():
 def test_the_childless_page_scores_what_the_plan_says():
     """Nine tenths of a year's credit is paid the year after, when families file."""
     result = _score(create_restore_2021_childless_credit())
-    expected = [14.81, 15.04, 15.22, 15.34, 15.44, 15.59, 15.69, 15.80, 15.88, 15.97]
+    expected = [16.48, 16.62, 16.90, 17.15, 17.35, 17.42, 17.67, 17.63, 17.88, 18.08]
     assert list(_by_tax_year(result)) == pytest.approx(expected, abs=0.03)
-    assert result.final_deficit_effect[0] == pytest.approx(1.48, abs=0.01)
-    assert result.total_10_year_cost == pytest.approx(140.4, abs=0.1)
+    assert result.final_deficit_effect[0] == pytest.approx(1.65, abs=0.01)
+    assert result.total_10_year_cost == pytest.approx(156.9, abs=0.1)
     assert float(result.behavioral_offset.sum()) == 0.0
 
 
 def test_the_childless_comparison_scores_what_the_plan_says():
     result = _score(create_restore_2021_childless_credit(start_year=2027))
     cost = float(_by_tax_year(result).sum())
-    assert cost == pytest.approx(156.0, abs=0.1)
+    assert cost == pytest.approx(174.9, abs=0.1)
     assert row_for("eitc_childless_2021_indexed").model_10yr_billions == pytest.approx(cost)
     # Tax Foundation, December 2026, has $143.2 billion for the same years.
     limits = " ".join(PUBLIC_LIMITATIONS["eitc-childless-expansion"])
     assert f"gives ${cost:.0f} billion, {cost / 143.2 - 1:.0%} above it" in limits
+    # Treasury's figure for the same credit in the President's budget is another comparison.
+    treasurys = row_for("biden_eitc_childless")
+    record = " ".join(TAX_CREDIT_VALIDATION_SCENARIOS["eitc_childless_2021_indexed"]["limitations"])
+    assert f"Treasury has ${treasurys.official_10yr_billions:.1f}B for the same credit" in record
+    assert f"the same method gives ${treasurys.model_10yr_billions:.1f}B there" in record
 
 
 #: The most a worker can get, and the income where the credit starts to shrink.
@@ -300,7 +328,7 @@ def test_the_2036_amounts_match_the_published_ones():
 def test_what_the_cheaper_version_costs():
     """The scorecard row quotes this figure beside Tax Foundation's $80.1 billion."""
     score = _score(_with_the_2021_amounts_in_2027())
-    assert float(_by_tax_year(score).sum()) == pytest.approx(83.3, abs=0.05)
+    assert float(_by_tax_year(score).sum()) == pytest.approx(93.7, abs=0.05)
 
 
 #: 2027 law, worked by hand: married, age, wages, what else is true of the worker, and
@@ -339,15 +367,14 @@ def test_workers_worked_by_hand(monkeypatch):
         }
         rows.append(row | more)
     workers = pd.DataFrame(rows, index=list(WORKERS))
-    monkeypatch.setattr(credits_current_law, "_families", lambda: workers)
-    monkeypatch.setattr(credits_current_law, "income_growth", lambda year: 1.0)
+    monkeypatch.setattr(credits_current_law, "families_in", lambda year: workers)
 
     changes = changes_by_family(create_restore_2021_childless_credit(), 2027)["tax_change"]
     expected = {name: worker[-1] for name, worker in WORKERS.items()}
     assert changes.to_dict() == pytest.approx(expected, abs=0.6)
 
 
-@pytest.mark.parametrize(("year", "gain_millions"), [(2026, 16.3), (2036, 14.5)])
+@pytest.mark.parametrize(("year", "gain_millions"), [(2026, 18.6), (2036, 16.6)])
 def test_no_worker_loses_and_the_families_add_up(year, gain_millions):
     policy = create_restore_2021_childless_credit()
     families = changes_by_family(policy, year)
@@ -370,8 +397,8 @@ def test_the_budgets_childless_proposal_has_the_budgets_amounts():
     # Tax years 2025 to 2034, a tenth of each in its own fiscal year.
     result = _score(replace(budget, start_year=2025))
     row = row_for("biden_eitc_childless")
-    assert row.model_10yr_billions == pytest.approx(153.0, abs=0.1)
-    assert float(_by_tax_year(result).sum()) == pytest.approx(154.2, abs=0.1)
+    assert row.model_10yr_billions == pytest.approx(170.1, abs=0.1)
+    assert float(_by_tax_year(result).sum()) == pytest.approx(171.9, abs=0.1)
 
 
 def test_whom_the_budgets_credit_reaches_beside_the_white_houses_count(monkeypatch):
@@ -379,8 +406,7 @@ def test_whom_the_budgets_credit_reaches_beside_the_white_houses_count(monkeypat
     said = " ".join(TAX_CREDIT_VALIDATION_SCENARIOS["biden_eitc_childless"]["limitations"])
 
     def reached() -> tuple[float, float]:
-        with on_edition("cbo_feb_2024"):
-            families = changes_by_family(create_biden_eitc_childless(), 2024)
+        families = changes_by_family(create_biden_eitc_childless(), 2024)
         gaining = families[families["tax_change"] < -0.5]
         people = gaining["weight"].sum()
         return people / 1e6, -(gaining["tax_change"] * gaining["weight"]).sum() / people

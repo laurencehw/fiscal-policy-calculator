@@ -237,12 +237,12 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "keep-your-pay-act": (
         "runner_shape",
-        "app 5,770.9 vs row 5,934.2 (2.8%), measured 2026-12-30: the same difference in "
+        "app 5,786.0 vs row 5,950.7 (2.8%), measured 2027-01-01: the same difference in "
         "years as working-americans-tax-cut.",
     ),
     "eitc-childless-expansion": (
         "runner_shape",
-        "app 140.4 vs row 156.0 (10.0%), measured 2026-12-29: the row counts ten "
+        "app 156.9 vs row 174.9 (10.3%), measured 2027-01-01: the row counts ten "
         "calendar years, 2027-2036, as Tax Foundation's estimate does. The page counts "
         "fiscal years, and nine tenths of a year's credit is paid the year after, "
         "when families file. See planning/lanes/REVIEW_income_tax_timing.md.",
@@ -443,7 +443,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "ctc-expansion-2021": (
         "runner_shape",
-        "app +606.2 vs row +550.6 (10.1%), measured 2026-12-29: the page scores "
+        "app +614.6 vs row +558.6 (10.0%), measured 2027-01-01: the page scores "
         "FY2026-2035, pays the credit for 17-year-olds, as the 2021 law did, and "
         "keeps today's rules on Social Security numbers. The row counts calendar "
         "years 2027-2036 without 17-year-olds and pays families without such a "

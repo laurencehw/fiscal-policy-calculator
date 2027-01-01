@@ -205,7 +205,7 @@ _WORKING_AMERICANS_TOTAL = (
 #: ``fiscal_model/validation/household_checks.py`` works it out, and
 #: ``tests/test_household_checks.py`` holds the sentence to it.
 _THE_CREDIT_OF_2021 = (
-    "I checked the same steps on 2021, when families got a credit like this one. They give "
+    "I also worked out 2021, when families got a credit like this one. That gives "
     "$216 billion, and the IRS's early count has $212 billion. Every income group is within "
     "6% of the IRS's."
 )
@@ -413,8 +413,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "year's tax cut in the year after, when families file: $71B in fiscal 2026 and $579B in "
         "2027 for the three tax cuts. I count 70% of the larger deduction in the same fiscal "
         "year, because people would have less tax taken out of their pay, and nine months of "
-        "the monthly credit. That makes $457B and $617B. On Penn Wharton's timing my three tax "
-        "cuts would come to $6.46 trillion over the ten years, and Penn Wharton has $6.43 "
+        "the monthly credit. That makes $458B and $619B. On Penn Wharton's timing my three tax "
+        "cuts would come to $6.48 trillion over the ten years, and Penn Wharton has $6.43 "
         "trillion.",
         "People respond to the higher rates as on the pages about tax rates, which takes $264B "
         "off what the rates would raise. Penn Wharton names no response and has more. I count no "
@@ -707,9 +707,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     # --- Credits -----------------------------------------------------------
     "ctc-expansion-2021": (
-        "I work the credit out for each family in the Census Bureau's survey, on "
-        "2023 incomes grown with CBO's projection of wages, and with as many "
-        "children as CBO projects for each year.",
+        "I work the credit out for each family in the Census Bureau's survey of 2023 "
+        "incomes, with the number of children and adults and the incomes that CBO "
+        "projects for each year.",
         "The calculator assumes that nobody works more or less because of the "
         "credit, and that every family that qualifies claims it. In 2026 about "
         "4% of the money goes to families that file no tax return today.",
@@ -720,14 +720,14 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         _TREASURY_RULE_ON_REFUNDS,
         "Tax Foundation's estimate leaves out 17-year-olds, who got the 2021 credit. It lets "
         "families without a Social Security number claim, and it covers 2027 to 2036. On those "
-        "terms the calculator gives $551 billion, less than 1% below it.",
+        "terms the calculator gives $559 billion, 1% above it.",
     ),
     "american-family-act-child-credit": (
-        "I work the credit out for each family in the Census Bureau's survey, on 2023 "
-        "incomes grown with CBO's projection of wages, and with as many children as CBO "
-        "projects for each year. Today's credit comes to $1,337B over the ten years this "
-        "way, and CBO projects $1,345B. With CBO's amount the cost would be about $8B "
-        "lower, and 8% above the Tax Policy Center's.",
+        "I work the credit out for each family in the Census Bureau's survey of 2023 "
+        "incomes, with the number of children and adults and the incomes that CBO projects "
+        "for each year. Today's credit comes to $1,331B over the ten years this way, and CBO "
+        "projects $1,345B. With CBO's amount the cost would be about $15B lower, and 8% "
+        "above the Tax Policy Center's.",
         "The score assumes that nobody works more or less because of the credit, and that "
         "every family that qualifies claims it. In 2026 about 3% of the money goes to "
         "families that file no tax return today. The Tax Policy Center's brief does not "
@@ -735,11 +735,11 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         _THE_CREDIT_OF_2021,
         "Some families would get less than today. The bill leaves $2,000 a child to couples "
         "and parents with high incomes. Today's credit is $2,200 in 2026 and rises with "
-        "prices. In 2026 about 2.2 million families would get less, by $281 on average.",
+        "prices. In 2026 about 2.2 million families would get less, by $282 on average.",
         "The table of who pays ranks families by the income that counts for tax. The Tax "
         "Policy Center counts more kinds of income, allows for the size of the family, and "
         "puts the same number of people in each fifth. With Social Security counted and the "
-        "same two rules, my figures give the lowest fifth 38% and the top fifth 1% of the "
+        "same two rules, my figures give the lowest fifth 40% and the top fifth 2% of the "
         "money. The center has 33% and 1%.",
         "Today's credit needs a Social Security number for the child and for one parent, and "
         "the new one would not. " + _WHO_HAS_A_NUMBER,
@@ -761,9 +761,10 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "would give $640B, 8% less than the published $692.8B.",
     ),
     "eitc-childless-expansion": (
-        "I work the credit out for each family in the Census Bureau's survey, on "
-        "2023 incomes grown with CBO's projection of wages. The survey is weighted to the "
-        "IRS's number of workers without children who got today's credit in 2023.",
+        "I work the credit out for each family in the Census Bureau's survey of 2023 "
+        "incomes, with the number of adults and the incomes that CBO projects for each "
+        "year. The survey is weighted to the IRS's number of workers without children who "
+        "got today's credit in 2023.",
         "The larger credit was in force in 2021, so that year is a check. I get $14.7 "
         "billion for it, and the IRS paid $12.4 billion. One reason is unemployment pay, "
         "which many people had in 2021. It counts as income and not as earnings, so it "
@@ -777,8 +778,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         _TREASURY_RULE_ON_REFUNDS,
         "The calculator assumes that everyone who qualifies claims the credit, and "
         "that nobody works more or less because of it.",
-        f"{_tax_foundation_years()} {_on_those_years()} the calculator gives $156 "
-        "billion, 9% above it.",
+        f"{_tax_foundation_years()} {_on_those_years()} the calculator gives $175 "
+        "billion, 22% above it.",
     ),
     "aca-ptc-extend-enhanced": (
         "The yearly cost was set so that the ten years come to about $350B, the "

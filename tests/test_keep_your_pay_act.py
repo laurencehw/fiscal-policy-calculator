@@ -20,7 +20,6 @@ from fiscal_model.composer.values_schema import PROTECTED_RULES
 from fiscal_model.credits_current_law import (
     changes_by_family,
     families_in,
-    with_projected_children,
 )
 from fiscal_model.edition import on_edition
 from fiscal_model.keep_your_pay import (
@@ -149,19 +148,20 @@ def test_the_page_scores_what_the_plan_says(result):
     they took CBO's income in the two brackets
     (``planning/lanes/REVIEW_income_above_threshold.md``). The score came to 5,802.4 until the
     returns had CBO's incomes of each year
-    (``planning/lanes/REVIEW_incomes_of_each_year.md``)."""
+    (``planning/lanes/REVIEW_incomes_of_each_year.md``), and to 5,770.9 until both credits had
+    its families of each year (``planning/lanes/REVIEW_families_in_credit_scores.md``)."""
     policy = create_policy_from_preset(PRESET_POLICIES[LABEL])
     assert type(policy) is KeepYourPayPolicy
     assert preset_id_for_label(LABEL) == PRESET_ID
     by_tax_year = [_over_tax_years(part) for part in TAX_CUTS]
-    assert sorted(by_tax_year) == pytest.approx([89.2, 1_382.7, 5_705.3], abs=0.1)
-    assert result.total_10_year_cost == pytest.approx(5_770.9, abs=0.1)
+    assert sorted(by_tax_year) == pytest.approx([100.1, 1_388.3, 5_705.3], abs=0.1)
+    assert result.total_10_year_cost == pytest.approx(5_786.0, abs=0.1)
     parts = policy.parts_over(YEARS)
     assert parts == pytest.approx(
         {
             "standard_deduction": 5_502.9,
-            "child_credit": 1_384.2,
-            "childless_credit": 81.0,
+            "child_credit": 1_389.5,
+            "childless_credit": 90.8,
             "higher_rates": -1_197.2,
         },
         abs=0.1,
@@ -193,7 +193,7 @@ def test_the_comparison_runs_the_page():
     assert entry.scored_window == "CY2026-2035"
     assert entry.model_10yr_billions == pytest.approx(_whole_bill_over_tax_years())
     assert entry.official_10yr_billions == 6712.5
-    assert entry.percent_difference == pytest.approx(-11.6, abs=0.1)
+    assert entry.percent_difference == pytest.approx(-11.35, abs=0.1)
     assert tier_of(entry) == "reconstruction"
 
 
@@ -412,9 +412,9 @@ def test_what_the_page_says_about_the_order_of_the_parts():
 def test_the_credits_of_a_family_do_not_depend_on_the_deduction():
     """The page adds up parts, so the credits must be those of their own modules."""
     childless = changes_by_family(childless_credit(), 2026)
-    # Both credits are counted on families with CBO's number of children.
-    weight = with_projected_children(families_in(2026), 2026)["weight"]
-    total = float((childless["tax_change"] * weight).sum()) / 1e9
+    # Both credits are counted on the same families.
+    assert childless["weight"].equals(families_in(2026)["weight"])
+    total = float((childless["tax_change"] * childless["weight"]).sum()) / 1e9
     assert total == pytest.approx(-parts_in(2026).childless_credit)
     child = CHILD_CREDIT.changes_by_family(2026)
     total = float((child["tax_change"] * child["weight"]).sum()) / 1e9

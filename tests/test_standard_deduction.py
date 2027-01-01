@@ -15,7 +15,7 @@ import pytest
 from fiscal_model import FiscalPolicyScorer, tax_exemption
 from fiscal_model.cbo_income_detail import series
 from fiscal_model.cbo_tax_parameters import parameter
-from fiscal_model.credits_current_law import families_in, with_projected_children
+from fiscal_model.credits_current_law import families_in
 from fiscal_model.edition import current_edition, on_edition
 from fiscal_model.keep_your_pay import DEDUCTION_AND_RATES, higher_rates_page
 from fiscal_model.salt_itemizers import STATUSES, RestOfLaw, class_floors, law_in
@@ -178,7 +178,7 @@ def test_the_2025_laws_own_deduction_beside_jcts(amt_relief_first, expected):
 
 def test_the_families_add_up_to_the_returns_in_every_income_class():
     year = 2026
-    families = with_projected_children(families_in(year), year)
+    families = families_in(year)
     amounts = over_families(year, DEDUCTION_AND_RATES, families)
     result = priced(year, DEDUCTION_AND_RATES)
     weight = families["weight"]

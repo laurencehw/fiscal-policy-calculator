@@ -3,6 +3,41 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2027-01-01 — The scores of the credits take CBO's people and incomes of each year
+
+Four proposals are scored family by family: the child credit of 2021, the American Family Act, the larger credit for workers
+without children, and the Keep Your Pay Act (S. 4042), which has two such credits. Their families came from the household file
+of 2023 with all incomes raised at one rate, CBO's wages per return, and with as many families without children in 2035 as in
+2023. They now come from `fiscal_model/microsim/families_by_year.py`, like the tables of the entry below: CBO's numbers of
+children, adults and returns, its amount of each kind of income and its shares of the top 1% to 50% of returns. Nothing else
+in the method changed. The plan with its ranges and the outcome is
+`planning/lanes/REVIEW_families_in_credit_scores.md`, and the correction notice is ERR-2027-001.
+
+- **Scores.** Over ten years the credit for workers without children costs $156.9B ($140.4B before), the child credit of 2021
+  $614.6B ($606.2B), the American Family Act $1,476.0B ($1,471.6B) and the Keep Your Pay Act $5,786.0B ($5,770.9B). With
+  economic feedback they come to $219.7B ($198.1B), $877.2B ($865.6B), $2,039.7B ($2,033.1B) and $7,580.3B ($7,559.7B). CBO
+  expects more adults every year, and low pay that grows more slowly than the average, so more workers qualify.
+- **Comparisons.** Five moved. The credit for workers without children is 22.2% over Tax Foundation's figure (8.9% before)
+  and, in the version of the 2025 budget, 4.6% over the Treasury's (5.9% under). The child credit of 2021 is 1.0% over Tax
+  Foundation (0.5% under), the American Family Act 9.2% over the Tax Policy Center (8.9%), and the Keep Your Pay Act 11.3%
+  under Tax Foundation (11.6%). The average of the 73 real-policy checks is 27.4% (27.2%), the median 20.1% (16.8%).
+- **"Who pays".** On these four pages the fifths now end where they do on all others, the lowest one at $14,900 of income
+  ($13,500 before). It gets 49.0% of the credit for workers without children (35.6%), 18.9% of the child credit of 2021
+  (15.1%) and 14.7% of the American Family Act (11.5%). The shares by dollar class moved by 2.1 points at most.
+- **Two checks that set nothing.** From 2023 to 2035 CBO expects today's earned income credit to grow by 17.6%. On these
+  families it grows by 12.3%, and on the old ones it grew by 8.2%. The White House counted 19 million workers and couples who
+  would gain from the budget's credit, and the file now has 19 million as well (17 million before).
+- **What the plan got wrong.** All 21 ranges for scores and comparisons held. The plan also said that no fifth would move by
+  more than 3 points, and those three did, because of where the fifths end.
+- **A new draft note.** The comparison that is now 22.2% off needs a note on its gap. It waits for the owner.
+- **Left as it is.** The tax behind these scores has the standard deduction and no other. With all of today's law the child
+  credit of 2021 would cost 0.8% more in 2026.
+- **Found in a second reading by Gemini 4 Neon High.** The page of the American Family Act ranked families as the Tax Policy
+  Center does and counted the taxed part of Social Security twice. Its top fifth gets 2% of the money, where the page said 1%.
+  The record beside that comparison took the score of the page, whose law starts a year later than the center's. With CBO's
+  amount of today's credit the gap is 8.2% and not 8.0%. The families had lost the column that says which gains are taxed at
+  the lower rates, which was worth $0.008B over ten years. The plan has the full list.
+
 ## 2027-01-01 — The families behind "Who pays" have CBO's people and incomes of each year
 
 "Who pays", the totals with economic feedback, the second estimates and Build's overlaps take their families from one
@@ -41,8 +76,8 @@ is ERR-2026-060.
   totals with economic feedback of the surtaxes of two bills and of the credit for workers without children. The plan has a
   measured reason for each.
 - **Still open.** Many people told the survey round incomes, so a limit between two fifths can move a million families at
-  once. The payroll tables take the pay of 2023, raised with the average wage. The scores of the credits still raise all
-  incomes at one rate.
+  once. The payroll tables take the pay of 2023, raised with the average wage. The scores of the credits still raised all
+  incomes at one rate (see the entry above).
 - **A false alarm at New Year.** The check on the age of the IRS's tables counted calendar years, so from January 1, 2027
   it called those of 2023 out of date. The IRS posted them in March 2026 and has posted none for 2024. The check now goes
   by what the IRS has posted, and the tables become stale when those of a later year come out.

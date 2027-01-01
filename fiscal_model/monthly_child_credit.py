@@ -48,7 +48,6 @@ from .credits_current_law import (
     credits_today,
     families_in,
     tax_owed,
-    with_projected_children,
 )
 from .edition import current_edition
 from .microsim.engine import MonthlyChildCredit
@@ -133,7 +132,7 @@ AMERICAN_FAMILY_ACT = MonthlyCreditTerms(
 @cache
 def _changes(terms: MonthlyCreditTerms, year: int, edition: str) -> pd.DataFrame:
     """``edition`` is the one in use, so that the cache keeps editions apart."""
-    families = with_projected_children(families_in(year), year)
+    families = families_in(year)
     with_dependents = families[families["dependent_count"] > 0]
     law = child_credit_today(year)
     before = calculator_for(year).apply_reform(with_dependents, law)

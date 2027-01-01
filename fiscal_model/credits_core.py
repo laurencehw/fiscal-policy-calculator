@@ -14,14 +14,14 @@ Three scoring modes
     Build the counterfactual and reform credit schedules from the policy's own
     fields and score them per unit over the CPS microdata
     (:mod:`fiscal_model.credits_microdata`). The extension of the 2017 child
-    credit and the FY2025 budget's childless credit use it, and so does the
-    held-out validation path.
+    credit uses it, and so does the held-out validation path.
 
 ``current_law``
     Compare a child credit, or the earned income credit for workers without
     children, with today's, family by family in each year
     (:mod:`fiscal_model.credits_current_law`). The site's two proposals to
-    restore the 2021 credits use it. The other two modes start from older law.
+    restore the 2021 credits use it, and so does the FY2025 budget's childless
+    credit. The other two modes start from older law.
 
 One comparison still runs on a typed-in amount: ``biden_ctc_2021`` carries its
 published target divided by ten, so its error is arithmetic and not evidence

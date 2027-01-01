@@ -766,9 +766,9 @@ rules for who files with whom. From there:
    laws. The difference is the change that a table shows. `calculator_in(year)` in `year_law.py`
    gives it today's law of the year, and `distribution_laws.py` says what a proposal changes.
 
-The scores of household credits use the families from step 2, because a refundable credit also
-reaches those that file no return. For a child credit, the weights of families with children are
-then set so that each age band has as many children as CBO projects for the year.
+The scores of household credits use the families from step 4, those that file no return included,
+because a refundable credit reaches them too. They need no deductions, so
+`without_deductions_in` in `families_by_year.py` stops after the numbers and the incomes.
 
 ---
 

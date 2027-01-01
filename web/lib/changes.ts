@@ -610,6 +610,16 @@ const FAMILIES_REASONS: Record<string, string> = {
 };
 for (const [id, text] of Object.entries(FAMILIES_REASONS)) CHANGE_REASONS[`${FAMILIES_DAY}:${id}`] = { text, href: `${REPO}/487` };
 
+/** The scores of the credits on the same families. Two other pages moved by less than the page lists. */
+const CREDITS_DAY = "2027-01-01";
+const CREDIT_FAMILIES =
+  "The families behind this score, and behind the view with economic feedback, now have CBO's number of people and its incomes of each year. Before, the score let all incomes grow at one rate and kept the number of families without children at its level of 2023";
+const CREDIT_REASONS: Record<string, string> = {
+  "eitc-childless-expansion": `${CREDIT_FAMILIES}. There are more workers without children this way, and low pay grows more slowly, so the larger credit costs more`,
+  "ctc-expansion-2021": `${CREDIT_FAMILIES}. Low pay grows more slowly this way, so more parents earn too little for all of today's credit and gain more from this one`,
+};
+for (const [id, text] of Object.entries(CREDIT_REASONS)) CHANGE_REASONS[`${CREDITS_DAY}:${id}`] = { text, href: `${REPO}/488` };
+
 /**
  * The view with economic feedback, worked out anew. It moved the second figure of all 73 pages and no
  * score. A page whose score had moved earlier that day keeps the reason and the link for that, with a

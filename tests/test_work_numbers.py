@@ -256,10 +256,10 @@ def _credits(families: pd.DataFrame, year: int, *, child: bool, parent: bool) ->
 
 @pytest.mark.parametrize(
     ("year", "without", "childs", "parents"),
-    [(2026, 129.5, 0.65, 1.97), (2030, 135.1, 0.70, 2.11), (2035, 143.0, 0.763, 2.296)],
+    [(2026, 128.56, 0.640, 1.953), (2030, 134.21, 0.687, 2.091), (2035, 142.52, 0.753, 2.280)],
 )
 def test_what_the_rules_take_off_todays_credits(year, without, childs, parents):
-    families = credits.with_projected_children(credits.families_in(year), year)
+    families = credits.families_in(year)
     neither = _credits(families, year, child=False, parent=False)
     one = _credits(families, year, child=True, parent=False)
     both = _credits(families, year, child=True, parent=True)
@@ -272,7 +272,7 @@ def test_the_methods_document_has_the_ten_years():
     """The credits without the rules, and what each rule takes off them."""
     without, childs, parents = [], [], []
     for year in range(2026, 2036):
-        families = credits.with_projected_children(credits.families_in(year), year)
+        families = credits.families_in(year)
         neither, one, both = (
             _credits(families, year, child=child, parent=parent)
             for child, parent in ((False, False), (True, False), (True, True))
@@ -344,7 +344,7 @@ def test_the_page_on_the_2021_credit_says_what_either_number_would_cost():
     more = -scorer.score_policy(policy).total_10_year_cost
     policy.takes_any_number = True
     more += scorer.score_policy(policy).total_10_year_cost
-    assert more == pytest.approx(45.6, abs=0.05)
+    assert more == pytest.approx(45.7, abs=0.05)
     page = " ".join(PUBLIC_LIMITATIONS["ctc-expansion-2021"])
     assert f"If families without one could get it, it would cost ${more:.0f}B more." in page
     assert f"could get it, it would cost ${more:.0f}B more." in METHODS
@@ -404,7 +404,7 @@ def test_whom_the_survey_marks_and_the_houses_stricter_rule():
     in_mixed = everyone["id"].isin(mixed) & ~work_numbers.without_number(everyone)
     saved = 0.0
     for year in range(2026, 2035):
-        families = credits.with_projected_children(credits.families_in(year), year)
+        families = credits.families_in(year)
         assert families.index.equals(everyone.index)
         neither = families.assign(
             **{work_numbers.FILER_WITHOUT: families[work_numbers.FILER_WITHOUT] + in_mixed}
@@ -413,7 +413,7 @@ def test_whom_the_survey_marks_and_the_houses_stricter_rule():
         parents = one - _credits(families, year, child=True, parent=True)
         with_mixed = one - _credits(neither, year, child=True, parent=True)
         saved += parents + work_numbers.SHARE_WITHOUT_NUMBER * (with_mixed - parents)
-    assert saved == pytest.approx(36.7, abs=0.1)
+    assert saved == pytest.approx(36.5, abs=0.1)
     assert abs(saved / 39.2 - 1) < 1 / 3
     assert f"That comes to ${saved:.1f}B here for the tax years 2026 to 2034." in METHODS
 

@@ -1,14 +1,15 @@
 """
 The household file's families of 2023, carried to a later year.
 
-"Who pays", the second estimate, the change in work and Build's overlaps need the families of the
-year they are about. This module gives every row of the file its numbers, its incomes and its
-deductions of that year. :mod:`fiscal_model.microsim.year_law` has the tax. The year 2023 stays as
-the file has it.
+"Who pays", the second estimate, the change in work, Build's overlaps and the scores of the
+credits need the families of the year they are about. This module gives every row of the file its
+numbers, its incomes and its deductions of that year. :mod:`fiscal_model.microsim.year_law` has the
+tax. The credits' scores take the first two alone (:func:`without_deductions_in`). The year 2023
+stays as the file has it.
 
 **People.** CBO projects how many children and how many adults there will be
-(:mod:`fiscal_model.cbo_population`). Families with children are reweighted as in the scores of
-child credits, so that each age band has as many children as CBO expects. The filers and spouses
+(:mod:`fiscal_model.cbo_population`). Families with children are reweighted so that each age band
+has as many children as CBO expects. The filers and spouses
 under 65 grow in number as CBO's adults of that age do, and those of 65 and over as its older
 people. For that, families without children get one factor where somebody is 65 or more and
 another one where nobody is. A dependent's own return goes with the adults under 65.
@@ -36,7 +37,8 @@ business income is a share of income by class and filing status (IRS, 2023). The
 overtime and car loans are what people claimed for 2025 in three bands of income (the Treasury),
 spread in proportion to income over the families without anybody of 65 or more.
 
-Plans: ``planning/lanes/REVIEW_who_pays_year.md`` and ``REVIEW_families_of_each_year.md``.
+Plans: ``planning/lanes/REVIEW_who_pays_year.md``, ``REVIEW_families_of_each_year.md`` and
+``REVIEW_families_in_credit_scores.md``.
 """
 
 from __future__ import annotations
@@ -348,7 +350,7 @@ class FamilyGrowth(NamedTuple):
     classes: income_classes.GrowthByClass
 
 
-@lru_cache(maxsize=8)
+@lru_cache(maxsize=16)
 def growth_of_families(edition: str, year: int) -> FamilyGrowth:
     """How the household file gets from 2023 to ``year`` on one of CBO's projections."""
     from .population import load_default_population
@@ -414,12 +416,20 @@ def _on_pay_and_cars(families: pd.DataFrame, year: int) -> np.ndarray:
     return np.asarray(np.array([*_pay_and_car_shares(edition, year), 0.0])[band] * income)
 
 
-def raised_to(families: pd.DataFrame, year: int) -> pd.DataFrame:
-    """``families`` of 2023 with their deductions, at the incomes and numbers of ``year``.
+def without_deductions_in(families: pd.DataFrame, year: int) -> pd.DataFrame:
+    """``families`` of 2023 at the incomes and numbers of ``year``. A credit needs no more.
 
     The factors are always the ones worked out on the default file, so a file with other weights
     changes from year to year as that one does.
     """
+    if year <= FILE_YEAR:
+        return families.copy()
+    growth = growth_of_families(current_edition(), year)
+    return families.assign(**growth.numbers.weights(families), **growth.incomes.grown(families))
+
+
+def raised_to(families: pd.DataFrame, year: int) -> pd.DataFrame:
+    """:func:`without_deductions_in`, and the deductions of ``year``."""
     families = impute_salt_and_itemized(families)
     families = families.assign(deductions_beside=_business_deductions(families))
     if year <= FILE_YEAR:
@@ -428,9 +438,7 @@ def raised_to(families: pd.DataFrame, year: int) -> pd.DataFrame:
     of_class = counted_in(FILE_YEAR).class_of(families["agi"].to_numpy(dtype=float))
     more_income = np.array(growth.classes.income)[of_class]
     more_business = np.array(growth.classes.business)[of_class]
-    return families.assign(
-        **growth.numbers.weights(families),
-        **growth.incomes.grown(families),
+    return without_deductions_in(families, year).assign(
         **{name: families[name] * more_income for name in DEDUCTIONS if name in families},
         deductions_beside=families["deductions_beside"] * more_business
         + _on_pay_and_cars(families, year),
@@ -463,4 +471,5 @@ __all__ = [
     "growth_of_families",
     "households_in",
     "raised_to",
+    "without_deductions_in",
 ]
