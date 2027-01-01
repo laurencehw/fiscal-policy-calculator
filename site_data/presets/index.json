@@ -745,7 +745,7 @@
       "id": "charitable-deduction-cap",
       "name": "📋 Cap Charitable Deduction",
       "display_name": "Cap Charitable Deduction",
-      "description": "Limit what a deducted dollar of gifts to charity may save in income tax to 28 cents. Today it saves people in the two highest tax brackets up to 35 cents. Gifts of people who take the standard deduction keep the small deduction they have.",
+      "description": "Limit what a deducted dollar of gifts to charity may save in income tax to 28 cents. Today it saves people in the three highest tax brackets up to 35 cents. Gifts of people who take the standard deduction keep the small deduction they have.",
       "cbo_score": -200.0,
       "cbo_published": false,
       "cbo_range": null,
