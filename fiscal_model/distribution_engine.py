@@ -340,7 +340,8 @@ class DistributionalEngine:
         for group in groups:
             inside = in_income_group(income, group.floor, group.ceiling)
             count = float(weight[inside].sum())
-            dollars = float((change * weight)[inside].sum())
+            # Adding zero turns a sum of -0.0 into 0.0.
+            dollars = float((change * weight)[inside].sum()) + 0.0
             more = float(weight[inside & (change > 0.01)].sum()) / count * 100 if count else 0.0
             less = float(weight[inside & (change < -0.01)].sum()) / count * 100 if count else 0.0
             results.append(

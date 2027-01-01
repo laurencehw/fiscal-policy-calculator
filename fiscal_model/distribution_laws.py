@@ -154,8 +154,9 @@ def extends_only_the_rates(policy: Any) -> bool:
 def scored_by_family(policy: Any) -> bool:
     """Whether the score adds up families, so that its own results are the split."""
     from .credits import TaxCreditPolicy
+    from .temporary_deductions import TemporaryDeductionPolicy
 
-    if isinstance(policy, KeepYourPayPolicy):
+    if isinstance(policy, (KeepYourPayPolicy, TemporaryDeductionPolicy)):
         return True
     return isinstance(policy, TaxCreditPolicy) and policy.scores_by_year()
 
@@ -368,10 +369,10 @@ def first_year_in_force(policy: Any) -> int:
         for year in range(start, start + int(getattr(policy, "duration_years", 10) or 10)):
             if _salt_cap(policy.salt_baseline, year) != _salt_cap(reform_path, year):
                 return year
-    from .temporary_deductions import LAST_CURRENT_LAW_TAX_YEAR, TemporaryDeductionPolicy
+    from .temporary_deductions import TemporaryDeductionPolicy
 
     if isinstance(policy, TemporaryDeductionPolicy):
-        return max(start, LAST_CURRENT_LAW_TAX_YEAR + 1)
+        return policy.first_tax_year()
     return start
 
 

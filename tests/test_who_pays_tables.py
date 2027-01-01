@@ -91,14 +91,16 @@ SCORED_FAMILY_PAGES = {
     "eitc-childless-expansion": ([0.490, 0.510, 0.0, 0.0, 0.0], "at most $664 in 2026"),
     "keep-your-pay-act": ([0.056, 0.128, 0.210, 0.349, 0.257], "today's law in 2026"),
 }
-#: Pages whose split comes from IRS income classes.
-BRACKET_PAGES = {
-    "car-loan-interest-deduction-permanent",
-    "charitable-deduction-cap",
-    "overtime-deduction-permanent",
-    "senior-deduction-permanent",
-    "tips-deduction-permanent",
+#: The same for the deductions that end after 2028, which cost nothing before 2029: the shares of
+#: the five groups, and the share of families that pay less.
+TEMPORARY_DEDUCTION_PAGES = {
+    "car-loan-interest-deduction-permanent": ([0.0, 0.126, 0.223, 0.304, 0.347], 3.0),
+    "overtime-deduction-permanent": ([0.0, 0.140, 0.256, 0.353, 0.251], 13.6),
+    "senior-deduction-permanent": ([0.0, 0.075, 0.225, 0.430, 0.270], 15.1),
+    "tips-deduction-permanent": ([0.0, 0.165, 0.339, 0.378, 0.118], 3.4),
 }
+#: Pages whose split comes from IRS income classes.
+BRACKET_PAGES = {"charitable-deduction-cap"}
 #: Pages that show somebody else's table, and that table's own total in billions.
 PUBLISHED_PAGES = {
     "corporate-15pct": -68.0,
@@ -106,7 +108,15 @@ PUBLISHED_PAGES = {
     "tcja-extension-no-salt-cap": -517.0,
     "tcja-full-extension": -382.1,
 }
-PAGES = sorted({*COUNTED_PAGES, *SCORED_FAMILY_PAGES, *BRACKET_PAGES, *PUBLISHED_PAGES})
+PAGES = sorted(
+    {
+        *COUNTED_PAGES,
+        *SCORED_FAMILY_PAGES,
+        *TEMPORARY_DEDUCTION_PAGES,
+        *BRACKET_PAGES,
+        *PUBLISHED_PAGES,
+    }
+)
 #: Pages of proposals that reach part of a tax break. Only the split of the whole
 #: break is published, so they quote it and show no table.
 WHOLE_BREAK_PAGES = {"cap-employer-health-exclusion", "step-up-basis-eliminate"}
@@ -238,6 +248,22 @@ class TestSiteTables:
         # The note says that they make up about a third of the lowest fifth.
         assert nothing_taxed / fifths[0]["returns_millions"] == pytest.approx(1 / 3, abs=0.02)
 
+    @pytest.mark.parametrize("preset_id", sorted(TEMPORARY_DEDUCTION_PAGES))
+    def test_a_kept_deduction_is_split_by_its_own_families(self, preset_id):
+        view = _page(preset_id)[2]
+        assert set(view["groupings"]) == {"quintile", "decile", "jct_dollar"}
+        for table in view["groupings"].values():
+            assert (table["engine"], table["unit"]) == ("score", "family")
+            assert table["year"] == table["income_year"] == 2029
+            assert table["own_total_billions"] is None
+            assert table["counts_measured"] is True
+            assert table["pct_with_increase"] == 0.0
+        shares, paying_less = TEMPORARY_DEDUCTION_PAGES[preset_id]
+        fifths = view["groupings"]["quintile"]
+        assert [g["share_of_total"] for g in fifths["groups"]] == pytest.approx(shares, abs=0.001)
+        assert fifths["pct_with_decrease"] == pytest.approx(paying_less, abs=0.1)
+        assert "For 2029 they have the number of people" in view["notes"][1]
+
     @pytest.mark.parametrize("preset_id", sorted(BRACKET_PAGES))
     def test_the_bracket_method_counts_nobody(self, preset_id):
         table = _fifths(preset_id)
@@ -269,7 +295,7 @@ class TestSiteTables:
                 assert (g["pct_of_income"] is None) is corporate
 
     def test_only_a_published_table_names_a_source_and_explains_its_groups(self):
-        for preset_id in {*COUNTED_PAGES, *SCORED_FAMILY_PAGES, *BRACKET_PAGES}:
+        for preset_id in set(PAGES) - set(PUBLISHED_PAGES):
             view = _page(preset_id)[2]
             assert "sources" not in view
             assert all("reading" not in table for table in view["groupings"].values())
@@ -320,7 +346,7 @@ class TestSiteTables:
             ("ss-cap-eliminate", 2026, "first_year"),
             ("corporate-28pct", 2027, "first_full_year"),
             ("salt-cap-40k-permanent", 2030, "first_year"),
-            ("tips-deduction-permanent", 2030, "first_full_year"),
+            ("tips-deduction-permanent", 2029, "first_year"),
             ("ss-payroll-rate-13-4", 2035, "phasing_in"),
         ],
     )
@@ -368,6 +394,12 @@ class TestSiteTables:
 
     def test_taxes_not_paid_on_a_return_say_who_is_assumed_to_bear_them(self):
         assumed = {p for p in PAGES if any("I assume" in n for n in _page(p)[2]["notes"])}
+        # Here the assumption is who claims.
+        assumed -= {
+            "car-loan-interest-deduction-permanent",
+            "overtime-deduction-permanent",
+            "tips-deduction-permanent",
+        }
         assert assumed == {
             "ss-cap-90pct",
             "ss-cap-eliminate",
