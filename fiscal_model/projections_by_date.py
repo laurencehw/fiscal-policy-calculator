@@ -102,7 +102,7 @@ def _gdp(projection: str) -> dict[int, float]:
 
 
 @cache
-def _prices(projection: str) -> dict[int, float]:
+def consumer_prices(projection: str) -> dict[int, float]:
     """Consumer prices by calendar year. Only the growth between two years has a meaning."""
     if (projection, "prices") in _table():
         return _read(projection, "prices")
@@ -132,8 +132,8 @@ def law_factor(projection: str, year: int, year_read: int) -> float:
     The law raises such an amount with the prices of the year before. ``year_read`` is the year
     whose amount was read, which is another one where ``year`` is not on file.
     """
-    then = _growth(_prices(projection), projection, year - 1)
-    return then / _growth(_prices(ON_FILE), projection, year_read - 1)
+    then = _growth(consumer_prices(projection), projection, year - 1)
+    return then / _growth(consumer_prices(ON_FILE), projection, year_read - 1)
 
 
 @cache

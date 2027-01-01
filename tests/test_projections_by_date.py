@@ -179,7 +179,7 @@ def test_the_gains_of_september_2020_go_back_to_their_usual_share_by_2030():
 
 def test_a_law_amount_read_from_another_year_is_moved_to_its_own():
     """The tables start in 2021. The floors of 2019 are those of 2021 less two years' prices."""
-    prices = by_date._prices("cbo_jun_2024")
+    prices = by_date.consumer_prices("cbo_jun_2024")
     ratio = by_date.law_factor("cbo_apr_2018", 2019, 2021) / by_date.law_factor(
         "cbo_apr_2018", 2019, 2019
     )

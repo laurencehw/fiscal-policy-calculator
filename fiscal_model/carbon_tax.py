@@ -28,11 +28,17 @@ tax like this net of what it takes from the income and payroll taxes. The percen
 the ones under the tariff pages, each for its calendar year. Three quarters of a year's
 money arrive in the same fiscal year and the rest in the next.
 
+Older years
+-----------
+A comparison with an older published score runs on the emissions, prices and percentages of
+its time. ``CASES`` has a set for each.
+
 Limits
 ------
 CO2 from burning fuel only, unless ``taxes_other_gases`` is set, which adds what one of
 CBO's own options reaches. CBO says that for $50 a ton its formula gives about 6% too much
-after ten years. See ``planning/lanes/REVIEW_carbon_tax.md``.
+after ten years. See ``planning/lanes/REVIEW_carbon_tax.md`` and
+``planning/lanes/REVIEW_carbon_tax_older_volumes.md``.
 """
 
 from __future__ import annotations
@@ -48,6 +54,7 @@ from .cbo_baseline_data import economic_tables
 from .cbo_tax_parameters import CPI_U, parameter
 from .edition import current_edition
 from .policies import PolicyType, TaxPolicy
+from .projections_by_date import consumer_prices as prices_projected_by
 from .tariff_model import offset_rate
 
 FOLDER = Path(__file__).parent / "data_files" / "energy"
@@ -65,6 +72,12 @@ class EnergyCase(NamedTuple):
     #: The CBO projection whose prices go with it. None is the one the site runs on, and ""
     #: stands for the prices that come with the set itself.
     edition: str | None = None
+    #: The older projection of CBO's that its consumer prices come from, a key of
+    #: ``projections_by_date``.
+    consumer_prices_of: str = ""
+    #: The Joint Committee's document with the percentages of its time, in ``older_offsets.csv``.
+    #: Empty stands for the newest one.
+    offsets: str = ""
 
 
 #: The sets that ``scripts/build_energy_inputs.py`` writes.
@@ -77,7 +90,27 @@ CASES = {
         2022,
         edition="cbo_feb_2024",
     ),
-    "eia_2020": EnergyCase("EIA's outlook of January 2020", 2019, edition=""),
+    "eia_2018": EnergyCase(
+        "EIA's outlook of February 2018",
+        2017,
+        edition="",
+        consumer_prices_of="cbo_apr_2018",
+        offsets="JCX-8-18",
+    ),
+    "eia_2020": EnergyCase(
+        "EIA's outlook of January 2020",
+        2019,
+        edition="",
+        consumer_prices_of="cbo_sep_2020",
+        offsets="JCX-6-20",
+    ),
+    "eia_2023": EnergyCase(
+        "EIA's outlook of March 2023",
+        2022,
+        edition="",
+        consumer_prices_of="cbo_may_2022",
+        offsets="JCX-6-22",
+    ),
 }
 
 
@@ -153,6 +186,17 @@ def _besides() -> dict[tuple[str, int], Besides]:
     }
 
 
+@lru_cache(maxsize=1)
+def _older_offsets() -> dict[tuple[str, int], float]:
+    return {(row["document"], int(row["year"])): float(row["offset"]) for row in _rows("older_offsets.csv")}
+
+
+def lost_in_other_taxes(case: str, year: int) -> float:
+    """What a dollar of the tax takes from income and payroll taxes in a calendar year."""
+    document = CASES[case].offsets
+    return _older_offsets()[document, year] if document else offset_rate(year)
+
+
 def energy_in(case: str, year: int) -> dict[str, Energy]:
     """The three groups of ``case`` in one calendar year, without a tax."""
     try:
@@ -185,16 +229,20 @@ def price_index(case: str, year: int, edition: str | None = None) -> float:
 
 
 def consumer_prices(case: str, year: int, edition: str | None = None) -> float:
-    """Consumer prices (CPI-U) of a calendar year, or the price index where ``case`` has none.
+    """Consumer prices (CPI-U) of a calendar year. Only the ratio between two years is used.
 
     CBO's table of tax parameters goes by tax year, and the value of one is the average of the
     12 months to August of the year before it.
     """
-    own = CASES[case].edition
-    if own == "":
+    own = CASES[case]
+    if own.consumer_prices_of:
+        return prices_projected_by(own.consumer_prices_of)[year]
+    if own.edition == "":
         index = _besides()[case, year].consumer_prices
-        return price_index(case, year) if index is None else index
-    return parameter(edition or own or current_edition(), CPI_U, year + 1)
+        if index is None:
+            raise ValueError(f"no consumer prices for {year} in the set {case!r}")
+        return index
+    return parameter(edition or own.edition or current_edition(), CPI_U, year + 1)
 
 
 def sensitivity(group: str, price: float, price_with_tax: float, years: int) -> float:
@@ -355,7 +403,7 @@ class CarbonTaxPolicy(TaxPolicy):
                 before, left = (share * amount for amount in self.paid_in(number))
                 owed += before
                 paid += left
-                other += left * offset_rate(number)
+                other += left * lost_in_other_taxes(self.energy, number)
         return YearOfCarbonTax(owed, owed - paid, other)
 
     def scores_by_year(self) -> bool:

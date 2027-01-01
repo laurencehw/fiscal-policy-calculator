@@ -21,6 +21,7 @@ from fiscal_model.carbon_tax import (
     CarbonTaxPolicy,
     consumer_prices,
     energy_in,
+    lost_in_other_taxes,
     price_index,
 )
 from fiscal_model.cbo_tax_parameters import CPI_U, parameter
@@ -139,7 +140,9 @@ class TestTheTables:
         "today": range(2025, 2037),
         "cbo_2026": range(2025, 2037),
         "cbo_2024": range(2025, 2035),
+        "eia_2018": range(2017, 2029),
         "eia_2020": range(2019, 2031),
+        "eia_2023": range(2022, 2033),
     }
 
     def test_every_case_is_there(self):
@@ -150,9 +153,22 @@ class TestTheTables:
         for year in self.YEARS[case]:
             for now in energy_in(case, year).values():
                 assert 300 < now.co2 < 2100
-                assert 80 < now.price < 450
+                # The highest is fuel for cars, trucks and planes in 2022.
+                assert 80 < now.price < 530
                 # No more than the 19.8% that CBO's file has for coal.
                 assert 0 < now.income_tax_saved <= 0.2
+
+    def test_the_older_outlooks_start_from_one_count(self):
+        """EPA's 4,852.5 million tons of 2019. EIA's outlooks differ from it by the same ratios."""
+        in_2019 = {case: sum(now.co2 for now in energy_in(case, 2019).values()) for case in ("eia_2018", "eia_2020")}
+        assert in_2019["eia_2020"] == pytest.approx(4852.5, abs=0.01)
+        # EIA expected 2.2% more for 2019 when it was 2018.
+        assert in_2019["eia_2018"] / in_2019["eia_2020"] - 1 == pytest.approx(0.022, abs=0.001)
+
+    def test_the_law_of_2022_cuts_emissions_from_power_plants(self):
+        """The outlook of 2023 is the first that counts the clean energy credits of August 2022."""
+        before, after = (energy_in(case, 2030)[POWER].co2 for case in ("eia_2020", "eia_2023"))
+        assert after < 0.65 * before
 
     def test_a_year_that_is_missing_stops(self):
         with pytest.raises(ValueError, match="no emissions for 2050"):
@@ -188,6 +204,15 @@ class TestPrices:
         assert inflation == pytest.approx(0.026, abs=0.0005)
 
 
+    @pytest.mark.parametrize(
+        ("case", "start", "inflation"), [("eia_2018", 2019, 0.022), ("eia_2020", 2021, 0.012), ("eia_2023", 2023, 0.031)]
+    )
+    def test_the_older_sets_take_cbos_consumer_prices_of_their_time(self, case, start, inflation):
+        """CBO's projections of April 2018, September 2020 and May 2022."""
+        policy = tax(start_year=start, carbon_tax_per_ton=25.0, rises_with_prices=True, energy=case)
+        assert policy.tax_in(start + 1) / 25.0 / 1.05 - 1 == pytest.approx(inflation, abs=0.0005)
+
+
 class TestOneYear:
     def test_the_tax_starts_in_january_of_its_first_year(self):
         policy = sample_policy()
@@ -216,6 +241,23 @@ class TestOneYear:
         assert year.lost_in_other_taxes == pytest.approx(lost)
         assert year.revenue == pytest.approx(0.75 * now + 0.25 * before - lost)
 
+    @pytest.mark.parametrize(
+        ("case", "percent"), [("eia_2018", (0.222, 0.243)), ("eia_2020", (0.221, 0.244)), ("eia_2023", (0.239, 0.261))]
+    )
+    def test_an_older_set_takes_the_percentages_of_its_time(self, case, percent):
+        """All three documents have a step in 2026, when the tax cuts of 2017 were to end."""
+        policy = tax(start_year=2023, energy=case)
+        now, before = (policy.paid_in(number)[1] for number in (2026, 2025))
+        lost = 0.75 * now * percent[1] + 0.25 * before * percent[0]
+        assert policy.in_year(2026).lost_in_other_taxes == pytest.approx(lost)
+
+    def test_every_year_of_an_older_set_has_a_percentage(self):
+        for case, energy in CASES.items():
+            if energy.offsets:
+                # The year before the tax starts is read as well, so the first one is left out.
+                for year in list(TestTheTables.YEARS[case])[1:]:
+                    assert 0.21 < lost_in_other_taxes(case, year) < 0.27
+
     def test_no_tax_changes_nothing(self):
         policy = tax(start_year=2027, carbon_tax_per_ton=0.0)
         assert policy.co2_with_tax(2030) == policy.co2_without_tax(2030)
@@ -229,10 +271,12 @@ class TestOneYear:
             without, some, more = low.co2_without_tax(year), low.co2_with_tax(year), high.co2_with_tax(year)
             assert all(more[group] < some[group] < without[group] for group in GROUPS)
 
-    def test_other_gases_need_a_case_that_has_them(self):
-        policy = tax(start_year=2021, energy="eia_2020", taxes_other_gases=True)
-        with pytest.raises(ValueError, match="no other gases"):
-            policy.paid_in(2025)
+    @pytest.mark.parametrize("case", list(CASES))
+    def test_the_other_gases_add_about_6_percent(self, case):
+        policy = tax(start_year=2026, energy=case, taxes_other_gases=True)
+        before, after = policy.besides_energy(2028)
+        assert 0.05 < before / sum(policy.co2_without_tax(2028).values()) < 0.085
+        assert 0.8 * before < after < before
 
 
 class TestTheScore:

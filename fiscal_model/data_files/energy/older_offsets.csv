@@ -1,0 +1,47 @@
+# What a dollar of a tax like this one took from income and payroll taxes, by calendar year, as the staff of
+# the Joint Committee on Taxation published it at the time. Typed in from the three documents on
+# January 1, 2027. Read by fiscal_model/carbon_tax.py.
+# Plan: planning/lanes/REVIEW_carbon_tax_older_volumes.md. The newest percentages are in
+# data_files/trade/income_payroll_offset_path.csv.
+#
+# Joint Committee on Taxation, Table 1 of each document:
+#   JCX-8-18, The Income and Payroll Tax Offset to Changes in Excise Tax Revenues for 2018-2028, March 2018
+#     https://www.jct.gov/getattachment/52c34da8-2d86-488f-8b04-e615e26857e8/x-8-18-5066.pdf
+#   JCX-6-20, New Income and Payroll Tax Offsets to Changes in Excise Tax Revenues for 2020-2030, February 2020
+#     https://www.jct.gov/getattachment/80ee21e5-a8cf-4507-936e-cc9c674e1b16/x-6-20-5247.pdf
+#   JCX-6-22, Income and Payroll Tax Offsets to Changes in Excise Tax Revenues for 2022-2032, April 2022
+#     https://jct.gov/getattachment/15169304-f012-420d-b73b-43ae7a7d9fbc/x-6-22.pdf
+document,year,offset
+JCX-8-18,2018,0.215
+JCX-8-18,2019,0.217
+JCX-8-18,2020,0.218
+JCX-8-18,2021,0.219
+JCX-8-18,2022,0.220
+JCX-8-18,2023,0.221
+JCX-8-18,2024,0.221
+JCX-8-18,2025,0.222
+JCX-8-18,2026,0.243
+JCX-8-18,2027,0.244
+JCX-8-18,2028,0.244
+JCX-6-20,2020,0.216
+JCX-6-20,2021,0.217
+JCX-6-20,2022,0.219
+JCX-6-20,2023,0.219
+JCX-6-20,2024,0.221
+JCX-6-20,2025,0.221
+JCX-6-20,2026,0.244
+JCX-6-20,2027,0.245
+JCX-6-20,2028,0.245
+JCX-6-20,2029,0.245
+JCX-6-20,2030,0.245
+JCX-6-22,2022,0.243
+JCX-6-22,2023,0.242
+JCX-6-22,2024,0.240
+JCX-6-22,2025,0.239
+JCX-6-22,2026,0.261
+JCX-6-22,2027,0.261
+JCX-6-22,2028,0.260
+JCX-6-22,2029,0.259
+JCX-6-22,2030,0.258
+JCX-6-22,2031,0.257
+JCX-6-22,2032,0.257

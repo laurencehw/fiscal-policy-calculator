@@ -8,14 +8,15 @@ today for the energy that each ton comes from. CBO takes both from one case of t
 Energy Outlook, which the Energy Information Administration (EIA) publishes as
 spreadsheets. This script reads the same lines from other cases and older outlooks.
 
-Four sets are written, named in ``CASES`` of ``fiscal_model/carbon_tax.py``:
+Six sets are written, named in ``CASES`` of ``fiscal_model/carbon_tax.py``:
 
 * ``today``: EIA's outlook of April 2026 without the limits on emissions from power plants,
   cars and trucks that were ended in 2026;
 * ``cbo_2026``: the input file of CBO's model as it is;
 * ``cbo_2024``: CBO's own table of emissions of November 2024, with the prices of EIA's
   outlook of March 2023;
-* ``eia_2020``: EIA's outlook of January 2020.
+* ``eia_2018``, ``eia_2020`` and ``eia_2023``: EIA's outlooks of February 2018, January 2020
+  and March 2023, for the options that CBO published in December 2018, 2020 and 2022.
 
 Every source is pinned by the SHA-256 of its bytes. Before anything is written, EIA's
 spreadsheets of the case that CBO used have to give CBO's file, line by line.
@@ -24,7 +25,8 @@ spreadsheets of the case that CBO used have to give CBO's file, line by line.
     python scripts/build_energy_inputs.py --check             # compare with the files on disk
     python scripts/build_energy_inputs.py --folder DOWNLOADS  # read copies from a folder
 
-Method and sources: ``planning/lanes/REVIEW_carbon_tax.md``.
+Method and sources: ``planning/lanes/REVIEW_carbon_tax.md`` and
+``planning/lanes/REVIEW_carbon_tax_older_volumes.md``.
 """
 
 from __future__ import annotations
@@ -135,6 +137,26 @@ OUTLOOKS = {
             },
         ),
     ),
+    "aeo_2018": Outlook(
+        "Annual Energy Outlook 2018, Reference case",
+        2017,
+        _tables(
+            _AEO + "/archive/aeo18/excel/aeotab_{}.xlsx",
+            {
+                2: "1f83fdfb9741396bfdd1ab977f7f65e5de226d9de592838723d86aa3dacd6773",
+                3: "09b06f5559753d2551599bb41550b3bafd1407f09374558d566cb3f8af5af92e",
+                6: "d7701946bba43f7fe6d9a5fbb4e381a057345211def5be27573f7c1cab196df7",
+                18: "273e5db9dfff49cee6f31440b47d6e6a09aa6fe4a61d5946f75e5c7702b67d74",
+            },
+        ),
+    ),
+}
+
+#: The sets that take EIA's reference case: the outlook, and the calendar years.
+REFERENCE_CASES = {
+    "eia_2018": ("aeo_2018", range(2017, 2029)),
+    "eia_2020": ("aeo_2020", range(2019, 2031)),
+    "eia_2023": ("aeo_2023", range(2022, 2033)),
 }
 
 #: Where each line of CBO's input file stands in EIA's spreadsheets: table and row.
@@ -213,7 +235,7 @@ ROWS: dict[str, tuple[int, str]] = {
     "CO2e_TranspoPetroleum": (18, "TCE000:ea_Petroleum"),
     "CO2e_TranspoNatGas": (18, "TCE000:ea_NaturalGas"),
 }
-#: The outlooks of 2020 and 2023 name this row differently.
+#: The outlooks of 2018, 2020 and 2023 name this row differently.
 OLDER_NAMES = {"PriceFeedstocks_NatGas": (6, "IKI000:ca_NaturalGasFd")}
 
 #: The price of electricity in dollars of each year, for the outlook's own price index.
@@ -471,8 +493,11 @@ HEADER = f"""\
 #             https://github.com/US-CBO/carbon-price-model
 #   cbo_2024  CBO, publication 60862, November 2024, Table 1, https://www.cbo.gov/publication/60862
 #             Prices: EIA, {OUTLOOKS["aeo_2023"].name}, https://www.eia.gov/outlooks/archive/aeo23/
+#   eia_2018  EIA, {OUTLOOKS["aeo_2018"].name}, https://www.eia.gov/outlooks/archive/aeo18/
 #   eia_2020  EIA, {OUTLOOKS["aeo_2020"].name}, https://www.eia.gov/outlooks/archive/aeo20/
-#             Level: EPA, Inventory of U.S. Greenhouse Gas Emissions and Sinks 1990-2022, Table 2-1
+#   eia_2023  EIA, {OUTLOOKS["aeo_2023"].name}, https://www.eia.gov/outlooks/archive/aeo23/
+#             Level of these three: EPA, Inventory of U.S. Greenhouse Gas Emissions and Sinks
+#             1990-2022, Table 2-1, for 2019, over EIA's 2019 in the outlook of 2020
 # The work of EIA, CBO and EPA is in the public domain.
 #
 {{notes}}"""
@@ -481,16 +506,17 @@ GROUP_NOTES = """\
 # group: power (electric power), transport, other (homes, offices, industry and the territories)
 # co2: CO2 from burning fuel without the tax, million metric tons
 # price: what buyers pay for the energy that a metric ton of CO2 comes from, in dollars of 2025
-#   (today, cbo_2026), 2022 (cbo_2024) or 2019 (eia_2020)
+#   (today, cbo_2026), 2022 (cbo_2024, eia_2023), 2019 (eia_2020) or 2017 (eia_2018)
 # income_tax_saved: the part of the tax that companies save in income tax when they deduct it
 """
 YEAR_NOTES = """\
 # What one of CBO's carbon taxes reaches besides CO2 from energy, and the price indexes of a case.
 # co2_not_from_energy: the 78% of it, without farms, that CBO's model taxes, million metric tons
 # other_gases: methane and nitrous oxide from burning fuel, the parts that CBO's model taxes,
-#   million metric tons of CO2 with the same effect
+#   million metric tons of CO2 with the same effect. Both are held at CBO's amounts of 2024 in the
+#   sets of EIA's older outlooks, which is an assumption
 # price_index: GDP price index of the case, empty where CBO's projection of the economy gives it
-# consumer_prices: CPI-U, empty where it is not needed
+# consumer_prices: CPI-U, empty where it comes from a projection of CBO's that is on file
 """
 
 
@@ -571,18 +597,21 @@ def build(folder: Path | None) -> dict[str, str]:
             (taxed * CBO_NOVEMBER_2024["not_energy"][place], _taxed_besides_energy(cbo, year)[1]),
         )
 
-    lines = outlooks["aeo_2020"]
-    in_2019 = co2_by_group(lines, 2019)
-    for year in range(2019, 2031):
-        eia = co2_by_group(lines, year)
-        index = lines["nominal_electricity"][year] / lines["Price_Electricity"][year]
-        add(
-            "eia_2020",
-            year,
-            {group: COUNT_OF_2019[group] * eia[group] / in_2019[group] for group in GROUPS},
-            fuels_by_group(lines, year),
-            indexes=(index, None),
-        )
+    # EIA's own amounts, at the level of EPA's count of 2019.
+    in_2019 = co2_by_group(outlooks["aeo_2020"], 2019)
+    for case, (key, years) in REFERENCE_CASES.items():
+        lines = outlooks[key]
+        for year in years:
+            eia = co2_by_group(lines, year)
+            index = lines["nominal_electricity"][year] / lines["Price_Electricity"][year]
+            add(
+                case,
+                year,
+                {group: COUNT_OF_2019[group] * eia[group] / in_2019[group] for group in GROUPS},
+                fuels_by_group(lines, year),
+                _taxed_besides_energy(cbo, 2024),
+                (index, None),
+            )
 
     return {
         "co2_by_group.csv": _table(
