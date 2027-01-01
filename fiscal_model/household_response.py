@@ -38,7 +38,7 @@ from . import cbo_income_detail
 from .amt import AMTPolicy
 from .bonus_depreciation import BonusDepreciationPolicy
 from .buyback_tax import BuybackTaxPolicy
-from .climate import ClimateEnergyPolicy, ClimatePolicyType
+from .climate import ClimateEnergyPolicy
 from .corporate import CorporateTaxPolicy
 from .distribution_households import aggregate_to_households, income_before_transfers_and_taxes
 from .distribution_laws import MicrosimLaw, first_year_in_force, policy_to_microsim_law
@@ -393,7 +393,7 @@ def kind_of_money(policy: Any) -> str:
     if isinstance(policy, TransferPolicy):
         return "benefits"
     if isinstance(policy, ClimateEnergyPolicy):
-        return "broad" if policy.reform_type is ClimatePolicyType.CARBON_TAX else "benefits"
+        return "benefits"
     if isinstance(policy, TemporaryDeductionPolicy):
         return "middle_third"
     if isinstance(policy, TaxExpenditurePolicy):

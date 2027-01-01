@@ -89,7 +89,6 @@ GENERIC_CATEGORY = "Generic"
 #: (``planning/lanes/REVIEW_law_of_2017_from_returns.md``).
 ERROR_WHEN_LAST_TESTED: dict[str, float] = {
     "extend_enhanced_ptc": 4.498,
-    "carbon_tax_50": 8.643,
     "repeal_ira_credits": 7.991,
     "cap_charitable": 12.532,
     "biden_gilti_reform": 38.415,

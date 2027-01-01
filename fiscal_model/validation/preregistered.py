@@ -286,7 +286,7 @@ OPTION_40_FIRST_SCORED_COMMIT = "cdfb0e91026913262e7fba95fc62a27d413faaf7"
 #: total. Written here and into ``KNOWN_SCORES`` with ``runnable=False``, and first
 #: scored in :data:`OPTION_73_FIRST_SCORED_COMMIT`, a *later* commit. Zeros mean
 #: "not stamped yet". ``planning/lanes/REVIEW_carbon_tax.md``, section 9.
-OPTION_73_ENTERED_COMMIT = "0000000000000000000000000000000000000000"
+OPTION_73_ENTERED_COMMIT = "4f7c62a3b9deefd24f1ad36f8b3dbcfe85a02a08"
 OPTION_73_ENTERED_DATE = "2027-01-01"
 
 #: Commit in which the three designs of option 73 were first scored.

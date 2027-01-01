@@ -61,11 +61,9 @@ class EnergyCase(NamedTuple):
     name: str
     #: The prices are in dollars of this year.
     price_year: int
-    #: The CBO projection whose price index goes with it. None is the one the site runs on,
-    #: and "" the index that comes with the set itself.
+    #: The CBO projection whose prices go with it. None is the one the site runs on, and ""
+    #: stands for the prices that come with the set itself.
     edition: str | None = None
-    #: The CBO projection with the consumer prices that a tax may rise with.
-    consumer_prices: str | None = None
 
 
 #: The sets that ``scripts/build_energy_inputs.py`` writes.
@@ -77,7 +75,6 @@ CASES = {
         "CBO's emissions of November 2024 with the prices of EIA's outlook of March 2023",
         2022,
         edition="cbo_feb_2024",
-        consumer_prices="cbo_jun_2024",
     ),
     "eia_2020": EnergyCase("EIA's outlook of January 2020", 2019, edition=""),
 }
@@ -174,13 +171,13 @@ def price_index(case: str, year: int, edition: str | None = None) -> float:
     return table["nominal_gdp"][year] / table["real_gdp"][year]
 
 
-def consumer_prices(case: str, year: int) -> float:
-    """Consumer prices (CPI-U) that go with ``case``."""
-    projection = CASES[case].consumer_prices
-    if projection is not None:
-        return parameter(projection, CPI_U, year)
-    index = _besides()[case, year].consumer_prices
-    return price_index(case, year) if index is None else index
+def consumer_prices(case: str, year: int, edition: str | None = None) -> float:
+    """Consumer prices (CPI-U) that go with ``case``, or its price index where it has none."""
+    own = CASES[case].edition
+    if own == "":
+        index = _besides()[case, year].consumer_prices
+        return price_index(case, year) if index is None else index
+    return parameter(edition or own or current_edition(), CPI_U, year)
 
 
 def sensitivity(group: str, price: float, price_with_tax: float, years: int) -> float:
@@ -261,7 +258,10 @@ class CarbonTaxPolicy(TaxPolicy):
         tax = self.carbon_tax_per_ton * (1 + self.carbon_tax_growth_rate) ** years
         if self.rises_with_prices and years:
             # Last year's prices over those of the year before the start, as in CBO's model.
-            tax *= consumer_prices(self.energy, year - 1) / consumer_prices(self.energy, self.start_year - 1)
+            before, last = (
+                consumer_prices(self.energy, y, self.edition) for y in (self.start_year - 1, year - 1)
+            )
+            tax *= last / before
         return tax
 
     def co2_without_tax(self, year: int) -> dict[str, float]:
@@ -364,3 +364,25 @@ class CarbonTaxPolicy(TaxPolicy):
     def estimate_behavioral_offset_for_year(self, static_effect: float, year: int) -> float:
         """Less CO2, and lower income and payroll taxes."""
         return self.in_year(int(year)).response
+
+
+def _rising_5_percent(per_ton: float) -> CarbonTaxPolicy:
+    return CarbonTaxPolicy(
+        name=f"Carbon Tax (\\${per_ton:.0f}/ton)",
+        description=(
+            f"A tax of \\${per_ton:.0f} per metric ton of carbon dioxide from energy, rising 5% a "
+            "year, inflation included."
+        ),
+        carbon_tax_per_ton=per_ton,
+        carbon_tax_growth_rate=0.05,
+    )
+
+
+def create_carbon_tax_50() -> CarbonTaxPolicy:
+    """The page ``carbon-tax-50``."""
+    return _rising_5_percent(50.0)
+
+
+def create_carbon_tax_25() -> CarbonTaxPolicy:
+    """The page ``carbon-tax-25``."""
+    return _rising_5_percent(25.0)

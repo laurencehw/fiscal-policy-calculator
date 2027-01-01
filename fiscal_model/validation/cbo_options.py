@@ -181,7 +181,7 @@ class OptionClassification:
 # Runnable set
 # ---------------------------------------------------------------------------
 
-#: The 15 alternatives the uncalibrated path can express. ``score_id`` is the
+#: The 18 alternatives the uncalibrated path can express. ``score_id`` is the
 #: ``KNOWN_SCORES`` key; ``alternative_id`` indexes the alternatives CSV.
 RUNNABLE_OPTIONS: tuple[RunnableOption, ...] = (
     # -- Individual income tax rates ---------------------------------------
@@ -267,6 +267,22 @@ RUNNABLE_OPTIONS: tuple[RunnableOption, ...] = (
         "limits ($10,000 individual, $24,400 family). No fitted annual is "
         "read. The option's other two alternatives limit the payroll-tax "
         "exclusion as well and are out of scope per alternative.",
+    ),
+    # -- Carbon tax ---------------------------------------------------------
+    RunnableOption(
+        73, "73.1", "cbo_opt73_carbon_tax_25_rising_5pct", "carbon_tax",
+        "CBO's own emissions of November 2024, the energy prices of EIA's outlook of "
+        "March 2023 and the sensitivities of CBO's Carbon Price Model. Until January "
+        "2027 the option was out of scope, because the calculator's carbon tax was "
+        "set to give a chosen total.",
+    ),
+    RunnableOption(
+        73, "73.2", "cbo_opt73_carbon_tax_25_rising_2pct", "carbon_tax",
+        "As 73.1 with a rise of 2 percent a year above inflation.",
+    ),
+    RunnableOption(
+        73, "73.3", "cbo_opt73_carbon_tax_15_rising_8pct", "carbon_tax",
+        "As 73.1 from $15 with a rise of 8 percent a year above inflation.",
     ),
     # -- Discretionary spending --------------------------------------------
     RunnableOption(
@@ -380,7 +396,6 @@ OUT_OF_SCOPE_REASONS: dict[int, str] = {
     70: "Tobacco excise taxes: no excise module.",
     71: "Motor fuel excise taxes: no excise module.",
     72: "5% value-added tax: no consumption-tax module.",
-    73: "Greenhouse gas emissions tax: routed to the climate module, which is calibrated to published carbon-price scores.",
     74: "Financial transactions tax: no transaction-volume base in the model.",
     75: "USCIS and CBP fees: a fee schedule, not a tax base the model carries.",
     76: "FERS employee contributions: a federal-retirement contribution rule; no such module.",
@@ -405,6 +420,10 @@ OUT_OF_SCOPE_ALTERNATIVES: dict[str, str] = {
         "As 56.3 at the 75th percentile of premiums: income and payroll "
         "exclusion together, and CBO publishes no income-tax-only counterpart "
         "at that percentile."
+    ),
+    "73.4": (
+        "Leaves gasoline out of the carbon tax. The energy data behind the score do "
+        "not split gasoline from the rest of transportation."
     ),
 }
 

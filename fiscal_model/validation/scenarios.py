@@ -15,11 +15,8 @@ from ..amt import (
     create_repeal_individual_amt,
 )
 from ..buyback_tax import create_buyback_tax_of_the_2025_budget
-from ..climate import (
-    create_carbon_tax_50,
-    create_repeal_ev_credits,
-    create_repeal_ira_credits,
-)
+from ..carbon_tax import CarbonTaxPolicy, create_carbon_tax_50
+from ..climate import create_repeal_ev_credits, create_repeal_ira_credits
 from ..constants import UNPUBLISHED_FIGURE_SOURCE
 from ..corporate import (
     create_biden_corporate_rate_only,
@@ -2765,6 +2762,29 @@ SOCIAL_SECURITY_VALIDATION_SCENARIOS_COMPARE = {
 }
 
 
+def _carbon_tax_50_of_2019() -> CarbonTaxPolicy:
+    """The page's tax from 2020, on the emissions and prices that EIA projected then."""
+    policy = create_carbon_tax_50()
+    policy.start_year = 2020
+    policy.energy = "eia_2020"
+    policy.calendar_years = True
+    return policy
+
+
+def _carbon_tax_of_cbos_option_61() -> CarbonTaxPolicy:
+    """$25 a ton from January 2027, on the inputs of CBO's own model."""
+    return CarbonTaxPolicy(
+        name="Carbon tax of $25 a ton, rising 5% a year above inflation",
+        description="CBO, Options for Reducing the Deficit: 2027 to 2036, Option 61",
+        carbon_tax_per_ton=25.0,
+        carbon_tax_growth_rate=0.05,
+        rises_with_prices=True,
+        energy="cbo_2026",
+        taxes_other_gases=True,
+        start_year=2027,
+    )
+
+
 CLIMATE_VALIDATION_SCENARIOS_COMPARE = {
     "repeal_ira_credits": {
         "description": "Repeal IRA clean-energy tax credits",
@@ -2791,27 +2811,45 @@ CLIMATE_VALIDATION_SCENARIOS_COMPARE = {
     "carbon_tax_50": {
         "description": "Carbon tax at $50/ton with a 5% escalator",
         "preset": "\U0001f331 Carbon Tax \\$50/ton (-$1.88T)",
-        "policy_factory": create_carbon_tax_50,
+        "policy_factory": _carbon_tax_50_of_2019,
+        "window_first_year": 2020,
         "official_source": "Tax Foundation (November 2019)",
         "benchmark_date": "2019-11",
         "benchmark_url": "https://taxfoundation.org/carbon-tax/",
-        # climate.py's behavioral factor was set by hand so that $50 yields about
-        # $1.7T, the figure this row was compared with until target revision
-        # carbon_tax_50.v1 -> .v2.
-        "calibrated_to_target": True,
-        "notes": "Economy-wide CO2 tax starting at $50/ton.",
+        "calibrated_to_target": False,
+        "notes": (
+            "$50 a ton on CO2 from energy from 2020, rising 5% a year, on the emissions and "
+            "prices that the Energy Information Administration projected in January 2020."
+        ),
         "limitations": [
-            "The published estimate covers 2020 to 2029 and this row is scored "
-            "over FY2025-2034, so the two price different decades of "
-            "emissions.",
-            "The published estimate takes off the income and payroll taxes a "
-            "carbon tax lowers. The calculator takes none off, which makes its "
-            "figure larger.",
-            "How far the tax cuts emissions is one rough assumption. "
-            "climate.py sets carbon_tax_behavioral_factor so that $50 a ton "
-            "yields about $1.7 trillion over ten years, and that total came "
-            "from no publication, so a small gap here says little.",
-            "No rebate or other use of the revenue is modeled.",
+            "Tax Foundation has 80% of the emissions left in the first five years and 75% in "
+            "the next five. The calculator works the response out from CBO's sensitivities.",
+            "Tax Foundation takes 26% to 30% off for lower income and payroll taxes. The "
+            "calculator takes off 24%, the share that the Joint Committee on Taxation has for "
+            "2025.",
+            "The page does not say whether its years are calendar or fiscal years. Its first "
+            "year has a full year of the tax, so this row counts full calendar years.",
+        ],
+    },
+    "carbon_tax_25_cbo_2026": {
+        "description": "Carbon tax of $25 a ton from 2027, rising 5% a year above inflation",
+        "preset": "\U0001f331 Carbon Tax \\$25/ton",
+        "policy_factory": _carbon_tax_of_cbos_option_61,
+        "window_first_year": 2027,
+        "official_source": "CBO, Options for Reducing the Deficit: 2027 to 2036, Option 61",
+        "benchmark_date": "2026-12",
+        "benchmark_url": "https://www.cbo.gov/budget-options/63008",
+        "calibrated_to_target": False,
+        "notes": (
+            "CBO's own tax, years and inputs. It rises faster than the page's tax, starts a "
+            "year later and also covers some other gases. CBO works out with the same model "
+            "how much CO2 is left, so a small gap shows that the model is used as CBO uses "
+            "it. It does not show that the method is right."
+        ),
+        "limitations": [
+            "The part of the tax that lower income and payroll taxes take back, and the part "
+            "of a year that is paid in the same fiscal year, are the calculator's and not "
+            "CBO's.",
         ],
     },
     "repeal_ev_credits": {

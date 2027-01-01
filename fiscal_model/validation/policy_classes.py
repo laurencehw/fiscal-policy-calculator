@@ -81,6 +81,7 @@ POLICY_CLASS_LABELS: dict[str, str] = {
     "discretionary_spending": "discretionary spending",
     "payroll": "payroll",
     "tax_expenditure": "tax expenditure",
+    "carbon_tax": "carbon tax",
 }
 
 #: The same classes as a sentence names them: "the 11 option checks on income tax
@@ -95,6 +96,7 @@ POLICY_CLASS_WORDS: dict[str, str] = {
     "discretionary_spending": "discretionary spending changes",
     "payroll": "payroll tax changes",
     "tax_expenditure": "changes to deductions and exclusions",
+    "carbon_tax": "carbon taxes",
 }
 
 #: Returned when a benchmark record's shape matches none of the rules below. It
@@ -140,6 +142,8 @@ def classify_policy(policy_id: str) -> str:
         return "tax_expenditure"
     if policy_type == "capital_gains_tax":
         return "capital_gains"
+    if policy_type == "carbon_tax":
+        return "carbon_tax"
     if policy_type == "income_tax":
         if getattr(score, "agi_inclusive_base", False):
             return "agi_inclusive_surtax"
@@ -166,6 +170,7 @@ _CLASS_ROUTE: dict[str, str] = {
     "TaxExpenditurePolicy": "tax_expenditure",
     "ItemizedDeductionsPolicy": "tax_expenditure",
     "IncomeSurtaxPolicy": "agi_inclusive_surtax",
+    "CarbonTaxPolicy": "carbon_tax",
 }
 
 #: ``policy_type`` values on a :class:`SpendingPolicy` that the five CBO
@@ -190,7 +195,7 @@ _DISCRETIONARY_SPENDING_TYPES = frozenset(
 #: module's docstring's business and stays out of the caption.
 NO_TIER1_CLASS: dict[str, str] = {
     "AMTPolicy": "none of the option checks is on the alternative minimum tax",
-    "ClimateEnergyPolicy": "none of the option checks is on a carbon tax or an energy credit",
+    "ClimateEnergyPolicy": "none of the option checks is on an energy credit",
     "BonusDepreciationPolicy": "none of the option checks is on the depreciation of equipment",
     "BuybackTaxPolicy": "none of the option checks is on a tax on stock buybacks",
     "DrugPricingPolicy": "none of the option checks is on drug prices",

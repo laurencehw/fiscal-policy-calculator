@@ -894,6 +894,16 @@ CBO_SCORE_MAP = {
             "figure for 2020-2029, after lower income and payroll taxes"
         ),
     },
+    "🌱 Carbon Tax \\$25/ton": {
+        "official_score": -980.6,
+        "source": "CBO",
+        "source_date": "2026-12",
+        "source_url": "https://www.cbo.gov/budget-options/63008",
+        "notes": (
+            "\\$25 per metric ton from January 2027, rising 5% a year on top of inflation, "
+            "on energy and on some other gases of large factories. Option 61, FY2027-2036"
+        ),
+    },
     "🌱 Repeal EV Credits (-$182B)": {
         # Wave 4 target revision (repeal_ev_credits.v2): sec. 30D (\\$77,829M)
         # + sec. 45W (\\$104,516M) = \\$182,345M, exactly the two sections the

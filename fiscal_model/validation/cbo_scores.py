@@ -38,6 +38,7 @@ ValidationShape = Literal[
     "spending",
     "tax_expenditure",
     "tariff",
+    "carbon_tax",
 ]
 
 #: Generic (out-of-sample) dispatch is limited to records whose published
@@ -302,6 +303,8 @@ class CBOScore:
     # top of consumer prices, as a fraction. Both are the source's own words.
     carbon_tax_per_ton: float | None = None
     carbon_tax_real_growth: float | None = None
+    # The emissions and prices it is scored on, a key of ``carbon_tax.CASES``.
+    carbon_tax_energy: str = "cbo_2024"
 
 
 # =============================================================================
@@ -2484,11 +2487,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         scoring_vintage="cbo_feb_2024",
         carbon_tax_per_ton=25.0,
         carbon_tax_real_growth=0.05,
-        runnable=False,
-        not_runnable_reason=(
-            "Registered before its first score, which comes in the next commit "
-            "(planning/lanes/REVIEW_carbon_tax.md)."
-        ),
         notes="CBO Options 2025-2034 (pub. 60557), option 73, alternative 1 (report "
               "p. 84). All increases are adjusted for inflation. The tax starts in "
               "January 2025 and covers CO2 from energy and some other gases from "
@@ -2511,11 +2509,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         scoring_vintage="cbo_feb_2024",
         carbon_tax_per_ton=25.0,
         carbon_tax_real_growth=0.02,
-        runnable=False,
-        not_runnable_reason=(
-            "Registered before its first score, which comes in the next commit "
-            "(planning/lanes/REVIEW_carbon_tax.md)."
-        ),
         notes="CBO Options 2025-2034 (pub. 60557), option 73, alternative 2 (report "
               "p. 84).",
     ),
@@ -2536,11 +2529,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         scoring_vintage="cbo_feb_2024",
         carbon_tax_per_ton=15.0,
         carbon_tax_real_growth=0.08,
-        runnable=False,
-        not_runnable_reason=(
-            "Registered before its first score, which comes in the next commit "
-            "(planning/lanes/REVIEW_carbon_tax.md)."
-        ),
         notes="CBO Options 2025-2034 (pub. 60557), option 73, alternative 3 (report "
               "p. 84). The fourth alternative leaves gasoline out. The energy data "
               "here do not split gasoline from the rest of transportation, so it is "
@@ -2595,6 +2583,8 @@ def validation_shape(score: CBOScore) -> ValidationShape | None:
         # Lane BT4: no record in KNOWN_SCORES states a rate, so the generic
         # battery has no tariff in it.
         return "tariff" if score.tariff_rate_change is not None else None
+    if score.policy_type == "carbon_tax":
+        return "carbon_tax" if score.carbon_tax_per_ton is not None else None
     return None
 
 

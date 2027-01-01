@@ -121,6 +121,7 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "tariff-reciprocal": "reciprocal_tariffs",
     "ira-clean-energy-repeal": "repeal_ira_credits",
     "carbon-tax-50": "carbon_tax_50",
+    "carbon-tax-25": "carbon_tax_25_cbo_2026",
     "ev-credit-repeal": "repeal_ev_credits",
 }
 

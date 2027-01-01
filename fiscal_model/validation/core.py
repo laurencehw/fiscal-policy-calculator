@@ -1778,6 +1778,22 @@ def create_policy_from_score(
         policy.start_year = start_year
         return policy
 
+    if shape == "carbon_tax":
+        from ..carbon_tax import CarbonTaxPolicy
+
+        # CBO's options rise with consumer prices and also cover some other gases.
+        return CarbonTaxPolicy(
+            name=f"Validation: {score.name}",
+            description=score.description,
+            carbon_tax_per_ton=float(score.carbon_tax_per_ton or 0.0),
+            carbon_tax_growth_rate=float(score.carbon_tax_real_growth or 0.0),
+            rises_with_prices=True,
+            energy=score.carbon_tax_energy,
+            taxes_other_gases=True,
+            start_year=start_year,
+            duration_years=10,
+        )
+
     if shape == "tax_expenditure" and score.expenditure_key == "itemized_deductions":
         from ..itemized_deductions import ItemizedDeductionsPolicy
 

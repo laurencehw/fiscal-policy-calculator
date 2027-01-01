@@ -192,20 +192,21 @@ model. The pages take the index of the projection that the site runs on.
 Files: `scripts/build_energy_inputs.py` writes one file for each case in the layout of CBO's input file. EIA's
 spreadsheets and CBO's file are pinned by SHA-256.
 
-## 9. The targets, written down on 1 January 2027, 12:10 UTC, before the first score
+## 9. The targets, written down on 1 January 2027, 12:05 UTC, before the first score
 
 The script, the module and the three checks of section 8 are in the commit before this one. No page and no
 comparison has been scored with the new method.
 
 **The checks.** EIA's spreadsheets give CBO's file, apart from the asphalt line. The module gives $992.3 billion
-for CBO's sample run over ten years, and CBO has $992.2 billion. No year, group or sensitivity is further off than
-0.02%. In the paper's example electric power pays $320 billion (314), transportation $609 billion (571) and the
-third group $519 billion (504), and the tax reaches 4.69 billion tons in 2021 (4.8). All four are inside the ranges
-of section 6. Electric power pays $30 to $35 billion a year, where the paper has $32 to $35 billion.
+for CBO's sample run over ten years, and CBO has $992.2 billion. No year, group or sensitivity is further off
+than 0.02%. In the paper's example electric power pays $320 billion (314), transportation $609 billion (571) and
+the third group $519 billion (504), and the tax reaches 4.69 billion tons in 2021 (4.8). All four are inside the
+ranges of section 6. Electric power pays $30 to $35 billion a year, where the paper has $32 to $35 billion.
 
-**CBO's option 73 of December 2024** ([page](https://www.cbo.gov/budget-options/60962)) has four designs. All start
-in January 2025, rise with consumer prices on top of the percentage, cover CO2 from energy and some other gases from
-large manufacturing facilities, and are net of lower income and payroll taxes. Fiscal years 2025 to 2034:
+**CBO's option 73 of December 2024** ([page](https://www.cbo.gov/budget-options/60962)) has four designs. All
+start in January 2025, rise with consumer prices on top of the percentage, cover CO2 from energy and some other
+gases from large manufacturing facilities, and are net of lower income and payroll taxes. Fiscal years 2025 to
+2034:
 
 | Design | CBO | What I expect |
 |---|--:|--:|
@@ -214,32 +215,78 @@ large manufacturing facilities, and are net of lower income and payroll taxes. F
 | $15 a ton, 8% a year | -645.4 | -605 to -740 |
 | $25 a ton, 5% a year, without gasoline | -700.2 | not scored |
 
-- Section 4 had one row. The rule for this volume is that every design which the calculator can express is an option
-  check (`validation/cbo_options.py`), so three join. The fourth leaves gasoline out, and the energy data here do
-  not split gasoline from the rest of transportation.
-- I wrote the second and third range after I had read CBO's amounts. They come from the first range and the three
-  price paths alone: 0.89 and 0.72 of the first design.
-- CBO's amounts were in the repository all along: in the table of that volume's options since September 2026, and the
-  first one in the record of `carbon_tax_50`. So these rows are registered before their first score, and they are
-  not blind.
-- The option checks go from 47 to 50. They get a kind of their own, "carbon taxes". The three are one design with three
-  price paths, so the two pages get no error range from them (three different designs are needed).
+- Section 4 had one row. The rule for this volume is that every design which the calculator can express is an
+  option check (`validation/cbo_options.py`), so three join. The fourth leaves gasoline out, and the energy data
+  here do not split gasoline from the rest of transportation.
+- I wrote the second and third range after I had read CBO's amounts. They come from the first range and the
+  three price paths alone: 0.89 and 0.72 of the first design.
+- CBO's amounts were in the repository all along: in the table of that volume's options since September 2026,
+  and the first one in the record of `carbon_tax_50`. So these rows are registered before their first score, and
+  they are not blind.
+- The option checks go from 47 to 50. They get a kind of their own, "carbon taxes". The three are one design
+  with three price paths, so the two pages get no error range from them (three different designs are needed).
 
-**CBO's option of December 2026** ([page](https://www.cbo.gov/budget-options/63008)) joins the real-policy checks with
-its first design, as section 4 says: $25 a ton from January 2027, 5% a year above inflation, -980.6 over fiscal
-years 2027 to 2036. The other designs are -865.5 (2% a year), -689.2 ($15, 8% a year) and -760.9 (without
-gasoline). They would test the same thing again, because the emissions come from the same model, so they are not
-counted. The outcome gives the scores of the first two of them.
+**CBO's option of December 2026** ([page](https://www.cbo.gov/budget-options/63008)) joins the real-policy
+checks with its first design, as section 4 says: $25 a ton from January 2027, 5% a year above inflation, -980.6
+over fiscal years 2027 to 2036. The other designs are -865.5 (2% a year), -689.2 ($15, 8% a year) and -760.9
+(without gasoline). They would test the same thing again, because the emissions come from the same model, so
+they are not counted. The outcome gives the scores of the first two of them.
 
-**Tax Foundation's estimate** ([page](https://taxfoundation.org/carbon-tax/)) stays at -1,877 for 2020 to 2029. The
-page does not say whether its years are calendar or fiscal years. Its first year has $251 billion before other
-taxes, which is $50 on 5.0 billion tons and so a full year of the tax. The comparison therefore counts full
-calendar years. Three things differ and go into the record: its emissions are those of EIA's outlook of 2019, its
-response is a fixed share (80% of the emissions are left in the first five years and 75% in the next five), and it takes
-26% to 30% off for lower income and payroll taxes, where the calculator takes 24%.
+**Tax Foundation's estimate** ([page](https://taxfoundation.org/carbon-tax/)) stays at -1,877 for 2020 to 2029.
+The page does not say whether its years are calendar or fiscal years. Its first year has $251 billion before
+other taxes, which is $50 on 5.0 billion tons and so a full year of the tax. The comparison therefore counts
+full calendar years. Three things differ and go into the record: its emissions are those of EIA's outlook of
+2019, its response is a fixed share (80% of the emissions are left in the first five years and 75% in the next
+five), and it takes 26% to 30% off for lower income and payroll taxes, where the calculator takes 24%.
 
-**The limits on accuracy.** The new kind of option check gets a limit by the rule of the others, a quarter above its
-average (`.github/workflows/validation-dashboard.yml`).
+**The limits on accuracy.** The new kind of option check gets a limit by the rule of the others, a quarter above
+its average (`.github/workflows/validation-dashboard.yml`).
 
-**Not done here.** The volumes of December 2018, 2020 and 2022 have the same option. They need EIA's outlooks of 2018
-and 2022 and the other gases of their time, which are not on file. That goes on the roadmap.
+**Not done here.** The volumes of December 2018, 2020 and 2022 have the same option. They need EIA's outlooks of
+2018 and 2022 and the other gases of their time, which are not on file. That goes on the roadmap.
+
+## 10. The first scores, 1 January 2027, 12:12 UTC
+
+Every figure came out inside its range. Ten-year figures in $ billions.
+
+| Page or comparison | Before | Now | Range | Published |
+|---|--:|--:|--:|--:|
+| `carbon-tax-50` | -1,714.8 | -1,684.9 | -1,500 to -1,860 | |
+| `carbon-tax-25` | -1,066.8 | -901.9 | -830 to -1,010 | |
+| `carbon-tax-50` with economic feedback | -2,301.9 | -2,220.0 | -1,980 to -2,500 | |
+| `carbon-tax-25` with economic feedback | -1,432.0 | -1,186.8 | -1,090 to -1,360 | |
+| `carbon-tax-50`, fiscal year 2026 | -171.5 | -117.3 | -95 to -135 | |
+| `carbon-tax-50`, fiscal year 2035 | -171.5 | -199.7 | -165 to -225 | |
+| Share of the tax from electric power, `carbon-tax-50` | | 18.9% | 17% to 27% | |
+| Emissions in 2035, `carbon-tax-50` | | 15.7% lower | 15% to 28% lower | |
+| Emissions in 2035, `carbon-tax-25` | | 9.0% lower | 8% to 17% lower | |
+| `carbon_tax_50`, Tax Foundation | -1,714.8 | -1,729.1 | -1,480 to -1,830 | -1,877.0 (7.9% under) |
+| `carbon_tax_25_cbo_2026`, CBO | | -1,030.8 | -890 to -1,090 | -980.6 (5.1% over) |
+| Option 73, $25 a ton, 5% a year | | -991.4 | -850 to -1,030 | -919.3 (7.8% over) |
+| Option 73, $25 a ton, 2% a year | | -876.3 | -750 to -915 | -813.6 (7.7% over) |
+| Option 73, $15 a ton, 8% a year | | -701.8 | -605 to -740 | -645.4 (8.7% over) |
+
+The first run of the three designs of option 73 stopped with an error and gave no figure: the module asked for
+consumer prices of June 2024, which are not on file in that form. It now reads CBO's projection of February 2024
+for both price indexes. That is the projection CBO used for the option.
+
+The two other designs of December 2026, which are not counted: -908.0 for $25 a ton and 2% a year (CBO -865.5)
+and -724.8 for $15 a ton and 8% a year (CBO -689.2).
+
+**Where the gaps come from**
+
+- **CBO, December 2026.** The emissions and the tax paid on them are CBO's own, so the gap lies in the two
+  inputs that are mine. In the first fiscal year I have $63.6 billion and CBO $53.2 billion: I count 75% of the
+  first calendar year's tax, and CBO about 65%. In every later year I have 4% more. CBO's amounts are 27% under
+  the tax that is paid, and I take 24% off for income and payroll taxes. CBO also counts what higher prices add
+  to benefits and to the government's own purchases (section 2), and that may be the rest.
+- **CBO, December 2024.** The same two things, and CBO's amounts are 29% to 30% under the tax that I find. So
+  here its tax or its emissions differ as well. I found no document that says how.
+- **Tax Foundation.** It starts from more CO2: 4,977 million tons in 2025, where this row has 4,461. Its outlook
+  is the one of 2019, and EPA's count, which sets the level here, is 5% below EIA's for 2019. It has 80% and
+  then 75% of the emissions left. Here 87% are left in 2020 and 77% in 2029. It takes 28% off for other taxes on
+  average and I take 24%. Before that step the gap is larger: $2,607 billion there and $2,290 billion here, 12%
+  under.
+
+**No input is changed because of these results.** The 75% of a year and the 24% stay as they are. The first is
+an assumption, and the page says so.

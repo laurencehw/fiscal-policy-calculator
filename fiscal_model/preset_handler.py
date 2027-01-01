@@ -34,9 +34,8 @@ from fiscal_model.amt import AMT_MODE_CURRENT_LAW
 from fiscal_model.baseline import APP_DEFAULT_START_YEAR
 from fiscal_model.bonus_depreciation import create_end_of_full_write_off
 from fiscal_model.buyback_tax import create_buyback_tax_of_4_percent
+from fiscal_model.carbon_tax import create_carbon_tax_25, create_carbon_tax_50
 from fiscal_model.climate import (
-    create_carbon_tax_25,
-    create_carbon_tax_50,
     create_extend_ira,
     create_repeal_ev_credits,
     create_repeal_ira_credits,

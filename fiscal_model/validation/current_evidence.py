@@ -110,6 +110,9 @@ _DESIGN_ALIASES = {
     "agi_surtax_1pp_20k": "agi_surtax_low_threshold",
     "agi_surtax_2pp_bracket4": "agi_surtax_high_threshold",
     "agi_surtax_2pp_100k": "agi_surtax_high_threshold",
+    # One tax with three price paths.
+    "carbon_tax_25_rising": "carbon_tax",
+    "carbon_tax_15_rising": "carbon_tax",
 }
 
 
