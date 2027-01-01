@@ -18,9 +18,10 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 
 ## On a date
 
-- **January 1, 2027.** The tariff on upholstered furniture is set to rise to 30% and the one on kitchen
-  cabinets to 50%. The scores already count that. If the President delays it again,
-  `data_files/trade/tariffs_in_force.csv` changes, and so do the five live tariff pages.
+- **January 2027.** The tariff on upholstered furniture was due to rise to 30% on January 1 and the one on
+  kitchen cabinets to 50%. The scores count that, and on that day I found no report of a new delay. A notice from
+  Customs should confirm it. If the step was delayed after all, `data_files/trade/tariffs_in_force.csv` changes,
+  and so do the five live tariff pages.
 - **January 3, 2027.** The 119th Congress ends. The Bill tracker marks its open bills as expired by
   itself. Bills of the new Congress join the list one at a time, after someone has opened CBO's
   estimate for each.
