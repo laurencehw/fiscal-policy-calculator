@@ -348,7 +348,7 @@ class FamilyGrowth(NamedTuple):
     classes: income_classes.GrowthByClass
 
 
-@lru_cache(maxsize=8)
+@lru_cache(maxsize=16)
 def growth_of_families(edition: str, year: int) -> FamilyGrowth:
     """How the household file gets from 2023 to ``year`` on one of CBO's projections."""
     from .population import load_default_population
@@ -414,12 +414,20 @@ def _on_pay_and_cars(families: pd.DataFrame, year: int) -> np.ndarray:
     return np.asarray(np.array([*_pay_and_car_shares(edition, year), 0.0])[band] * income)
 
 
-def raised_to(families: pd.DataFrame, year: int) -> pd.DataFrame:
-    """``families`` of 2023 with their deductions, at the incomes and numbers of ``year``.
+def without_deductions_in(families: pd.DataFrame, year: int) -> pd.DataFrame:
+    """``families`` of 2023 at the incomes and numbers of ``year``. A credit needs no more.
 
     The factors are always the ones worked out on the default file, so a file with other weights
     changes from year to year as that one does.
     """
+    if year <= FILE_YEAR:
+        return families
+    growth = growth_of_families(current_edition(), year)
+    return families.assign(**growth.numbers.weights(families), **growth.incomes.grown(families))
+
+
+def raised_to(families: pd.DataFrame, year: int) -> pd.DataFrame:
+    """:func:`without_deductions_in`, and the deductions of ``year``."""
     families = impute_salt_and_itemized(families)
     families = families.assign(deductions_beside=_business_deductions(families))
     if year <= FILE_YEAR:
@@ -428,9 +436,7 @@ def raised_to(families: pd.DataFrame, year: int) -> pd.DataFrame:
     of_class = counted_in(FILE_YEAR).class_of(families["agi"].to_numpy(dtype=float))
     more_income = np.array(growth.classes.income)[of_class]
     more_business = np.array(growth.classes.business)[of_class]
-    return families.assign(
-        **growth.numbers.weights(families),
-        **growth.incomes.grown(families),
+    return without_deductions_in(families, year).assign(
         **{name: families[name] * more_income for name in DEDUCTIONS if name in families},
         deductions_beside=families["deductions_beside"] * more_business
         + _on_pay_and_cars(families, year),
@@ -463,4 +469,5 @@ __all__ = [
     "growth_of_families",
     "households_in",
     "raised_to",
+    "without_deductions_in",
 ]
