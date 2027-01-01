@@ -34,7 +34,7 @@ def test_build_policy_for_climate_preset_returns_climate_policy():
         data_year=2022,
     )
 
-    assert type(policy).__name__ == "ClimateEnergyPolicy"
+    assert type(policy).__name__ == "CarbonTaxPolicy"
 
 
 def test_score_model_uses_final_deficit_effect_sum():

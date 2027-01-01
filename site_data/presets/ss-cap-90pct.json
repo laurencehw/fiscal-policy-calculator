@@ -154,7 +154,7 @@
         "The pay above today's cap is CBO's projection for each year. If high pay grows faster or slower than CBO expects, the score moves with it.",
         "How that pay is spread above the cap comes from Social Security's table of 2025 wages. The table leaves out the self-employed, so I take their pay to be spread like wages."
       ],
-      "caption": "No error range: the 8 option checks on payroll tax changes cover 2 distinct designs, and I show a range only when there are at least 3. A range comes from how far the calculator has missed on 47 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: the 8 option checks on payroll tax changes cover 2 distinct designs, and I show a range only when there are at least 3. A range comes from how far the calculator has missed on 50 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "too_few_designs",
       "withheld_class": "payroll",
@@ -326,7 +326,7 @@
         "The pay above today's cap is CBO's projection for each year. If high pay grows faster or slower than CBO expects, the score moves with it.",
         "How that pay is spread above the cap comes from Social Security's table of 2025 wages. The table leaves out the self-employed, so I take their pay to be spread like wages."
       ],
-      "caption": "No error range: the 8 option checks on payroll tax changes cover 2 distinct designs, and I show a range only when there are at least 3. A range comes from how far the calculator has missed on 47 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: the 8 option checks on payroll tax changes cover 2 distinct designs, and I show a range only when there are at least 3. A range comes from how far the calculator has missed on 50 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "too_few_designs",
       "withheld_class": "payroll",

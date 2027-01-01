@@ -200,13 +200,14 @@ def test_the_tier_composition_is_what_the_lane_registered():
     lane REVIEW-congress-keep-your-pay one more: 11 / 46. Lane REVIEW-congress-buyback-tax
     added the tax on stock buybacks: 11 / 47. Lane REVIEW-law-of-2017-from-returns
     works out the four pages on the 2017 law, which had repeated published amounts:
-    7 / 51. Lane REVIEW-end-two-deductions added two pages: 7 / 53.
+    7 / 51. Lane REVIEW-end-two-deductions added two pages: 7 / 53. Lane REVIEW-carbon-tax
+    works the $50 carbon tax out from emissions: 6 / 54.
     """
     counts: dict[str, int] = {}
     for preset_id in PRESET_ID_TO_SCORECARD_ID:
         tier = get_validation_badge(preset_id)["tier"]
         counts[tier] = counts.get(tier, 0) + 1
-    assert counts == {"fitted": 7, "reconstruction": 53, "out_of_sample": 1}
+    assert counts == {"fitted": 6, "reconstruction": 54, "out_of_sample": 1}
 
 
 def test_the_three_tiers_are_never_collapsed_into_one_claim():

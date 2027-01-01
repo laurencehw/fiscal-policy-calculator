@@ -482,6 +482,22 @@ def test_a_buyback_taxs_response_comes_in_three_parts_that_add_up():
     assert {"buyback_fewer_per_point", "buyback_dividend_tax_gap"} <= set(payload["parameters"])
 
 
+@pytest.mark.parametrize("preset_id", ["carbon-tax-50", "carbon-tax-25"])
+def test_a_carbon_taxs_response_comes_in_two_parts_that_add_up(preset_id):
+    payload = _payload_for(preset_id)
+    behavior = payload["behavior"]
+    assert payload["module"] == "carbon_tax"
+    assert behavior["kind"] == "carbon"
+    less_co2, other_taxes = behavior["lost_to_less_co2"], behavior["lost_in_other_taxes"]
+    assert less_co2 + other_taxes == pytest.approx(
+        payload["totals"]["behavioral_offset"], abs=0.005
+    )
+    assert min(less_co2, other_taxes) > 0
+    assert {"carbon_same_fiscal_year", "carbon_response", "tariff_offset_2035"} <= set(
+        payload["parameters"]
+    )
+
+
 def test_a_tariffs_response_that_does_not_add_up_is_left_out():
     policy = create_end_metals_tariffs()
     policy.start_year = 2026

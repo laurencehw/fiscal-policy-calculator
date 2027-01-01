@@ -39,6 +39,7 @@ FAMILY_BY_CLASS = {
     "BonusDepreciationPolicy": "corporate",
     "BuybackTaxPolicy": "corporate",
     "CapitalGainsPolicy": "capital_gains",
+    "CarbonTaxPolicy": "climate",
     "ClimateEnergyPolicy": "climate",
     "CorporateTaxPolicy": "corporate",
     "DrugPricingPolicy": "pharma",

@@ -10,10 +10,15 @@ This is the one list of what comes next for the Fiscal Policy Calculator, last r
 Each item is one pull request. One that can move a score starts with a plan in [`lanes/`](lanes/) that
 is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rules.
 
-1. **The carbon tax.** Both pages repeat one amount in all ten years, and its response was set by hand to
-   give a round total. The amount should come from emissions data instead, and the clean-energy credits
-   typed into `climate.py` need a source. Its comparison is the last one that runs on other years than its
-   published figure (`tests/test_comparison_years.py`). The data have to be fetched from www.eia.gov first.
+1. **The four temporary deductions.** The pages on tips, overtime, car loans and older people take the tax
+   saved by a deducted dollar from the calculator's own amounts for 2025 and the incomes of 2023
+   (`scripts/build_deduction_inputs.py`). "Who pays" on the same pages has the law and the incomes of each
+   year already.
+2. **The clean-energy credits.** `climate.py` holds amounts for them without a source. Three pages on the
+   law before July 2025 use them.
+3. **CBO's carbon tax in its older volumes.** The options of 2018, 2020 and 2022 can join the comparisons.
+   They need EIA's outlooks of 2018 and 2022 and the other gases of their time
+   ([plan](lanes/REVIEW_carbon_tax.md), section 9).
 
 ## On a date
 
@@ -129,10 +134,6 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **The work of owners.** The view with economic feedback counts wages as pay for work, and not the part of
   a business profit that pays for the owner's own work. No source for that part is on file. CBO rests its
   own responses on earnings and does not say whether they include such profits (working paper 2026-06).
-- **What the four temporary deductions save.** The scores of the pages on tips, overtime, car loans and
-  older people take the tax saved by a deducted dollar from the calculator's own amounts for 2025 and the
-  incomes of 2023 (`scripts/build_deduction_inputs.py`). "Who pays" has the law and the incomes of each
-  year.
 - **Children of 17 in the household file.** The file of 2023 has 3.8 million, and CBO counts 4.4 million.
   For later years those families get more weight.
 - **The tax behind the credits' scores.** It has the standard deduction and none of the others. With all of

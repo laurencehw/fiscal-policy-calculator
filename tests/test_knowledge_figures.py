@@ -27,7 +27,7 @@ from fiscal_model.assistant.sources import allowlisted_domain
 from fiscal_model.assistant.tools import TOOL_SCHEMAS, web_search_tool_definition
 from fiscal_model.baseline import APP_DEFAULT_START_YEAR
 from fiscal_model.behavioral_weight import OTHER_ELASTICITY
-from fiscal_model.climate import create_carbon_tax_25, create_carbon_tax_50
+from fiscal_model.carbon_tax import create_carbon_tax_25, create_carbon_tax_50
 from fiscal_model.corporate import CorporateTaxPolicy
 from fiscal_model.economic_feedback import (
     Proposal,
@@ -442,15 +442,22 @@ def test_the_clean_energy_note_describes_the_pages(scorer: FiscalPolicyScorer):
     for price, policy in ((high, create_carbon_tax_50()), (low, create_carbon_tax_25())):
         assert price == policy.carbon_tax_per_ton
         assert rise == pytest.approx(100 * policy.carbon_tax_growth_rate)
-    (raised,) = _figures(note, r"\$50 raises about \$([\d.]+) trillion over ten years")
+    (raised,) = _figures(note, r"\$50 tax raises about \$([\d.]+) trillion over ten years")
     assert raised == pytest.approx(-_live_score("carbon-tax-50", scorer) / 1000, abs=0.05)
 
-    (published, below) = _figures(
-        note, r"same design, \$([\d,]+) billion over 2020-2029 .*? is about (\d+)% below it"
+    rows = {entry.policy_id: entry for entry in cached_default_scorecard().entries}
+    below, published = _figures(
+        note, r"about (\d+)% below Tax Foundation's 2019 estimate of the same design, \$([\d,]+) billion"
     )
-    row = next(e for e in cached_default_scorecard().entries if e.policy_id == "carbon_tax_50")
+    row = rows["carbon_tax_50"]
     assert published == pytest.approx(-row.official_10yr_billions, abs=0.5)
     assert below == pytest.approx(row.percent_difference, abs=0.5)
+    published, above = _figures(
+        note, r"CBO has \$([\d.]+) billion over 2027-2036 .*? comes out about (\d+)% above it"
+    )
+    row = rows["carbon_tax_25_cbo_2026"]
+    assert published == pytest.approx(-row.official_10yr_billions, abs=0.05)
+    assert above == pytest.approx(-row.percent_difference, abs=0.5)
 
 
 def test_the_tariff_notes_describe_the_scores(scorer: FiscalPolicyScorer):

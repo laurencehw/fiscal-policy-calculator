@@ -1,13 +1,11 @@
 """
 Tests for climate and energy policy scoring.
 
-Covers IRA clean energy credits, carbon taxes, EV credits, and other
-climate-related fiscal policies. Validates against CBO estimates
-and tests revenue, emissions, and behavioral effects.
+Covers the clean-energy credits of the Inflation Reduction Act and the credit for
+electric vehicles. The carbon tax has its own tests in ``test_carbon_tax.py``.
 
 References:
 - EPA (2023): Social Cost of Carbon — $51/ton (Biden administration)
-- EIA (2024): U.S. emissions baseline and energy outlook
 """
 
 import numpy as np
@@ -18,8 +16,6 @@ from fiscal_model.climate import (
     CLIMATE_VALIDATION_SCENARIOS,
     ClimateEnergyPolicy,
     ClimatePolicyType,
-    create_carbon_tax_25,
-    create_carbon_tax_50,
     create_extend_ira,
     create_repeal_ev_credits,
     create_repeal_ira_credits,
@@ -80,146 +76,6 @@ class TestRepealIRACredits:
         policy = create_repeal_ira_credits()
 
         assert policy.policy_type == PolicyType.MANDATORY_SPENDING
-
-
-class TestCarbonTax50:
-    """Test $50/ton carbon tax policy."""
-
-    def test_carbon_tax_50_creates_valid_policy(self):
-        """Factory function should create valid policy."""
-        policy = create_carbon_tax_50()
-
-        assert "Carbon Tax" in policy.name
-        assert "50" in policy.name
-        assert policy.carbon_tax_per_ton == 50.0
-        assert policy.carbon_tax_growth_rate == 0.05
-        assert policy.reform_type == ClimatePolicyType.CARBON_TAX
-        assert policy.policy_type == PolicyType.EXCISE_TAX
-
-    def test_carbon_tax_50_revenue_direction(self):
-        """Carbon tax should raise revenue (negative = reduces deficit)."""
-        policy = create_carbon_tax_50()
-
-        annual_effect = policy.estimate_cost_effect()
-
-        # Revenue positive (saves money)
-        assert annual_effect < 0, (
-            "Carbon tax should raise revenue"
-        )
-
-    def test_carbon_tax_50_magnitude(self):
-        """$50/ton raises ~$1.7T/10yr, the total its behavioral factor was set to."""
-        policy = create_carbon_tax_50()
-
-        # Calculate annual average
-        total_revenue = 0.0
-        for yr in range(10):
-            total_revenue += policy.estimate_carbon_tax_revenue(year_offset=yr)
-        avg_annual = total_revenue / 10.0
-
-        # climate.py's behavioral factor was set to give ~$170B a year at $50/ton
-        expected = 170.0
-        assert abs(avg_annual - expected) < expected * 0.3, (
-            f"$50/ton should raise ~${expected:.1f}B/year, got ${avg_annual:.1f}B"
-        )
-
-    def test_carbon_tax_50_emissions_reduction(self):
-        """$50/ton tax should reduce emissions."""
-        policy = create_carbon_tax_50()
-
-        emissions_reduction = policy.estimate_emissions_reduction()
-
-        # Should reduce emissions
-        assert emissions_reduction > 0, (
-            "Carbon tax should reduce emissions"
-        )
-
-    def test_carbon_tax_revenue_escalates(self):
-        """Revenue should escalate with 5% annual price increase."""
-        policy = create_carbon_tax_50()
-
-        revenue_yr1 = policy.estimate_carbon_tax_revenue(year_offset=0)
-        revenue_yr2 = policy.estimate_carbon_tax_revenue(year_offset=1)
-
-        # Year 2 should be higher (price escalates)
-        # But not 5% more due to behavioral response offsetting price growth
-        assert revenue_yr2 >= revenue_yr1 * 0.95, (
-            "Revenue should grow over time"
-        )
-
-    def test_carbon_tax_behavioral_offset(self):
-        """Behavioral response should reduce revenue over time."""
-        policy = create_carbon_tax_50()
-
-        revenues = [policy.estimate_carbon_tax_revenue(y) for y in range(10)]
-
-        # Due to emissions reduction from behavioral response,
-        # revenue growth should slow over time
-        growth_early = revenues[1] - revenues[0]
-        growth_late = revenues[9] - revenues[8]
-
-        # Growth should decline as behavioral effect accumulates
-        # (Allow for some volatility)
-        assert growth_late < growth_early * 0.5, (
-            "Behavioral response should slow revenue growth"
-        )
-
-
-class TestCarbonTax25:
-    """Test $25/ton carbon tax policy."""
-
-    def test_carbon_tax_25_creates_valid_policy(self):
-        """Factory function should create valid policy."""
-        policy = create_carbon_tax_25()
-
-        assert "Carbon Tax" in policy.name
-        assert "25" in policy.name
-        assert policy.carbon_tax_per_ton == 25.0
-        assert policy.reform_type == ClimatePolicyType.CARBON_TAX
-
-    def test_carbon_tax_25_magnitude(self):
-        """$25/ton tax should raise ~$1.0T/10yr (CBO-style estimate)."""
-        policy = create_carbon_tax_25()
-
-        total_revenue = 0.0
-        for yr in range(10):
-            total_revenue += policy.estimate_carbon_tax_revenue(year_offset=yr)
-
-        # CBO expects ~$1.0T total for $25/ton
-        expected = 1000.0
-        assert abs(total_revenue - expected) < expected * 0.4, (
-            f"$25/ton should raise ~${expected:.0f}B/10yr, got ${total_revenue:.0f}B"
-        )
-
-    def test_carbon_tax_25_lower_than_50(self):
-        """$25/ton should raise less revenue than $50/ton."""
-        policy_25 = create_carbon_tax_25()
-        policy_50 = create_carbon_tax_50()
-
-        revenue_25 = sum(
-            policy_25.estimate_carbon_tax_revenue(y) for y in range(10)
-        )
-        revenue_50 = sum(
-            policy_50.estimate_carbon_tax_revenue(y) for y in range(10)
-        )
-
-        # $25/ton should raise less than $50/ton
-        assert revenue_25 < revenue_50, (
-            "$25/ton should raise less revenue than $50/ton"
-        )
-
-    def test_carbon_tax_25_emissions_reduction(self):
-        """$25/ton tax should reduce emissions less than $50/ton."""
-        policy_25 = create_carbon_tax_25()
-        policy_50 = create_carbon_tax_50()
-
-        reduction_25 = policy_25.estimate_emissions_reduction()
-        reduction_50 = policy_50.estimate_emissions_reduction()
-
-        # Lower price should mean less reduction
-        assert reduction_25 < reduction_50, (
-            "$25/ton should reduce emissions less than $50/ton"
-        )
 
 
 class TestRepealEVCredits:
@@ -328,25 +184,6 @@ class TestExtendIRACredits:
 class TestEnvironmentalMetrics:
     """Test environmental impact calculations."""
 
-    def test_carbon_tax_50_metrics(self):
-        """$50/ton carbon tax should have reasonable environmental metrics."""
-        policy = create_carbon_tax_50()
-
-        metrics = policy.get_environmental_metrics()
-
-        # Should have CO2 reduction
-        assert metrics["co2_reduction_gt"] > 0
-        assert metrics["co2_reduction_pct"] > 0
-
-        # Should have social benefit
-        assert metrics["social_benefit_billions"] > 0
-
-        # Should have revenue
-        assert metrics["total_revenue_billions"] > 0
-
-        # Net benefit should be positive (benefits > costs)
-        assert metrics["net_social_benefit_billions"] > 0
-
     def test_repeal_ira_metrics(self):
         """IRA repeal should have negative environmental metrics."""
         policy = create_repeal_ira_credits()
@@ -356,25 +193,9 @@ class TestEnvironmentalMetrics:
         # Repeal reduces emissions reduction (increases emissions)
         assert metrics["co2_reduction_gt"] < 0
 
-    def test_carbon_tax_consumer_cost(self):
-        """Carbon tax should have estimated consumer costs."""
-        policy = create_carbon_tax_50()
-
-        metrics = policy.get_environmental_metrics()
-
-        # Consumer cost should be estimated
-        assert metrics["consumer_cost_billions"] > 0
-
-        # Consumer cost should be less than total revenue
-        # (60% pass-through estimate)
-        assert (
-            metrics["consumer_cost_billions"]
-            <= metrics["total_revenue_billions"]
-        )
-
     def test_social_cost_of_carbon_included(self):
         """Environmental metrics should include social cost of carbon."""
-        policy = create_carbon_tax_50()
+        policy = create_repeal_ira_credits()
 
         metrics = policy.get_environmental_metrics()
 
@@ -384,12 +205,6 @@ class TestEnvironmentalMetrics:
 
 class TestPolicyTypeCorrectness:
     """Test that policies are classified correctly."""
-
-    def test_carbon_tax_is_excise_tax(self):
-        """Carbon tax should be classified as EXCISE_TAX."""
-        policy = create_carbon_tax_50()
-
-        assert policy.policy_type == PolicyType.EXCISE_TAX
 
     def test_ira_repeal_is_mandatory_spending(self):
         """IRA repeal should be classified as MANDATORY_SPENDING."""
@@ -413,19 +228,6 @@ class TestPolicyTypeCorrectness:
 class TestCustomClimatePolicy:
     """Test custom climate policy creation."""
 
-    def test_custom_carbon_tax(self):
-        """Should be able to create custom carbon tax."""
-        policy = ClimateEnergyPolicy(
-            name="Custom Carbon Tax",
-            description="Test policy",
-            policy_type=PolicyType.EXCISE_TAX,
-            reform_type=ClimatePolicyType.CARBON_TAX,
-            carbon_tax_per_ton=100.0,
-        )
-
-        assert policy.carbon_tax_per_ton == 100.0
-        assert policy.policy_type == PolicyType.EXCISE_TAX
-
     def test_custom_ev_credit_cut(self):
         """Should be able to customize EV credit change."""
         policy = ClimateEnergyPolicy(
@@ -438,73 +240,9 @@ class TestCustomClimatePolicy:
 
         assert policy.ev_credit_change == -3750.0
 
-    def test_custom_policy_cost_effect(self):
-        """Custom policy should calculate cost effect."""
-        policy = ClimateEnergyPolicy(
-            name="Hybrid Policy",
-            description="Carbon tax + EV credit cut",
-            policy_type=PolicyType.EXCISE_TAX,
-            reform_type=ClimatePolicyType.CUSTOM,
-            carbon_tax_per_ton=25.0,
-            ev_credit_change=-3750.0,
-        )
-
-        cost_effect = policy.estimate_cost_effect()
-
-        # Should be valid number
-        assert not np.isnan(cost_effect)
-        assert not np.isinf(cost_effect)
-
 
 class TestEdgeCases:
     """Test edge cases and boundary conditions."""
-
-    def test_zero_carbon_tax(self):
-        """Zero carbon tax should have zero effect."""
-        policy = ClimateEnergyPolicy(
-            name="No Tax",
-            description="Zero carbon tax",
-            policy_type=PolicyType.EXCISE_TAX,
-            reform_type=ClimatePolicyType.CARBON_TAX,
-            carbon_tax_per_ton=0.0,
-        )
-
-        revenue = policy.estimate_carbon_tax_revenue(year_offset=0)
-        assert revenue == 0.0
-
-    def test_very_high_carbon_tax(self):
-        """Very high carbon tax should have large but reasonable effect."""
-        policy = ClimateEnergyPolicy(
-            name="High Tax",
-            description="200/ton carbon tax",
-            policy_type=PolicyType.EXCISE_TAX,
-            reform_type=ClimatePolicyType.CARBON_TAX,
-            carbon_tax_per_ton=200.0,
-        )
-
-        revenue = policy.estimate_carbon_tax_revenue(year_offset=0)
-
-        # Should be large positive number (but behavioral response reduces it)
-        assert revenue > 400.0
-
-        # But not infinite
-        assert revenue < 10000.0
-
-    def test_multiple_policies_combined(self):
-        """Should be able to combine multiple policies."""
-        policy = ClimateEnergyPolicy(
-            name="Comprehensive",
-            description="Carbon tax + IRA extension",
-            policy_type=PolicyType.EXCISE_TAX,
-            reform_type=ClimatePolicyType.CUSTOM,
-            carbon_tax_per_ton=50.0,
-            extend_ira_credits=True,
-        )
-
-        cost_effect = policy.estimate_cost_effect()
-
-        # Should reflect both policies
-        assert cost_effect < 0, "Should raise net revenue"
 
     def test_policy_with_no_effect(self):
         """A policy with all parameters at zero should have zero effect."""
@@ -513,7 +251,6 @@ class TestEdgeCases:
             description="All parameters zero",
             policy_type=PolicyType.MANDATORY_SPENDING,
             reform_type=ClimatePolicyType.CUSTOM,
-            carbon_tax_per_ton=0.0,
             ev_credit_change=0.0,
             repeal_ira_credits=False,
             extend_ira_credits=False,
@@ -534,10 +271,6 @@ class TestValidationScenarios:
             # Create policy based on scenario
             if "repeal_ira" in scenario_name:
                 policy = create_repeal_ira_credits()
-            elif "carbon_50" in scenario_name:
-                policy = create_carbon_tax_50()
-            elif "carbon_25" in scenario_name:
-                policy = create_carbon_tax_25()
             elif "ev_credit" in scenario_name:
                 policy = create_repeal_ev_credits()
             elif "extend_ira" in scenario_name:
@@ -560,8 +293,6 @@ class TestValidationScenarios:
         """Validation scenarios should have correct direction (revenue vs spending)."""
         scenarios = {
             "repeal_ira_credits": (create_repeal_ira_credits(), False),  # Saves money
-            "carbon_tax_50": (create_carbon_tax_50(), False),  # Raises revenue
-            "carbon_tax_25": (create_carbon_tax_25(), False),  # Raises revenue
             "ev_credit_repeal": (create_repeal_ev_credits(), False),  # Saves money
             "extend_ira_5yr": (create_extend_ira(), True),  # Costs money
         }

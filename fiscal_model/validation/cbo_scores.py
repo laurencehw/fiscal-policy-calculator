@@ -22,6 +22,7 @@ PolicyTypeLabel = Literal[
     "spending",
     "tax_expenditure",
     "tariff",
+    "carbon_tax",
     "comprehensive",
     "other",
 ]
@@ -37,6 +38,7 @@ ValidationShape = Literal[
     "spending",
     "tax_expenditure",
     "tariff",
+    "carbon_tax",
 ]
 
 #: Generic (out-of-sample) dispatch is limited to records whose published
@@ -297,6 +299,12 @@ class CBOScore:
     # says they are indexed after it by the chained CPI. Read only by the
     # rate-level shape. None holds the amounts as printed.
     income_threshold_year: int | None = None
+    # Carbon tax: dollars per metric ton in the first year, and the yearly rise on
+    # top of consumer prices, as a fraction. Both are the source's own words.
+    carbon_tax_per_ton: float | None = None
+    carbon_tax_real_growth: float | None = None
+    # The emissions and prices it is scored on, a key of ``carbon_tax.CASES``.
+    carbon_tax_energy: str = "cbo_2024"
 
 
 # =============================================================================
@@ -2458,6 +2466,74 @@ KNOWN_SCORES: dict[str, CBOScore] = {
               "Committee on Taxation. The fourth alternative adds the same change "
               "for businesses as the second and is not scored.",
     ),
+
+    # -- CBO, December 2024, option 73: a tax on greenhouse gases --------------
+    # Out of the battery until January 2027, because the calculator's carbon tax
+    # was set to give a chosen total. planning/lanes/REVIEW_carbon_tax.md,
+    # section 9.
+    "cbo_opt73_carbon_tax_25_rising_5pct": CBOScore(
+        policy_id="cbo_opt73_carbon_tax_25_rising_5pct",
+        name="CBO Option 73: Carbon Tax of $25 a Ton, Rising 5% a Year",
+        description="Apply a $25 tax per metric ton of emissions and increase "
+                    "that tax annually by 5 percent",
+        ten_year_cost=-919.3,
+        source=ScoreSource.CBO,
+        source_date="2024-12",
+        source_url="https://www.cbo.gov/budget-options/60962",
+        policy_type="carbon_tax",
+        baseline_year=2024,
+        budget_window="FY2025-2034",
+        effective_start_year=2025,
+        scoring_vintage="cbo_feb_2024",
+        carbon_tax_per_ton=25.0,
+        carbon_tax_real_growth=0.05,
+        notes="CBO Options 2025-2034 (pub. 60557), option 73, alternative 1 (report "
+              "p. 84). All increases are adjusted for inflation. The tax starts in "
+              "January 2025 and covers CO2 from energy and some other gases from "
+              "large manufacturing facilities.",
+    ),
+
+    "cbo_opt73_carbon_tax_25_rising_2pct": CBOScore(
+        policy_id="cbo_opt73_carbon_tax_25_rising_2pct",
+        name="CBO Option 73: Carbon Tax of $25 a Ton, Rising 2% a Year",
+        description="Apply a $25 tax per metric ton of emissions and increase "
+                    "that tax annually by 2 percent",
+        ten_year_cost=-813.6,
+        source=ScoreSource.CBO,
+        source_date="2024-12",
+        source_url="https://www.cbo.gov/budget-options/60962",
+        policy_type="carbon_tax",
+        baseline_year=2024,
+        budget_window="FY2025-2034",
+        effective_start_year=2025,
+        scoring_vintage="cbo_feb_2024",
+        carbon_tax_per_ton=25.0,
+        carbon_tax_real_growth=0.02,
+        notes="CBO Options 2025-2034 (pub. 60557), option 73, alternative 2 (report "
+              "p. 84).",
+    ),
+
+    "cbo_opt73_carbon_tax_15_rising_8pct": CBOScore(
+        policy_id="cbo_opt73_carbon_tax_15_rising_8pct",
+        name="CBO Option 73: Carbon Tax of $15 a Ton, Rising 8% a Year",
+        description="Apply a $15 tax per metric ton of emissions and increase "
+                    "that tax annually by 8 percent",
+        ten_year_cost=-645.4,
+        source=ScoreSource.CBO,
+        source_date="2024-12",
+        source_url="https://www.cbo.gov/budget-options/60962",
+        policy_type="carbon_tax",
+        baseline_year=2024,
+        budget_window="FY2025-2034",
+        effective_start_year=2025,
+        scoring_vintage="cbo_feb_2024",
+        carbon_tax_per_ton=15.0,
+        carbon_tax_real_growth=0.08,
+        notes="CBO Options 2025-2034 (pub. 60557), option 73, alternative 3 (report "
+              "p. 84). The fourth alternative leaves gasoline out. The energy data "
+              "here do not split gasoline from the rest of transportation, so it is "
+              "not scored.",
+    ),
 }
 
 
@@ -2507,6 +2583,8 @@ def validation_shape(score: CBOScore) -> ValidationShape | None:
         # Lane BT4: no record in KNOWN_SCORES states a rate, so the generic
         # battery has no tariff in it.
         return "tariff" if score.tariff_rate_change is not None else None
+    if score.policy_type == "carbon_tax":
+        return "carbon_tax" if score.carbon_tax_per_ton is not None else None
     return None
 
 

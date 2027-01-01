@@ -19,13 +19,13 @@ calculator has 84.3% of the published amount.
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 47 | 8.9% | 5.6% | 40 | 42 |
-| Real-policy checks (`reconstruction`) | 73 | 27.4% | 20.1% | 32 | 44 |
-| Tuned to match (`fitted`) | 12 | 10.5% | 4.3% | 9 | 10 |
+| Option checks (`out_of_sample`) | 50 | 8.8% | 6.0% | 43 | 45 |
+| Real-policy checks (`reconstruction`) | 75 | 26.8% | 16.8% | 34 | 46 |
+| Tuned to match (`fitted`) | 11 | 10.7% | 4.0% | 8 | 9 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 37.0% over 76. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.8% over 79.
-- **Gaps above 100%.** 3 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.9%.
-- **Published figures.** Of the 132 comparisons that count, 126 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.5% (71 of them) and the tuned ones 13.3% (8).
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 36.2% over 78. Another 5 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.5% over 80.
+- **Gaps above 100%.** 3 of the 75 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.5%.
+- **Published figures.** Of the 136 comparisons that count, 130 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.9% (73 of them) and the tuned ones 14.0% (7).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 42.3% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
 - **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
@@ -35,6 +35,7 @@ calculator has 84.3% of the published amount.
 | Changes to deductions and exclusions | 4 | 15.0% | 42.6% |
 | Income surtaxes | 5 | 11.5% | 42.5% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
+| Carbon taxes | 3 | 7.2% | 7.8% |
 | Income tax rate changes | 11 | 5.6% | 27.5% |
 | Payroll tax changes | 8 | 5.0% | 6.6% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
@@ -72,16 +73,16 @@ the calculator's accuracy.
 
 ## Option checks
 
-They are 40 options from five editions of CBO's *Options for Reducing the Deficit* (2018, 2020, 2022,
+They are 43 options from five editions of CBO's *Options for Reducing the Deficit* (2018, 2020, 2022,
 2024 and 2026), three Treasury proposals, a surcharge that the House passed in 2021 and parts of three
 enacted laws. What to know before quoting their average:
 
 <!-- option checks, notes: written by scripts/build_current_evidence.py, not by hand -->
-- **The 47 checks are 25 different designs,** because CBO prices the same option again in later volumes. Averaged by design, the gap is 10.9%.
-- **None of the 47 is a tax cut.**
-- **The corporate checks use a factor set from Tax Foundation's and Penn Wharton's estimates** ([Corporate Tax](METHODOLOGY.md#corporate-tax)). Without it the average is 11.6%, with 36 of 47 within 15% and 39 within 25%.
+- **The 50 checks are 26 different designs,** because CBO prices the same option again in later volumes. Averaged by design, the gap is 10.8%.
+- **None of the 50 is a tax cut.**
+- **The corporate checks use a factor set from Tax Foundation's and Penn Wharton's estimates** ([Corporate Tax](METHODOLOGY.md#corporate-tax)). Without it the average is 11.4%, with 39 of 50 within 15% and 42 within 25%.
 - **The three largest gaps** are 43.9% (CBO Option 51: Tax Accrued Gains at Death), 42.6% (CBO 2026 Option 40: Limit What Itemized Deductions Are Worth to 22%), 42.5% (2021 House Bill: 5% Surtax Above $10 Million, 8% Above $25 Million). The next one is 29.3%.
-- All 47 have the published sign, and all 47 are within a factor of two of the published figure.
+- All 50 have the published sign, and all 50 are within a factor of two of the published figure.
 <!-- end of option checks, notes -->
 
 ### Every option check
@@ -177,6 +178,14 @@ Published for a slightly different policy:
 | CBO 2022 Option 6: Limit the Income-Tax Exclusion for Employer Health Benefits | [Congressional Budget Office](https://www.cbo.gov/publication/58164) | FY2023-2032 (February 2024) | -651.4 | -659.9 | 1.3% larger |
 | CBO 2026 Option 40: End All Itemized Deductions | [Joint Committee on Taxation](https://www.cbo.gov/budget-options/62987) | FY2027-2036 (February 2026) | -1,242.1 | -1,203.8 | 3.1% smaller |
 | CBO 2026 Option 40: Limit What Itemized Deductions Are Worth to 22% | [Joint Committee on Taxation](https://www.cbo.gov/budget-options/62987) | FY2027-2036 (February 2026) | -711.2 | -408.4 | 42.6% smaller |
+
+#### Carbon taxes
+
+| Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
+|---|---|---|--:|--:|--:|
+| CBO Option 73: Carbon Tax of $25 a Ton, Rising 5% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/60962) | FY2025-2034 (February 2024) | -919.3 | -982.9 | 6.9% larger |
+| CBO Option 73: Carbon Tax of $25 a Ton, Rising 2% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/60962) | FY2025-2034 (February 2024) | -813.6 | -868.9 | 6.8% larger |
+| CBO Option 73: Carbon Tax of $15 a Ton, Rising 8% a Year | [Congressional Budget Office](https://www.cbo.gov/budget-options/60962) | FY2025-2034 (February 2024) | -645.4 | -695.7 | 7.8% larger |
 <!-- end of option checks -->
 
 ## Real-policy checks
@@ -196,9 +205,9 @@ Published for a slightly different policy:
 | Tariffs | 10 | 17.8% | 67.4% | 8 | 2 |
 | Drug prices | 3 | 43.5% | 80.1% | 0 | 3 |
 | Money for the IRS | 3 | 13.5% | 30.1% | 2 | 1 |
-| Energy and climate | 1 | 25.3% | 25.3% | 1 | 0 |
+| Energy and climate | 3 | 12.8% | 25.3% | 2 | 1 |
 
-All 73 have the published sign, and 65 of the 73 are within a factor of two of the published figure.
+All 75 have the published sign, and 67 of the 75 are within a factor of two of the published figure.
 <!-- end of real-policy checks by area -->
 
 ### Which way the gaps go
@@ -216,6 +225,7 @@ It is the larger one for:
 
 - **Social Security taxes above the maximum**: 9% to 31% in 3 rows. CBO takes a growing part off the tax over the ten years and does not say why.
 - **A new tax on all wages**: 6% to 7% in 4 rows.
+- **CBO's carbon taxes**: 5% to 8% in 4 rows. Over ten years CBO's amounts are 28% to 30% under the tax on the emissions that are left, and the calculator takes 24% off for other taxes. Tax Foundation's estimate is missed in the other direction.
 <!-- end of which way the gaps go -->
 
 ### Every real-policy check
@@ -387,7 +397,13 @@ Published for a slightly different policy:
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
+| Carbon tax at $50/ton with a 5% escalator | [Tax Foundation (November 2019)](https://taxfoundation.org/carbon-tax/) | CY2020-2029 (February 2026) | -1,877.0 | -1,729.1 | 7.9% smaller |
+| Carbon tax of $25 a ton from 2027, rising 5% a year above inflation | [CBO, Options for Reducing the Deficit: 2027 to 2036, Option 61](https://www.cbo.gov/budget-options/63008) | FY2027-2036 (February 2026) | -980.6 | -1,030.6 | 5.1% larger |
 | Repeal the EV purchase tax credits | [Joint Committee on Taxation (JCX-35-25)](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (February 2026) | -182.3 | -228.4 | 25.3% larger |
+
+Published for a slightly different policy:
+
+- **Carbon tax at $50/ton with a 5% escalator.** Tax Foundation's tax also applies at the border: imported goods pay for the carbon in them, and exported goods get a credit. Its page does not say how much of the money comes from that. The calculator leaves it out.
 <!-- end of real-policy checks -->
 
 ## Tuned to match
@@ -409,7 +425,6 @@ no document prints that figure, the table says so.
 | Biden GILTI reform (country-by-country, 21%) | [U.S. Treasury, General Explanations of the Administration's FY2025 Revenue Proposals (Green Book)](https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf) | FY2025-2034 (February 2026) | -373.9 | -230.3 | 38.4% smaller |
 | Biden international package (GILTI + FDII + UTPR) | [U.S. Treasury, General Explanations of the Administration's FY2025 Revenue Proposals (Green Book)](https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf) | FY2025-2034 (February 2026) | -632.2 | -353.7 | 44.1% smaller |
 | Repeal IRA clean-energy tax credits | [Tax Foundation (May 2025 testimony)](https://taxfoundation.org/testimony/inflation-reduction-act-ira-green-energy-tax-credits/) | FY2025-2034 (February 2026) | -851.0 | -783.0 | 8.0% smaller |
-| Carbon tax at $50/ton with a 5% escalator | [Tax Foundation (November 2019)](https://taxfoundation.org/carbon-tax/) | FY2025-2034 (February 2026) | -1,877.0 | -1,714.8 | 8.6% smaller |
 <!-- end of tuned to match -->
 
 ## Withdrawn comparisons
@@ -749,8 +764,8 @@ Not scored:
    in with one commit and is first compared in a later one.
 5. **No row leaves because of its gap.** [Today's figures](#todays-figures) also give the average with
    the rows that left put back.
-6. **A row runs on the ten years of its figure.** The carbon tax is the one exception. Its figure covers
-   2020 to 2029, and its amount is set from that figure in any case.
+6. **A row runs on the ten years of its figure.** Two published tables open with a year in which little
+   or nothing happens yet, and those rows start a year later.
 7. **A row runs on the forecast of its figure's time.** The tables name the CBO projection of each row.
    The options of CBO's 2024 volume use the one behind that volume. Older ones take the part that
    matters to them from the projection of their own time: corporate receipts for the corporate options,
@@ -772,7 +787,7 @@ Not scored:
    table also says how far the calculator is from the nearer end of the range.
 9. **Limits stop a change that makes the checks worse.** The workflow
    [`validation-dashboard.yml`](../.github/workflows/validation-dashboard.yml) runs
-   `python scripts/cold_holdout.py --max-mean-error 10 --min-within-25pct 42` as a blocking step, then a
+   `python scripts/cold_holdout.py --max-mean-error 10 --min-within-25pct 44` as a blocking step, then a
    limit for each kind of policy, and one for the policies with an amount left out. For the option
    checks, a limit on an average is at most a quarter above it, rounded up, and the one on the number
    within 25% is one below it. A limit is never loosened without the site's owner.
@@ -782,12 +797,12 @@ Not scored:
 <!-- sources of the figures: written by scripts/build_current_evidence.py, not by hand -->
 | The figure it is compared with | Comparisons |
 |---|--:|
-| A document prints it for this policy | 113 |
-| A document prints it for a slightly different policy | 9 |
+| A document prints it for this policy | 116 |
+| A document prints it for a slightly different policy | 10 |
 | Documents print several for this policy, and it is one of them | 4 |
 | No document prints it, and it is an older reference amount | 6 |
 
-For 32 of these 132 comparisons, the figure has been corrected since it was first entered.
+For 32 of these 136 comparisons, the figure has been corrected since it was first entered.
 <!-- end of sources of the figures -->
 
 ## How the option checks' average has changed
@@ -826,6 +841,7 @@ For 32 of these 132 comparisons, the figure has been corrected since it was firs
 | Dec 29 | Each kind of income above a surtax's threshold grows as CBO projects it (#482) | 47 | 8.5% |
 | Dec 29 | Changes to the tax rates on gains run on the gains that CBO projects, and two rows leave out early sales as their figures do (#483) | 47 | 8.9% |
 | Dec 31 | The tax returns behind surtaxes, gains and deductions have the incomes that CBO projects for each year (#486) | 47 | 8.9% |
+| Jan 1, 2027 | Three designs of CBO's carbon tax of December 2024 join, because that tax now comes from emissions and energy prices (#490) | 50 | 8.8% |
 
 Part of this is which cases are counted. The step from 26 cases to 22 changed targets and not one
 score, and the steps to 44 and to 47 raised the average because the new cases were harder. Several

@@ -137,9 +137,15 @@ of them.
 - Repealing the clean-energy credits, repealing the electric-vehicle credits and
   extending the credits are archived pages. They are scored on the law before July
   2025, so they don't say what those changes would do now.
-- Its carbon taxes start at \$50 and \$25 a ton and rise 5% a year. How far
-  emissions fall is one rough assumption, set so that \$50 raises about \$1.7
-  trillion over ten years. The page compares that tax with Tax Foundation's 2019
-  estimate of the same design, \$1,877 billion over 2020-2029
-  ([Tax Foundation](https://taxfoundation.org/carbon-tax/)), and is about 9% below
-  it.
+- Its carbon taxes start at \$50 and \$25 a ton and rise 5% a year. The \$50 tax
+  raises about \$1.7 trillion over ten years. It is worked out from the carbon
+  dioxide that the Energy Information Administration expects from energy under
+  today's rules, and how far that falls comes from CBO's own carbon tax model. What
+  the money is used for, such as payments to households, is left out.
+- From 2020, on what was projected then, the \$50 tax comes out about 8% below Tax
+  Foundation's 2019 estimate of the same design, \$1,877 billion over 2020-2029
+  ([Tax Foundation](https://taxfoundation.org/carbon-tax/)).
+- CBO's own option starts at \$25 in January 2027 and rises 5% a year on top of
+  inflation. CBO has \$980.6 billion over 2027-2036
+  ([CBO, December 2026, Option 61](https://www.cbo.gov/budget-options/63008)), and the
+  calculator comes out about 5% above it.

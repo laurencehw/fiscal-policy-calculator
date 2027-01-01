@@ -88,15 +88,24 @@ const TARIFF_STATIC_NOTE =
 const BUYBACK_STATIC_NOTE =
   "CBO projects what today's 1% tax brings in. Divided by 1%, that is how much companies spend on the buybacks it reaches. This is the added rate on the same amount.";
 
+const CARBON_STATIC_NOTE =
+  "The tax on each ton times the carbon dioxide from energy that there would be without it. That is a projection of the Energy Information Administration under today's rules.";
+
 /** The first step, for the kinds of proposal whose inputs a sentence can name. */
 const STATIC_NOTES: Partial<Record<DerivationModule, string>> = {
   tariffs: TARIFF_STATIC_NOTE,
   buyback_tax: BUYBACK_STATIC_NOTE,
+  carbon_tax: CARBON_STATIC_NOTE,
 };
 
 /** What a tax on stock buybacks loses and gains when companies react to it, in dollars. */
 function buybackBehaviorNote(fewer: number, otherTaxes: number, dividends: number): string {
   return `Companies buy back less, which loses ${unsignedMoney(fewer)}. Lower income and payroll taxes take ${unsignedMoney(otherTaxes)}. Higher dividends bring ${unsignedMoney(dividends)} back in income tax.`;
+}
+
+/** What a carbon tax loses to lower emissions and to other taxes, in dollars. */
+function carbonBehaviorNote(lessCo2: number, otherTaxes: number): string {
+  return `Energy costs more, so less of it is burned, which loses ${unsignedMoney(lessCo2)}. Lower income and payroll taxes take ${unsignedMoney(otherTaxes)}.`;
 }
 
 /** The two things that make a tariff bring in less than its rate, in dollars. */
@@ -143,6 +152,7 @@ const STATIC_PARAM_IDS = new Set([
   "corporate_credit_factor",
   "corp_estimated_payment_same_fy",
   "tariff_same_fiscal_year",
+  "carbon_same_fiscal_year",
   "arrival_rates",
   "arrival_itemized",
   "arrival_child_credit",
@@ -167,6 +177,7 @@ const BEHAVIOR_PARAM_IDS = new Set([
   "buyback_more_dividends_per_point",
   "buyback_dividends_per_dollar",
   "buyback_dividend_tax_gap",
+  "carbon_response",
   "mortgage_paid_down",
   "tariff_absorbed_abroad",
   "tariff_elasticity_between_countries",
@@ -226,6 +237,9 @@ function partsNote({ behavior, totals }: Derivation): string | null {
       behavior.lost_in_other_taxes,
       behavior.from_dividends,
     );
+  }
+  if (behavior?.kind === "carbon") {
+    return carbonBehaviorNote(behavior.lost_to_less_co2, behavior.lost_in_other_taxes);
   }
   if (behavior?.kind === "surtax") {
     return surtaxBehaviorNote(

@@ -271,7 +271,7 @@ def test_the_whole_battery_reaches_the_generic_runner():
     """A pre-registration row that never scores is prose. All 22 dispatch."""
     dispatched = {score.policy_id for score in get_validation_targets()}
     assert _r3_policy_ids() <= dispatched
-    assert len(dispatched) == 47
+    assert len(dispatched) == 50
 
 
 def test_the_2018_volume_is_admitted_by_its_window_not_by_a_lowered_floor():

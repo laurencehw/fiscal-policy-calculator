@@ -119,6 +119,7 @@ export type DerivationModule =
   | "capital_gains"
   | "corporate"
   | "buyback_tax"
+  | "carbon_tax"
   | "tariffs"
   | "payroll"
   | "other";
@@ -172,6 +173,8 @@ export type DerivationBehavior =
       lost_in_other_taxes: number;
       from_dividends: number;
     }
+  /** The two parts of a carbon tax's behavioral offset. They add up to it, with its sign. */
+  | { kind: "carbon"; lost_to_less_co2: number; lost_in_other_taxes: number }
   /** An end to the deduction for mortgage interest: one share of the static amount is lost every year. */
   | { kind: "mortgage_paid_down"; share: number };
 
@@ -815,6 +818,7 @@ export type ParameterModule =
   | "capital_gains"
   | "corporate"
   | "buyback_tax"
+  | "carbon_tax"
   | "tariffs"
   | "demand_feedback"
   | "work_feedback"

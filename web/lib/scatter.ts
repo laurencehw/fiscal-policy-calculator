@@ -10,7 +10,7 @@ export type ScatterFrame = { width: number; height: number; left: number; right:
 /** The margins hold the words at the size they need on a phone, where the whole drawing shrinks to 350 pixels. */
 export const FRAME: ScatterFrame = { width: 560, height: 460, left: 67, right: 23, top: 36, bottom: 57 };
 
-/** Tax classes are circles in the six series colours; the two spending classes are squares. */
+/** Taxes are circles, in the six series colors and then in ink. The two spending classes are squares. */
 export const CLASS_STYLE: Record<string, { color: string; shape: "circle" | "square"; hollow?: boolean }> = {
   ordinary_rate_change: { color: "var(--s1)", shape: "circle" },
   corporate: { color: "var(--s2)", shape: "circle" },
@@ -18,6 +18,7 @@ export const CLASS_STYLE: Record<string, { color: string; shape: "circle" | "squ
   capital_gains: { color: "var(--s4)", shape: "circle" },
   agi_inclusive_surtax: { color: "var(--s5)", shape: "circle" },
   tax_expenditure: { color: "var(--s6)", shape: "circle" },
+  carbon_tax: { color: "var(--ink)", shape: "circle" },
   discretionary_spending: { color: "var(--ink)", shape: "square" },
   enacted_law_spending: { color: "var(--ink)", shape: "square", hollow: true },
 };

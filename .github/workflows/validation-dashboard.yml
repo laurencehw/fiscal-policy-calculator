@@ -299,9 +299,17 @@ jobs:
       #   ceiling  ceil(8.6 x 1.25) = 11 -> nearest 5 = 15. Kept at 10.
       #   floor    43 - 1 = 42. Raised 41 -> 42.
       # Forced by the same test.
+      #
+      # FLOOR RAISED, 42 -> 44. Lane REVIEW_carbon_tax works the carbon tax out from
+      # emissions and energy prices, so three designs of option 73 in CBO's volume of
+      # December 2024 joined, 7.7% to 8.7% off. The 47 rows at 8.9% became 50 at 8.9%,
+      # and 45 of them are within 25%.
+      #   ceiling  ceil(8.9 x 1.25) = 12 -> nearest 5 = 15. Kept at 10.
+      #   floor    45 - 1 = 44. Raised 42 -> 44.
+      # Forced by the same test.
       - name: Cold-holdout gate (out-of-sample tier)
         run: |
-          python scripts/cold_holdout.py --max-mean-error 10 --min-within-25pct 42 --max-design-mean-error 15
+          python scripts/cold_holdout.py --max-mean-error 10 --min-within-25pct 44 --max-design-mean-error 15
 
       # The sealed battery (fiscal_model/validation/sealed.py): published scores
       # the model had never been run against when they were entered, tax cuts
@@ -324,14 +332,15 @@ jobs:
       # others carry the mean -- which is what happened to
       # medicare_surcharge_2pp in Wave 7 (1.5% -> 31.8% while the tier fell)
       # and again to warren_ultramillionaire_surtax_3pp in Wave B. So each of
-      # the eight classes the plan reports (section 2) carries its own ceiling.
+      # the eight classes the plan reports (section 2) carries its own ceiling, and
+      # so does a ninth, carbon taxes, since January 2027.
       #
       # Classes are derived from each case's own CBOScore record in
       # scripts/cold_holdout.py -- policy_type, plus agi_inclusive_base for the
       # income-tax split and cbo_options.runnable_score_ids() for the spending
       # split -- never from a hand-kept list of policy ids, so a row registered
       # tomorrow is classified the moment it is registered. The gate fails if a
-      # class the battery contains is given no ceiling, so a ninth class cannot
+      # class the battery contains is given no ceiling, so a new class cannot
       # arrive un-gated.
       #
       # Thresholds use the pooled rule's ceil(value x 1.25) and drop its
@@ -563,13 +572,17 @@ jobs:
       #   capital_gains         ceil(18.6 x 1.25) = 24, raised 18 -> 24.
       # Not raised further than the rule gives. No row joined or left, and no input is set
       # to bring the class back.
+      #
+      # A NINTH CLASS, carbon taxes, from lane REVIEW_carbon_tax. Its three rows are the
+      # designs of one option, registered before any was scored:
+      #   carbon_tax            ceil(7.2 x 1.25)  = 9.
       - name: Cold-holdout per-class floor (out-of-sample tier)
         run: |
           python scripts/cold_holdout.py --max-class-mean-error \
             agi_inclusive_surtax=15 ordinary_rate_change=7 \
             capital_gains=24 corporate=11 \
             enacted_law_spending=6 discretionary_spending=6 \
-            payroll=7 tax_expenditure=19
+            payroll=7 tax_expenditure=19 carbon_tax=9
 
       # Tier 2 (leave-one-out). Holds out one calibrated benchmark at a time and
       # asks whether the module's structural machinery — calibrated on the others

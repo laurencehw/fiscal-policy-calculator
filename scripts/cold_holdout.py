@@ -80,7 +80,7 @@ UNCALIBRATED_CATEGORY = GENERIC_CATEGORY
 # than in a lane's spreadsheet.
 #
 # It lives in ``fiscal_model/validation/policy_classes.py`` rather than here,
-# because Wave C's H4 puts the same eight classes behind the accuracy band the
+# because Wave C's H4 puts the same classes behind the accuracy band the
 # app prints and a Streamlit surface may not import a script to ask a routing
 # question. The rules are unchanged and the module documents them: the class is
 # **derived from each case's own ``CBOScore`` record**, never from a
@@ -219,10 +219,10 @@ def build_report() -> dict:
         }
 
     def _classes(entries) -> dict:
-        """Tier 1 by ``planning/HIGH_STAKES_ACCURACY.md`` §2's eight classes.
+        """Tier 1 by ``planning/HIGH_STAKES_ACCURACY.md`` §2's eight classes and carbon taxes.
 
         Reported alongside the pooled summary, never instead of it: the tier is
-        eight populations and the pooled mean cannot see one of them regressing
+        nine populations and the pooled mean cannot see one of them regressing
         while the others carry it.
         """
         buckets: dict[str, list] = {}
@@ -493,7 +493,7 @@ def _print_human(report: dict) -> None:
     if classes:
         print()
         print("  By policy class (HIGH_STAKES_ACCURACY.md section 2) - the tier is")
-        print("  eight populations, and the pooled mean above cannot see one of")
+        print("  nine populations, and the pooled mean above cannot see one of")
         print("  them regressing while the others carry it:")
         print()
         print(f"  {'Class':<24}{'n':>4}{'mean':>8}{'median':>8}{'mass':>8}{'w/in 15':>9}")
@@ -680,8 +680,8 @@ def main(argv: list[str] | None = None) -> int:
         nargs="+",
         metavar="CLASS=PERCENT",
         default=None,
-        help="Per-class ceilings, as SLUG=PERCENT pairs over the eight policy "
-        "classes of planning/HIGH_STAKES_ACCURACY.md section 2 (CI guardrail). The "
+        help="Per-class ceilings, as SLUG=PERCENT pairs over the nine policy "
+        "classes of fiscal_model/validation/policy_classes.py (CI guardrail). The "
         "pooled mean cannot see one class regressing while the others carry "
         "it. Every class the battery contains must be given a ceiling and "
         "every ceiling must name a class that exists, so a newly-registered "

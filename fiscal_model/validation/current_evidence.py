@@ -110,6 +110,9 @@ _DESIGN_ALIASES = {
     "agi_surtax_1pp_20k": "agi_surtax_low_threshold",
     "agi_surtax_2pp_bracket4": "agi_surtax_high_threshold",
     "agi_surtax_2pp_100k": "agi_surtax_high_threshold",
+    # One tax with three price paths.
+    "carbon_tax_25_rising": "carbon_tax",
+    "carbon_tax_15_rising": "carbon_tax",
 }
 
 
@@ -394,7 +397,7 @@ def out_of_sample() -> dict[str, Any] | None:
 
 
 def policy_class(slug: str | None) -> dict[str, Any] | None:
-    """One out-of-sample class (``cold_holdout.py``'s eight), or ``None``."""
+    """One out-of-sample class (``cold_holdout.py``'s nine), or ``None``."""
     if not slug:
         return None
     return _section("out_of_sample_classes", slug)

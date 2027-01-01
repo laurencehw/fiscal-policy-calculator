@@ -292,7 +292,7 @@ def test_every_out_of_sample_case_lands_in_a_named_class():
     assert sum(c["n"] for c in classes.values()) == report["out_of_sample"]["summary"]["n"]
 
 
-def test_the_class_block_reproduces_the_plans_eight_populations():
+def test_the_class_block_reproduces_the_plans_nine_populations():
     """Section 2's table is eight classes; the shapes are pinned, the errors are not.
 
     Pinning *counts* rather than error figures is deliberate: a lane that moves
@@ -313,7 +313,8 @@ def test_the_class_block_reproduces_the_plans_eight_populations():
     # is net of repealing a levy the expenditure module's baseline does not
     # contain. See planning/lanes/R3_tier1_battery.md section 2.2.
     # Lane REVIEW_congress_surtax added a fifth surtax, the 2021 surcharge, and lane
-    # REVIEW_option_40_checks two designs of option 40 in CBO's December 2026 volume.
+    # REVIEW_option_40_checks two designs of option 40 in CBO's December 2026 volume. Lane
+    # REVIEW_carbon_tax added a ninth class with three designs of CBO's carbon tax.
     assert classes["agi_inclusive_surtax"]["n"] == 5
     assert classes["capital_gains"]["n"] == 7
     assert classes["ordinary_rate_change"]["n"] == 11
@@ -322,7 +323,8 @@ def test_the_class_block_reproduces_the_plans_eight_populations():
     assert classes["discretionary_spending"]["n"] == 5
     assert classes["payroll"]["n"] == 8
     assert classes["tax_expenditure"]["n"] == 4
-    assert sum(c["n"] for c in classes.values()) == 47
+    assert classes["carbon_tax"]["n"] == 3
+    assert sum(c["n"] for c in classes.values()) == 50
 
     # The two Option 46 rows are AGI-stated (H2b read the column off CBO's own
     # sentence); the two Option 45 rows are ordinary-rate. If those ever swap,
@@ -359,7 +361,7 @@ def test_per_class_gate_passes_at_the_workflows_own_ceilings():
     slugs = _class_slugs()
     pairs = re.findall(r"\b([a-z_]+)=(\d+(?:\.\d+)?)\b", workflow)
     ceilings = [f"{slug}={value}" for slug, value in pairs if slug in slugs]
-    assert len(ceilings) == 8, f"expected eight per-class ceilings in the workflow, got {ceilings}"
+    assert len(ceilings) == 9, f"expected nine per-class ceilings in the workflow, got {ceilings}"
     assert main(["--max-class-mean-error", *ceilings]) == 0
 
 

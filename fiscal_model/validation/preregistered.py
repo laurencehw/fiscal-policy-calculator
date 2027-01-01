@@ -280,6 +280,18 @@ OPTION_40_ENTERED_DATE = "2026-12-29"
 #: Commit in which both designs of option 40 were first scored.
 OPTION_40_FIRST_SCORED_COMMIT = "cdfb0e91026913262e7fba95fc62a27d413faaf7"
 
+#: Commit that entered three designs of option 73 in CBO's volume of December 2024,
+#: a tax on greenhouse gases. The volume's other options joined in September 2026.
+#: This one waited, because the calculator's carbon tax was set to give a chosen
+#: total. Written here and into ``KNOWN_SCORES`` with ``runnable=False``, and first
+#: scored in :data:`OPTION_73_FIRST_SCORED_COMMIT`, a *later* commit. Zeros mean
+#: "not stamped yet". ``planning/lanes/REVIEW_carbon_tax.md``, section 9.
+OPTION_73_ENTERED_COMMIT = "4f7c62a3b9deefd24f1ad36f8b3dbcfe85a02a08"
+OPTION_73_ENTERED_DATE = "2027-01-01"
+
+#: Commit in which the three designs of option 73 were first scored.
+OPTION_73_FIRST_SCORED_COMMIT = "d71d258d2efd3e0b67c49ccfd756b2dcb7cdc24d"
+
 #: Commit that entered the two option checks that moved to the ten years of
 #: their own figure in December 2026 (``fra_2023_discretionary_caps.v2`` and
 #: ``illustrative_1pp_all.v3``). The two-commit protocol of the window rows
@@ -2322,6 +2334,58 @@ PREREGISTERED_CASES: tuple[PreregisteredCase, ...] = (
             "calculation changes because of them. " + FY2022_TARGET_WINDOW_RULE
         ),
     ),
+    # ---- CBO, December 2024, option 73: three designs of a carbon tax ----
+    PreregisteredCase(
+        case_id="cbo_opt73_carbon_tax_25_rising_5pct.v1",
+        policy_id="cbo_opt73_carbon_tax_25_rising_5pct",
+        official_10yr_billions=-919.3,
+        source_name="Congressional Budget Office",
+        source_url="https://www.cbo.gov/budget-options/60962",
+        source_date="2024-12",
+        source_baseline_vintage=CBO_OPTIONS_REVENUE_BASELINE,
+        entered_commit=OPTION_73_ENTERED_COMMIT,
+        entered_date=OPTION_73_ENTERED_DATE,
+        first_scoring_run_commit=OPTION_73_FIRST_SCORED_COMMIT,
+        note=(
+            "Option 73, alternative 1 (report p. 84; PDF p. 90). The figure had been in "
+            "the repository since 2026, in the table of the volume's options and in the "
+            "record of carbon_tax_50, so it is not blind. The method comes from CBO's "
+            "model and was written down before the figure was looked up for this row."
+        ),
+    ),
+    PreregisteredCase(
+        case_id="cbo_opt73_carbon_tax_25_rising_2pct.v1",
+        policy_id="cbo_opt73_carbon_tax_25_rising_2pct",
+        official_10yr_billions=-813.6,
+        source_name="Congressional Budget Office",
+        source_url="https://www.cbo.gov/budget-options/60962",
+        source_date="2024-12",
+        source_baseline_vintage=CBO_OPTIONS_REVENUE_BASELINE,
+        entered_commit=OPTION_73_ENTERED_COMMIT,
+        entered_date=OPTION_73_ENTERED_DATE,
+        first_scoring_run_commit=OPTION_73_FIRST_SCORED_COMMIT,
+        note=(
+            "Option 73, alternative 2 (report p. 84; PDF p. 90). Every design of an "
+            "option that the calculator can express is a row of this battery."
+        ),
+    ),
+    PreregisteredCase(
+        case_id="cbo_opt73_carbon_tax_15_rising_8pct.v1",
+        policy_id="cbo_opt73_carbon_tax_15_rising_8pct",
+        official_10yr_billions=-645.4,
+        source_name="Congressional Budget Office",
+        source_url="https://www.cbo.gov/budget-options/60962",
+        source_date="2024-12",
+        source_baseline_vintage=CBO_OPTIONS_REVENUE_BASELINE,
+        entered_commit=OPTION_73_ENTERED_COMMIT,
+        entered_date=OPTION_73_ENTERED_DATE,
+        first_scoring_run_commit=OPTION_73_FIRST_SCORED_COMMIT,
+        note=(
+            "Option 73, alternative 3 (report p. 84; PDF p. 90). Alternative 4 leaves "
+            "gasoline out, which the energy data here do not split from the rest of "
+            "transportation."
+        ),
+    ),
 )
 
 
@@ -2525,6 +2589,8 @@ def summarize_preregistration() -> dict[str, Any]:
         "employer_share_first_scored_commit": EMPLOYER_SHARE_FIRST_SCORED_COMMIT,
         "option_40_entered_commit": OPTION_40_ENTERED_COMMIT,
         "option_40_first_scored_commit": OPTION_40_FIRST_SCORED_COMMIT,
+        "option_73_entered_commit": OPTION_73_ENTERED_COMMIT,
+        "option_73_first_scored_commit": OPTION_73_FIRST_SCORED_COMMIT,
         "rows": [
             {
                 "case_id": case.case_id,

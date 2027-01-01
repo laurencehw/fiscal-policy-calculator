@@ -363,10 +363,10 @@ test("Show the math reconciles in one sign convention (28%: -1,159.2 + 259.7 = -
     ],
   );
   // A proposal scored with one figure starts from that figure.
-  const carbon = scoreMathRows(preset("carbon-tax-50")!.derivation);
-  assert.equal(carbon[0].label, "Conventional estimate");
-  assert.equal(carbon[0].note, "The main result. The calculator reports it as one figure.");
-  assert.equal(carbon.length, 5);
+  const credits = scoreMathRows(preset("ira-clean-energy-extend")!.derivation);
+  assert.equal(credits[0].label, "Conventional estimate");
+  assert.equal(credits[0].note, "The main result. The calculator reports it as one figure.");
+  assert.equal(credits.length, 5);
   // Every preset has rows, and they add up: terms before a total sum to it.
   for (const info of presets()) {
     const math = scoreMathRows(preset(info.id)?.derivation);

@@ -233,10 +233,25 @@ _PAGES: dict[str, NoPublishedScore] = {
             ),
         ),
     ),
+    "carbon-tax-25": NoPublishedScore(
+        reason="I found no published score of a tax of $25 a ton that rises by 5% a year in all.",
+        closest=(
+            ClosestFigure(
+                source="CBO, December 2026",
+                url="https://www.cbo.gov/budget-options/63008",
+                text=(
+                    "A tax of $25 a ton from January 2027, rising by 5% a year on top of "
+                    "inflation, would raise $980.6B over FY2027-2036. It also reaches some "
+                    "other gases. The Audit page compares the calculator with CBO on that tax."
+                ),
+            ),
+        ),
+    ),
 }
 
 _ROW_WITH_THE_AMOUNTS: dict[str, str] = {
     "bonus-depreciation-repeal": "pl119_21_full_expensing",
+    "carbon-tax-25": "carbon_tax_25_cbo_2026",
 }
 
 

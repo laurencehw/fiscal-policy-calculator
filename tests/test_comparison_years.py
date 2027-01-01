@@ -24,11 +24,9 @@ from fiscal_model.validation.credibility import own_row_for
 from fiscal_model.validation.scorecard import cached_default_scorecard
 
 #: Rows still run on ten years other than the ones their published figure
-#: covers. A row added to the scorecard should run on its target's own years, and
-#: a row that starts to do so should leave this list. The carbon tax waits for its
-#: own piece of work, because its amount has to come from emissions first
-#: (``planning/ROADMAP.md``).
-RUN_ON_OTHER_YEARS = {"carbon_tax_50"}
+#: covers. A row added to the scorecard should run on its target's own years. The last
+#: one to leave was the $50 carbon tax, on January 1, 2027.
+RUN_ON_OTHER_YEARS: set[str] = set()
 
 #: Rows whose published table opens a year or more before anything happens, so that
 #: the years differ and the amounts in them do not. Each has the reason beside it.
@@ -143,9 +141,10 @@ def test_a_proposal_page_carries_both_sets_of_years(rows):
     moved = own_row_for(label_for_preset_id("amt-repeal-corporate"))
     assert (moved.window or "").startswith("FY2022-2031")
     assert moved.scored_window == "FY2022-2031"
-    other_years = own_row_for(label_for_preset_id("carbon-tax-50"))
-    assert (other_years.window or "").startswith("2020-2029")
-    assert other_years.scored_window == "FY2025-2034"
+    # The $50 carbon tax was scored over FY2025-2034 until 2027-01-01.
+    carbon = own_row_for(label_for_preset_id("carbon-tax-50"))
+    assert (carbon.window or "").startswith("2020-2029")
+    assert carbon.scored_window == "CY2020-2029"
     # The SALT page's comparison was on other years until 2026-12-24.
     same_years = own_row_for(label_for_preset_id("salt-cap-repeal"))
     assert (same_years.window or "").startswith("CY2027-2036")
@@ -166,6 +165,7 @@ def test_a_proposal_page_carries_how_the_published_policy_differs():
     # web/lib/comparisonYears.test.ts checks on every exported page.
     assert set(differ) == {
         "amt-extend-tcja-relief",
+        "carbon-tax-50",
         "estate-exemption-3-5m",
         "insulin-cap-universal",
         "tcja-full-extension",

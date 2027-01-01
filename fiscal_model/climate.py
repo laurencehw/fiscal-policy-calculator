@@ -1,29 +1,22 @@
 """
 Climate & Energy Policy Revenue Module
 
-Models revenue and spending effects from climate/energy policy changes including:
-1. IRA clean energy credit repeal or extension
-2. Carbon tax (various price levels)
-3. EV credit changes
-4. Clean energy standards
+Models the budget effects of changes to the clean-energy tax credits of the Inflation
+Reduction Act (IRA) of 2022: ending or extending all of them, and ending the credit for
+electric vehicles. The amounts are typed in. The carbon tax has a module of its own,
+``carbon_tax.py``.
 
 Key estimates:
 - IRA clean energy credits total: $783B over ten years, typed in. No CBO or JCT
   document prints it. Tax Foundation's May 2025 estimate of full repeal is $851B
   over 2025-2034.
-- Carbon tax $50/ton: raises ~$1.7T/10yr. The behavioral factor below was set
-  to give that round total, which no publication has. Tax Foundation's 2019
-  estimate of the same tax is $1,877B over 2020-2029.
 - EV credit repeal: saves ~$200B/10yr
 - IRA extension beyond 2032: costs ~$400B additional
 
 References:
 - EPA (2023): Social Cost of Carbon — $51/ton (Biden administration)
-- CBO (2023): Effects of a Carbon Tax on the U.S. Economy
-- EIA (2024): Annual Energy Outlook — U.S. CO2 emissions baseline
 """
 
-import math
 from dataclasses import dataclass
 from enum import Enum
 
@@ -33,7 +26,6 @@ from .policies import Policy, PolicyType
 class ClimatePolicyType(Enum):
     IRA_REPEAL = "ira_repeal"
     IRA_EXTENSION = "ira_extension"
-    CARBON_TAX = "carbon_tax"
     EV_CREDIT_CHANGE = "ev_credit_change"
     CLEAN_ENERGY_STANDARD = "clean_energy_standard"
     CUSTOM = "custom"
@@ -55,19 +47,9 @@ CLIMATE_BASELINE = {
 
     # U.S. emissions baseline
     "us_co2_emissions_gt_per_year": 5.0,    # U.S. CO2 emissions (gigatons/year)
-    "us_co2_emissions_tons_per_year": 5.0e9,  # Same in metric tons
 
     # Social cost of carbon (EPA 2023, Biden administration)
     "social_cost_of_carbon_per_ton": 51.0,  # $/ton CO2
-
-    # Carbon tax parameters
-    "carbon_tax_base_revenue_per_dollar": 5.0,  # $B revenue per $1/ton tax (before behavioral)
-    "carbon_tax_emissions_elasticity": -0.3,    # 30% reduction per doubling of price
-    "carbon_tax_reference_price": 50.0,         # Reference price for elasticity calibration
-    # Behavioral reduction factor: fraction of gross revenue lost to emissions decline
-    # Set by hand so that $50/ton yields ~$170B/yr, or ~$1.7T/10yr. No
-    # publication has that total.
-    "carbon_tax_behavioral_factor": 0.50,       # 50% revenue erosion from behavioral response
 
     # EV credits
     "ev_credit_per_vehicle": 7500.0,        # Current per-vehicle credit ($7,500)
@@ -85,15 +67,10 @@ class ClimateEnergyPolicy(Policy):
     """
     Climate and energy policy.
 
-    Models fiscal effects from carbon pricing, clean energy credits,
-    and EV subsidies. Includes environmental metrics (emissions reduction,
-    social cost of carbon).
+    Models fiscal effects from clean energy credits and EV subsidies. Includes
+    environmental metrics (emissions reduction, social cost of carbon).
     """
     reform_type: ClimatePolicyType = ClimatePolicyType.CUSTOM
-
-    # Carbon tax parameters
-    carbon_tax_per_ton: float = 0.0          # $/ton CO2
-    carbon_tax_growth_rate: float = 0.05     # 5% annual price increase
 
     # EV credit change
     ev_credit_change: float = 0.0            # Change in per-vehicle credit (current $7,500)
@@ -103,31 +80,15 @@ class ClimateEnergyPolicy(Policy):
     extend_ira_credits: bool = False          # Extend IRA credits beyond 2032
     ira_extension_years: int = 5             # How many years to extend
 
-    # Behavioral parameters
-    emissions_elasticity: float = -0.3       # Emissions response to price (negative)
-
     # Environmental output toggle
     include_emissions_impact: bool = True    # Include CO2/environmental metrics
 
     def __post_init__(self):
         # Set policy_type based on reform_type before calling super
-        if self.reform_type in (
-            ClimatePolicyType.CARBON_TAX,
-            ClimatePolicyType.CLEAN_ENERGY_STANDARD,
-        ):
+        if self.reform_type == ClimatePolicyType.CLEAN_ENERGY_STANDARD:
             self.policy_type = PolicyType.EXCISE_TAX
-        elif self.reform_type in (
-            ClimatePolicyType.IRA_REPEAL,
-            ClimatePolicyType.IRA_EXTENSION,
-            ClimatePolicyType.EV_CREDIT_CHANGE,
-        ):
+        else:
             self.policy_type = PolicyType.MANDATORY_SPENDING
-        # For CUSTOM, infer from fields
-        elif self.reform_type == ClimatePolicyType.CUSTOM:
-            if self.carbon_tax_per_ton > 0:
-                self.policy_type = PolicyType.EXCISE_TAX
-            else:
-                self.policy_type = PolicyType.MANDATORY_SPENDING
         super().__post_init__()
 
     def estimate_cost_effect(self, baseline_cost: float = 0.0) -> float:
@@ -157,68 +118,7 @@ class ClimateEnergyPolicy(Policy):
         if self.ev_credit_change != 0:
             total += self._estimate_ev_credit_impact()
 
-        # Carbon tax raises revenue (returned as negative = deficit reduction)
-        if self.carbon_tax_per_ton > 0:
-            # Use average across budget window for annual estimate
-            total -= self._estimate_carbon_tax_revenue_avg()
-
         return total
-
-    def estimate_carbon_tax_revenue(self, year_offset: int = 0) -> float:
-        """
-        Estimate carbon tax revenue for a specific year.
-
-        The tax price escalates annually, but emissions decline in response,
-        so revenue eventually peaks and falls.
-
-        Uses a calibrated model:
-        - Gross revenue = price * baseline_emissions
-        - Behavioral reduction grows over time as emissions respond
-        - Net revenue = gross * (1 - behavioral_factor * cumulative_price_pressure)
-
-        The behavioral factor was set by hand so that $50/ton yields ~$170B/yr
-        on average (~$1.7T/10yr).
-
-        Args:
-            year_offset: Years since policy start (0 = first year)
-
-        Returns:
-            Revenue in billions (positive = revenue raised)
-        """
-        if self.carbon_tax_per_ton <= 0:
-            return 0.0
-
-        base = CLIMATE_BASELINE
-
-        # Tax price escalates over time
-        price = self.carbon_tax_per_ton * (1 + self.carbon_tax_growth_rate) ** year_offset
-
-        # Gross revenue before behavioral response
-        gross_revenue = price * base["us_co2_emissions_tons_per_year"] / 1e9
-
-        # Behavioral reduction: emissions decline over time in response to price
-        # The reduction factor grows as cumulative price exposure increases
-        # Year 0: small reduction; Year 9: larger reduction
-        behavioral_factor = base["carbon_tax_behavioral_factor"]
-        # Scale behavioral response: sqrt of price ratio gives diminishing returns
-        # at high prices but still meaningful reduction at low prices
-        price_ratio = price / base["carbon_tax_reference_price"]
-        price_scale = math.sqrt(min(price_ratio, 4.0))
-        # Cumulative behavioral response grows with time and price
-        year_factor = min(1.0, (year_offset + 1) / self.duration_years)
-        effective_reduction = behavioral_factor * (0.5 + 0.5 * year_factor) * price_scale
-
-        # Net revenue after behavioral offset
-        net_revenue = gross_revenue * max(0.2, 1.0 - effective_reduction)
-
-        return net_revenue
-
-    def _estimate_carbon_tax_revenue_avg(self) -> float:
-        """Average annual carbon tax revenue over the budget window."""
-        total = 0.0
-        for yr in range(self.duration_years):
-            total += self.estimate_carbon_tax_revenue(year_offset=yr)
-        return total / self.duration_years
 
     def _estimate_ev_credit_impact(self) -> float:
         """
@@ -258,23 +158,7 @@ class ClimateEnergyPolicy(Policy):
         if not self.include_emissions_impact:
             return 0.0
 
-        base = CLIMATE_BASELINE
         total_reduction_gt = 0.0
-
-        # Carbon tax emissions reduction
-        if self.carbon_tax_per_ton > 0:
-            reference_price = base["carbon_tax_reference_price"]
-            baseline_emissions = base["us_co2_emissions_gt_per_year"]
-            behavioral_factor = base["carbon_tax_behavioral_factor"]
-            for yr in range(self.duration_years):
-                price = self.carbon_tax_per_ton * (1 + self.carbon_tax_growth_rate) ** yr
-                price_ratio = price / reference_price
-                price_scale = math.sqrt(min(price_ratio, 4.0))
-                year_factor = min(1.0, (yr + 1) / self.duration_years)
-                # Emissions reduction mirrors the behavioral factor used in revenue
-                reduction_pct = behavioral_factor * (0.5 + 0.5 * year_factor) * price_scale
-                reduction_pct = min(reduction_pct, 0.8)  # Cap at 80% reduction
-                total_reduction_gt += baseline_emissions * reduction_pct
 
         # IRA repeal increases emissions (less clean energy investment)
         if self.repeal_ira_credits:
@@ -293,7 +177,7 @@ class ClimateEnergyPolicy(Policy):
         Get environmental impact metrics.
 
         Returns:
-            Dict with CO2 reduction, revenue, consumer cost, and social benefit.
+            Dict with CO2 reduction and social benefit.
         """
         base = CLIMATE_BASELINE
 
@@ -305,28 +189,13 @@ class ClimateEnergyPolicy(Policy):
             co2_reduction_tons * base["social_cost_of_carbon_per_ton"] / 1e9
         )
 
-        # Carbon tax revenue (total over window)
-        total_revenue = 0.0
-        if self.carbon_tax_per_ton > 0:
-            for yr in range(self.duration_years):
-                total_revenue += self.estimate_carbon_tax_revenue(year_offset=yr)
-
-        # Consumer cost (higher energy prices from carbon tax)
-        # Rough estimate: ~60% of carbon tax cost passed to consumers
-        consumer_cost_billions = total_revenue * 0.6
-
         return {
             "co2_reduction_gt": round(co2_reduction_gt, 2),
             "co2_reduction_pct": round(
                 co2_reduction_gt / (base["us_co2_emissions_gt_per_year"] * self.duration_years) * 100,
                 1,
             ) if co2_reduction_gt != 0 else 0.0,
-            "total_revenue_billions": round(total_revenue, 1),
             "social_benefit_billions": round(social_benefit_billions, 1),
-            "consumer_cost_billions": round(consumer_cost_billions, 1),
-            "net_social_benefit_billions": round(
-                social_benefit_billions - consumer_cost_billions, 1
-            ),
             "social_cost_of_carbon_per_ton": base["social_cost_of_carbon_per_ton"],
         }
 
@@ -344,36 +213,6 @@ def create_repeal_ira_credits() -> ClimateEnergyPolicy:
         policy_type=PolicyType.MANDATORY_SPENDING,
         reform_type=ClimatePolicyType.IRA_REPEAL,
         repeal_ira_credits=True,
-    )
-
-
-def create_carbon_tax_50() -> ClimateEnergyPolicy:
-    """Carbon tax at $50/ton with 5% annual escalator (raises ~$1.7T/10yr)."""
-    return ClimateEnergyPolicy(
-        name="Carbon Tax (\\$50/ton)",
-        description=(
-            "Economy-wide carbon tax starting at \\$50/ton CO2 with 5% annual escalator. "
-            "Estimated: -\\$1.7T/10yr revenue."
-        ),
-        policy_type=PolicyType.EXCISE_TAX,
-        reform_type=ClimatePolicyType.CARBON_TAX,
-        carbon_tax_per_ton=50.0,
-        carbon_tax_growth_rate=0.05,
-    )
-
-
-def create_carbon_tax_25() -> ClimateEnergyPolicy:
-    """Carbon tax at $25/ton with 5% annual escalator (raises ~$1.0T/10yr)."""
-    return ClimateEnergyPolicy(
-        name="Carbon Tax (\\$25/ton)",
-        description=(
-            "Economy-wide carbon tax starting at \\$25/ton CO2 with 5% annual escalator. "
-            "Estimated: -\\$1.0T/10yr revenue."
-        ),
-        policy_type=PolicyType.EXCISE_TAX,
-        reform_type=ClimatePolicyType.CARBON_TAX,
-        carbon_tax_per_ton=25.0,
-        carbon_tax_growth_rate=0.05,
     )
 
 
@@ -412,16 +251,6 @@ CLIMATE_VALIDATION_SCENARIOS = {
         "description": "Full repeal of IRA clean energy credits",
         "expected_10yr": 783.0,
         "source": "the typed-in total above; unpublished",
-    },
-    "carbon_tax_50": {
-        "description": "Carbon tax at $50/ton with 5% escalator",
-        "expected_10yr": -1700.0,
-        "source": "the total the behavioral factor was set to; unpublished",
-    },
-    "carbon_tax_25": {
-        "description": "Carbon tax at $25/ton with 5% escalator",
-        "expected_10yr": -1000.0,
-        "source": "round total, unpublished",
     },
     "ev_credit_repeal": {
         "description": "Repeal EV credits only",

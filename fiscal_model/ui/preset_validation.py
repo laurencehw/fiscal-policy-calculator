@@ -247,6 +247,13 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
         "fiscal years, and nine tenths of a year's credit is paid the year after, "
         "when families file. See planning/lanes/REVIEW_income_tax_timing.md.",
     ),
+    "carbon-tax-50": (
+        "runner_shape",
+        "app -1,684.9 vs row -1,729.1 (2.6%), measured 2027-01-01: the row counts ten "
+        "calendar years, 2020-2029, with the emissions and energy prices projected in "
+        "January 2020. The page counts fiscal years 2026-2035 with today's. See "
+        "planning/lanes/REVIEW_carbon_tax.md.",
+    ),
     "stock-buyback-tax-4pct": (
         "runner_shape",
         "app 144.7 vs row 170.3 (15.1%), measured 2026-12-27: the app scores the "

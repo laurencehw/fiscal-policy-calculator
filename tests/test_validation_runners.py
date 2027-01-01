@@ -120,6 +120,7 @@ ROWS_WITHOUT_A_PAGE = {
     "double_enforcement",
     "medicare_negotiation_2022_law",
     "universal_insulin_cap",
+    "carbon_tax_25_cbo_2026",
 }
 
 

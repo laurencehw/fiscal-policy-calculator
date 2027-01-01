@@ -138,7 +138,7 @@ test("the year table has a revenue column only where there is revenue, and a spe
     const file = JSON.parse(readFileSync(new URL(`../../site_data/presets/${id}.json`, import.meta.url), "utf8")) as PresetFile;
     return yearRows(file.conventional, file.dynamic);
   };
-  for (const id of ["carbon-tax-50", "ira-clean-energy-extend", "drug-negotiation-expand", "ss-chained-cpi-cola"]) {
+  for (const id of ["ira-clean-energy-extend", "drug-negotiation-expand", "ss-chained-cpi-cola"]) {
     assert.equal(singleFigure(rowsOf(id)), true, id);
   }
   // A cap on what private insurance charges for insulin only loses tax.
@@ -154,7 +154,7 @@ test("the year table has a revenue column only where there is revenue, and a spe
   assert.equal(hasOther(irs), true);
   assert.equal(singleFigure(irs), false);
   assert.ok(irs.some((row) => row.other > 0 && row.revenue > 0));
-  assert.equal(singleFigure(rowsOf("corporate-28pct")), false);
+  for (const id of ["corporate-28pct", "carbon-tax-50", "carbon-tax-25"]) assert.equal(singleFigure(rowsOf(id)), false, id);
   // Nothing at all is not a single figure: a change that starts later keeps its columns.
   assert.equal(singleFigure([]), false);
 });

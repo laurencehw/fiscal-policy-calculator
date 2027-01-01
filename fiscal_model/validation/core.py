@@ -1088,6 +1088,25 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "(the shift grows with it) where CBO's row is very slightly concave, which "
         "is why the two errors differ by half a point rather than not at all.",
     ],
+    "cbo_opt73_carbon_tax_25_rising_5pct": [
+        "From the second year on, CBO's amounts are 28% to 30% under the tax that the "
+        "calculator finds on the emissions that are left. The calculator takes 24% off for "
+        "lower income and payroll taxes. CBO also counts what higher prices add to benefits "
+        "and to the government's own purchases.",
+        "The emissions are CBO's, of November 2024. The energy prices are those of the Energy "
+        "Information Administration's outlook of March 2023. I found no document that says "
+        "which prices CBO used.",
+        "Three quarters of a calendar year's tax count in the same fiscal year, which is an "
+        "assumption. CBO's first fiscal year holds less.",
+    ],
+    "cbo_opt73_carbon_tax_25_rising_2pct": [
+        "Same method and inputs as the design that rises by 5% a year above inflation, so the "
+        "same reasons apply.",
+    ],
+    "cbo_opt73_carbon_tax_15_rising_8pct": [
+        "Same method and inputs as the design that starts at $25 and rises by 5% a year above "
+        "inflation, so the same reasons apply.",
+    ],
     "cbo_opt64_corporate_rate_1pp": [
         "Scored in the corporate module's derived mode, so the base is not the "
         "fitted profits aggregate. Since PR #121 it is CBO's own projected "
@@ -1777,6 +1796,22 @@ def create_policy_from_score(
         )
         policy.start_year = start_year
         return policy
+
+    if shape == "carbon_tax":
+        from ..carbon_tax import CarbonTaxPolicy
+
+        # CBO's options rise with consumer prices and also cover some other gases.
+        return CarbonTaxPolicy(
+            name=f"Validation: {score.name}",
+            description=score.description,
+            carbon_tax_per_ton=float(score.carbon_tax_per_ton or 0.0),
+            carbon_tax_growth_rate=float(score.carbon_tax_real_growth or 0.0),
+            rises_with_prices=True,
+            energy=score.carbon_tax_energy,
+            taxes_other_gases=True,
+            start_year=start_year,
+            duration_years=10,
+        )
 
     if shape == "tax_expenditure" and score.expenditure_key == "itemized_deductions":
         from ..itemized_deductions import ItemizedDeductionsPolicy

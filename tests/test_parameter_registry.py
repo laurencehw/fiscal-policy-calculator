@@ -14,6 +14,7 @@ import pytest
 from fiscal_model import (
     behavioral_weight,
     buyback_tax,
+    carbon_tax,
     constants,
     corporate,
     economic_feedback,
@@ -198,6 +199,7 @@ def test_every_numeric_entry_equals_a_fresh_read_of_its_live_symbol():
         "buyback_more_dividends_per_point": buyback_tax.MORE_DIVIDENDS_PER_POINT,
         "buyback_dividends_per_dollar": buyback_tax.DIVIDENDS_PER_TAXED_DOLLAR,
         "buyback_dividend_tax_gap": buyback_tax.TAX_GAP_PER_DOLLAR,
+        "carbon_same_fiscal_year": carbon_tax.IN_THE_SAME_FISCAL_YEAR,
         "tariff_same_fiscal_year": tariff_model.SAME_FISCAL_YEAR,
         "tariff_absorbed_abroad": tariff_model.ABSORBED_ABROAD,
         "tariff_elasticity_between_countries": tariff_model.mean_elasticity(),

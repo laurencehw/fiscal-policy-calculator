@@ -267,7 +267,7 @@ test("the Methods page adds up the two groups just above the Social Security max
 
 test("a page with no table says why", () => {
   assert.match(noTableReason({ reason: "not_representable" }), /cannot yet split this kind of proposal by income/);
-  assert.match(noTableReason({ reason: "not_a_tax_policy" }), /drug prices, carbon taxes and clean-energy credits/);
+  assert.match(noTableReason({ reason: "not_a_tax_policy" }), /drug prices and clean-energy credits/);
   assert.equal(noTableReason(undefined), "There is no table by income group for this policy.");
   // Two proposals have no published split, so their pages quote the whole tax break's and link to it.
   for (const id of ["cap-employer-health-exclusion", "step-up-basis-eliminate"]) {

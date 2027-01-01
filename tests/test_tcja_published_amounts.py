@@ -178,7 +178,6 @@ SET_BY_HAND_AND_ONCE_REPORTED_AS_TESTS = {
     "biden_full_international",
     "biden_gilti_reform",
     "cap_charitable",
-    "carbon_tax_50",
     "extend_enhanced_ptc",
     "repeal_ira_credits",
 }

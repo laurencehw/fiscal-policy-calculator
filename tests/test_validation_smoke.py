@@ -110,7 +110,8 @@ class TestHelperFunctions:
 
         Rate shapes (ordinary, capital gains, corporate, payroll) carry a rate
         change; the spending shape carries the annual level the source stated;
-        the tax-expenditure shape carries the expenditure the reform changes.
+        the tax-expenditure shape carries the expenditure the reform changes;
+        the carbon tax carries its price a ton and how fast that rises.
         Asserting ``rate_change is not None`` for all of them predates the
         spending branch and would have excluded it by accident.
         """
@@ -123,6 +124,9 @@ class TestHelperFunctions:
             assert shape is not None
             if shape == "spending":
                 assert t.annual_amount_billions is not None
+            elif shape == "carbon_tax":
+                assert t.carbon_tax_per_ton is not None
+                assert t.carbon_tax_real_growth is not None
             elif shape == "tax_expenditure":
                 assert t.expenditure_key is not None
                 assert (

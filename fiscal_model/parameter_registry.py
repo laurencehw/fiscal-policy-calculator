@@ -29,6 +29,7 @@ MODULE_ORDER: tuple[str, ...] = (
     "capital_gains",
     "corporate",
     "buyback_tax",
+    "carbon_tax",
     "tariffs",
     "demand_feedback",
     "work_feedback",
@@ -175,6 +176,12 @@ def _read_buyback_constant(name: str) -> Callable[[], float]:
         return float(getattr(buyback_tax, name))
 
     return read
+
+
+def _read_carbon_same_fiscal_year() -> float:
+    from fiscal_model import carbon_tax
+
+    return float(carbon_tax.IN_THE_SAME_FISCAL_YEAR)
 
 
 def _read_tariff_constant(name: str) -> Callable[[], float]:
@@ -827,6 +834,42 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         reader=_read_buyback_constant("TAX_GAP_PER_DOLLAR"),
         formatter=_fmt_tenths_of_a_cent,
     ),
+    # The carbon tax
+    ParameterSpec(
+        id="carbon_same_fiscal_year",
+        name="Carbon tax that arrives in the fiscal year of the same number",
+        module="carbon_tax",
+        unit="share",
+        provenance="assumption",
+        source="",
+        notes=(
+            "Companies would pay by the quarter, as they do for other taxes on goods. The tax of "
+            "October to December then falls in the next fiscal year."
+        ),
+        source_file="fiscal_model/carbon_tax.py",
+        source_symbol="IN_THE_SAME_FISCAL_YEAR",
+        in_methods_table=False,
+        reader=_read_carbon_same_fiscal_year,
+        formatter=_fmt_pct(0),
+    ),
+    ParameterSpec(
+        id="carbon_response",
+        name="Fall in CO2 when energy costs more",
+        module="carbon_tax",
+        unit="formula",
+        provenance="agency",
+        source="CBO, Carbon Price Model",
+        notes=(
+            "CBO drew the equations from a study of 2018 with more than a dozen models of the "
+            "energy system. The response grows with the years since the start, most of all for "
+            "electric power."
+        ),
+        source_file="fiscal_model/carbon_tax.py",
+        source_symbol="sensitivity",
+        in_methods_table=False,
+        reader=_read_formula,
+        formatter=_fmt_text("CBO's equation for each of three groups, by year and price"),
+    ),
     # Tariffs
     ParameterSpec(
         id="tariff_same_fiscal_year",
@@ -934,7 +977,7 @@ REGISTRY: tuple[ParameterSpec, ...] = (
     ),
     ParameterSpec(
         id="tariff_offset_2025",
-        name="Tariff income and payroll offset, 2025",
+        name="Income and payroll taxes lost to a tariff or carbon tax, 2025",
         module="tariffs",
         unit="rate",
         provenance="agency",
@@ -951,7 +994,7 @@ REGISTRY: tuple[ParameterSpec, ...] = (
     ),
     ParameterSpec(
         id="tariff_offset_2035",
-        name="Tariff income and payroll offset, 2035",
+        name="Income and payroll taxes lost to a tariff or carbon tax, 2035",
         module="tariffs",
         unit="rate",
         provenance="agency",

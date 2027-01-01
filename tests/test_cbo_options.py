@@ -41,6 +41,7 @@ _EXPECTED_SHAPES = {
     "payroll_rate",
     "spending",
     "tax_expenditure",
+    "carbon_tax",
 }
 
 

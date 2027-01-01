@@ -53,6 +53,7 @@ CATALOG_SCORES = {
         "step-up-basis-eliminate",
     ],
     "IRS Enforcement": ["irs-enforcement-high-income"],
+    "Climate / Energy": ["carbon-tax-50", "carbon-tax-25"],
     "Trade / Tariffs": ["tariffs-end-added-since-2025"],
 }
 

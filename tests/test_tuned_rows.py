@@ -35,8 +35,6 @@ ROWS: dict[str, dict] = {
 #: Rows whose amount was set by hand somewhere other than the policy's typed-in
 #: annual, and where.
 HAND_SET_ELSEWHERE = {
-    # The effectiveness factor, chosen so that $50 a ton brings in about $170B a year.
-    "carbon_tax_50",
     # The credits' ten-year cost, typed into the climate module.
     "repeal_ira_credits",
     # The foreign-profits base and its tax-credit offset, adjusted by hand in March
@@ -50,11 +48,13 @@ HAND_SET_ELSEWHERE = {
 REPEATS_PUBLISHED_AMOUNTS = {"expand_niit"}
 
 #: What may differ between a page's policy and its row's without a word: the ten
-#: years that are scored and the edition of CBO's projections behind them.
+#: years that are scored and the projections behind them, which are CBO's editions and,
+#: for a carbon tax, the set of emissions and energy prices.
 YEARS_AND_EDITION = {
     "calendar_years",
     "cap_schedule_vintage",
     "edition",
+    "energy",
     "first_year_share",
     "ocact_years_early",
     "salt_incomes",
