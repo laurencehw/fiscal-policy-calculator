@@ -150,3 +150,41 @@ the roadmap.
 are 8.2% off on average, so their limit stays at 9%. The floor for option checks within 25% goes from 44 to 48, by the
 rule in the workflow. Real-policy checks: 26.3% over 75 (26.4% before), because of Tax Foundation's row. No page and
 no package moved.
+
+## 8. What a second reader found, and a second run
+
+Added on January 1, 2027, before the second run. Another model read the code and the texts and worked out four years
+of two designs from the data files alone. All four came out the same as here to the last digit. In between, the
+share of a year's tax that arrives in the same fiscal year got a source, 77.7% ([plan](REVIEW_carbon_tax_arrival.md)).
+"Today" below counts that.
+
+**One error that changes a number.** CBO's older taxes rise with CBO's consumer prices of their time. To work out
+the response, the calculator turns them back into real dollars, and for that it took the GDP price index of EIA's
+outlook. For 2020 the two do not fit: EIA's outlook is from January and CBO's projection from September, after the
+pandemic had lowered inflation. By 2029 the real tax was 3% too low. On the pages and for CBO's designs of 2024 and
+2026 both come from one projection. From now on a tax that rises with CBO's prices of April 2018, September 2020 or
+May 2022 takes the GDP price index of the same projection: publication 53651, table D-1, p. 140; publication 56442,
+table 1, p. 3; and CBO's file of May 2022 on GitHub. Tax Foundation's tax rises by 5% in all and keeps EIA's index.
+
+**One more input of the wrong time.** The three designs of December 2024 take the Joint Committee's percentages of
+today, which count the law of July 2025. The other volumes take the percentages of their time, so these take the
+ones of March 2024 (JCX-9-24: 24.6% for 2025, 27.0% for 2026 and 26.4% for 2034).
+
+**What I expect.** Ten-year amounts in billions of dollars.
+
+| Row | CBO | Today | I expect |
+|---|--:|--:|--:|
+| 2018: $25 a ton, 2% a year | -1,099.0 | -1,028.3 | -1,020 to -1,028 |
+| 2020: $25 a ton, 5% a year | -1,032.5 | -1,075.9 | -1,064 to -1,073 |
+| 2022: $25 a ton, 5% a year | -865.4 | -981.6 | -976 to -982 |
+| 2022: $25 a ton, 2% a year | -768.9 | -869.4 | -864 to -870 |
+| 2024: $25 a ton, 5% a year | -919.3 | -986.3 | -950 to -965 |
+| 2024: $25 a ton, 2% a year | -813.6 | -871.6 | -840 to -853 |
+| 2024: $15 a ton, 8% a year | -645.4 | -698.4 | -672 to -683 |
+
+The seven together would be 6.5% to 7.5% off on average (8.5% today) and all 54 option checks 8.7% or 8.8% (8.9%). No page,
+no real-policy check and no package moves.
+
+**Without an effect on a score.** A tax that starts in the first year of an older set stopped with an error. The name of the
+projection that a row shows could differ from the one it used. The list of inputs beside a comparison showed four
+zeros for a carbon tax. Six texts were out of date. All are corrected with this.
