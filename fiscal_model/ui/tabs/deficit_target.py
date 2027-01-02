@@ -200,7 +200,7 @@ _GROUP_LABELS: dict[str, str] = {
     "irs-enforcement": "enforcement option",
     "drug-pricing": "drug-pricing option",
     "carbon-tax": "carbon tax level",
-    "ira-clean-energy": "IRA credit option",
+    "ira-clean-energy": "clean-energy credit option",
     "tariff-regime": "tariff regime",
 }
 

@@ -532,6 +532,20 @@ POLICY_TAGS: dict[str, dict[str, str]] = {
         'base': 'consumption',
         'generational': 'future',
     },
+    'clean-energy-credits-end': {
+        'direction': 'raise_revenue',
+        'progressivity': 'neutral',
+        'govt_size': 'shrink',
+        'base': 'corporate',
+        'generational': 'future',
+    },
+    'clean-energy-credits-halve': {
+        'direction': 'raise_revenue',
+        'progressivity': 'neutral',
+        'govt_size': 'shrink',
+        'base': 'corporate',
+        'generational': 'future',
+    },
     'ev-credit-repeal': {
         'direction': 'raise_revenue',
         'progressivity': 'neutral',
@@ -1059,6 +1073,20 @@ TAG_SOURCES: dict[str, dict[str, str]] = {
         'govt_size': 'derived:direction',
         'base': 'derived:policy_module',
         'generational': 'derived:policy_module',
+    },
+    'clean-energy-credits-end': {
+        'direction': 'derived:deficit_sign',
+        'progressivity': 'fallback:credit_repeal',
+        'govt_size': 'override',
+        'base': 'override',
+        'generational': 'override',
+    },
+    'clean-energy-credits-halve': {
+        'direction': 'derived:deficit_sign',
+        'progressivity': 'fallback:credit_repeal',
+        'govt_size': 'override',
+        'base': 'override',
+        'generational': 'override',
     },
     'ev-credit-repeal': {
         'direction': 'derived:deficit_sign',

@@ -169,6 +169,7 @@ def test_a_proposal_page_carries_how_the_published_policy_differs():
         "estate-exemption-3-5m",
         "insulin-cap-universal",
         "ira-clean-energy-repeal",
+        "clean-energy-credits-halve",
         "tcja-full-extension",
         "stock-buyback-tax-4pct",
         "tariffs-end-added-since-2025",

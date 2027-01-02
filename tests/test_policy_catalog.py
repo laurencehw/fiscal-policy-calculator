@@ -113,6 +113,9 @@ EXPECTED_PRESET_IDS = (
     "ira-clean-energy-repeal",
     "carbon-tax-50",
     "carbon-tax-25",
+    # Lane REVIEW-clean-energy-left: two live pages on the credits that are left.
+    "clean-energy-credits-end",
+    "clean-energy-credits-halve",
     "ev-credit-repeal",
     "ira-clean-energy-extend",
     # Score-only Build options: an official score with no PRESET_POLICIES row.
@@ -165,7 +168,7 @@ class TestPresetIds:
             label for label in PRESET_POLICIES if label not in pid.PRESET_ID_BY_LABEL
         ]
         assert not missing, f"Presets without a stable id: {missing}"
-        assert len(pid.PRESET_ID_BY_LABEL) == len(PRESET_POLICIES) == 76
+        assert len(pid.PRESET_ID_BY_LABEL) == len(PRESET_POLICIES) == 78
 
     def test_no_id_is_registered_for_a_missing_preset(self) -> None:
         orphans = [
@@ -386,7 +389,7 @@ class TestValuesTags:
             f"Untagged catalog policies: {missing}. "
             "Run: python scripts/derive_policy_tags.py"
         )
-        assert len(pid.CATALOG_PRESET_IDS) == 75
+        assert len(pid.CATALOG_PRESET_IDS) == 77
 
     def test_custom_policy_is_not_in_the_catalog(self) -> None:
         assert pid.CUSTOM_POLICY_ID not in pid.CATALOG_PRESET_IDS
@@ -527,7 +530,7 @@ class TestScorablePolicyMap:
             label for label in PRESET_POLICIES if label != pid.CUSTOM_POLICY_LABEL
         }
         assert set(mapped) == expected
-        assert len(mapped) == 75
+        assert len(mapped) == 77
 
     def test_each_preset_lands_in_exactly_one_category(self) -> None:
         known = {category for _, category in PRESET_CATEGORY_BY_FLAG}

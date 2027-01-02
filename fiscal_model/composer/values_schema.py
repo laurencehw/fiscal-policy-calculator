@@ -228,8 +228,15 @@ PROTECTED_RULES: tuple[ProtectedRule, ...] = (
         label="Clean-energy incentives",
         rules_out="ending clean-energy incentives",
         # The five tags cannot separate "repeal a credit" from "tax the thing
-        # the credit subsidises", so these two are named outright.
-        ids=frozenset({"ira-clean-energy-repeal", "ev-credit-repeal"}),
+        # the credit subsidises", so these are named outright.
+        ids=frozenset(
+            {
+                "ira-clean-energy-repeal",
+                "ev-credit-repeal",
+                "clean-energy-credits-end",
+                "clean-energy-credits-halve",
+            }
+        ),
     ),
 )
 

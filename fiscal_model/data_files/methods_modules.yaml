@@ -487,9 +487,10 @@ modules:
   - id: clean_energy_credits
     title: The clean-energy credits of 2022
     summary: >-
-      Three archived pages are about these credits, on the law before most of them
-      were cut. I start from the Treasury's list of what each tax break costs in
-      each year. For a credit that is the tax that companies and people do not pay,
+      Five pages are about these credits. Three are archived and answer for the law
+      before most of the credits were cut. Two are live and change the ones that are
+      left. I start from the Treasury's list of what each tax break costs in each
+      year, and for the live pages from its newest one, on today's law. For a credit that is the tax that companies and people do not pay,
       and the money that owners without tax are paid. Ending a credit saves that
       amount, because a credit that nobody can claim costs nothing. Keeping the
       credits after they run out costs what each of them costs less from then on.
@@ -510,7 +511,7 @@ modules:
     source_file: fiscal_model/climate.py
     parameter_modules: []
     validation_classes: []
-    worked_example: ira-clean-energy-repeal
+    worked_example: clean-energy-credits-end
     shortcuts:
       - >-
         Plants that already run lose their credit too. Ending the credits for new
@@ -522,14 +523,26 @@ modules:
         The credit for what factories make shrinks in steps before it ends. I keep it
         at what it costs in its last year, about a third less than at its full size.
       - >-
-        The list ends a year before the pages do, and the last year repeats the one
-        before.
+        On the archived pages the list ends a year before the page does, and the last
+        year repeats the one before.
+      - >-
+        A company that earned credits before they end can still use them later. The
+        list does not say how much that is, and I count it as saved.
+      - >-
+        One live page halves most of the credits, as in a step that Tax Foundation
+        scored. That step also ends the extra credit for certain places and the rules
+        on wages. One half of the whole cost stands for all of it.
+      - >-
+        The Joint Committee on Taxation has a list of its own. For the credits that
+        are left it has a lower total than the Treasury, and much more for stored
+        carbon.
       - >-
         Without the credits companies would build less, deduct less and pay more
         tax. I leave that out.
       - >-
-        The view with economic feedback counts the credits like benefits, which
-        people mostly spend, although companies get most of this money.
+        On the archived pages the view with economic feedback counts the credits like
+        benefits, which people mostly spend, although companies get most of this
+        money. On the live pages it counts them as money of companies.
     drawn_from:
       - fiscal_model/climate.py
       - fiscal_model/data_files/energy/clean_energy_credits.csv

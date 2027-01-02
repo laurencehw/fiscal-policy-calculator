@@ -36,7 +36,9 @@ from fiscal_model.bonus_depreciation import create_end_of_full_write_off
 from fiscal_model.buyback_tax import create_buyback_tax_of_4_percent
 from fiscal_model.carbon_tax import create_carbon_tax_25, create_carbon_tax_50
 from fiscal_model.climate import (
+    create_end_credits_left,
     create_extend_ira,
+    create_halve_credits_left,
     create_repeal_ev_credits,
     create_repeal_ira_credits,
 )
@@ -435,5 +437,9 @@ def _create_climate_policy(preset_data: dict):
         return create_repeal_ev_credits()
     elif climate_type == "extend_ira":
         return create_extend_ira()
+    elif climate_type == "end_credits_left":
+        return create_end_credits_left()
+    elif climate_type == "halve_credits_left":
+        return create_halve_credits_left()
     else:
         raise ValueError(f"Unknown climate_type: {climate_type}")

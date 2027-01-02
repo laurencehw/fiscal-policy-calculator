@@ -2219,6 +2219,35 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
     # Climate / energy
     # ------------------------------------------------------------------
     BenchmarkSource(
+        policy_id="halve_clean_energy_credits",
+        provenance=LINE_ITEM_DIFFERS,
+        document=(
+            "Tax Foundation, 'Options for Reforming America's Tax Code 3.0: "
+            "A Policymaker's Guide to Tax Reform Trade-Offs' (July 2026), "
+            "Option 75, 'Reform Green Energy Tax Credits'"
+        ),
+        publisher="Tax Foundation",
+        url=(
+            "https://taxfoundation.org/tax-reform-guide/option/"
+            "reform-green-energy-tax-credits/"
+        ),
+        date="2026-07",
+        table="Option 75, 'Topline Estimates'",
+        row="Conventional Primary Deficit Change (10-Yr)",
+        page="the option's topline table",
+        window="CY2027-2036",
+        published_10yr_billions=-123.7,
+        scope_differs=(
+            "Tax Foundation also ends the extra credit for plants in certain places and the rules on "
+            "wages. The calculator has no amount for either and halves the whole cost."
+        ),
+        note=(
+            "Read 2027-01-02. The page has no yearly amounts. It does not say from when the change "
+            "counts, or whether plants that already run are in. With economic feedback its primary "
+            "figure is the same, and with interest it is -$153.7B."
+        ),
+    ),
+    BenchmarkSource(
         policy_id="repeal_ira_credits",
         provenance=LINE_ITEM_DIFFERS,
         document=(

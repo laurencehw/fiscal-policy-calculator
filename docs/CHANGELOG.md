@@ -3,6 +3,25 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2027-01-02 — Two pages on the clean-energy credits that are left
+
+The three pages on these credits answer for the law before July 2025. Two new ones rest on today's law and on the
+Treasury's list of December 2026 of what each credit still costs. The plan is in
+`planning/lanes/REVIEW_clean_energy_left.md`.
+
+- **End the clean-energy credits that are left** (`clean-energy-credits-end`): from January 1, 2027 nobody earns one of the
+  eight credits that the July 2025 law left open, plants that already run included. It saves $271.7B over fiscal 2026
+  to 2035, and $376.3B with economic feedback. No published score of it was found.
+- **Halve the clean-electricity credits, end two others** (`clean-energy-credits-halve`): the step in Tax Foundation's
+  Option 75 of July 2026. It saves $118.4B, and $165.5B with economic feedback. This page is on Build, where the two
+  exclude each other and the two archived pages.
+- **One more comparison** (`halve_clean_energy_credits`, a real-policy check): $123.6B beside Tax Foundation's $123.7B over
+  the calendar years 2027 to 2036. The average of these checks falls because a row joined.
+- **The Joint Committee on Taxation's own list** has other amounts for the same credits. The pages say by how much. It sets
+  no score.
+- **One more limit on four pages.** Credits that companies earned before the end and carry forward count as saved.
+- **Build** calls the choice among these pages a "clean-energy credit option" (it was "IRA credit option").
+
 ## 2027-01-02 — The larger premium credits, on the amount published for each year
 
 Bringing the larger premium tax credits back (`aca-ptc-extend-enhanced`) carried one amount typed for fiscal 2026 and set to come

@@ -22,18 +22,18 @@
       "extend_enhanced_ptc"
     ],
     "reconstruction": {
-      "mean_abs_error": 26.3,
-      "median_abs_error": 16.8,
-      "n": 77,
-      "within_15pct": 35,
-      "within_25pct": 48
-    },
-    "reconstruction_carried_put_back": {
-      "mean_abs_error": 26.4,
-      "median_abs_error": 18.4,
-      "n": 80,
+      "mean_abs_error": 26.0,
+      "median_abs_error": 16.2,
+      "n": 78,
       "within_15pct": 36,
       "within_25pct": 49
+    },
+    "reconstruction_carried_put_back": {
+      "mean_abs_error": 26.1,
+      "median_abs_error": 16.8,
+      "n": 81,
+      "within_15pct": 37,
+      "within_25pct": 50
     },
     "reconstruction_over_100pct": {
       "rows": [
@@ -51,26 +51,26 @@
         }
       ],
       "without_them": {
-        "mean_abs_error": 21.0,
+        "mean_abs_error": 20.8,
         "median_abs_error": 15.6,
-        "n": 74,
-        "within_15pct": 35,
-        "within_25pct": 48
+        "n": 75,
+        "within_15pct": 36,
+        "within_25pct": 49
       }
     },
     "reconstruction_published_targets": {
-      "mean_abs_error": 26.2,
+      "mean_abs_error": 25.8,
       "median_abs_error": 15.6,
-      "n": 74,
-      "within_15pct": 35,
-      "within_25pct": 46
+      "n": 75,
+      "within_15pct": 36,
+      "within_25pct": 47
     },
     "reconstruction_retired_held_in_place": {
-      "mean_abs_error": 35.4,
-      "median_abs_error": 18.4,
-      "n": 80,
-      "within_15pct": 35,
-      "within_25pct": 49
+      "mean_abs_error": 35.0,
+      "median_abs_error": 16.9,
+      "n": 81,
+      "within_15pct": 36,
+      "within_25pct": 50
     },
     "retired_targets": {
       "n": 3,
@@ -1418,14 +1418,14 @@
       "reconstruction": {
         "by_direction": [
           {
-            "design_weighted_mean_abs_error": 24.1,
-            "designs": 41,
+            "design_weighted_mean_abs_error": 23.6,
+            "designs": 42,
             "key": "reduces_deficit",
             "label": "Reduces the deficit",
-            "mean_abs_error": 24.1,
-            "median_abs_error": 20.6,
-            "n": 41,
-            "within_15pct": 18,
+            "mean_abs_error": 23.6,
+            "median_abs_error": 20.4,
+            "n": 42,
+            "within_15pct": 19,
             "worst_abs_error": 115.6,
             "worst_policy_id": "jct2024_buyback_tax_4pct"
           },
@@ -1444,14 +1444,14 @@
         ],
         "by_size": [
           {
-            "design_weighted_mean_abs_error": 42.6,
-            "designs": 22,
+            "design_weighted_mean_abs_error": 40.7,
+            "designs": 23,
             "key": "under_200",
             "label": "Under $200B",
-            "mean_abs_error": 42.6,
-            "median_abs_error": 22.9,
-            "n": 22,
-            "within_15pct": 7,
+            "mean_abs_error": 40.7,
+            "median_abs_error": 22.3,
+            "n": 23,
+            "within_15pct": 8,
             "worst_abs_error": 235.9,
             "worst_policy_id": "pwbm_39_with_stepup"
           },
@@ -1518,14 +1518,14 @@
             "worst_policy_id": "fdii_repeal"
           },
           {
-            "design_weighted_mean_abs_error": 29.8,
-            "designs": 34,
+            "design_weighted_mean_abs_error": 29.0,
+            "designs": 35,
             "key": "other",
             "label": "Other publishers",
-            "mean_abs_error": 29.8,
-            "median_abs_error": 14.8,
-            "n": 34,
-            "within_15pct": 17,
+            "mean_abs_error": 29.0,
+            "median_abs_error": 14.0,
+            "n": 35,
+            "within_15pct": 18,
             "worst_abs_error": 235.9,
             "worst_policy_id": "pwbm_39_with_stepup"
           },
@@ -1542,7 +1542,7 @@
             "worst_policy_id": "cap_charitable"
           }
         ],
-        "n": 77,
+        "n": 78,
         "n_unsigned": 0
       }
     }

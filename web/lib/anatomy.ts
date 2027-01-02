@@ -457,6 +457,8 @@ export const PRESET_NODE_MAP: Record<string, PresetTarget> = {
   // Climate and energy
   "carbon-tax-50": "rev_other",
   "carbon-tax-25": "rev_other",
+  "clean-energy-credits-end": "several", // companies' tax credits, and payments to owners without tax
+  "clean-energy-credits-halve": "several", // companies' tax credits, and payments to owners without tax
   "ira-clean-energy-repeal": "several", // spans corporate credits, individual credits, and direct-pay mandatory outlays
   "ev-credit-repeal": "several", // repeals both individual clean-vehicle credit (30D) and commercial credit (45W)
   "ira-clean-energy-extend": "several", // spans corporate credits, individual credits, and direct-pay mandatory outlays

@@ -19,7 +19,7 @@ The calculator scores fiscal policy proposals through a three-stage pipeline:
 2. **Behavioral adjustment** — Taxpayer response via the Elasticity of Taxable Income (ETI = 0.25, [Saez et al. 2012](https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL12.pdf))
 3. **Economic feedback** *(optional)* — What the proposal does to output, jobs and interest rates, and what that does to the budget, with responses that CBO has published
 
-### 75 pre-built proposals across 13 policy areas, plus an illustrative group
+### 77 pre-built proposals across 13 policy areas, plus an illustrative group
 
 | Category | Examples | Count |
 |----------|----------|-------|
@@ -35,7 +35,7 @@ The calculator scores fiscal policy proposals through a three-stage pipeline:
 | Tax Expenditures | SALT cap, an end to the SALT deduction (-\$301B) and to the one for mortgage interest (-\$301B), employer health limit (-\$525B), gains taxed at death (-\$320B), charitable, tips, overtime, senior and car-loan deductions after 2028 | 11 |
 | IRS Enforcement | \$5B a year more for audits (-\$85B after its cost), the 2022 law's IRS money (archived) | 2 |
 | Trade / Tariffs | End the tariffs added since January 2025 (+\$1.54T), only the July 2026 ones on 60 economies, only those on metals or on cars, two more points on all imports; five older tariffs (archived) | 10 |
-| Climate / Energy | Carbon tax of \$50 a ton (-\$1.69T) or \$25 (-\$904B); IRA clean-energy credit repeal, EV credit repeal and IRA credit extension (all archived) | 5 |
+| Climate / Energy | Carbon tax of \$50 a ton (-\$1.69T) or \$25 (-\$904B), an end to the clean-energy credits that are left (-\$272B), half of most of them (-\$118B); IRA clean-energy credit repeal, EV credit repeal and IRA credit extension (all archived) | 7 |
 | *Illustrative figures* | Expanded drug negotiation, insulin cap for private insurance, international reference pricing, drug negotiation and insulin package, restoring IRS funding | 5 |
 
 The last group comes after the other live groups on Explore and Build, under a note that calls its figures rough sketches and asks readers not to quote them as estimates. No constant is fitted to a published figure for any of them. Only two of the five have one: the insulin cap comes out at about a fifth of its figure, and the one for IRS funding is a rough range. Each proposal's page compares its score with the published figure, or says that none was found. Nothing was removed from any registry, so their share links and frozen assignment links still score. Plus fully custom policy design with adjustable parameters.
@@ -143,12 +143,12 @@ A score is set beside a published one wherever a document prints one for the pol
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 54 | 8.7% | 5.8% | 47 | 49 |
-| Real-policy checks (`reconstruction`) | 77 | 26.3% | 16.8% | 35 | 48 |
+| Real-policy checks (`reconstruction`) | 78 | 26.0% | 16.2% | 36 | 49 |
 | Tuned to match (`fitted`) | 9 | 9.9% | 0.2% | 7 | 7 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.4% over 80. Another 3 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.4% over 80.
-- **Gaps above 100%.** 3 of the 77 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.0%.
-- **Published figures.** Of the 140 comparisons that count, 134 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.2% (74 of them) and the tuned ones 14.1% (6).
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.0% over 81. Another 3 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.1% over 81.
+- **Gaps above 100%.** 3 of the 78 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 20.8%.
+- **Published figures.** Of the 141 comparisons that count, 135 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.8% (75 of them) and the tuned ones 14.1% (6).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 43.0% off on average. Only 3 of them had a typed-in amount to take away, and those average 68.2%.
 - **"Who pays".** Against nine published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.9 for ending the one for gifts, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
@@ -431,7 +431,7 @@ The range for taxable income is the one in Saez, Slemrod and Giertz (2012). The 
 1. **The household file starts from a survey** — The "Who pays" tables for income taxes and the scores of household credits add up families from the Census Bureau's survey of March 2024. People are sorted into tax returns by CBO's published rules, and high incomes that the survey misses are added from IRS tables. The returns that are filed are matched to the IRS's for 2023, by class of income and filing status, and hold **98.6% of its returns and 100.9% of its income**. In each class of income they also match the IRS's amount of each kind of income, its number of returns with a child credit, and its number of workers without children who get the earned income credit. The amounts have to be matched because people tell the survey too little about their pensions, benefits, gains and profits. How many people have each kind is less good: the file has 12 million returns with a profit from the owner's own business, and the IRS has 21 million. Families that file nothing stay in. A table for a later year gives the file CBO's numbers of children, adults and returns, its amount of each kind of income and its shares of the highest incomes, and uses that year's tax law. The survey does not ask who itemizes, so deductions are drawn from IRS figures for each class. `python scripts/run_validation_dashboard.py --calibrate-cells` prints the match
 2. **Simplified corporate pass-through** — Pass-through income not fully modeled
 3. **State modeling approximate** — Ten states only. The rate curves are for one single filer with wages, and local taxes and state credits are left out
-4. **Economic feedback is a scenario** — The responses are CBO's, but beside CBO's own estimates for three laws the amounts are far off. On 38 of the 75 pages the calculator can't work out how much more or less people would work, and counts no change
+4. **Economic feedback is a scenario** — The responses are CBO's, but beside CBO's own estimates for three laws the amounts are far off. On 40 of the 77 pages the calculator can't work out how much more or less people would work, and counts no change
 5. **Aging source data** — Individual returns are for tax year 2023, corporate returns and deductions by state for 2022. Scores grow them with CBO's projections
 6. **Distributional tests are still narrow** — Nine published tables, with average gaps of 0.5 to 3.9 share points. The SALT cap is the weak one: returns above \$1 million get 40% of the tax cut here and 52% in the Joint Committee's table. No published table was found for the limit on gifts, only one for the whole deduction, and the household file comes close to that one. The investment tax on active owners goes by the IRS's count of S corporation profits and has no published table either. The highest fifth of families gets about half the share of the deductions for tips and overtime that the Tax Policy Center gives it
 

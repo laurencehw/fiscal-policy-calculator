@@ -3317,9 +3317,10 @@ fiscal year brings in 64% to 67% of the second in the options of 2018 to 2024, a
 
 ## The Clean-Energy Credits of 2022
 
-Three archived pages are about the tax credits for clean energy in the Inflation Reduction Act of 2022, on the
-law before July 2025: ending all of them, ending the ones for vehicles, and keeping the credits for five more
-years after 2032. They are scored in `fiscal_model/climate.py` from what the Treasury says each credit costs.
+Five pages are about the tax credits for clean energy in the Inflation Reduction Act of 2022. Three are archived and
+rest on the law before July 2025: ending all of the credits, ending the ones for vehicles, and keeping the credits for
+five more years after 2032. Two are live and rest on today's law: ending the eight credits that are left, and halving
+most of them. All five are scored in `fiscal_model/climate.py` from what the Treasury says each credit costs.
 
 ### The Treasury's list
 
@@ -3336,6 +3337,10 @@ $1,156.9B over fiscal 2025 to 2034, and $330.9B of that is payments.
 [Tax Foundation](https://taxfoundation.org/testimony/inflation-reduction-act-ira-green-energy-tax-credits/)
 quotes the same two sums from the list, rounded.
 
+The two live pages rest on the Treasury's
+[list for fiscal year 2028](https://home.treasury.gov/system/files/131/Tax-Expenditures-FY2028.pdf) of December 2026.
+It has the same lines on today's law and covers 2026 to 2036.
+
 The list has one line for vehicles, and its text names only the credit for new ones. The calculator reads the
 line as the credits for new, used and commercial vehicles together, which is an assumption. Nine tenths of the
 unpaid tax in the line is companies' tax. In fiscal 2032 the line has $41.6B, and the Joint Committee on
@@ -3350,8 +3355,8 @@ that already run lose their credit too. Three rules come on top:
   quarters of a year's tax in the fiscal year of the same number (26 U.S.C. 6655), and three quarters of the
   line for vehicles. What people claim on their returns and what owners without tax are paid comes with the
   return, a fiscal year later.
-- *Fiscal 2035.* The list ends with 2034, and 2035 takes the same amounts. This is an assumption. It matters
-  for vehicles, whose line has -$15.7B in 2034. With nothing in 2035 for vehicles, ending these credits would save
+- *Fiscal 2035, on the archived pages.* The older list ends with 2034, and 2035 takes the same amounts. This is an
+  assumption. It matters for vehicles, whose line has -$15.7B in 2034. With nothing in 2035 for vehicles, ending these credits would save
   $182.0B, ending all of them $1,142.1B, and keeping them would cost $216.7B.
 - *Responses.* None is counted, because a credit that is gone costs nothing however much is built.
 
@@ -3391,24 +3396,67 @@ negative in fiscal 2034. A company has to take the credit off the price of the v
 off (26 U.S.C. 30D(f)(1) and 45W(d)(1)), so it deducts less and pays more tax in later years. That is why keeping
 these credits costs so much, and why ending them gives some money back from fiscal 2034 on.
 
+### Ending what is left
+
+The July 2025 law closed six of the fourteen lines: vehicles, charging stations, new homes, existing homes, solar
+panels and the like on homes, and commercial buildings. Eight credits can still be earned in 2027, some of them only for
+plants whose building starts by a certain date. One live page ends all eight from January 1, 2027. The other one takes
+the step in Tax Foundation's
+[Option 75](https://taxfoundation.org/tax-reform-guide/option/reform-green-energy-tax-credits/) of July 2026. It halves
+the credits for clean electricity and running nuclear plants and ends the ones for clean fuel and stored carbon.
+
+Both follow the rules above. Fiscal 2026 saves nothing, fiscal 2027 has three quarters of the companies' part, and every
+later year has the whole amount. The newer list goes to fiscal 2036, so no year repeats another. Three points are choices:
+
+- *Plants and factories that already run* lose their credit too. The list has one amount for each credit and does not
+  say how much of it goes to them. Ending the credits for new projects alone would save far less.
+- *Half of the whole cost.* Tax Foundation's step also ends the extra credit for plants in certain places and the rules on
+  wages. The list has no amount for either, so one half stands for all of it.
+- *Companies' money.* The view with economic feedback counts both pages as money of companies, of which 29 cents on the
+  dollar are spent, as on the pages about taxes on companies.
+
+| FY2026–2035, $ billions | Ending all eight saves | The smaller step saves |
+|---|--:|--:|
+| Electricity, by output and by investment | 130.6 | 65.3 |
+| Factories | 80.1 | 0.0 |
+| Clean fuel | 39.8 | 39.8 |
+| Running nuclear plants | 13.5 | 6.7 |
+| Stored carbon and hydrogen | 7.8 | 6.6 |
+| **All of them** | **271.7** | **118.4** |
+| The same, with economic feedback | 376.3 | 165.5 |
+
+The amounts are rounded, so the lines do not add up exactly.
+
+The Joint Committee on Taxation has
+[a list of its own](https://www.jct.gov/publications/2026/jcx-56-26/), and no score rests on it. For seven of the eight
+credits it has $145.8B over fiscal 2027 to 2030. The Treasury has $167.6B, and $198.4B with the payments to owners who owe
+no tax. The Joint Committee says for two of the credits, hydrogen and clean fuel, that it counts such payments. It leaves out
+the eighth, for what factories invest, as too small. By credit the two lists are further apart. For electricity by output the
+Treasury has $55.0B without payments and the Joint Committee $31.9B, and for stored carbon $0.9B and $11.5B.
+
 ### How far from the published figures
 
+- **Tax Foundation, 2026**, the smaller step over the calendar years 2027 to 2036: $123.7B. The calculator has $123.6B.
+  This comparison counts the credits of ten tax years. So it has a quarter of the companies' credits for 2036 and the payments
+  for that year, which arrive in fiscal 2037.
 - **Tax Foundation, 2025**, ending all of the credits over fiscal 2025 to 2034: $851.0B. The calculator has
   $1,118.6B, or 31% more, from the same list. Tax Foundation's model takes something off for people who change what
   they do and for other taxes. In its estimate plants that already run keep their credit for the electricity
   they make, which takes up to ten years to run out. About half of the gap is in that one credit.
 - **The Joint Committee on Taxation, July 2025**, ending the three credits for vehicles: $189.8B over the same
   years. The calculator has $182.0B, or 4% less.
-- No published score of keeping the credits after 2032 was found.
+- No published score of keeping the credits after 2032 was found, or of ending all that is left.
 
 ### What the scores leave out
 
 - Without the credits companies would build less, deduct less and pay more tax.
-- Today's law. The July 2025 law ended most of these credits or cut them. The Treasury's list of December 2026
-  puts what the same fourteen lines still cost at $364B over fiscal 2026 to 2035. That is a cost and no score.
+- Credits from before. A company that earned credits before they end and could not use them yet can still use them
+  later. The lists do not say how much that is, and it counts as saved.
+- Today's law, on the archived pages. The Treasury's list of December 2026 puts what the same fourteen lines still cost at
+  $364B over fiscal 2026 to 2035.
 - Who pays. There is no table by income.
-- Who spends the money. The view with economic feedback counts the credits like benefits, of which 70 cents on
-  the dollar are spent, although companies get most of this money.
+- Who spends the money, on the archived pages. There the view with economic feedback counts the credits like
+  benefits, of which 70 cents on the dollar are spent, although companies get most of this money.
 
 ---
 

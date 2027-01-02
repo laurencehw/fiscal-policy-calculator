@@ -139,10 +139,16 @@ of them.
 
 ## What this calculator covers
 
+- Two live pages are on the credits that are left. Ending the eight credits that are left
+  from January 2027 saves about \$272 billion, and halving most of them about \$118 billion,
+  over fiscal years 2026-2035. Plants that already run lose their credit too. Both add up what
+  the Treasury's list of December 2026 says each credit costs. On Tax Foundation's ten years
+  the smaller step comes out at \$123.6 billion, beside its \$123.7 billion. No published score
+  of ending all of them was found.
 - Repealing the clean-energy credits, repealing the electric-vehicle credits and
   extending the credits are archived pages. They are scored on the law before July
   2025, so they don't say what those changes would do now.
-- Over fiscal years 2026-2035 ending all of them saves about \$1,126 billion, ending
+- On that older law and over fiscal years 2026-2035, ending all of them saves about \$1,126 billion, ending
   the ones for vehicles about \$166 billion, and keeping them after 2032 costs about
   \$232 billion. All three add up what the Treasury's list of November 2024 says each
   credit costs. The first is about a third above Tax Foundation's \$851 billion, in part

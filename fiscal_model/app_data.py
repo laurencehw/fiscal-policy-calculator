@@ -894,6 +894,20 @@ CBO_SCORE_MAP = {
             "figure for 2020-2029, after lower income and payroll taxes"
         ),
     },
+    "🌱 Halve the Clean-Electricity Credits, End Two Others (-$124B)": {
+        # The other live page on these credits ends all of them and has no published score.
+        "official_score": -123.7,
+        "source": "Tax Foundation (Options 3.0, Option 75)",
+        "source_date": "2026-07",
+        "source_url": (
+            "https://taxfoundation.org/tax-reform-guide/option/reform-green-energy-tax-credits/"
+        ),
+        "notes": (
+            "Halves the credits for clean electricity and nuclear plants, ends the ones for clean "
+            "fuel and stored carbon, the extra credit for certain places and the rules on wages, "
+            "2027-2036"
+        ),
+    },
     "🌱 Repeal EV Credits (-$190B)": {
         # Target revised 2027-01-02 (validation/target_revisions.py,
         # repeal_ev_credits.v2 -> .v3, lane REVIEW-clean-energy-credits): secs. 25E
@@ -1962,6 +1976,37 @@ PRESET_POLICIES = {
         "is_tcja": False,
         "is_climate": True,
         "climate_type": "carbon_25",
+    },
+    "🌱 End the Clean-Energy Credits That Are Left": {
+        "rate_change": 0.0,
+        "threshold": 0,
+        "description": (
+            "From January 2027 nobody can earn one of the eight clean-energy tax credits that the "
+            "law of July 2025 left open: for electricity by output or by investment, running "
+            "nuclear plants, clean fuel, hydrogen, stored carbon, and what factories make or "
+            "invest. Plants and factories that already run lose theirs too. The amounts are what "
+            "the Treasury's list of tax breaks of December 2026 says the credits cost. No "
+            "published score of this was found, so the figure shown is this calculator's own "
+            "estimate."
+        ),
+        "is_tcja": False,
+        "is_climate": True,
+        "climate_type": "end_credits_left",
+    },
+    "🌱 Halve the Clean-Electricity Credits, End Two Others (-$124B)": {
+        "rate_change": 0.0,
+        "threshold": 0,
+        "description": (
+            "From January 2027 the tax credits for clean electricity, by output and by investment, "
+            "and for running nuclear plants are cut in half, and the ones for clean fuel and "
+            "stored carbon end. Plants that already run are included. The amounts are what the "
+            "Treasury's list of tax breaks of December 2026 says the credits cost. Published "
+            "estimate: raises \\$123.7B over 2027-2036 (Tax Foundation, Options 3.0, Option 75, "
+            "July 2026)."
+        ),
+        "is_tcja": False,
+        "is_climate": True,
+        "climate_type": "halve_credits_left",
     },
     "🌱 Repeal EV Credits (-$190B)": {
         "rate_change": 0.0,

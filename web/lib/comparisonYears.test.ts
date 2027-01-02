@@ -147,6 +147,7 @@ test("a page whose published figure covers another policy says so and never call
   assert.deepEqual(found.sort(), [
     "amt-extend-tcja-relief",
     "carbon-tax-50",
+    "clean-energy-credits-halve",
     "estate-exemption-3-5m",
     "insulin-cap-universal",
     "ira-clean-energy-repeal",

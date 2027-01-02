@@ -119,6 +119,23 @@ overrides:
       that people lease, although companies claim about half of the money on
       the Treasury's list (data_files/energy/clean_energy_credits.csv).
 
+  clean-energy-credits-end:
+    govt_size: shrink
+    base: corporate
+    generational: future
+    note: >-
+      Ends the clean-energy credits that are left. It withdraws a subsidy, so
+      shrink. The owners of plants and factories claim all eight credits, hence
+      a corporate base.
+
+  clean-energy-credits-halve:
+    govt_size: shrink
+    base: corporate
+    generational: future
+    note: >-
+      Halves the clean-electricity credits that are left and ends two others.
+      Same base and direction as clean-energy-credits-end.
+
   ira-clean-energy-extend:
     base: corporate
     generational: future

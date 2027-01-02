@@ -449,6 +449,13 @@ def test_the_clean_energy_note_describes_the_pages(scorer: FiscalPolicyScorer):
     assert everything == pytest.approx(-_live_score("ira-clean-energy-repeal", scorer), abs=0.5)
     assert vehicles == pytest.approx(-_live_score("ev-credit-repeal", scorer), abs=0.5)
     assert keeping == pytest.approx(_live_score("ira-clean-energy-extend", scorer), abs=0.5)
+    ended, halved = _figures(
+        note,
+        r"Ending the eight credits that are left from January 2027 saves about \$(\d+) billion, and halving "
+        r"most of them about \$(\d+) billion",
+    )
+    assert ended == pytest.approx(-_live_score("clean-energy-credits-end", scorer), abs=0.5)
+    assert halved == pytest.approx(-_live_score("clean-energy-credits-halve", scorer), abs=0.5)
     left, first, last = _figures(
         note,
         r"changed at \$(\d+) billion over fiscal years 2026-2035, with what owners without tax are "

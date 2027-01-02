@@ -22,7 +22,14 @@ from __future__ import annotations
 
 from fiscal_model.behavioral_weight import OTHER_ELASTICITY, TOP_BRACKET_ELASTICITY
 from fiscal_model.climate import LAST_YEAR as LAST_YEAR_OF_THE_CREDITS
-from fiscal_model.climate import cost_in
+from fiscal_model.climate import (
+    JOINT_COMMITTEE_2027_TO_2030,
+    SMALLER_STEP,
+    STILL_OPEN,
+    TODAYS_LAW,
+    beside_the_joint_committee,
+    cost_in,
+)
 from fiscal_model.edition import (
     COMPARISON_EDITION,
     LIVE_EDITION,
@@ -166,6 +173,24 @@ def _with_nothing_after_the_list() -> str:
     )
 
 
+def _credits_left_in(year: int) -> str:
+    return f"${sum(cost_in(credit, year, TODAYS_LAW).total for credit in STILL_OPEN):.0f} billion in fiscal {year}"
+
+
+def _on_the_other_list(parts: dict[str, float]) -> str:
+    """The same step on the Joint Committee's own list of what each credit costs."""
+    theirs, unpaid, with_payments = beside_the_joint_committee(parts)
+    _, carbon, carbon_with_payments = beside_the_joint_committee({"stored_carbon": 1.0})
+    return (
+        "The Joint Committee on Taxation has a list of its own. Over fiscal 2027 to 2030 what this page "
+        f"ends comes to ${theirs:.0f} billion on it. On the Treasury's it comes to ${unpaid:.0f} billion, "
+        f"and to ${with_payments:.0f} billion with the payments to owners who owe no tax. By credit the "
+        "two are further apart. For stored carbon the Joint Committee has "
+        f"${JOINT_COMMITTEE_2027_TO_2030['stored_carbon']:.1f} billion, and the Treasury has "
+        f"${carbon:.1f} billion, or ${carbon_with_payments:.1f} billion with the payments."
+    )
+
+
 def _what_the_premium_credits_cost() -> str:
     years = range(live_first_year(), _last_year() + 1)
     return f"${sum(map(baseline_credit_cost, years)):.0f}B over FY{years[0]}-{years[-1]}"
@@ -181,6 +206,15 @@ _NO_ROW = (
     "No published score is on file for this exact policy, so the gap to a "
     "published figure cannot be measured. How the calculator does on other "
     "policies with published scores is on the Audit page."
+)
+_CREDITS_FROM_BEFORE = (
+    "A company that earned credits before they end and could not use them yet can still use them later. "
+    "The list does not say how much that is, so I count it as saved, and the first years are too high "
+    "by that amount."
+)
+_COMPANIES_BUILD_LESS = (
+    "Without the credits companies would build less, and so they would deduct less and pay more tax. "
+    "Electricity and fuel could cost more. I leave both out."
 )
 _IRS_OPEN_POINTS = (
     "CBO's report leaves three points of its method open, and I settled them with "
@@ -1170,7 +1204,36 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "save much less in the first years.",
         "Without the credits companies would build less, and so they would deduct less and pay "
         "more tax. I leave that out.",
+        _CREDITS_FROM_BEFORE,
         _after_the_treasurys_list(),
+    ),
+    "clean-energy-credits-end": (
+        _NO_ROW,
+        "I add up what each of the eight credits costs on the Treasury's list of tax breaks of "
+        "December 2026. I count no change in behavior, because a credit that nobody can claim "
+        "costs nothing however much is built.",
+        "Plants and factories that already run lose their credit as well. The list has one amount "
+        "for each credit and does not say how much of it goes to them. Ending the credits for new "
+        "projects alone would save far less.",
+        "The July 2025 law lets most of these credits run out. So what ending them saves falls from "
+        f"{_credits_left_in(2028)} to {_credits_left_in(_last_year())}.",
+        _on_the_other_list(dict.fromkeys(STILL_OPEN, 1.0)) + " The credit for what factories "
+        "invest is left out here, because the Joint Committee's list is without it.",
+        _CREDITS_FROM_BEFORE,
+        _COMPANIES_BUILD_LESS,
+    ),
+    "clean-energy-credits-halve": (
+        "I take what the Treasury's list of tax breaks of December 2026 says these credits cost: "
+        "all of it for clean fuel and stored carbon, and half of it for clean electricity and "
+        "running nuclear plants. I count no change in behavior.",
+        "Tax Foundation also ends the extra credit for plants in certain places and the rules on "
+        "wages. The list has no amount for either, so one half of the whole cost stands for all of "
+        "it.",
+        "Plants that already run get half as well. Tax Foundation does not say whether its figure "
+        "has them. Halving the credits for new projects alone would save far less.",
+        _on_the_other_list(SMALLER_STEP),
+        _CREDITS_FROM_BEFORE,
+        _COMPANIES_BUILD_LESS,
     ),
     "ira-clean-energy-extend": (
         _NO_ROW,
@@ -1200,6 +1263,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         f"cost rises to ${cost_in('vehicles', LAST_YEAR_OF_THE_CREDITS).total:.1f} billion in 2032, the last year of "
         f"the credits. In 2034 the line is a gain of ${-cost_in('vehicles', 2034).total:.1f} billion, because "
         "a company takes the credit off the price that it writes off, and so deducts less later.",
+        _CREDITS_FROM_BEFORE,
         f"{_after_the_treasurys_list()} {_with_nothing_after_the_list()}",
     ),
     # --- Trade ----------------------------------------------------------------

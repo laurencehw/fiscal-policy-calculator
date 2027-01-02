@@ -398,6 +398,15 @@ def test_a_tax_credit_scored_with_one_figure_is_not_called_spending(preset_id):
     assert "spent_purchases" not in payload["parameters"]
 
 
+@pytest.mark.parametrize("preset_id", ["clean-energy-credits-end", "clean-energy-credits-halve"])
+def test_the_credits_that_are_left_are_companies_money(preset_id):
+    payload = _payload_for(preset_id)
+    assert payload["totals"]["outlays"] is None
+    assert payload["totals"]["conventional_deficit"] < 0
+    assert "spent_top_third" in payload["parameters"]
+    assert "spent_benefits" not in payload["parameters"]
+
+
 @pytest.mark.parametrize(
     ("preset_id", "listed"),
     [("eitc-childless-expansion", True), ("tcja-full-extension", True), ("tcja-rates-only", False)],

@@ -1,8 +1,8 @@
 """
 The clean-energy credits of the 2022 law, scored on the Treasury's lists of tax breaks.
 
-The carbon tax has its own tests in ``test_carbon_tax.py``. Plan:
-``planning/lanes/REVIEW_clean_energy_credits.md``.
+The carbon tax has its own tests in ``test_carbon_tax.py``. Plans:
+``planning/lanes/REVIEW_clean_energy_credits.md`` and ``REVIEW_clean_energy_left.md`` beside it.
 """
 
 import importlib.util
@@ -15,15 +15,21 @@ from fiscal_model.climate import (
     BEFORE_JULY_2025,
     CREDITS,
     END_AFTER_THE_LAST_YEAR,
+    JOINT_COMMITTEE_2027_TO_2030,
     LAST_YEAR_PAID,
+    SMALLER_STEP,
+    STILL_OPEN,
     TODAYS_LAW,
     ClimateEnergyPolicy,
     ClimatePolicyType,
     _costs,
+    beside_the_joint_committee,
     cost_in,
     cost_of_all,
     cost_of_keeping,
+    create_end_credits_left,
     create_extend_ira,
+    create_halve_credits_left,
     create_repeal_ev_credits,
     create_repeal_ira_credits,
     saved_by_ending,
@@ -263,3 +269,92 @@ def test_the_methods_text_says_what_repeating_2034_is_worth():
         f"and keeping them would cost ${kept:,.1f}B"
     )
     assert said in " ".join(text.split())
+
+
+# ---------------------------------------------------------------------------
+# The credits that are left on today's law
+# ---------------------------------------------------------------------------
+
+
+def test_ending_what_is_left_adds_up_the_treasurys_newest_list():
+    """Nothing in fiscal 2026, three quarters of the companies' part in 2027, then all of it."""
+    policy = create_end_credits_left()
+    assert policy.estimate_cost_effect_for_year(2026) == 0.0
+    first = sum(cost_in(credit, 2027, TODAYS_LAW).companies for credit in STILL_OPEN)
+    assert policy.estimate_cost_effect_for_year(2027) == pytest.approx(-0.75 * first)
+    for year in range(2028, 2036):
+        cost = sum(cost_in(credit, year, TODAYS_LAW).total for credit in STILL_OPEN)
+        assert policy.estimate_cost_effect_for_year(year) == pytest.approx(-cost), year
+    assert _page(policy) == pytest.approx(-271.7, abs=0.05)
+
+
+def test_the_credits_that_have_ended_are_left_out():
+    """The list still has small amounts for the cars, homes and buildings of before."""
+    ended = set(CREDITS) - set(STILL_OPEN)
+    assert ended == {
+        "vehicles", "charging_stations", "commercial_buildings", "new_homes", "existing_homes", "home_power",
+    }
+    for credit in ended:
+        assert saved_by_ending(credit, 2030, 2027, TODAYS_LAW) == 0.0, credit
+
+
+def test_the_smaller_step_is_a_part_of_the_larger_one():
+    larger, smaller = create_end_credits_left(), create_halve_credits_left()
+    assert set(SMALLER_STEP) < set(STILL_OPEN)
+    for year in range(2026, 2037):
+        assert larger.estimate_cost_effect_for_year(year) <= smaller.estimate_cost_effect_for_year(year) <= 0.0
+    assert _page(smaller) == pytest.approx(-118.4, abs=0.05)
+
+
+def test_a_figure_in_calendar_years_has_what_arrives_after_them():
+    """Ten tax years count a quarter of the last year's companies' part and its payments as well."""
+    from fiscal_model.validation.scenarios import CLIMATE_VALIDATION_SCENARIOS_COMPARE
+
+    row = CLIMATE_VALIDATION_SCENARIOS_COMPARE["halve_clean_energy_credits"]
+    assert row["window_first_year"] == 2027
+    counted, page = row["policy_factory"](), create_halve_credits_left()
+    counted.start_year = page.start_year = 2027
+    for year in range(2027, 2036):
+        assert counted.estimate_cost_effect_for_year(year) == page.estimate_cost_effect_for_year(year)
+    later = sum(
+        part * (0.25 * last.companies + after.people + after.payments)
+        for credit, part in SMALLER_STEP.items()
+        for last, after in [(cost_in(credit, 2036, TODAYS_LAW), cost_in(credit, 2037, TODAYS_LAW))]
+    )
+    assert later > 0
+    gap = counted.estimate_cost_effect_for_year(2036) - page.estimate_cost_effect_for_year(2036)
+    assert gap == pytest.approx(-later)
+
+
+def test_the_archived_pages_do_not_read_todays_law():
+    for make in (create_repeal_ira_credits, create_repeal_ev_credits, create_extend_ira):
+        assert not make().on_todays_law
+    assert create_end_credits_left().on_todays_law and create_halve_credits_left().on_todays_law
+
+
+def test_the_pages_quote_both_official_lists():
+    """The Joint Committee's amounts are typed from its document, and the Treasury's come from the file."""
+    from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
+
+    assert set(STILL_OPEN) - set(JOINT_COMMITTEE_2027_TO_2030) == {"factories_by_investment"}
+    years = range(2027, 2031)
+    for preset_id, parts in (
+        ("clean-energy-credits-end", dict.fromkeys(STILL_OPEN, 1.0)),
+        ("clean-energy-credits-halve", SMALLER_STEP),
+    ):
+        theirs, unpaid, with_payments = beside_the_joint_committee(parts)
+        both = [credit for credit in parts if credit in JOINT_COMMITTEE_2027_TO_2030]
+        assert with_payments == pytest.approx(
+            sum(parts[credit] * cost_in(credit, year, TODAYS_LAW).total for credit in both for year in years)
+        )
+        said = " ".join(PUBLIC_LIMITATIONS[preset_id])
+        assert f"${theirs:.0f} billion on it" in said
+        assert f"${unpaid:.0f} billion, and to ${with_payments:.0f} billion with the payments" in said
+
+
+def test_the_archived_page_points_to_the_live_one():
+    from fiscal_model.current_law_view import current_law_answer
+    from fiscal_model.preset_ids import label_for_preset_id, resolve_preset
+
+    reason = current_law_answer(resolve_preset("ira-clean-energy-repeal")).reason
+    assert label_for_preset_id("clean-energy-credits-end").split(" ", 1)[1] in reason
