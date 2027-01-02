@@ -2,9 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import {
+  accuracySentence,
   AUDIENCE_DOORS,
+  HOME_CHIP_PRESET_IDS,
+  HOME_PAIR,
   homeCandidateFor,
   homeCandidates,
+  homeChips,
   homeKicker,
   homePair,
   figureGuideText,
@@ -19,12 +23,12 @@ import {
   type HomeCandidateInput,
 } from "./home";
 import { DEFAULT_PAIR } from "./compare";
-import { money } from "./format";
-import { evidence, manifest, preset, presets, scorecardEntries, sealedBattery, tierOf } from "./data";
+import { money, presetDisplayName } from "./format";
+import { evidence, manifest, preset, presets, scorecardEntries, sealedBattery, socialSecurity, tierOf } from "./data";
 import { isArchived } from "./lawStatus";
 import { contactText, privacyText } from "./legal";
-import { POSITIONING_ONE_SENTENCE, SITE_DESCRIPTION } from "./site";
-import type { Credibility } from "./types";
+import { HOME_HEADLINE, POSITIONING_ONE_SENTENCE, SITE_DESCRIPTION } from "./site";
+import type { Credibility, Evidence } from "./types";
 
 test("the homepage guide is short, names both figures, and reads its window from the export", () => {
   const text = homeSectionText();
@@ -135,16 +139,95 @@ test("every home candidate has its own published score that no constant is fitte
     assert.equal(c.tier, cred.own_row_tier, c.id);
   }
   const ids = candidates.map((c) => c.id);
-  assert.deepEqual(homePair(undefined), [...DEFAULT_PAIR]);
+  assert.deepEqual(homePair(undefined), [...HOME_PAIR]);
   for (const id of homePair(undefined)) assert.ok(ids.includes(id), id);
-  // Unknown, unpublished, calibrated and archived ids all fall back to DEFAULT_PAIR; a live candidate is taken.
-  assert.deepEqual(homePair("nope"), [...DEFAULT_PAIR]);
-  assert.deepEqual(homePair("medicare-surcharge-2pp"), [...DEFAULT_PAIR]);
-  assert.deepEqual(homePair("niit-expand"), [...DEFAULT_PAIR]);
-  assert.deepEqual(homePair("ss-cap-90pct"), [DEFAULT_PAIR[0], "ss-cap-90pct"]);
-  assert.deepEqual(homePair("tcja-rates-only"), [...DEFAULT_PAIR]);
-  assert.deepEqual(homePair("aca-ptc-repeal"), [...DEFAULT_PAIR]);
-  assert.deepEqual(homePair("salt-cap-repeal"), [DEFAULT_PAIR[0], "salt-cap-repeal"]);
+  // Unknown, unpublished, calibrated and archived ids all fall back to HOME_PAIR; a live candidate is taken.
+  assert.deepEqual(homePair("nope"), [...HOME_PAIR]);
+  assert.deepEqual(homePair("medicare-surcharge-2pp"), [...HOME_PAIR]);
+  assert.deepEqual(homePair("niit-expand"), [...HOME_PAIR]);
+  assert.deepEqual(homePair("ss-cap-90pct"), [HOME_PAIR[0], "ss-cap-90pct"]);
+  assert.deepEqual(homePair("tcja-rates-only"), [...HOME_PAIR]);
+  assert.deepEqual(homePair("aca-ptc-repeal"), [...HOME_PAIR]);
+  assert.deepEqual(homePair("salt-cap-repeal"), [HOME_PAIR[0], "salt-cap-repeal"]);
+});
+
+test("HOME_PAIR follows the rule: one adds and one reduces, both live candidates, neither best nor worst match", () => {
+  const candidates = homeCandidates();
+  const byId = new Map(presets().map((row) => [row.id, row]));
+  const candidateIds = new Set(candidates.map((c) => c.id));
+  const gaps = candidates
+    .map((c) => preset(c.id)?.conventional.credibility?.own_row_abs_pct_error)
+    .filter((g): g is number => typeof g === "number" && Number.isFinite(g));
+  const minGap = Math.min(...gaps);
+  const maxGap = Math.max(...gaps);
+
+  const [firstId, secondId] = HOME_PAIR;
+  const impacts: number[] = [];
+  for (const id of [firstId, secondId]) {
+    const info = byId.get(id);
+    assert.ok(info, id);
+    assert.equal(isArchived(info.status), false, id);
+    assert.ok(candidateIds.has(id), `${id} must be a home candidate`);
+    const scored = preset(id)!.conventional;
+    impacts.push(scored.ten_year_deficit_impact);
+    const gap = scored.credibility?.own_row_abs_pct_error;
+    assert.equal(typeof gap, "number", id);
+    assert.ok(gap! > minGap && gap! < maxGap, `${id} gap ${gap} must sit strictly between ${minGap} and ${maxGap}`);
+  }
+  assert.ok(impacts.some((v) => v > 0), "HOME_PAIR must include a proposal that adds to the deficit");
+  assert.ok(impacts.some((v) => v < 0), "HOME_PAIR must include a proposal that reduces the deficit");
+});
+
+test("every home topic chip points to an existing non-archived preset or live tool page", () => {
+  const byId = new Map(presets().map((row) => [row.id, row]));
+  const chips = homeChips();
+  const presetChips = chips.filter((chip) => chip.kind === "preset");
+  assert.deepEqual(
+    presetChips.map((chip) => chip.id),
+    [...HOME_CHIP_PRESET_IDS],
+  );
+  for (const chip of presetChips) {
+    const info = byId.get(chip.id);
+    assert.ok(info, chip.id);
+    assert.equal(isArchived(info.status), false, `${chip.id} must not be archived`);
+    assert.equal(chip.label, presetDisplayName(info), chip.id);
+    assert.equal(chip.href, `/explore/${chip.id}`, chip.id);
+    const live = preset(chip.id)!.conventional.ten_year_deficit_impact;
+    assert.equal(chip.figure, money(live), chip.id);
+  }
+  const depletionYear = socialSecurity().trustees.oasdi_depletion_year;
+  assert.ok(
+    chips.some((chip) => chip.kind === "page" && chip.href === "/social-security" && chip.label === `Social Security in ${depletionYear}`),
+  );
+  assert.ok(
+    chips.some((chip) => chip.kind === "page" && chip.href === "/budget" && chip.label === "Where the money goes"),
+  );
+});
+
+test("accuracySentence omits the published-target clause when both rounded figures are equal", () => {
+  const base = evidence();
+  const equalEv: Evidence = {
+    ...base,
+    calibrated: {
+      ...base.calibrated,
+      reconstruction: { ...base.calibrated.reconstruction, n: 79, mean_abs_error: 26.34 },
+      reconstruction_published_targets: { ...base.calibrated.reconstruction_published_targets!, n: 76, mean_abs_error: 26.31 },
+    },
+  };
+  const equalText = accuracySentence(equalEv);
+  assert.ok(equalText.endsWith("it is 26.3%."), equalText);
+  assert.doesNotMatch(equalText, /over those with a published score/);
+
+  const diffEv: Evidence = {
+    ...base,
+    calibrated: {
+      ...base.calibrated,
+      reconstruction: { ...base.calibrated.reconstruction, n: 79, mean_abs_error: 26.3 },
+      reconstruction_published_targets: { ...base.calibrated.reconstruction_published_targets!, n: 76, mean_abs_error: 26.2 },
+    },
+  };
+  const diffText = accuracySentence(diffEv);
+  assert.ok(diffText.endsWith("it is 26.3%, or 26.2% over those with a published score."), diffText);
 });
 
 test("the trust strip is one count of untuned checks, no tier names, accuracy read from the export", () => {
@@ -159,25 +242,61 @@ test("the trust strip is one count of untuned checks, no tier names, accuracy re
   assert.ok(strip.text.startsWith(`Checked against ${strip.count} published scores`));
   assert.doesNotMatch(strip.text, /pre-registered|unfitted|calibrated|sealed|leave-one-out/i);
   assert.ok(strip.text.includes(`${ev.out_of_sample.mean_abs_error.toFixed(1)}%`));
-  // The average over every real proposal comes first, then the one over the rows with a published score.
-  const both = `it is ${ev.calibrated.reconstruction.mean_abs_error.toFixed(1)}%, or ${real.mean_abs_error.toFixed(1)}% over those with a published score.`;
-  assert.ok(strip.text.endsWith(both), strip.text);
+  const allReal = ev.calibrated.reconstruction.mean_abs_error.toFixed(1);
+  const scoredReal = real.mean_abs_error.toFixed(1);
+  const expectedTail =
+    allReal === scoredReal
+      ? `it is ${allReal}%.`
+      : `it is ${allReal}%, or ${scoredReal}% over those with a published score.`;
+  assert.ok(strip.text.endsWith(expectedTail), strip.text);
 });
 
-test("homeTierNote describes each tier in the pair accurately", () => {
-  const def = homeTierNote(DEFAULT_PAIR);
-  assert.match(def, /an option check/);
-  assert.match(def, /a real-policy check/);
+test("homeTierNote states the selection rule and describes each check kind in the pair accurately", () => {
+  const def = homeTierNote(HOME_PAIR);
+  assert.match(def, /adds to the deficit and one that reduces it/);
+  assert.match(def, /smallest or the largest gap/);
+  assert.match(def, /are real-policy checks/);
   assert.match(def, /Rows whose number I set from an existing figure are left out/);
-  // The tier descriptions live on the cards' "Checked as" lines, not here as well.
   assert.doesNotMatch(def, /development set|a miss tells us something/);
-  assert.doesNotMatch(def, /are option checks/i);
+  assert.doesNotMatch(def, /is an option check/);
 
-  const reconstructions = homeCandidates().filter((c) => c.tier === "reconstruction");
-  assert.ok(reconstructions.length >= 2);
-  const bothRec = homeTierNote([reconstructions[0].id, reconstructions[1].id]);
-  assert.match(bothRec, /are real-policy checks/);
-  assert.doesNotMatch(bothRec, /is an option check/);
+  const mixed = homeTierNote([DEFAULT_PAIR[0], HOME_PAIR[0]]);
+  assert.match(mixed, /an option check/);
+  assert.match(mixed, /a real-policy check/);
+  assert.doesNotMatch(mixed, /are option checks/i);
+});
+
+test("home cards expose compact like-for-like comparison data from credibility", async () => {
+  const { compareCards, cardComparison } = await import("./compareData");
+  const cards = compareCards([...HOME_PAIR]);
+  assert.equal(cards.length, 2);
+  for (const card of cards) {
+    assert.ok(card.comparison, card.item.id);
+    assert.equal(card.comparison.differs, true, card.item.id);
+    assert.equal(card.comparison.whyHref, `/explore/${card.item.id}#why-differ`, card.item.id);
+    assert.equal(card.hasWorking, true, card.item.id);
+    assert.equal(card.inBuild, true, card.item.id);
+    const cred = preset(card.item.id)!.conventional.credibility!;
+    assert.equal(card.comparison.matchedValue, cred.own_row_model_billions, card.item.id);
+    assert.equal(card.comparison.gapPct, cred.own_row_abs_pct_error, card.item.id);
+  }
+  const [tariff] = compareCards(["tariffs-end-added-since-2025"]);
+  assert.equal(tariff.comparison?.scopeDiffers, true);
+  // Same window, baseline, scope and figure -> differs is false.
+  const same = cardComparison(
+    { id: "probe", window: "FY2026-2035", baseline: "February 2026", tenYear: -100 },
+    {
+      own_row_tier: "reconstruction",
+      own_row_official_billions: -110,
+      own_row_model_billions: -100,
+      own_row_abs_pct_error: 9.1,
+      own_row_window: "FY2026-2035",
+      own_row_scored_window: "FY2026-2035",
+      own_row_scored_baseline: "February 2026",
+    } as Credibility,
+    { cbo_published: true, cbo_score: -110, cbo_source: "CBO", cbo_date: "2026-06", status: null },
+  );
+  assert.equal(same?.differs, false);
 });
 
 test("positioning copy stays short, plain, and matches README.md", () => {
@@ -189,11 +308,13 @@ test("positioning copy stays short, plain, and matches README.md", () => {
   const readme = fs.readFileSync(new URL("../../README.md", import.meta.url), "utf8");
   assert.ok(readme.includes(POSITIONING_ONE_SENTENCE), "README.md should include POSITIONING_ONE_SENTENCE verbatim");
   assert.equal(SITE_DESCRIPTION, POSITIONING_ONE_SENTENCE);
+  assert.equal(HOME_HEADLINE, "See what U.S. tax and spending proposals cost over ten years");
 });
 
 test("homeKicker reads the window and baseline vintage from the manifest", () => {
   const kicker = homeKicker();
   const m = manifest();
+  assert.ok(kicker.startsWith("U.S. federal budget scoring \u00b7 "));
   assert.ok(kicker.includes(m.budget_windows[0]));
   assert.ok(kicker.includes(m.baseline_vintages[0]));
 });

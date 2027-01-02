@@ -18,6 +18,6 @@ export function siteUrl(): string {
 export const POSITIONING_ONE_SENTENCE =
   "An open, benchmark-audited workbench for U.S. budget scoring: the arithmetic behind each ten-year estimate, beside the published scores it is checked against.";
 
-export const HOME_HEADLINE = "Transparent budget scoring, checked against published estimates";
+export const HOME_HEADLINE = "See what U.S. tax and spending proposals cost over ten years";
 
 export const SITE_DESCRIPTION = POSITIONING_ONE_SENTENCE;

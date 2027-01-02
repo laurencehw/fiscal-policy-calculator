@@ -3,6 +3,26 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2027-01-02: Home page first screen
+
+No score moves. The opening screen of the home page (`web/components/HomeView.tsx`, `web/components/Compare.tsx`,
+`web/lib/home.ts`, `web/lib/compare.ts`, `web/lib/compareData.ts`, `web/lib/site.ts`, `web/app/globals.css`) now
+leads with plain copy, a search box and topic chips, and a tighter side-by-side comparison that fits above the fold
+at 1280x800.
+
+- **Hero, search and chips.** Updated the eyebrow, headline, lede and action buttons, added a plain GET search form
+  to `/explore?q=...`, and added live topic chips for overtime, tips, tariffs, the Social Security cap, Social
+  Security solvency (read from `site_data/social-security.json`) and Budget anatomy.
+- **Default home pair.** Added `HOME_PAIR` (`overtime-deduction-permanent` and `ss-cap-eliminate`, keeping
+  `DEFAULT_PAIR` unchanged for `/compare`), enforced its selection rule in `web/lib/home.test.ts`, and updated
+  "Why these two?" to state that rule in plain words.
+- **Compact home cards and phone layout.** Added a `home` variant on `Compare` with underlined proposal title links,
+  single-line estimate badges, shorter charts, three-line like-for-like published comparisons linking to `#why-differ`,
+  and footer links to full arithmetic, who pays and adding to a package. Placed the "Compare with" selector directly
+  above the second card on phones and renamed the heading to "Compare two proposals."
+- **Trust strip fixes.** `accuracySentence()` now omits the second clause when both rounded percentages match, and
+  "Compare these, or add a third" sits inside the compare block above the trust strip.
+
 ## 2027-01-02 — Who claims tips and overtime, by pay
 
 The pages on keeping the deductions for tips and overtime after 2028 gave every return in a class of income the same chance
