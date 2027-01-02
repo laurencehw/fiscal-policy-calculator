@@ -12,6 +12,7 @@ No score moves. Search and social metadata, structured data, sitemap timestamps,
 - **JSON-LD structured data.** Added a single `application/ld+json` block per page on `/` (`WebSite` and `Person`), `/explore/[id]` (`Dataset`), and `/data` (`Dataset` pointing to the frozen snapshots and JSON API). `SearchAction` is omitted until `/explore` supports `?q=` on `main`.
 - **Sitemap dates.** Every entry in `web/app/sitemap.ts` now carries `lastModified` from `manifest.json`'s `scores_date`.
 - **Home share card.** Replaced the decorative bars in `web/app/opengraph-image.tsx` with horizontal bars in the sign colors for three live proposals (overtime deduction, tariffs added since January 2025, and eliminating the Social Security cap), alongside the live proposal count and ten-year span.
+
 ## 2027-01-02: Home page lower sections
 
 No score moves. The lower half of the home page (`web/components/HomeView.tsx`, `web/lib/home.ts`,
