@@ -117,3 +117,58 @@ other comparison should move. If one does, that is a mistake to find.
 4. Every text that says "the same chance": the two pages, the methods, the notes on the two gaps, the roadmap, Ask's notes and the rules in
    `CLAUDE.md`. The two notes on gaps were approved by the owner, so new words need a new approval.
 5. The export, the outcome in this plan, and a pull request.
+
+## 7. What came out (January 2, 2027)
+
+The method ran once, as section 3 has it. One choice was added while the code was written, before any score was read: no claim
+is larger than the pay allows, which is all of the pay for tips and a third of it for overtime. It binds in the lowest of the 20
+groups alone, where the survey has people with long weeks and very little usual pay.
+
+| Page or comparison | Before | Expected | Came out |
+|---|--:|--:|--:|
+| `tips-deduction-permanent` | +$46.7B | +$37B to +$49B | **+$42.2B** |
+| The same with economic feedback | +$57.3B | +$45B to +$60B | +$51.8B |
+| `overtime-deduction-permanent` | +$97.9B | +$105B to +$130B | **+$125.0B** |
+| The same with economic feedback | +$121.3B | +$130B to +$161B | +$154.9B |
+| `keep_tips_deduction`, beside CBO's 52.0 | 38.4, 26.1% under | 23% to 42% under | 34.8, 33.0% under |
+| `keep_overtime_deduction`, beside CBO's 137.0 | 81.6, 40.4% under | 21% to 37% under | 104.3, 23.8% under |
+| Real-policy checks, 79 | 26.4% | 26.2% to 26.6% | 26.3% |
+| Highest fifth of families, tips | 12% | 8% to 20% | **23%, outside** |
+| Highest fifth of families, overtime | 25% | 28% to 42% | 36% |
+| Weeks with overtime pay, for somebody who gets it | not worked out | 20% to 50% | 35% |
+
+A dollar of tips saves 9.7 cents of tax in 2029, and a dollar of overtime 16.3 cents. Both lie in the ranges. Older people and car
+loans did not move.
+
+**The miss.** More of the tax cut for tips goes to the highest fifth of families than I expected. I had thought of people with tips as
+low earners, and left out how many of them live with somebody who earns more. Ranked by the income on the return, 92% of what the highest fifth
+gets goes to couples, and 61% is the claim of the one who earns less. Claims above $100,000 of income are also larger: $12,400 on
+average up to $200,000 and $12,800 above, against $6,400 below. The Tax Policy Center has 21%, by a broader measure of income and for
+2026.
+
+**The checks that decide nothing.**
+
+1. The extra half of overtime pay comes to $83.5 billion in the survey, 7% under the Treasury's claims. 10.2 million people had some in an
+   average week.
+2. Tips by the survey and Table A come to $52.5 billion for 3.9 million employees, and the Treasury's claims to $52.5 billion for 7.5
+   million returns. The totals agree and the numbers of people don't. Table A counts only people with one job, and the survey's figure has
+   nobody with a business of their own. By occupation, waiters have 44% of the tips here and 51% in Table A, bartenders 18% and 15%.
+3. Other readings, by what they do to the cost of tax year 2030:
+
+   | Reading | Tips | Overtime |
+   |---|--:|--:|
+   | The survey's own question on who usually gets such pay | +10% | +4% |
+   | Only people whose pay the Census Bureau did not fill in | -5% | 0% |
+   | The square root of the chance | 0% | 0% |
+   | Salaried people with long weeks too | | 0% |
+   | Ten groups and not 20 | 0% | -1% |
+
+4. Without the Treasury's bands the survey would put 86%, 10% and 4% of the claims for tips below $100,000, up to $200,000 and above. The
+   Treasury has 90%, 9% and 1%. For overtime it would be 62%, 26% and 12%, where the Treasury has 75%, 21% and 4%. Nobody above the
+   income limit of the law has a reason to claim, which explains a part of the last figure.
+
+**What is still assumed.** People with the same pay have the same chance. Everybody who gets overtime pay gets it in the same share of weeks.
+The size of claims follows the survey's pay, and no table of claims by size was found. Pay that is relabeled is left out, as before.
+
+**Labels.** In Build the page on overtime goes from "strong progressive" to "progressive", because less of it goes to low incomes. No starting
+package holds either page.

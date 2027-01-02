@@ -3,6 +3,24 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2027-01-02 — Who claims tips and overtime, by pay
+
+The pages on keeping the deductions for tips and overtime after 2028 gave every return in a class of income the same chance
+of a claim, and every claim the same size. Both now go by each earner's pay. The plan is in
+`planning/lanes/REVIEW_who_claims_tips_and_overtime.md`, written before the first score.
+
+- **Overtime** (`overtime-deduction-permanent`) goes from $97.9B to **$125.0B** over fiscal 2026 to 2035, and from $121.3B to
+  $154.9B with economic feedback. Overtime pay goes to people paid by the hour who work full weeks, and a dollar that they deduct
+  saves more tax than on an average return.
+- **Tips** (`tips-deduction-permanent`) go from $46.7B to **$42.2B**, and from $57.3B to $51.8B with economic feedback. People with tips
+  have lower pay.
+- **Beside CBO's estimates** the one for overtime is 23.8% under (40.4% before) and the one for tips 33.0% under (26.1% before). The
+  average of the real-policy checks goes from 26.4% to 26.3%, over the same 79.
+- **New inputs.** Two small tables in `data_files/deductions/`: the Treasury's shares of people with tips in 68 occupations, and tips and
+  overtime in 20 groups of workers by pay, from eleven monthly files of the Census Bureau (`scripts/build_tips_overtime_by_pay.py`).
+- **A check that sets nothing.** In the survey the extra half of overtime pay comes to $83.5B for 2025, where the Treasury's claims make
+  $89.9B. Tips come to $52.5B on both sides.
+
 ## 2027-01-02 — What companies paid of the minimum tax
 
 Ending the 15% minimum tax on large companies carried one amount, set to what the Joint Committee on Taxation expected in

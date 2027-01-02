@@ -378,8 +378,8 @@ export default function Methods() {
             Committee&apos;s. For a limit on the deduction for gifts I found a table of the whole deduction, the one
             above, and none of the limit. The table for taxing the investment income of active owners goes by the
             business profits that the IRS counts, and I have not compared it with a published one. For the deductions
-            for tips and overtime, the Tax Policy Center gives the fifth of families with the highest incomes nearly
-            twice the share that I do.
+            for tips and overtime I know one figure of the Tax Policy Center each, the share of the fifth of families
+            with the highest incomes. It is close to mine for tips, and a third larger than mine for overtime.
           </p>
         </section>
       ) : null}

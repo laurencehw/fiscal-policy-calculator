@@ -1345,7 +1345,7 @@ For each income group:
 | `TaxPolicy` | Household file: the added rate on ordinary income, or on all taxable income or AGI where the score uses that base |
 | `CapitalGainsPolicy` | Household file: the added rate on gains and dividends stacked above the threshold. No table for a tax on gains at death |
 | `TaxCreditPolicy` | Household file: credit phase-in and phase-out, return by return. The 2021 child credit and the 2021 credit for workers without children use their scores' own families, counted as families, with no tax rates |
-| `TemporaryDeductionPolicy` | The score's own families: people of 65 and over by their age and income, and the Treasury's claims of 2025 for tips, overtime and car loans. Dependents who file their own return get about 1% of the tax cut, spread over all groups |
+| `TemporaryDeductionPolicy` | The score's own families: people of 65 and over by their age and income, and the Treasury's claims of 2025 for tips, overtime and car loans. Dependents who file their own return get 1% of the tax cut or less, spread over all groups |
 | `TCJAExtensionPolicy` | Whole law: the Treasury's table of January 2025, plus the Joint Committee's of June 2019 where the SALT cap ends. Rates only runs on the household file |
 | `TaxExpenditurePolicy` | Household file: another SALT cap, the end of the deduction for state and local taxes or for mortgage interest, and the limit on gifts to charity. No table for any other tax break |
 | `CorporateTaxPolicy` | The Joint Committee's table of August 2021 for a 28 percent rate, effect in 2031 |
@@ -2885,12 +2885,29 @@ The first three need a Social Security number.
 | Overtime | 29.0 million | $3,100 | 75% | 21% | 4% |
 | Car loans | 1.4 million | $1,800 | 62% | 36% | 2% |
 
-- **Who claims inside a band** is an assumption: everyone who could claim has the same chance, and every claim the
-  same size before the income limit. A return could claim tips if its pay is at least the average claim, counting
-  the profit of a person's own business. It could claim overtime if its wages are three times the average claim,
-  because the extra half is a third of overtime pay. Anyone who files can have a car loan. With claims of one size the
-  law's largest amounts never matter. If the chance rose in line with pay inside a band, tips would cost 25% more and
-  overtime 15% more.
+- **Who claims tips and overtime inside a band** goes by the pay of each earner. The Census Bureau's
+  [monthly survey](https://www2.census.gov/programs-surveys/cps/datasets/2025/basic/) asked 109,588 employees about
+  their pay in the eleven months of 2025 that have one. Ranked by weekly pay, they are cut into 20 groups of the same
+  size (`data_files/deductions/tips_overtime_by_pay_2025.csv`). An earner in the household file gets the figures of the
+  group that has the same place by pay.
+  - *Tips.* For each of 68 occupations the Treasury printed the share of employees who reported tips for 2023, and
+    their tips over their wages ([Table A](https://www.federalregister.gov/documents/2025/09/22/2025-18278/) of a
+    proposed rule). With the survey's pay by occupation that makes 9% of the lowest-paid twentieth of employees and
+    0.1% of the highest-paid one. The profit of a person's own business counts as pay and is taken to be the filer's.
+  - *Overtime.* The chance goes with the share of people who are paid by the hour and worked more than 40 hours in the
+    week of the survey: 0.4% of the lowest-paid twentieth, 12% at about $1,200 a week, 4% of the highest-paid. The size
+    is half the hourly wage for the hours above 40. Farm workers are left out, because federal law does not give them
+    overtime pay, and so are people with a salary.
+  - In each band one number brings the claims to the Treasury's count. One number for all amounts brings the average
+    to the Treasury's, after the law's limits. No claim is larger than the pay or the law allows.
+- **Assumptions in that.** People with the same pay have the same chance. Low pay for a year counts the same whether it
+  comes from few hours or from few weeks. Everybody who gets overtime pay gets it in the same share of weeks. Read in
+  other ways, the survey gives a cost from 5% lower to 10% higher for tips and from 1% lower to 4% higher for overtime.
+- **Two checks that set nothing.** In the survey the extra half of overtime pay comes to $83.5 billion for 2025, where
+  the Treasury's claims make $89.9 billion. 10.2 million people had some in an average week, which is 35% of the claims.
+  Tips come to $52.5 billion, the same as the Treasury's claims, although people with a business of their own are not in
+  the survey's figure.
+- **Who has a car loan inside a band** is an assumption: every return has the same chance, and every claim the same size.
 - **Later years.** The same returns claim. Tips and overtime grow with the wages that CBO projects. Interest on car
   loans builds up, because only loans made after 2024 count. Each year brings as many new loans as 2025, each
   larger by the rise in consumer prices, which is an assumption too. A loan is paid off over 66.6 months, the average
@@ -2908,8 +2925,8 @@ No input is set to reach a published score. Beside them:
 | $ billions | Calculator | CBO, August 2025 | Calculator | Tax Foundation, December 2026 |
 |---|--:|--:|--:|--:|
 | Years | fiscal 2025–2034 | | calendar 2029–2036 | |
-| Tips | 38.4 | 52 | 60.9 | 62.2 |
-| Overtime | 81.6 | 137 | 120.8 | 179.9 |
+| Tips | 34.8 | 52 | 54.7 | 62.2 |
+| Overtime | 104.3 | 137 | 153.8 | 179.9 |
 | People of 65 and over | 154.7 | 129 | 221.7 | 172.0 |
 | Car loans | 10.6 | 66 | 15.2 | 33.8 |
 
@@ -2920,8 +2937,9 @@ $167 billion for fiscal 2027 to 2036. In both the calculator and Tax Foundation'
 to year, so the gap is one of level. I found no reason for it. CBO also projects what the four together take off
 incomes until 2028, $432 billion in 2026. The calculator has 2% to 3% less in each of the four years.
 
-The plan with its ranges, the outcome and the checks is
-[`planning/lanes/REVIEW_temporary_deductions.md`](../planning/lanes/REVIEW_temporary_deductions.md).
+The plans with their ranges, outcomes and checks are
+[`planning/lanes/REVIEW_temporary_deductions.md`](../planning/lanes/REVIEW_temporary_deductions.md) and, for who claims tips
+and overtime, [`planning/lanes/REVIEW_who_claims_tips_and_overtime.md`](../planning/lanes/REVIEW_who_claims_tips_and_overtime.md).
 
 ### Step-Up Basis
 

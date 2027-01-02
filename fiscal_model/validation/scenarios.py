@@ -2679,6 +2679,9 @@ _DEDUCTION_LIMITATION = (
 def _deduction_scenario(
     deduction: str, description: str, preset: str, *limitations: str
 ) -> dict:
+    plans = "planning/lanes/REVIEW_temporary_deductions.md"
+    if deduction in ("tips", "overtime"):
+        plans += " and planning/lanes/REVIEW_who_claims_tips_and_overtime.md"
     return {
         "description": description,
         "preset": preset,
@@ -2688,8 +2691,7 @@ def _deduction_scenario(
         "benchmark_url": "https://www.cbo.gov/publication/61466",
         "calibrated_to_target": False,
         "notes": (
-            "Worked out family by family from the claims for tax year 2025; "
-            "planning/lanes/REVIEW_temporary_deductions.md."
+            f"Worked out family by family from the claims for tax year 2025; {plans}."
         ),
         "limitations": [*limitations, _DEDUCTION_LIMITATION],
     }

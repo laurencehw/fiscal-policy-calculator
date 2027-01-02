@@ -30,7 +30,7 @@ pip install -r requirements.txt
 
 # Python tests, about 8,400. Leave ANTHROPIC_API_KEY unset, as CI does: some would call the API.
 ANTHROPIC_API_KEY= python -m pytest tests/ -q -n 4
-ANTHROPIC_API_KEY= python -m pytest -m e2e tests/e2e -q  # the older app in a real browser
+ANTHROPIC_API_KEY= python -m pytest -m e2e tests/e2e -q  # the older app in a browser
 
 # Lint, and the blocking type check. CI also runs it on Python 3.10, where NumPy's types are
 # narrower: annotate an array variable that is assigned twice.
@@ -38,7 +38,7 @@ ruff check bill_tracker classroom engine fiscal_model scripts tests app.py api.p
 mypy $(grep -v '^#' mypy.gate.txt | grep -v '^[[:space:]]*$')
 
 # The website, from web/. `npm run layout` needs the built site running (npm start) and opens every
-# kind of page at phone and computer width.
+# kind of page at two widths.
 npm ci && npm test && npm run typecheck && npm run build
 
 # The accuracy limits, as in .github/workflows/validation-dashboard.yml
@@ -119,12 +119,12 @@ where it also writes every comparison (`scripts/validation_tables.py`).
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 54 | 8.7% | 5.8% | 47 | 49 |
-| Real-policy checks (`reconstruction`) | 79 | 26.4% | 15.6% | 37 | 49 |
+| Real-policy checks (`reconstruction`) | 79 | 26.3% | 15.6% | 37 | 50 |
 | Tuned to match (`fitted`) | 8 | 10.9% | 0.2% | 6 | 6 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.4% over 82. Another 3 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.5% over 82.
-- **Gaps above 100%.** 3 of the 79 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.3%.
-- **Published figures.** Of the 141 comparisons that count, 135 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.4% (76 of them) and the tuned ones 16.5% (5).
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.2% over 82. Another 3 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.4% over 82.
+- **Gaps above 100%.** 3 of the 79 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.2%.
+- **Published figures.** Of the 141 comparisons that count, 135 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.2% (76 of them) and the tuned ones 16.5% (5).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 43.0% off on average. Only 3 of them had a typed-in amount to take away, and those average 68.2%.
 - **"Who pays".** Against nine published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.9 for ending the one for gifts, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
@@ -205,7 +205,7 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   `REVIEW_workers_without_children.md`).
 - Who has a Social Security number comes from `microsim/work_numbers.py`, where a share of 64% is an
   assumption. Each law and bill has its own rule on it for the child credit: read the bill. The
-  Treasury's rule of December 23, 2026 on refunds stays out until the courts have ruled.
+  Treasury's rule of December 23, 2026 on refunds stays out until the courts have ruled
   (`REVIEW_who_can_claim.md`).
 - The 2017 law is worked out on tax returns under two laws, part by part in CBO's order, and comes out
   15% under CBO's estimate. No input closes that gap. The 2025 law's lines use the order in which the
@@ -218,20 +218,20 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   others. How unequal gifts are is an assumption. A limit on gifts counts each dollar for itself
   (`REVIEW_gift_limit.md`). The SALT and mortgage deductions cost a fifth to a quarter less here than on
   official lists. Set no input by it (`REVIEW_gift_rules.md`).
-- The deductions that end after 2028 rest on the Treasury's claims of 2025 in three income bands. One
-  chance and one amount in a band is an assumption. The one for older people costs a fifth more than CBO
-  says (`REVIEW_temporary_deductions.md`).
+- The deductions that end after 2028 rest on the Treasury's claims of 2025 in three income bands. In a
+  band tips and overtime go by each earner's pay (`REVIEW_who_claims_tips_and_overtime.md`). The one for
+  older people costs a fifth more than CBO says (`REVIEW_temporary_deductions.md`).
 
 **Taxes on companies and payrolls, tariffs, drugs, the IRS**
 - Corporate rate changes follow CBO's receipts. The credit factor is not reset to a newer estimate,
   because the pages are compared with it (`REVIEW_corporate_receipts.md`).
 - `data_files/trade/tariffs_in_force.csv` is kept by hand, with a source for every line. A tariff
   that ends or changes moves five live pages and their comparisons, so it gets its own pull request.
-  One without a public list of goods is left out, and the page names it (`REVIEW_tariffs_in_force.md`).
+  One without a public list of goods is left out and named (`REVIEW_tariffs_in_force.md`).
 - A deduction for equipment is worth what the Joint Committee's lists of tax breaks say. The result
   for the 2025 law is a third above that committee's score, and no factor closes the gap
   (`REVIEW_congress_bonus_depreciation.md`).
-- The published scores of a 4% buyback tax are a factor of three apart. The method was fixed first
+- Published scores of a 4% buyback tax are a factor of three apart. The method was fixed first
   (`REVIEW_congress_buyback_tax.md`).
 - The carbon tax follows CBO's model on EIA's emissions and prices (`scripts/build_energy_inputs.py`).
   When it arrives follows two taxes on coal, not CBO (`REVIEW_carbon_tax_arrival.md`).
@@ -331,6 +331,6 @@ Paths are under `fiscal_model/` unless they start with another folder.
 | Texts kept as data | `data_files/glossary.yaml`, `methods_modules.yaml`, `errata.json`, `validation/miss_explanations.yaml` there |
 
 `docs/ARCHITECTURE.md` has the design and `docs/METHODOLOGY.md` the methods, the parameters and
-their sources, all as of today: what a change replaces is told in its plan
+their sources, all as of today: what a change replaces is in its plan
 (`tests/test_methods_document.py`). `docs/VALIDATION.md` lists every comparison and its rules. Their
 history is in `planning/METHODOLOGY_RECORD.md` and `planning/VALIDATION_RECORD.md`.

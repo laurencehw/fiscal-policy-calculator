@@ -684,6 +684,18 @@ CHANGE_REASONS[`${COMPANY_MINIMUM_TAX_DAY}:amt-repeal-corporate`] = {
   href: `${REPO}/501`,
 };
 
+/** Who claims tips and overtime: by each earner's pay, where every return in a class of income had the same chance. */
+const CLAIMS_BY_PAY_DAY = "2027-01-02";
+const SAME_CHANCE = "Every return in a class of income had the same chance of a claim. The chance now goes by each earner's pay";
+CHANGE_REASONS[`${CLAIMS_BY_PAY_DAY}:overtime-deduction-permanent`] = {
+  text: `${SAME_CHANCE}, from a Census Bureau survey that asks people paid by the hour how long they worked. People who get overtime pay work full weeks, and a dollar that they deduct saves more tax than on an average return. So the score costs more`,
+  href: `${REPO}/502`,
+};
+CHANGE_REASONS[`${CLAIMS_BY_PAY_DAY}:tips-deduction-permanent`] = {
+  text: `${SAME_CHANCE}, from the Treasury's figures on tips in each occupation and a Census Bureau survey of pay. People with tips have lower pay, and a dollar that they deduct saves less tax. So the score costs less`,
+  href: `${REPO}/502`,
+};
+
 /**
  * The view with economic feedback, worked out anew. It moved the second figure of all 73 pages and no
  * score. A page whose score had moved earlier that day keeps the reason and the link for that, with a

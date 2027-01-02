@@ -10,11 +10,13 @@ This is the one list of what comes next for the Fiscal Policy Calculator, last r
 Each item is one pull request. One that can move a score starts with a plan in [`lanes/`](lanes/) that
 is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rules.
 
-1. **Who claims tips and overtime.** Inside the Treasury's three bands of income everyone has the same chance
-   and every claim the same size. The Tax Policy Center gives the highest fifth of families nearly twice the
-   share of both deductions. The Census Bureau's monthly survey asks who usually gets overtime pay, tips or
-   commissions, which could replace the assumption ([plan](lanes/REVIEW_temporary_deductions.md)). For 2025 to
-   2028 `additional_deductions.py` still takes the Treasury's shares of claims as shares of dollars.
+1. **The deductions of 2025 to 2028 inside other scores.** The pages on keeping the deductions for tips and overtime
+   go by each earner's pay ([plan](lanes/REVIEW_who_claims_tips_and_overtime.md)). Until 2028 the same deductions are
+   part of today's law in the household file and on the returns behind other scores (`additional_deductions.py`).
+   There the Treasury's claims are still spread in proportion to income inside each of its three bands, its shares of
+   claims are taken as shares of dollars, and families with somebody of 65 or more get none. The claims of the two
+   pages could be used there too. Most pages on people's taxes can move a little. "Older people in two bills" below
+   belongs to the same step.
 
 ## On a date
 

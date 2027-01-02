@@ -10,11 +10,14 @@ law of every year (:mod:`fiscal_model.microsim.year_law`). The plan is
 * **People of 65 and over** deduct what the law gives them. Every year's cost is raised by what the
   Treasury counted for 2025 over what the household file has for that year.
 * **Tips, overtime and car loans** are not on the household file. For 2025 it gets the Treasury's
-  number of claims in each of three bands of income, and its average. Within a band every return
-  that could claim has the same chance, and every claim the same amount. Later the same returns
-  claim. Before the law's income limits tips and overtime grow with CBO's wages. Car loans build up,
-  because only loans made after 2024 count. Every year has as many new loans, and a later loan is
-  larger by the rise in prices.
+  number of claims in each of three bands of income, and its average. Later the same returns claim.
+* **Within a band** the chance of tips and overtime, and their share of pay, go by the place of each
+  earner's pay among all workers (``scripts/build_tips_overtime_by_pay.py``, and the plan
+  ``planning/lanes/REVIEW_who_claims_tips_and_overtime.md``). For car loans every return has the
+  same chance, and every claim the same amount.
+* **Growth.** Before the law's income limits tips and overtime grow with CBO's wages. Car loans
+  build up, because only loans made after 2024 count. Every year has as many new loans, and a later
+  loan is larger by the rise in prices.
 * **The law's amounts** stay in dollars, so its income limits take more away as incomes rise.
 
 A year costs the tax of every family without the deduction less its tax with it, credits
@@ -60,32 +63,36 @@ BAND_CEILINGS: dict[str, float] = {
 }
 
 
-class IncomeLimit(NamedTuple):
-    """The income above which a deduction shrinks, and how fast. The law fixes both in dollars."""
+class Limits(NamedTuple):
+    """The largest deduction, and the income above which it shrinks. The law has them in dollars."""
 
-    couple: float
-    other: float
-    #: What each $1,000 above the limit takes off.
+    #: The largest deduction for a couple and for others.
+    most: tuple[float, float]
+    #: The income above which it shrinks, for a couple and for others.
+    income: tuple[float, float]
+    #: What each $1,000 above that income takes off.
     off_per_1000: float
     #: Whether a part of $1,000 counts as a whole one.
     rounds_up: bool = False
 
-    def left_of(self, amount: float, income: np.ndarray, couple: np.ndarray) -> np.ndarray:
-        """What remains of ``amount`` at each ``income``."""
-        above = np.maximum(income - np.where(couple, self.couple, self.other), 0.0) / 1_000.0
+    def left_of(
+        self, amount: float | np.ndarray, income: np.ndarray, couple: np.ndarray
+    ) -> np.ndarray:
+        """What can be deducted of ``amount`` at each ``income``."""
+        above = np.maximum(income - np.where(couple, *self.income), 0.0) / 1_000.0
         steps = np.ceil(above) if self.rounds_up else np.floor(above)
-        return np.asarray(np.maximum(amount - self.off_per_1000 * steps, 0.0))
+        allowed = np.minimum(amount, np.where(couple, *self.most))
+        return np.asarray(np.maximum(allowed - self.off_per_1000 * steps, 0.0))
 
 
-#: 26 U.S.C. 224(b), 225(b) and 163(h)(4)(C), read on January 1, 2027. The law also has a largest
-#: amount for each. The average claim is far below it, so it plays no part here.
-INCOME_LIMITS: dict[str, IncomeLimit] = {
-    "tips": IncomeLimit(300_000.0, 150_000.0, 100.0),
-    "overtime": IncomeLimit(300_000.0, 150_000.0, 100.0),
-    "car_loan": IncomeLimit(200_000.0, 100_000.0, 200.0, rounds_up=True),
+#: 26 U.S.C. 224(b), 225(b) and 163(h)(4), read on January 1, 2027.
+LIMITS: dict[str, Limits] = {
+    "tips": Limits((25_000.0, 25_000.0), (300_000.0, 150_000.0), 100.0),
+    "overtime": Limits((25_000.0, 12_500.0), (300_000.0, 150_000.0), 100.0),
+    "car_loan": Limits((10_000.0, 10_000.0), (200_000.0, 100_000.0), 200.0, rounds_up=True),
 }
-#: The least pay on a return for each dollar it deducts. Tips are part of pay. The deduction for
-#: overtime is the extra half of time-and-a-half pay, a third of it. A car loan needs no pay.
+#: The least pay for each dollar deducted. Tips are part of pay. The deduction for overtime is the
+#: extra half of time-and-a-half pay, a third of it. A car loan needs no pay.
 LEAST_PAY: dict[str, float] = {"tips": 1.0, "overtime": 3.0}
 #: These need a Social Security number on the return, and the one for car loans does not.
 NEED_A_NUMBER = ("tips", "overtime", "senior")
@@ -129,6 +136,27 @@ def load_claims() -> dict[str, DeductionClaims]:
         )
         for row in _rows("claims_ty2025.csv")
     }
+
+
+class ByPay(NamedTuple):
+    """Tips or overtime in each of 20 groups of workers of the same size, the lowest paid first."""
+
+    #: How common it is. Only the proportions between the groups count.
+    chance: np.ndarray
+    #: What those who have it could deduct, over their pay. Here too only the proportions count.
+    share_of_pay: np.ndarray
+
+
+@lru_cache(maxsize=2)
+def load_by_pay(deduction: str) -> ByPay:
+    """``tips`` or ``overtime``. No share is larger than the pay allows (:data:`LEAST_PAY`)."""
+    rows = _rows("tips_overtime_by_pay_2025.csv")
+    return ByPay(
+        np.array([float(row[deduction]) for row in rows]),
+        np.minimum(
+            [float(row[f"{deduction}_of_pay"]) for row in rows], 1.0 / LEAST_PAY[deduction]
+        ),
+    )
 
 
 def _index(path: dict[int, float], year: int) -> float:
@@ -268,51 +296,90 @@ class _Claims(NamedTuple):
 
     #: The part of each family's returns that claims.
     chance: np.ndarray
-    #: What every claimant has in 2025, before the income limit.
-    amount: float
+    #: What they have in 2025, before the law's limits.
+    amount: np.ndarray
     #: How many returns claim.
     returns: float
 
 
-def _could_claim(who: _Returns, deduction: str) -> np.ndarray:
-    """The returns that have enough pay for the average claim, and a number where one is needed."""
-    could = np.ones(len(who.income), dtype=bool)
-    if deduction in LEAST_PAY:
-        pay = who.families["wages"].to_numpy(dtype=float)
-        if deduction == "tips":
-            # Tips count in a business of one's own as well, 26 U.S.C. 224(c).
-            pay = pay + np.maximum(who.families["self_employment"].to_numpy(dtype=float), 0.0)
-        average = load_claims()[deduction].average_deduction_dollars
-        could &= pay >= LEAST_PAY[deduction] * average
-    if deduction in NEED_A_NUMBER:
-        could &= who.number
-    return could
+class _Claimants(NamedTuple):
+    """Who on each return could claim, one row for each person. Only the proportions count."""
+
+    chance: np.ndarray
+    amount: np.ndarray
+
+
+def _by_pay(who: _Returns, deduction: str) -> _Claimants:
+    """The filer and the spouse, each with the figures of the workers who have the same place by pay."""
+    families = who.families
+    spouse = families["wages_spouse"].to_numpy(dtype=float)
+    wages = np.array([families["wages"].to_numpy(dtype=float) - spouse, spouse])
+    people = np.broadcast_to(families["weight"].to_numpy(dtype=float), wages.shape)
+    at_work = wages > 0.0
+    found = load_by_pay(deduction)
+
+    order = np.argsort(wages[at_work], kind="stable")
+    count = people[at_work][order]
+    below = (np.cumsum(count) - count / 2.0) / count.sum()
+    groups = len(found.chance)
+    starts = wages[at_work][order][np.searchsorted(below, np.arange(1, groups) / groups)]
+
+    pay = wages.copy()
+    if deduction == "tips":
+        # Tips count in a business of one's own as well, 26 U.S.C. 224(c). It is taken to be the
+        # filer's.
+        pay[0] += np.maximum(families["self_employment"].to_numpy(dtype=float), 0.0)
+    group = np.searchsorted(starts, pay, side="right")
+    return _Claimants(
+        np.where(pay > 0.0, found.chance[group], 0.0), found.share_of_pay[group] * pay
+    )
 
 
 @lru_cache(maxsize=8)
 def _claims_of_2025(edition: str, deduction: str) -> _Claims:
     """The Treasury's claims on the household file of ``edition``, which is the one in use.
 
-    Within a band every return that could claim has the same chance. The amount is the one that
-    leaves the Treasury's average after the income limit.
+    One number for each band brings the claims to the Treasury's, and one for all amounts brings
+    the average there, after the law's limits. Each person on a return can claim, whether the other
+    one does or not.
     """
-    claims, limit = load_claims()[deduction], INCOME_LIMITS[deduction]
+    claims, limits = load_claims()[deduction], LIMITS[deduction]
     who = _returns_in(CLAIMS_TAX_YEAR)
     average = claims.average_deduction_dollars
-    could = _could_claim(who, deduction)
+    everybody = np.ones((1, len(who.income)))
+    could = (
+        _by_pay(who, deduction)
+        if deduction in LEAST_PAY
+        else _Claimants(everybody, average * everybody)
+    )
+    allowed = who.number if deduction in NEED_A_NUMBER else np.ones(len(who.income), dtype=bool)
     band = np.searchsorted([BAND_CEILINGS[name] for name in BANDS[:-1]], who.income, side="right")
     counted = claims.claimants_millions * 1e6 * np.array([claims.band_shares[b] for b in BANDS])
-    amount = average
+
+    def with_amounts(scale: float) -> tuple[_Claims, float]:
+        """The Treasury's number of claims with all amounts times ``scale``, and the average."""
+        times = np.ones(len(BANDS))
+        for _ in range(200):
+            each = np.minimum(times[band] * could.chance, 1.0)
+            chance = 1.0 - (1.0 - each).prod(axis=0)
+            amount = np.zeros_like(chance)
+            np.divide((each * could.amount).sum(axis=0), chance, out=amount, where=chance > 0.0)
+            left = limits.left_of(scale * amount, who.income, who.couple)
+            chance = np.where(allowed & (left > 0.0), chance, 0.0)
+            there = np.bincount(band, weights=who.filed * chance, minlength=len(BANDS))
+            if np.abs(there / counted - 1.0).max() < 1e-12:
+                found = float((who.filed * chance * left).sum() / there.sum())
+                return _Claims(chance, scale * amount, float(there.sum())), found
+            times = times * counted / there
+        raise ValueError(f"the household file has no room for the claims for {deduction}")
+
+    scale = 1.0
     for _ in range(100):
-        left = limit.left_of(amount, who.income, who.couple)
-        claiming = could & (left > 0.0)
-        there = np.bincount(band[claiming], weights=who.filed[claiming], minlength=len(BANDS))
-        chance = np.where(claiming, (counted / there)[band], 0.0)
-        found = float((who.filed * chance * left).sum() / counted.sum())
+        everyones, found = with_amounts(scale)
         if abs(found / average - 1.0) < 1e-9:
-            return _Claims(chance, amount, float(counted.sum()))
-        amount *= average / found
-    raise ValueError(f"no amount gives the Treasury's average claim for {deduction}")
+            return everyones
+        scale *= average / found
+    raise ValueError(f"no amounts give the Treasury's average claim for {deduction}")
 
 
 def _for_older_people(who: _Returns) -> np.ndarray:
@@ -392,9 +459,9 @@ def in_tax_year(deduction: str, year: int) -> TaxYear:
         if deduction == "car_loan"
         else [Loans(times, claims_growth(deduction, year) / times)]
     )
-    limit = INCOME_LIMITS[deduction]
+    limits = LIMITS[deduction]
     deducted = np.array(
-        [limit.left_of(amount_2025 * each, who.income, who.couple) for _, each in of_2025]
+        [limits.left_of(amount_2025 * each, who.income, who.couple) for _, each in of_2025]
     )
     claims = np.array([[number / times] for number, _ in of_2025]) * same_returns
     return TaxYear(who.families, claims, deducted, _saved(year, who.families, deducted))

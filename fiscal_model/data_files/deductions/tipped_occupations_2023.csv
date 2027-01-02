@@ -1,0 +1,79 @@
+# Who reported tips for tax year 2023, by occupation: the Treasury's Table A (Office of Tax Analysis,
+#   August 9, 2025) in the proposed rule on occupations with tips, 90 FR 45340, September 22, 2025,
+#   https://www.federalregister.gov/documents/2025/09/22/2025-18278/ (read 2027-01-02, and again in its
+#   copy at https://public-inspection.federalregister.gov/2025-18278.pdf). Percent, as printed. It counts
+#   people with one job. A blank is the table's star: under 0.1% of all tips, or too few people.
+# with_tips: employees in the SOC codes with at least $100 of reported tips. of_all_tips: their part of
+#   all reported tips. of_wages: their tips over their wages.
+# survey_codes: the codes of the Current Population Survey (2018 Census occupation codes,
+#   https://www2.census.gov/programs-surveys/cps/methodology/Occupation%20Codes.pdf, read 2027-01-02).
+#   Without one the occupation is left out, and left_out says why.
+ttoc,occupation,soc,with_tips,of_all_tips,of_wages,survey_codes,left_out
+101,Bartenders,35-3011,82.8,9.8,63.4,4040,
+102,Wait staff,35-3031,74.6,34.2,63.5,4110,
+103,"Food servers, nonrestaurant",35-3041,30.4,0.1,33.0,4120,
+104,Dining room and cafeteria attendants and bartender helpers,35-9011,38.9,1.0,44.8,4130,
+105,Chefs and cooks,35-1011 35-2011 35-2013 35-2014 35-2019,12.8,2.0,17.1,4000 4020,
+106,Food preparation workers,35-1012 35-2021 35-9099,21.4,3.3,33.5,4010 4030 4160,
+107,Fast food and counter workers,35-3023,40.1,1.4,17.9,4055,
+108,Dishwashers,35-9021,11.0,0.1,15.8,4140,
+109,"Host staff, restaurant, lounge and coffee shop",35-9031,46.3,0.8,35.3,4150,
+110,Bakers,51-3011,12.0,0.1,14.7,7800,
+201,Gambling dealers,39-3011 39-1013 39-3013,70.9,4.3,70.7,4400,
+202,Gambling change persons and booth cashiers,41-2012,78.0,0.4,64.8,,one code with all cashiers
+203,Gambling cage workers,43-3041,37.6,0.2,57.7,5130,
+204,Gambling and sports book writers and runners,39-3012,30.0,,43.3,,one code with 201
+205,Dancers,27-2031,8.8,,54.3,2740,
+206,Musicians and singers,27-2042,2.9,,36.8,2752,
+207,"Disc jockeys, except radio",27-2091,15.7,,44.9,2755,
+208,Entertainers and performers,27-2099,7.9,,52.0,2770,
+209,Digital content creators,27-2099,7.9,,52.0,,one code with 208
+210,"Ushers, lobby attendants and ticket takers",39-3031,3.1,,11.6,4420,
+211,"Locker room, coatroom and dressing room attendants",39-3093,12.0,,19.1,,one code with 701
+301,Baggage porters and bellhops,39-6011,7.0,0.1,18.6,4530,
+302,Concierges,39-6012,3.7,,11.7,,one code with 301
+303,"Hotel, motel and resort desk clerks",43-4081,11.7,0.7,42.8,5300,
+304,Maids and housekeeping cleaners,37-2012,2.7,0.1,10.6,4230,
+401,Home maintenance and repair workers,49-9071 49-9098 49-9099 49-9063 49-2097 51-7021,0.5,0.1,16.1,7340 7640,
+402,Home landscaping and groundskeeping workers,37-3011,0.5,,14.0,4251,
+403,Home electricians,47-2111,0.1,,10.6,6355,
+404,Home plumbers,47-2152,0.2,,5.1,6442,
+405,Home heating and air conditioning mechanics and installers,49-9021,0.2,,4.0,7315,
+406,Home appliance installers and repairers,49-9031,1.8,,1.9,7320,
+407,Home cleaning service workers,37-2012,2.7,0.1,10.6,,one code with 304
+408,Locksmiths,49-9094,2.0,,3.1,7540,
+409,Roadside assistance workers,49-3023 53-3032,0.2,,10.8,7200,
+501,Personal care and service workers,31-1122 39-9099,0.6,0.1,31.1,3602 4655,
+502,Private event planners,13-1121 27-1023,5.9,0.1,16.3,725 2633,
+503,Private event and portrait photographers,27-4021,2.3,,22.0,2910,
+504,Private event videographers,27-4031,,,,,no figures printed
+505,Event officiants,21-2011,0.2,,16.8,2040,
+506,Pet caretakers,39-2021,19.1,0.3,16.2,4350,
+507,Tutors,25-3041,0.5,,34.5,2350,
+508,Nannies and babysitters,39-9011,0.7,,28.8,4600,
+601,Skincare specialists,39-5094,54.7,0.5,24.4,4522,
+602,Massage therapists,31-9011,55.8,0.6,25.7,3630,
+603,"Barbers, hairdressers, hairstylists and cosmetologists",39-5012 39-5011,52.4,3.2,22.7,4500 4510,
+604,Shampooers,39-5093,,,,,no figures printed
+605,Manicurists and pedicurists,39-5092,36.2,0.3,14.9,4521,
+606,Makeup artists,39-5091,13.1,,14.8,4525,
+607,Exercise trainers and group fitness instructors,39-9031,1.0,,25.8,4621,
+608,Tattoo artists and piercers,27-1019,11.1,,15.8,,one code with all artists
+609,Tailors,51-6052,0.8,,15.9,8350,
+610,Shoe and leather workers and repairers,51-6041,,,,,no figures printed
+611,Eyebrow threading and waxing technicians,39-5012,53.2,3.0,22.6,,one code with 603
+701,Golf caddies,39-3091,8.0,,27.9,4435,
+702,Self-enrichment teachers,25-3021,1.9,,7.5,,one code with substitute and other teachers
+703,Sports and recreation instructors,25-3021,1.9,,7.5,,one code with substitute and other teachers
+704,Tour guides,39-7011,14.2,,17.1,4540,
+705,Travel guides,39-7012,13.3,,16.2,,one code with 704
+706,Recreational and tour pilots,53-2012,,,,,no figures printed
+801,Parking and valet attendants,53-6021,17.4,0.1,21.5,9350,
+802,Taxi and rideshare drivers and chauffeurs,53-3054,24.9,,21.2,9142,
+803,Shuttle drivers,53-3053,16.7,0.1,28.0,9141,
+804,Goods delivery people,53-3031,3.7,0.5,30.0,,one code with all truck drivers
+805,Personal vehicle and equipment cleaners,53-7061,4.8,,12.4,9610,
+806,Private and charter bus drivers,53-3052,0.7,,9.9,9122,
+807,Water taxi operators and charter boat workers,53-5022,,,,,no figures printed
+808,"Rickshaw, pedicab and carriage drivers",53-6099,0.8,,21.4,,one code with other transportation workers
+809,Home movers,53-7062,2.5,2.8,32.8,9620,

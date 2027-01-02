@@ -6,6 +6,9 @@ So these tests hold the inputs, the law, the timing and the gaps.
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -17,14 +20,19 @@ from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.temporary_deductions import (
     BANDS,
     CLAIMS_TAX_YEAR,
-    INCOME_LIMITS,
     LAST_CURRENT_LAW_TAX_YEAR,
+    LEAST_PAY,
+    LIMITS,
     TemporaryDeductionPolicy,
+    _by_pay,
+    _returns_in,
+    _rows,
     arrival,
     car_loans_in,
     claims_growth,
     create_keep_temporary_deduction,
     in_tax_year,
+    load_by_pay,
     load_claims,
     older_people_counted,
     one_years_loans,
@@ -39,8 +47,8 @@ FIRST = LAST_CURRENT_LAW_TAX_YEAR + 1
 
 #: (FY2025-2034 cost, FY2026-2035 cost, CBO 61466), $ billions.
 EXPECTED = {
-    "tips": (38.4, 46.7, 52.0),
-    "overtime": (81.6, 97.9, 137.0),
+    "tips": (34.8, 42.2, 52.0),
+    "overtime": (104.3, 125.0, 137.0),
     "senior": (154.7, 182.3, 129.0),
     "car_loan": (10.6, 12.5, 66.0),
 }
@@ -152,10 +160,10 @@ class TestTheLaw:
         """26 U.S.C. 224(b)(2) and 163(h)(4)(C)(ii). A part of $1,000 counts for car loans alone."""
         income = np.array([150_000.0, 150_999.0, 160_500.0, 300_000.0, 310_000.0])
         alone, couple = np.zeros(5, dtype=bool), np.ones(5, dtype=bool)
-        tips = INCOME_LIMITS["tips"]
+        tips = LIMITS["tips"]
         assert tips.left_of(7_000.0, income, alone).tolist() == [7_000, 7_000, 6_000, 0, 0]
         assert tips.left_of(7_000.0, income, couple).tolist() == [7_000] * 4 + [6_000]
-        loans = INCOME_LIMITS["car_loan"]
+        loans = LIMITS["car_loan"]
         above = np.array([100_000.0, 100_001.0, 101_000.0, 101_001.0, 200_001.0])
         assert loans.left_of(1_800.0, above, alone).tolist() == [1_800, 1_600, 1_600, 1_400, 0]
         assert loans.left_of(1_800.0, above, couple).tolist() == [1_800] * 4 + [1_600]
@@ -169,12 +177,22 @@ class TestTheLaw:
             # 6% of the income above the limit takes away $6,000 a person after another $100,000.
             gone = np.where(couple, 250_000.0, 175_000.0)
         else:
-            limit = INCOME_LIMITS[deduction]
-            each = load_claims()[deduction].average_deduction_dollars * 1.5
-            # A few claims are larger than one and a half times the average after a few years.
-            gone = 20_000 + np.where(couple, limit.couple, limit.other) + each / limit.off_per_1000 * 1_000
-        assert year.deducted[:, income > gone].max() == 0.0
-        assert year.saved[:, income > 500_000].max() == pytest.approx(0.0, abs=1e-6)
+            # What takes away the largest deduction that the law allows.
+            limit = LIMITS[deduction]
+            gone = np.where(couple, *limit.income) + 1_000 * (
+                np.where(couple, *limit.most) / limit.off_per_1000
+            )
+        assert year.deducted[:, income >= gone].max() == 0.0
+        assert year.saved[:, income >= gone].max() == pytest.approx(0.0, abs=1e-6)
+
+    def test_no_claim_is_larger_than_the_law_allows(self):
+        """$25,000 of tips on any return. Of overtime $25,000 for a couple and $12,500 for others."""
+        income, couple = np.zeros(2), np.array([True, False])
+        assert LIMITS["tips"].left_of(30_000.0, income, couple).tolist() == [25_000, 25_000]
+        assert LIMITS["overtime"].left_of(30_000.0, income, couple).tolist() == [25_000, 12_500]
+        # The largest amount first, and then the income limit.
+        above = np.array([400_000.0, 200_000.0])
+        assert LIMITS["overtime"].left_of(30_000.0, above, couple).tolist() == [15_000, 7_500]
 
     def test_the_limits_stay_in_dollars_so_they_take_more_away(self):
         """The law's amounts for older people are not raised with prices."""
@@ -257,6 +275,98 @@ def test_tips_and_overtime_grow_with_wages():
         assert claims_growth(deduction, 2030) == pytest.approx(wages[2030] / wages[2025])
 
 
+class TestWhoClaimsTipsAndOvertime:
+    """Inside a band of income the claims go by each earner's pay."""
+
+    def test_the_treasurys_occupations_are_as_printed(self):
+        rows = _rows("tipped_occupations_2023.csv")
+        assert len(rows) == len({row["ttoc"] for row in rows}) == 68
+        # The table prints 67.4% for all of them. One line repeats a part of another.
+        (waxing,) = [row for row in rows if row["ttoc"] == "611"]
+        (hair,) = [row for row in rows if row["ttoc"] == "603"]
+        assert waxing["soc"] in hair["soc"].split()
+        of_all = sum(float(row["of_all_tips"] or 0) for row in rows if row is not waxing)
+        assert of_all == pytest.approx(67.4)
+        codes = [code for row in rows for code in row["survey_codes"].split()]
+        assert len(codes) == len(set(codes)) == 57
+        # An occupation without a code in the survey says why it is left out.
+        assert all(bool(row["survey_codes"]) != bool(row["left_out"]) for row in rows)
+        assert all(0.0 <= float(row["with_tips"] or 0) <= 100.0 for row in rows)
+
+    def test_tips_go_to_low_pay_and_overtime_to_the_middle(self):
+        rows = _rows("tips_overtime_by_pay_2025.csv")
+        people = [int(row["people"]) for row in rows]
+        assert len(rows) == 20
+        assert sum(people) == 109_588
+        assert min(people) > 5_000
+        pay = [float(row["weekly_pay_from"]) for row in rows]
+        assert pay == sorted(pay)
+        tips, overtime = load_by_pay("tips"), load_by_pay("overtime")
+        assert tips.chance[0] == max(tips.chance) > 50 * tips.chance[-1]
+        assert 9 <= int(overtime.chance.argmax()) <= 13
+        assert overtime.chance.max() > 2 * overtime.chance[-1] > 5 * overtime.chance[0]
+
+    @pytest.mark.parametrize("deduction", ("tips", "overtime"))
+    def test_nobody_deducts_more_than_the_pay_allows(self, deduction):
+        found = load_by_pay(deduction)
+        assert (found.chance > 0.0).all()
+        assert found.chance.max() < 1.0
+        assert found.share_of_pay.max() <= 1.0 / LEAST_PAY[deduction]
+
+    def test_either_of_a_couple_can_claim(self):
+        """The filer and the spouse each have the figures of their own pay."""
+        who = _returns_in(CLAIMS_TAX_YEAR)
+        filer, spouse = _by_pay(who, "overtime").chance
+        wages = who.families["wages"].to_numpy(dtype=float)
+        of_spouse = who.families["wages_spouse"].to_numpy(dtype=float)
+        assert ((spouse > 0.0) == (of_spouse > 0.0)).all()
+        assert ((filer > 0.0) == (wages - of_spouse > 0.0)).all()
+        # One who earns the same has the same chance, on a return of one person or of two.
+        same = wages == 50_000.0
+        if same.any():
+            assert len(np.unique(filer[same & (of_spouse == 0.0)])) <= 1
+
+    def test_claims_go_by_pay_and_not_by_the_return(self):
+        """More low-paid people have tips, and more people in the middle have overtime."""
+        for deduction, higher in (("tips", 0), ("overtime", 1)):
+            year = in_tax_year(deduction, CLAIMS_TAX_YEAR)
+            families = year.families
+            wages = families["wages"].to_numpy(dtype=float)
+            filed = families["filing_weight"].to_numpy(dtype=float)
+            alone = (families["married"].to_numpy() == 0) & (
+                families["agi"].to_numpy(dtype=float) < 100_000.0
+            )
+            part = []
+            for least, most in ((15_000.0, 25_000.0), (55_000.0, 65_000.0)):
+                there = alone & (wages >= least) & (wages < most)
+                part.append(year.claiming.sum(axis=0)[there].sum() / filed[there].sum())
+            assert part[higher] > 2 * part[1 - higher], deduction
+
+    def test_the_script_leaves_out_salaries_farms_and_short_weeks(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+        from build_tips_overtime_by_pay import in_a_year, table_by_pay
+
+        who = {
+            # A waiter, a cook with overtime, a farm worker, a nurse, a manager with a salary.
+            "occupation": np.array([4110, 9999, 6050, 3255, 10]),
+            "major": np.array([3, 3, 6, 2, 1]),
+            "hourly": np.array([1, 1, 1, 1, 2]),
+            "wage": np.array([1_000, 2_000, 1_500, 4_000, 0]),
+            "pay": np.array([30_000, 90_000, 91_000, 160_000, 300_000]),
+            "hours": np.array([30, 45, 60, 40, 60]),
+            "weight": np.full(5, 1e4),
+        }
+        low, high = table_by_pay(who, groups=2)
+        assert (low["people"], high["people"]) == (2, 3)
+        assert low["tips"] == pytest.approx(0.746 / 2)
+        assert low["overtime"] == pytest.approx(1 / 2)
+        assert low["overtime_of_pay"] == pytest.approx(0.5 * 20 * 5 / 900)
+        assert high["overtime"] == high["tips"] == 0.0
+        assert in_a_year(who)["the extra half of overtime pay"] == pytest.approx(
+            50.0 * 52 / 11 / 1e9
+        )
+
+
 def test_an_unknown_deduction_is_refused():
     with pytest.raises(ValueError, match="Unknown deduction"):
         create_keep_temporary_deduction("lottery")
@@ -275,11 +385,12 @@ class TestWhoGetsIt:
         assert total == pytest.approx(policy.estimate_static_revenue_effect(0.0), rel=0.02)
         assert all(r.tax_change_total <= 0.0 for r in table.results)
         assert all(r.pct_with_increase == 0.0 for r in table.results)
+        # A couple with $25,000 of tips keeps some of the deduction up to $550,000 of income.
         top = [r for r in table.results if r.income_group.floor >= 500_000]
         assert top
-        assert all(r.tax_change_total == pytest.approx(0.0, abs=1e-9) for r in top)
+        assert all(abs(r.tax_change_total) < 0.001 * abs(total) for r in top)
 
-    def test_the_notes_say_what_is_assumed_and_where_the_top_is_low(self):
+    def test_the_notes_say_what_is_assumed_and_what_another_table_has(self):
         for deduction in DEDUCTIONS:
             policy = create_keep_temporary_deduction(deduction)
             table = DistributionalEngine().analyze_policy(
