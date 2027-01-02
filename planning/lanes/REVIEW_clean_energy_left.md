@@ -134,3 +134,78 @@ Both pages keep fiscal years. I expect the row between -$123B and -$126B, from 1
 
 Left open: how much of each credit goes to plants that already run, how much companies carry forward, and why the two lists differ. All three are in
 the roadmap.
+
+## 10. A second reading, and two changes (07:52 UTC, before any new run)
+
+A second reader went through the whole change and listed thirteen findings. I checked each one in the code, in the Treasury's amounts and in the
+Joint Committee's list. Two change results. The others are texts, or places in the code that no page reaches.
+
+### The first year of people who own a business
+
+Section 3 counts only the companies' part in fiscal 2027, as if everything people save came with a return a year later. That is right for the
+credits for homes. But the list's amounts for people also have the owners of businesses, and they pay tax four times a year like companies.
+The list shows it. Where a credit ends or falls steeply, what is left of each part a year later is nearly the same:
+
+| The list on today's law | Companies' part | People's part |
+|---|--:|--:|
+| Electricity by investment, 2028 of 2027 | 29% | 26% |
+| Running nuclear plants, 2033 of 2032 | 22% | 20% |
+| What factories make, 2033 of 2032 | 28% | 30% |
+| Clean fuel, 2030 of 2029 | 20% | 109% |
+| Clean fuel, 2031 of 2030 | 26% | 20% |
+
+On the older list, which the archived pages use, what factories make falls to 37% in both parts in fiscal 2033.
+
+Clean fuel is the exception: there people's amount falls a year after the companies'. So the first fiscal year gets three quarters of both parts,
+but for clean fuel and the two credits for homes only of the companies'. All pages on these credits use one function, so the archived page on ending
+all of them moves too. This comes from the list that the scores rest on, and from no published score. The comparison with Tax Foundation gets
+worse by it.
+
+| | Now | Expected, by hand from the list |
+|---|--:|--:|
+| `clean-energy-credits-end`, fiscal 2026 to 2035 | -$271.7B | -$273.9B |
+| With economic feedback | -$376.3B | -$379B to -$381B |
+| `clean-energy-credits-halve` | -$118.4B | -$119.4B |
+| With economic feedback | -$165.5B | -$166B to -$168B |
+| `halve_clean_energy_credits` | -$123.6B, 0.1% under | -$124.4B, 0.6% above Tax Foundation |
+| `ira-clean-energy-repeal`, archived | -$1,126.4B | -$1,128.4B |
+| With economic feedback | -$1,517.5B | -$1,520B to -$1,522B |
+| `repeal_ira_credits` | 31.4% above Tax Foundation | 31.7% |
+| Real-policy checks | 26.0% over 78 | 26.0% over 78 |
+
+The archived pages on vehicles and on keeping the credits do not move.
+
+### Who pays, on Build
+
+Build ranks its options with a label for who pays. For every proposal on these credits it used the share of households' credits that goes to the top
+fifth, 60%, and its own note says that this leaves out what businesses claim. Nobody but the owners of plants and factories claims the eight credits that are
+left, and the label for the tax base on both pages already says companies. So both pages take the share of a tax on companies, 71%, and the label
+goes from neutral to progressive. The archived pages keep the 60%, because they cover cars and homes as well.
+
+I tried this on the starting packages before I wrote this section. One changes: "Deficit hawk, protect the vulnerable" takes the smaller step in place
+of ending the deduction for state and local taxes, and its list prices add up to -$10,217.8B (-$10,301.3B before). The other four stay.
+
+### In the code, without an effect on a page
+
+- The mark for calendar years becomes a field of the policy, as on the carbon tax and the tariffs. A copy of the policy lost it.
+- The amount that arrives after the last year is no longer added for a credit that had ended or for a year before the change, and it follows the same
+  rule for vehicles as the first year.
+- On today's law the list of open credits is the one of 2027, so a change from another year stops with an error.
+- The first year in force is the year in which the credits end, which the text about the household pilot uses.
+
+### In the texts
+
+- "Halving most of them" was wrong. The step halves three of the eight, ends two and leaves three alone.
+- The Treasury's two lines for electricity hold the older credits (sections 45 and 48) for plants begun before 2025 as well. On the Joint Committee's
+  list those are $49.7 billion of $67.5 billion over fiscal 2027 to 2030. Section 4 says it, and the pages did not.
+- Not all of the credits run out because of the 2025 law. Some do so under the 2022 law.
+- On Build the smaller step excludes one archived page, the one on ending all of the credits. Sections 7 and 9 say two. The page on keeping them
+  and the new page without a published score are not on Build.
+- The comparison in calendar years does repeat an amount: what arrives in fiscal 2037 takes the list's payments and people's part of 2036.
+- The roadmap mixed amounts with and without payments for stored carbon, and had an old count of pages. Ask's note named six of the eight credits.
+
+### Looked at and left
+
+- **The deduction for commercial buildings (179D).** Buildings begun by June 30, 2026 can still get it in 2027. It is a deduction and not one of the eight
+  credits. On the list it costs $0.4 billion in fiscal 2027 and $0.2 billion in 2028, and after that it brings money back. It stays out, and the methods say so.
+- **What factories invest (48C).** No new money is given out, and projects that got some can still claim the credit. It stays in.
