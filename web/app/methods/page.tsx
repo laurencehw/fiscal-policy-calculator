@@ -19,6 +19,7 @@ import { familySentences, paid } from "@/lib/familyChecks";
 import { money } from "@/lib/format";
 import {
   checkFigure,
+  checkSize,
   checksSentence,
   feedbackLines,
   lostToFeedback,
@@ -488,6 +489,15 @@ export default function Methods() {
             and get {checkFigure(checks.work.lines[0].here, "%").replace("+", "")} more hours on average from{" "}
             {checks.work.years}. <a href={checks.work.url}>CBO</a> has{" "}
             {checkFigure(checks.work.lines[0].cbo, "%").replace("+", "")}.
+          </p>
+          <p>
+            That change in tax rates is something I can work out too, on the tax returns behind my scores. In{" "}
+            {checks.rates.years} the law takes {checkSize(checks.rates.lines[0].here)} points off the income tax on one
+            more dollar of pay, where CBO has {checkSize(checks.rates.lines[0].cbo)}, and{" "}
+            {checkSize(checks.rates.lines[1].here)} points off the tax over all income, where CBO has{" "}
+            {checkSize(checks.rates.lines[1].cbo)}. With my figures people would work{" "}
+            {checkSize(checks.rates.lines[2].here, 2)}% more hours. I leave out that state income tax on added pay can be
+            deducted, which may explain part of the first gap.
           </p>
         </section>
       ) : null}

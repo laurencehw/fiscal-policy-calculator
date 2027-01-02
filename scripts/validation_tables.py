@@ -18,7 +18,7 @@ from fiscal_model.validation.cbo_distributions import (
     BenchmarkComparison,
     run_distributional_benchmarks,
 )
-from fiscal_model.validation.feedback_checks import check_on_work, feedback_checks
+from fiscal_model.validation.feedback_checks import check_on_rates, check_on_work, feedback_checks
 from fiscal_model.validation.household_checks import household_checks
 from fiscal_model.validation.loo import LOOSuite, run_leave_one_out
 from fiscal_model.validation.policy_classes import POLICY_CLASS_WORDS
@@ -403,7 +403,7 @@ def render_economy() -> str:
         return f"{text[0]}${text[1:]}" if unit == "$B" else text
 
     lines = ["| Law | What changes | CBO | Calculator |", "|---|---|--:|--:|"]
-    for check in [*feedback_checks(), check_on_work()]:
+    for check in [*feedback_checks(), check_on_work(), check_on_rates()]:
         for number, line in enumerate(check.lines):
             law = (
                 f"{check.law}, {check.years} ({_link(check.document, check.url)}). "

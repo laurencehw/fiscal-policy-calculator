@@ -300,11 +300,17 @@ def test_the_evidence_export_is_the_generated_report(exported: Path):
 
 
 def test_cbos_estimates_beside_economic_feedback_are_exported(exported: Path):
-    from fiscal_model.validation.feedback_checks import check_on_work, feedback_checks
+    from fiscal_model.validation.feedback_checks import (
+        check_on_rates,
+        check_on_work,
+        feedback_checks,
+    )
 
     written = _read(exported / "validation" / "feedback_checks.json")
-    assert set(written) == {"laws", "work"}
-    for row, check in zip([*written["laws"], written["work"]], [*feedback_checks(), check_on_work()], strict=True):
+    assert set(written) == {"laws", "work", "rates"}
+    rows = [*written["laws"], written["work"], written["rates"]]
+    checks = [*feedback_checks(), check_on_work(), check_on_rates()]
+    for row, check in zip(rows, checks, strict=True):
         assert {key: row[key] for key in row if key != "lines"} == {
             key: value for key, value in check._asdict().items() if key != "lines"
         }

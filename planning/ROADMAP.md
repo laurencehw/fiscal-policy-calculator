@@ -14,9 +14,11 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    set so that ten years come to what the Joint Committee on Taxation expected in 2022. The IRS published its
    first tables of that tax last fall, for tax year 2023, and they seem to show a small part of what was expected.
    The page should rest on them ([plan](lanes/REVIEW_last_typed_amounts.md), section 4).
-2. **What the 2025 law does to tax rates and work.** CBO prints both for the whole law
-   ([working paper 2026-06](https://www.cbo.gov/publication/62267), pp. 6 and 7). `law_of_2017.py` has that
-   law's amounts too, and nothing compares the two yet.
+2. **Who claims tips and overtime.** Inside the Treasury's three bands of income everyone has the same chance
+   and every claim the same size. The Tax Policy Center gives the highest fifth of families nearly twice the
+   share of both deductions. The Census Bureau's monthly survey asks who usually gets overtime pay, tips or
+   commissions, which could replace the assumption ([plan](lanes/REVIEW_temporary_deductions.md)). For 2025 to
+   2028 `additional_deductions.py` still takes the Treasury's shares of claims as shares of dollars.
 
 ## On a date
 
@@ -170,14 +172,11 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   leave out what older people and people with tips, overtime or a new car deduct until 2028. CBO's income
   by bracket corrects the base for it. The part that the minimum tax takes back is still worked out
   without them.
-- **Who claims tips and overtime.** Inside the Treasury's three bands of income everyone has the same chance
-  and every claim the same size. The Tax Policy Center gives the highest fifth of families nearly twice the
-  share of both deductions. The Census Bureau's monthly survey asks who usually gets overtime pay, tips or
-  commissions, which could replace the assumption ([plan](lanes/REVIEW_temporary_deductions.md)).
+- **State income tax on added pay.** People who itemize can deduct it, and the tax on one more dollar of pay leaves
+  that out. Under today's law it takes about 0.4 points off a rate of 21.7%. Under the law before July 2025 it would have
+  been 1.1 points ([plan](lanes/REVIEW_rates_under_the_2025_law.md), section 6).
 - **The deduction for older people.** Keeping it costs 20% to 29% more here than in the estimates of CBO, the
-  Tax Policy Center and Tax Foundation, and no reason was found (the same plan).
-- **Today's deductions for tips, overtime and car loans.** For 2025 to 2028 `additional_deductions.py` still
-  takes the Treasury's shares of claims as shares of dollars, and spreads them by income inside a band.
+  Tax Policy Center and Tax Foundation, and no reason was found ([plan](lanes/REVIEW_temporary_deductions.md)).
 - **Older people in two bills.** On the pages for S. 4083 and S. 4042, 21 million returns take the 2025
   law's deduction for people of 65 and over, $159 billion of it in 2025. Treasury counted 35 million
   claims worth $262 billion (`data_files/deductions/claims_ty2025.csv`). The number comes from the

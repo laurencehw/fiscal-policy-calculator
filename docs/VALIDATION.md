@@ -714,8 +714,9 @@ How much of the gap that explains is not known.
 ### Economic feedback
 
 The view with economic feedback uses responses that CBO printed. CBO's own estimates for three laws, and
-of one law's effect on work, set nothing in it. Each comparison starts from CBO's figures for the law
-and not from the calculator's, so it tests the feedback alone. The table names what goes in.
+of one law's effect on work, set nothing in it. Each comparison but the last starts from CBO's figures
+for the law and not from the calculator's, so it tests the feedback alone. The last one tests what goes
+into the step on work: the change in tax rates that the calculator finds itself. The table names what goes in.
 
 <!-- economic feedback: written by scripts/build_current_evidence.py, not by hand -->
 | Law | What changes | CBO | Calculator |
@@ -736,6 +737,9 @@ and not from the calculator's, so it tests the feedback alone. The table names w
 |  | Real GDP in 2024 | -0.50% | -0.50% |
 |  | Real GDP in 2033 | +0.20% | +0.15% |
 | Work under the 2025 law, 2025 to 2034 ([CBO, working paper 2026-06, June 2026](https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf)). Goes in: CBO's change in the federal income tax in 2026: 2.7 points less on one more dollar of pay and 2.0 points less on all income | Hours worked, average change | +0.56% | +0.60% |
+| Tax on pay under the 2025 law, 2026 ([CBO, working paper 2026-06, June 2026](https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf)). Goes in: the law before it and the law itself, on the returns behind the scores | Income tax on one more dollar of pay | -2.70 points | -3.27 points |
+|  | Income tax over all income | -2.00 points | -2.33 points |
+|  | Hours worked with these two, average change over 2025 to 2034 | +0.56% | +0.73% |
 <!-- end of economic feedback -->
 
 ### Beside two open-source models
