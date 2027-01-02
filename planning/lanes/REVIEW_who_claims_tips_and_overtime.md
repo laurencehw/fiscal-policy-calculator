@@ -167,7 +167,15 @@ average up to $200,000 and $12,800 above, against $6,400 below. The Tax Policy C
    Treasury has 90%, 9% and 1%. For overtime it would be 62%, 26% and 12%, where the Treasury has 75%, 21% and 4%. Nobody above the
    income limit of the law has a reason to claim, which explains a part of the last figure.
 
-**What is still assumed.** People with the same pay have the same chance. Everybody who gets overtime pay gets it in the same share of weeks.
+**An assumption that section 3 did not name.** People who owe no income tax claim as often as others with the same pay. I worked its
+size out after the run. 47% of the claims for tips of 2025 are on returns without taxable income, and 6% of those for overtime. If only the
+other returns had claimed, tips would cost 26% more in tax year 2030 and overtime 1% more. That would also close about half of the gap to
+CBO's estimate for tips, which is no reason to change it. Two facts speak for it. The Budget Lab at Yale
+([June 2024](https://budgetlab.yale.edu/news/240624/no-tax-tips-act-background-tipped-workers)) found that 37% of people in jobs with tips owed no
+income tax before credits for 2022, when the standard deduction was lower. And the Treasury counted 7.5 million claims, where the survey has 3.9
+million people with tips in an average month, so few people can have left the deduction out. The page on tips now gives the size.
+
+**What else is assumed.** People with the same pay have the same chance. Everybody who gets overtime pay gets it in the same share of weeks.
 The size of claims follows the survey's pay, and no table of claims by size was found. Pay that is relabeled is left out, as before.
 
 **Labels.** In Build the page on overtime goes from "strong progressive" to "progressive", because less of it goes to low incomes. No starting

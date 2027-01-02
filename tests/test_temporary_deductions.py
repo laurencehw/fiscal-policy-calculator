@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from fiscal_model import temporary_deductions
 from fiscal_model.cbo_income_detail import series
 from fiscal_model.distribution import DistributionalEngine, IncomeGroupType
 from fiscal_model.distribution_table import HIGHEST_FIFTH_SHARES, table_notes
@@ -341,6 +342,30 @@ class TestWhoClaimsTipsAndOvertime:
                 there = alone & (wages >= least) & (wages < most)
                 part.append(year.claiming.sum(axis=0)[there].sum() / filed[there].sum())
             assert part[higher] > 2 * part[1 - higher], deduction
+
+    def test_what_the_page_says_of_claims_that_save_nothing(self, monkeypatch):
+        """Nearly half of them for tips, and a quarter more cost if only people with taxable income
+        had claimed."""
+        from fiscal_model.microsim.year_law import calculator_in
+
+        as_it_is = in_tax_year("tips", FIRST)
+        nothing = as_it_is.claiming[as_it_is.saved < 1.0].sum() / as_it_is.claiming.sum()
+        assert 0.42 < nothing < 0.50
+
+        def with_taxable_income(year):
+            who = _returns_in(year)
+            if year != CLAIMS_TAX_YEAR:
+                return who
+            taxed = calculator_in(year).calculate(who.families)["taxable_income"].to_numpy() > 0.0
+            return who._replace(number=who.number & taxed)
+
+        monkeypatch.setattr(temporary_deductions, "_returns_in", with_taxable_income)
+        temporary_deductions._claims_of_2025.cache_clear()
+        try:
+            others = in_tax_year("tips", FIRST).cost()
+        finally:
+            temporary_deductions._claims_of_2025.cache_clear()
+        assert 0.22 < others / as_it_is.cost() - 1.0 < 0.28
 
     def test_the_script_leaves_out_salaries_farms_and_short_weeks(self):
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))

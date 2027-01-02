@@ -20,6 +20,8 @@ of a claim, and every claim the same size. Both now go by each earner's pay. The
   overtime in 20 groups of workers by pay, from eleven monthly files of the Census Bureau (`scripts/build_tips_overtime_by_pay.py`).
 - **A check that sets nothing.** In the survey the extra half of overtime pay comes to $83.5B for 2025, where the Treasury's claims make
   $89.9B. Tips come to $52.5B on both sides.
+- **Named on the page on tips.** Nearly half of the claims save nothing, because the return would owe no income tax anyway. If only people
+  with taxable income had claimed, the cost would be about a quarter higher.
 
 ## 2027-01-02 — What companies paid of the minimum tax
 

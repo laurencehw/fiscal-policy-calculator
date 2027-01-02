@@ -1039,6 +1039,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "earner's pay. They come from the Treasury's figures on tips in each occupation and a Census "
         "Bureau survey of pay. That people with the same pay have the same chance is an assumption. "
         "Read in other ways, the survey gives a cost from 5% lower to 10% higher.",
+        "Nearly half of the claims save nothing here, because the return would owe no income tax "
+        "anyway. If only people with taxable income had claimed, the cost would be about a quarter "
+        "higher.",
         "The model leaves out pay relabeled as tips if the deduction became "
         "permanent, which would raise the cost.",
     ),

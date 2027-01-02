@@ -2903,6 +2903,12 @@ The first three need a Social Security number.
 - **Assumptions in that.** People with the same pay have the same chance. Low pay for a year counts the same whether it
   comes from few hours or from few weeks. Everybody who gets overtime pay gets it in the same share of weeks. Read in
   other ways, the survey gives a cost from 5% lower to 10% higher for tips and from 1% lower to 4% higher for overtime.
+- **People who owe no income tax** claim as often as others with the same pay. In 2025, 47% of the claims for tips are
+  on returns without taxable income, and 6% of those for overtime. The Budget Lab at Yale found that
+  [37% of people in jobs with tips](https://budgetlab.yale.edu/news/240624/no-tax-tips-act-background-tipped-workers) owed
+  none for 2022, before credits. The Treasury counted 7.5 million claims for tips, where the survey has 3.9 million people with
+  tips in an average month, so few people can have left the deduction out. If only returns with taxable income had
+  claimed, tips would cost 26% more and overtime 1% more.
 - **Two checks that set nothing.** In the survey the extra half of overtime pay comes to $83.5 billion for 2025, where
   the Treasury's claims make $89.9 billion. 10.2 million people had some in an average week, which is 35% of the claims.
   Tips come to $52.5 billion, the same as the Treasury's claims, although people with a business of their own are not in
