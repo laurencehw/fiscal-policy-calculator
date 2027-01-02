@@ -1,10 +1,12 @@
-import { evidence, manifest, preset, presets, scorecardEntries, sealedBattery, tierOf, type Tier } from "./data";
-import { DEFAULT_PAIR } from "./compare";
+import { evidence, manifest, preset, presets, scorecardEntries, sealedBattery, socialSecurity, tierOf, type Tier } from "./data";
+import { HOME_PAIR } from "./compare";
 import { money, presetDisplayName } from "./format";
 import { isArchived } from "./lawStatus";
 import { pluralClass } from "./takeaway";
 import { FIGURE_TIERS, RETIRED_TIER, benchHref } from "./tiers";
-import type { Credibility, PresetInfo } from "./types";
+import type { Credibility, Evidence, PresetInfo } from "./types";
+
+export { HOME_PAIR };
 
 /**
  * Three pre-registered scorecard rows, not fitted reproductions, picked by a rule
@@ -175,10 +177,10 @@ export function homeCandidates(): HomeCandidate[] {
 
 /** The pair the home page shows: the default first proposal, and ``vs`` when it is a candidate. */
 export function homePair(vs: string | string[] | undefined): [string, string] {
-  const first: string = DEFAULT_PAIR[0];
+  const first: string = HOME_PAIR[0];
   const wanted = Array.isArray(vs) ? vs[0] : vs;
   const allowed = homeCandidates().map((c) => c.id).filter((id) => id !== first);
-  const second = wanted && allowed.includes(wanted) ? wanted : DEFAULT_PAIR[1];
+  const second = wanted && allowed.includes(wanted) ? wanted : HOME_PAIR[1];
   return [first, second];
 }
 
@@ -187,7 +189,44 @@ export function homeKicker(): string {
   const m = manifest();
   const window = m.budget_windows[0] ?? "";
   const vintage = m.baseline_vintages[0] ?? "";
-  return `Open workbench for public economics \u00b7 ${window}, CBO ${vintage} baseline`;
+  return `U.S. federal budget scoring \u00b7 ${window}, CBO ${vintage} baseline`;
+}
+
+/** Preset ids featured as topic chips under the home search box. */
+export const HOME_CHIP_PRESET_IDS = [
+  "overtime-deduction-permanent",
+  "tips-deduction-permanent",
+  "tariffs-end-added-since-2025",
+  "ss-cap-eliminate",
+] as const;
+
+export type HomeChip =
+  | { kind: "preset"; id: string; label: string; href: string; tenYear: number; figure: string }
+  | { kind: "page"; label: string; href: string };
+
+/** Live topic chips under the home search box: four live proposals plus Social Security and Budget anatomy. */
+export function homeChips(): HomeChip[] {
+  const byId = new Map(presets().map((row) => [row.id, row]));
+  const presetChips: HomeChip[] = HOME_CHIP_PRESET_IDS.map((id) => {
+    const info = byId.get(id);
+    const scored = preset(id);
+    if (!info || !scored) throw new Error(`home chip preset ${id} is missing`);
+    const tenYear = scored.conventional.ten_year_deficit_impact;
+    return {
+      kind: "preset",
+      id,
+      label: presetDisplayName(info),
+      href: `/explore/${id}`,
+      tenYear,
+      figure: money(tenYear),
+    };
+  });
+  const depletionYear = socialSecurity().trustees.oasdi_depletion_year;
+  return [
+    ...presetChips,
+    { kind: "page", label: `Social Security in ${depletionYear}`, href: "/social-security" },
+    { kind: "page", label: "Where the money goes", href: "/budget" },
+  ];
 }
 
 /**
@@ -202,12 +241,11 @@ export function trustStrip(): { count: number; sealed: number; text: string } {
   const real = ev.calibrated.reconstruction_published_targets ?? ev.calibrated.reconstruction;
   const count = ev.out_of_sample.n + real.n + sealed;
   const lead = `Checked against ${count} published scores from CBO, JCT, Treasury and independent scorers, in groups I keep apart.`;
-  return { count, sealed, text: `${lead} ${accuracySentence()}` };
+  return { count, sealed, text: `${lead} ${accuracySentence(ev)}` };
 }
 
 /** The accuracy sentence on the home strip, read from the evidence report. */
-export function accuracySentence(): string {
-  const ev = evidence();
+export function accuracySentence(ev: Evidence = evidence()): string {
   const classes = Object.values(ev.out_of_sample_classes)
     .filter((c) => c.n >= 3 && typeof c.mean_abs_error === "number")
     .sort((a, b) => a.mean_abs_error - b.mean_abs_error);
@@ -219,9 +257,14 @@ export function accuracySentence(): string {
   }
   const real = ev.calibrated.reconstruction;
   const scored = ev.calibrated.reconstruction_published_targets;
-  // The full average keeps the rows that no published score covers, so both readings are given.
-  const over = scored && scored.n < real.n ? `, or ${scored.mean_abs_error.toFixed(1)}% over those with a published score` : "";
-  return `${parts.join(", ")}. On real proposals, including tariffs and tax cuts, it is ${real.mean_abs_error.toFixed(1)}%${over}.`;
+  const allReal = real.mean_abs_error.toFixed(1);
+  const scoredReal = scored ? scored.mean_abs_error.toFixed(1) : null;
+  // The full average keeps the rows that no published score covers, so both readings are given when they differ.
+  const over =
+    scored && scored.n < real.n && scoredReal !== allReal
+      ? `, or ${scoredReal}% over those with a published score`
+      : "";
+  return `${parts.join(", ")}. On real proposals, including tariffs and tax cuts, it is ${allReal}%${over}.`;
 }
 
 const TIER_ARTICLE: Record<HomeCandidateTier, "a" | "an"> = {
@@ -230,8 +273,8 @@ const TIER_ARTICLE: Record<HomeCandidateTier, "a" | "an"> = {
 };
 
 /**
- * The explanation behind "Why these two?", built from the pair's actual tiers
- * so it can never claim both proposals are pre-registered when one is not.
+ * The explanation behind "Why these two?", stating the selection rule in plain
+ * words and naming the pair's actual check kinds.
  */
 export function homeTierNote(pair: readonly [string, string]): string {
   const byId = new Map(presets().map((row) => [row.id, row]));
@@ -245,7 +288,7 @@ export function homeTierNote(pair: readonly [string, string]): string {
     grouped.set(own, [...(grouped.get(own) ?? []), name]);
   }
   const parts: string[] = [
-    "Every proposal you can pick here has a published score that I did not tune the calculator to match, so the gap on its card is a test.",
+    "The default pair picks one live proposal that adds to the deficit and one that reduces it. Both have a published score that I did not tune the calculator to match, and neither has the smallest or the largest gap among the eligible proposals, so you see typical accuracy rather than the best or worst match.",
   ];
   const named: string[] = [];
   for (const [tier, names] of grouped) {
@@ -256,7 +299,7 @@ export function homeTierNote(pair: readonly [string, string]): string {
         : `${names.join(" and ")} are ${info.name.toLowerCase()}`,
     );
   }
-  if (named.length) parts.push(`${named.join(", and ")}; each card says what that means.`);
+  if (named.length) parts.push(`${named.join(", and ")}.`);
   parts.push("Rows whose number I set from an existing figure are left out, because they test nothing.");
   return parts.join(" ");
 }

@@ -1,22 +1,22 @@
 // Server-only: the Compare cards for a list of ids, read from the nightly export.
 // The Compare page and the home page's live compare both build from this.
-import type { CompareCard } from "@/components/Compare";
-import { comparisonYears, otherProjection, publishedWindow, sameYears, scopeSentence } from "./comparisonYears";
+import type { CardComparison, CardGap, CompareCard } from "@/components/Compare";
+import { comparisonYears, otherProjection, publishedWindow, sameYears, scopeDiffers, scopeSentence } from "./comparisonYears";
 import { baseline, buildCatalog, isIllustrative, missExplanations, preset, presets } from "./data";
 import { benchHref } from "./tiers";
 import { gapKindsLabel } from "./auditPlain";
-import type { CardGap } from "@/components/Compare";
 import { shareOfGdp } from "./baseline";
 import { fromQuery } from "./package";
-import { money, presetDisplayName, shortLabel } from "./format";
+import { money, organization, presetDisplayName, shortLabel } from "./format";
 import { estimateIdentity, onItsBaseline } from "./identity";
 import { scoredAgainst } from "./lawStatus";
 import { rangePlace } from "./publishedRange";
 import { monthYear } from "./share";
-import type { Credibility } from "./types";
+import type { Credibility, PresetInfo } from "./types";
 
 export function compareCards(ids: string[]): CompareCard[] {
   const index = presets();
+  const buildIds = new Set(buildCatalog().map((row) => row.build_id));
   return ids.flatMap((id) => {
     const file = preset(id);
     if (!file) return [];
@@ -32,18 +32,22 @@ export function compareCards(ids: string[]): CompareCard[] {
           }
         : null;
     const years = c.year_by_year.map((row) => ({ year: row.year, value: row.final_effect }));
+    const item = {
+      id,
+      name: info ? presetDisplayName(info) : shortLabel(c.policy_name),
+      window: c.budget_window,
+      baseline: c.baseline_vintage,
+      tenYear: c.ten_year_deficit_impact,
+      years,
+    };
     return [
       {
         gdpShare: shareOfGdp(baseline().years, years),
         gap: cardGap(c.credibility, c.budget_window, scoredAgainst(info?.status) ? null : c.baseline_vintage),
-        item: {
-          id,
-          name: info ? presetDisplayName(info) : shortLabel(c.policy_name),
-          window: c.budget_window,
-          baseline: c.baseline_vintage,
-          tenYear: c.ten_year_deficit_impact,
-          years,
-        },
+        comparison: cardComparison(item, c.credibility, info),
+        hasWorking: Boolean(file.derivation),
+        inBuild: buildIds.has(id),
+        item,
         status: info?.status ?? null,
         illustrative: isIllustrative(id),
         calculator: onItsBaseline(estimateIdentity(c, "model"), info?.status),
@@ -51,6 +55,59 @@ export function compareCards(ids: string[]): CompareCard[] {
       },
     ];
   });
+}
+
+/**
+ * Compact like-for-like comparison data for the home preview card. Built from
+ * credibility own_row_* fields regardless of whether an approved miss
+ * explanation exists, so cards with smaller gaps still show the matched check.
+ */
+export function cardComparison(
+  item: { id: string; window: string; baseline: string; tenYear: number },
+  cred: Credibility | null | undefined,
+  info: Pick<PresetInfo, "cbo_published" | "cbo_score" | "cbo_range" | "cbo_source" | "cbo_date" | "status"> | undefined,
+): CardComparison | null {
+  if (!info || !info.cbo_published || info.cbo_score === null || !info.cbo_source) return null;
+  const pubWin = publishedWindow(cred);
+  const years = comparisonYears(cred);
+  const cardBaseline = scoredAgainst(info.status) ? null : item.baseline;
+  const older = otherProjection(cred, cardBaseline);
+  const scope = Boolean(scopeDiffers(cred));
+  const matched = typeof cred?.own_row_model_billions === "number" ? cred.own_row_model_billions : null;
+  const gapPct =
+    typeof cred?.own_row_abs_pct_error === "number" && Number.isFinite(cred.own_row_abs_pct_error)
+      ? cred.own_row_abs_pct_error
+      : null;
+  const sameCardWindow =
+    pubWin === years.published &&
+    [years.published, years.run].every((w) => w === "" || sameYears(w, item.window));
+  const matchedDiffers =
+    matched !== null && Math.abs(matched - item.tenYear) >= Math.max(0.05, Math.abs(item.tenYear) * 0.001);
+  const differs = !sameCardWindow || Boolean(older) || scope || matchedDiffers;
+  const hasWhyDiffer = Boolean(
+    cred &&
+      !info.status?.pre_2025_law &&
+      cred.own_row_tier !== "fitted" &&
+      !cred.own_row_range_billions &&
+      typeof cred.own_row_official_billions === "number" &&
+      matched !== null,
+  );
+  return {
+    differs,
+    window: item.window,
+    headline: item.tenYear,
+    publishedValue: info.cbo_score,
+    publishedRange: info.cbo_range ?? null,
+    source: organization(info.cbo_source),
+    date: monthYear(info.cbo_date) || null,
+    publishedWindow: pubWin,
+    scoredWindow: years.run,
+    sameCheckYears: years.same,
+    matchedValue: matched,
+    gapPct,
+    scopeDiffers: scope,
+    whyHref: `/explore/${item.id}${hasWhyDiffer ? "#why-differ" : "#checked"}`,
+  };
 }
 
 /**

@@ -11,6 +11,7 @@ import { buildPackageHref, compareCards } from "@/lib/compareData";
 import {
   AUDIENCE_DOORS,
   homeCandidates,
+  homeChips,
   homeKicker,
   homeSectionParagraphs,
   homeTierNote,
@@ -23,6 +24,7 @@ import { FIGURE_TIERS } from "@/lib/tiers";
 export function HomeView({ pair }: { pair: [string, string] }) {
   const proposalCount = presets().length;
   const candidates = homeCandidates();
+  const chips = homeChips();
   const swapOptions = candidates.map((c) => ({
     id: c.id,
     // Illustrative says how ready the model is; the group says where its benchmark comes from. Show both.
@@ -38,40 +40,61 @@ export function HomeView({ pair }: { pair: [string, string] }) {
         </span>
         <h1>{HOME_HEADLINE}</h1>
         <p className="lede">
-          Pick one of {proposalCount} U.S. tax and spending proposals and see what it would add to or cut from the
-          federal deficit over ten years, worked out year by year. Where a published score exists, it sits beside this
-          calculator&apos;s figure.
+          I score {proposalCount} federal proposals against CBO&apos;s baseline, show who pays and how the arithmetic
+          works, and set each estimate beside the published score where one exists.
         </p>
         <nav className="actions homehero" aria-label="Start here">
           <Link href="/explore" className="button primary">
-            Explore {proposalCount} proposals
+            Browse {proposalCount} proposals
           </Link>
-          <Link href="/build">Build a package</Link>
-          <Link href="/tailor">Score your own rate change</Link>
+          <Link href="/build" className="button quiet">
+            Build a budget package
+          </Link>
+          <Link href="/budget">See where the money comes from and goes</Link>
+        </nav>
+        <form className="homesearch" method="get" action="/explore">
+          <label htmlFor="home-search">Find a proposal</label>
+          <input id="home-search" type="search" name="q" placeholder="tips, tariffs, SALT, Social Security" />
+          <button type="submit">Search</button>
+        </form>
+        <nav className="homechips" aria-label="Popular proposals and topics">
+          {chips.map((chip) => (
+            <Link key={chip.href} href={chip.href} className="homechip">
+              <span className="homechip-label">{chip.label}</span>
+              {chip.kind === "preset" ? (
+                <span className={`homechip-fig ${chip.tenYear > 0 ? "adds" : "reduces"}`}>{chip.figure}</span>
+              ) : null}
+            </Link>
+          ))}
         </nav>
       </header>
 
-      <section className="homeexample" id="example" aria-label="Two proposals compared">
-        <div className="homeexamplehead">
-          <div className="note hometip">
-            <span>Two proposals side by side.</span>
-            <details className="whytip">
-              <summary>Why these two?</summary>
-              <p>{homeTierNote(pair)}</p>
-            </details>
-          </div>
-          <HomeSwap first={pair[0]} second={pair[1]} options={swapOptions} />
-        </div>
-        <Compare cards={compareCards(pair)} buildHref={buildPackageHref(pair)} removable={false} />
-        <p className="trust">
-          {trust.text} <Link href="/audit">See every check</Link> ·{" "}
-          <Link href="/data">Frozen data and API</Link>
-        </p>
+      <section className="homeexample" id="example" aria-label="Compare two proposals">
+        <Compare
+          cards={compareCards(pair)}
+          buildHref={buildPackageHref(pair)}
+          removable={false}
+          variant="home"
+          head={
+            <div className="note hometip">
+              <span>Compare two proposals.</span>
+              <details className="whytip">
+                <summary>Why these two?</summary>
+                <p>{homeTierNote(pair)}</p>
+              </details>
+            </div>
+          }
+          secondControl={<HomeSwap first={pair[0]} second={pair[1]} options={swapOptions} />}
+        />
         <nav className="actions homeactions" aria-label="Compare">
           <Link href={compareHref(pair)} className="primary">
             Compare these, or add a third
           </Link>
         </nav>
+        <p className="trust">
+          {trust.text} <Link href="/audit">See every check</Link> ·{" "}
+          <Link href="/data">Frozen data and API</Link>
+        </p>
       </section>
 
       <section className="audienceband" aria-labelledby="audience-head">
