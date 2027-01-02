@@ -230,11 +230,14 @@ def test_the_vehicles_row_ends_the_credits_when_the_2025_law_did():
 
 def test_the_archived_page_says_what_the_credits_still_cost():
     from fiscal_model.current_law_view import current_law_answer
+    from fiscal_model.edition import live_first_year
     from fiscal_model.preset_ids import resolve_preset
 
     answer = current_law_answer(resolve_preset("ira-clean-energy-repeal"))
     assert answer is not None
-    assert f"${cost_of_all(range(2026, 2036), TODAYS_LAW):.0f} billion over FY2026-2035" in answer.reason
+    first = live_first_year()
+    cost = cost_of_all(range(first, first + 10), TODAYS_LAW)
+    assert f"${cost:.0f} billion over FY{first}-{first + 9}" in answer.reason
     # The amount is the Treasury's, and the answer's first source is the Joint Committee.
     exported = answer.to_export()
     assert exported["second_source"].startswith("Treasury, Tax Expenditures, fiscal year 2028")

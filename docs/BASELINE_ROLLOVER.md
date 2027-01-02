@@ -39,6 +39,10 @@ day, and update one only from its own new edition.
 | What faster deductions for equipment save | `JCT_LISTS` in `bonus_depreciation.py`, each with its own projection | JCT's list, each December |
 | What today's 1% tax on stock buybacks brings in | `rev_excise_stock_buybacks` in the receipts file. `buyback_tax.py` stops with an error if a projection has no such line. `RECEIVED` there holds fiscal year 2025, which only the comparison needs | CBO's detailed receipts, with each projection |
 | CO2 from energy and energy prices, for the carbon tax | `data_files/energy/`, by `scripts/build_energy_inputs.py`, from EIA's spreadsheets and CBO's input file, each pinned by SHA-256. The price index follows the projection | EIA's Annual Energy Outlook, which came out in April in 2026, and CBO's [Carbon Price Model](https://github.com/US-CBO/carbon-price-model) on GitHub. A new outlook moves both pages and no comparison |
+| What each clean-energy credit costs, before and since the law of July 2025 | `data_files/energy/clean_energy_credits.csv`, by `scripts/build_clean_energy_credits.py`, from two of the Treasury's spreadsheets, each pinned by SHA-256 | The Treasury's list of tax breaks, which came out in December in 2026. The older one is the last on the old law and ends with 2034. The archived pages repeat its last year for each year after that |
+| Incomes and deductions by class of income | `data_files/irs_soi/`, tax year 2023 | The IRS's tables, on no fixed day. The README there says what to do. CBO's projection carries them forward |
+| What people deduct for tips, overtime, car loans and their age | `data_files/deductions/claims_ty2025.csv`, by hand | The Treasury, for the returns of 2026. The share of a tax year that arrives in the next fiscal year is the Joint Committee's (JCX-35-25) |
+| The two yearly amounts that are still typed in: ending the minimum tax on large companies, and bringing the larger premium credits back | `TYPED_AMOUNT_YEAR` in `amt.py` and `ptc.py` | None. Both are for fiscal 2026 and grow with the projection's economy from there |
 | What businesses buy, by type of asset | `data_files/business_investment/`, by `scripts/build_business_investment.py` | CBO's investment model on GitHub, once a year. A projection that has no newer purchases grows from the last year on file |
 | CBO's budget options | `spending_options.py`, `data_files/validation/cbo_options_2027/`, the two lists in `assistant/benchmarks.py` | Every second December |
 | The share of earnings below the Social Security cap | `SHARE_BELOW_MAXIMUM` in `scripts/build_projections_by_date.py` | CBO's long-term economic projections, in the same repository (`long_term_economic/rates_<month>.csv`). They came out in March in 2024 and 2025, after the projection, and with it in 2026. Until the new file is there, name the last one, and change it when the new one comes out |
@@ -69,12 +73,17 @@ what the export could not work out and left off a page (nothing should be), whic
 move, whether a comparison moves (none should), which texts still name the old projection
 or its years, and which tests fail.
 
-On 28 December 2026, 65 of the 73 proposals moved, no comparison did, and 52 of 7,890 tests
+On 2 January 2027, 73 of the 75 proposals moved, no comparison did, and 68 of 8,611 tests
 failed. Four of those compare the made-up tables with the lists in the scripts that copy
-CBO's files. The other 48 name the texts and figures to bring up to date (step 8). A test
+CBO's files. The other 64 name the texts and figures to bring up to date (step 8). A test
 that is on neither list has found a fault, or it holds a figure without naming the
 projection. Run the rehearsal again in the weeks before CBO publishes, and after any change
 to how a module reads CBO's tables.
+
+An amount that is typed for one year has to stay with that year when a page's ten years move on. The
+second rehearsal found two pages that would have begun again from the same amount
+([plan](../planning/lanes/REVIEW_rehearsal_january.md)). `tests/test_cbo_edition.py` fails when
+another page does.
 
 With `--keep FOLDER` the copy stays, so the website can be built on the made-up projection:
 
@@ -84,10 +93,11 @@ cd ../rehearsal/web && npm ci && npm run build && npm test
 cd - && git worktree remove --force ../rehearsal
 ```
 
-On the same day the website built there, and 34 of its 692 tests failed. 33 of them type a
-figure, a year or a label from the pages. The other one lays a proposal over the budget
-page, whose own file still had the old years. Read each one. A 35th had found a real fault,
-mended since: the split of a tariff by country did not add up to its score.
+On the same day the website built there, `npm run layout` found nothing wrong, and 37 of its
+707 tests failed. 36 of them type a figure, a year or a label from the pages. The other one
+lays a proposal over the budget page, whose own file still had the old years. Read each one.
+In December a test there had found a real fault, mended since: the split of a tariff by country
+did not add up to its score.
 
 A test that holds a figure worked out on one projection has to name that projection:
 use the `february_2026` fixture in `tests/conftest.py`, or `on_edition()`. Build the page
@@ -171,13 +181,14 @@ question to answer before going on.
 **8. Bring the labels and texts up to date.** Run the test suite, and `npm test` in `web/`.
 What fails now is text and typed figures that quote the old projection:
 
-- the worked answers in `classroom/assignments/`, 17 of the 48;
-- Ask's notes in `fiscal_model/assistant/knowledge/`, 10 of them, above all
+- the worked answers in `classroom/assignments/` (21 tests in January's rehearsal);
+- Ask's notes in `fiscal_model/assistant/knowledge/` (12 tests), above all
   `cbo_baseline_2026.md`, which needs a successor;
-- sentences on the pages that quote a score made here, 11 of them, in
+- sentences on the pages that quote a score made here (10 tests), in
   `public_limitations.py` and `closest_published.py` (`fiscal_model/validation/`);
-- the tables and examples in README, `docs/METHODOLOGY.md` and `docs/ARCHITECTURE.md`,
-  and the example links with `baseline=february2026`;
+- the tables and examples in README, `docs/METHODOLOGY.md`, `docs/ARCHITECTURE.md` and
+  `docs/VALIDATION.md` (14 tests), and the example links with `baseline=february2026`;
+- the methods page of the older app (`tests/test_older_methods_page.py`);
 - how far apart two income thresholds may be before Ask stops calling them alike
   (`SAME_LEVEL_FACTOR` in `assistant/benchmarks.py`);
 - the ten-year total that `tests/test_baseline_export.py` types from CBO's table;

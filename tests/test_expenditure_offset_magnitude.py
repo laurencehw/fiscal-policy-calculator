@@ -62,7 +62,7 @@ def test_mortgage_repeal_uses_poterba_and_sinais_own_ratio():
     assert policy.resolved_offset_magnitude() == pytest.approx(0.145028, abs=5e-7)
 
 
-def test_the_response_to_a_limit_on_gifts_is_worked_out_and_not_a_constant():
+def test_the_response_to_a_limit_on_gifts_is_worked_out_and_not_a_constant(february_2026):
     """The share moves with the limit and with the year, because the returns at it do.
 
     A lower limit takes more of the deduction and makes giving dearer still, but it
@@ -222,7 +222,7 @@ def test_a_ceiling_above_every_bracket_offsets_nothing():
     assert policy.resolved_offset_magnitude() == 0.0
 
 
-def test_the_two_movers_are_the_only_reforms_whose_offset_changed():
+def test_the_two_movers_are_the_only_reforms_whose_offset_changed(february_2026):
     """The lane's own falsification condition, as an assertion.
 
     Every factory's offset on a $100B static is pinned. The two sourced ones

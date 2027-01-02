@@ -10,11 +10,16 @@ This is the one list of what comes next for the Fiscal Policy Calculator, last r
 Each item is one pull request. One that can move a score starts with a plan in [`lanes/`](lanes/) that
 is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rules.
 
-1. **Ending the clean-energy credits that are left.** The three pages on these credits answer for the law before
+1. **The last two typed amounts.** Ending the minimum tax on large companies carries $18.1 billion for fiscal
+   2026, and bringing the larger premium credits back $30.5 billion. Each was set so that ten years come to a
+   published total ([plan](lanes/REVIEW_rehearsal_january.md)). The newest published score of the first is two
+   thirds larger (Tax Foundation, July 2026), and Treasury guidance has eased that tax since 2022. Each page needs
+   yearly amounts from a document, or a method on data.
+2. **Ending the clean-energy credits that are left.** The three pages on these credits answer for the law before
    July 2025. What each credit still costs under today's law is on file, from the Treasury's list of December
    2026: $364 billion over fiscal 2026 to 2035. A live page needs a design first, with or without the plants that
    already run. Tax Foundation has a score of a smaller step on today's law to compare with (July 2026, Option 75).
-2. **Responses without a source.** The ones for employer health insurance, retirement contributions and payroll
+3. **Responses without a source.** The ones for employer health insurance, retirement contributions and payroll
    taxes, as listed under the smaller gaps below.
 
 ## On a date
@@ -36,8 +41,8 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
   then says that the tables on file are out of date. The scores and the household file start from 2023, so
   moving them to 2024 needs a plan of its own.
 - **Early in 2027.** CBO publishes its projections for 2027 to 2037. The steps are in
-  [`docs/BASELINE_ROLLOVER.md`](../docs/BASELINE_ROLLOVER.md). Run `scripts/rehearse_new_edition.py`
-  again in the weeks before.
+  [`docs/BASELINE_ROLLOVER.md`](../docs/BASELINE_ROLLOVER.md). The last rehearsal was on January 2. Run
+  `scripts/rehearse_new_edition.py` again if a method changes before that day.
 
 ## Waiting for the owner
 
@@ -78,8 +83,8 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 Each is described where it was found, in [`lanes/`](lanes/) or in a comment beside the code.
 
 - **Responses without a source.** The extra response of capital gains in the first year (1.20 at a 22%
-  tax rate), employer health insurance (0.20) and retirement contributions (0.30)
-  in `tax_expenditures_core.py`, and how strongly pay moves into untaxed benefits under a payroll tax
+  tax rate), employer health insurance (0.20, on no page and in three comparisons) and retirement
+  contributions (0.30, on no page) in `tax_expenditures_core.py`, and how strongly pay moves into untaxed benefits under a payroll tax
   (0.25 in `payroll.py`). That one is the same for everybody, while an income tax moves people below the
   top bracket much less (0.03).
 - **People in the top brackets.** For two more points on the two highest brackets the calculator is 26%

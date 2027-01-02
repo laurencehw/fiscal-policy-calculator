@@ -13,6 +13,7 @@ from fiscal_model.app_data import CBO_SCORE_MAP, PRESET_POLICIES
 from fiscal_model.baseline import APP_DEFAULT_START_YEAR
 from fiscal_model.methods_manifest import DEFAULT_METHODS_MODULES_PATH
 from fiscal_model.preset_ids import label_for_preset_id
+from fiscal_model.ptc import baseline_credit_cost
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.ui.preset_validation import PRESET_ID_TO_SCORECARD_ID
 from fiscal_model.validation.benchmark_sources import source_for
@@ -252,19 +253,18 @@ def test_the_drug_package_is_the_sum_of_two_pages():
     assert "the sum of two other pages" in _limitations("drug-reform-comprehensive")
 
 
-@pytest.mark.parametrize(
-    ("preset_id", "low", "high", "figures"),
-    [
-        # 959 less about 12%.
-        ("aca-ptc-repeal", 0.875 * -959, 0.885 * -959, ("$959B", "about 12%")),
-        # The other sentence of that page is checked in test_public_limitations.
-        ("ctc-extension", 715.7, 716.0, ("$640B", "$692.8B")),
-    ],
-)
-def test_the_other_sentences_match_the_score(preset_id, low, high, figures):
-    low, high = sorted((low, high))
-    policy, use_real_data = _build_preset_policy(label_for_preset_id(preset_id))
-    scorer = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR, use_real_data=use_real_data)
-    assert low < sum(scorer.score_policy(policy).final_deficit_effect) < high
-    for figure in figures:
-        assert figure in _limitations(preset_id)
+def test_the_sentence_on_ending_the_premium_credits_matches_the_score():
+    years = range(APP_DEFAULT_START_YEAR, APP_DEFAULT_START_YEAR + 10)
+    cost = sum(map(baseline_credit_cost, years))
+    text = _limitations("aca-ptc-repeal")
+    assert f"${cost:.0f}B over FY{years[0]}-{years[-1]}, and takes off about 12%" in text
+    assert 0.115 < 1 + _page_score("aca-ptc-repeal") / cost < 0.125
+
+
+def test_the_child_credit_page_has_the_amounts_its_sentence_names(february_2026):
+    """The sentence itself is checked in test_public_limitations."""
+    policy, real_data = _build_preset_policy(label_for_preset_id("ctc-extension"), start_year=2026)
+    scorer = FiscalPolicyScorer(start_year=2026, use_real_data=real_data)
+    assert 715.7 < sum(scorer.score_policy(policy).final_deficit_effect) < 716.0
+    for figure in ("$640B", "$692.8B"):
+        assert figure in _limitations("ctc-extension")

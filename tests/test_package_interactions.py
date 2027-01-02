@@ -75,14 +75,16 @@ def test_microsim_measurable_ids_match_what_the_repository_can_express(catalog):
 @pytest.mark.parametrize(
     ("build_id", "first"), [("top-rate-39-6", 2026), ("salt-cap-40k-permanent", 2030)]
 )
-def test_a_members_reform_is_the_law_of_its_who_pays_table_year_by_year(build_id, first):
+def test_a_members_reform_is_the_law_of_its_who_pays_table_year_by_year(
+    build_id, first, february_2026
+):
     from fiscal_model.app_data import PRESET_POLICIES
     from fiscal_model.composer.composer import _build_preset_policy
     from fiscal_model.distribution_laws import policy_to_microsim_law
     from fiscal_model.preset_ids import preset_id_for_token
 
     label = next(k for k in PRESET_POLICIES if preset_id_for_token(k) == build_id)
-    policy, _ = _build_preset_policy(label, PRESET_POLICIES[label])
+    policy, _ = _build_preset_policy(label, PRESET_POLICIES[label], start_year=2026)
     reforms = pi.microsim_reforms(build_id)
     assert list(reforms) == list(range(first, 2036))
     for year, reform in reforms.items():

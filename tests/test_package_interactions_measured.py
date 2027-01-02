@@ -109,7 +109,7 @@ def test_a_higher_rate_above_one_million_loses_a_seventh_to_salt_repeal():
     assert m.joint < 0
 
 
-def test_a_cut_of_every_rate_and_a_larger_amt_exemption_do_much_more_together():
+def test_a_cut_of_every_rate_and_a_larger_amt_exemption_do_much_more_together(february_2026):
     """The cut brings the minimum tax back for many families, and a larger exemption is worth
     something only to those who owe it. For a higher rate at the top it hardly matters."""
     cut = _measure("a-cut", ALL_RATES_CUT, "b-amt", AMT_PLUS)
@@ -204,7 +204,7 @@ def _credit_law(policy) -> dict[str, float]:
 
 
 @pytest.mark.parametrize("other", ["top-rate-39-6", "salt-cap-repeal", "charitable-deduction-cap"])
-def test_the_childless_credit_measures_no_overlap(other):
+def test_the_childless_credit_measures_no_overlap(other, february_2026):
     """Build says these pairs do not overlap. Here is the evidence."""
     credit = _credit_law(create_restore_2021_childless_credit())
     m = _measure("credit", credit, "other", pi.microsim_reforms(other)[2026])

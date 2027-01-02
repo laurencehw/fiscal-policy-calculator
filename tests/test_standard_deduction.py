@@ -16,7 +16,7 @@ from fiscal_model import FiscalPolicyScorer, tax_exemption
 from fiscal_model.cbo_income_detail import series
 from fiscal_model.cbo_tax_parameters import parameter
 from fiscal_model.credits_current_law import families_in
-from fiscal_model.edition import current_edition, on_edition
+from fiscal_model.edition import current_edition, live_first_year, on_edition
 from fiscal_model.keep_your_pay import DEDUCTION_AND_RATES, higher_rates_page
 from fiscal_model.salt_itemizers import STATUSES, RestOfLaw, class_floors, law_in
 from fiscal_model.standard_deduction import (
@@ -69,7 +69,7 @@ def test_the_same_law_three_times_changes_nothing():
 
 
 @pytest.mark.parametrize("year", YEARS)
-def test_the_first_and_the_last_check_of_the_plan(year):
+def test_the_first_and_the_last_check_of_the_plan(year, february_2026):
     """Today's tax is close to CBO's, and nobody pays more with the larger deduction.
 
     The plan allowed 1%. Since the returns have CBO's incomes of each year, the tax is up to 1.1%
@@ -82,6 +82,15 @@ def test_the_first_and_the_last_check_of_the_plan(year):
     assert result.lower > 100.0
     assert result.cost == pytest.approx(sum(result.cost_by_group))
     assert result.raised_by_rates == pytest.approx(sum(result.raised_by_group))
+
+
+def test_todays_tax_is_near_cbos_on_the_live_projection():
+    """The same check with more room, for the day the site moves to a new projection."""
+    first = live_first_year()
+    projected = series(current_edition(), "rev_iit_tax_before_credits")
+    for year in range(first, first + 10):
+        today = priced(year, DEDUCTION_AND_RATES).tax_before_credits[0]
+        assert 0.97 < today / projected[year] < 1.04, year
 
 
 def test_the_tax_of_2023_by_income_class_is_the_irs_tables():

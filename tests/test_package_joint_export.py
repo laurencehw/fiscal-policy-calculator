@@ -60,21 +60,13 @@ def test_measured_share_is_reproduced_exactly(shipped):
         if pair["kind"] == pi.KIND_INTERACTING:
             measured = pi.measured_interaction_share(pair["a"], pair["b"])
             assert measured is not None
-            assert pair["share"] == pytest.approx(measured.share, rel=1e-9)
+            # The export keeps ten digits (``scripts/export_static.py``).
+            assert pair["share"] == pytest.approx(measured.share, rel=1e-9, abs=0)
             assert pair["reference"] == measured.reference
             assert pair["method"] == measured.method
-    pair = next(
-        p for p in shipped["pairs"] if (p["a"], p["b"]) == ("salt-cap-repeal", "top-rate-39-6")
-    )
-    m = pi.measured_interaction_share(pair["a"], pair["b"])
-    assert m is not None
-    # The export keeps ten digits (``scripts/export_static.py``).
-    assert pair["share"] == pytest.approx(m.share, rel=1e-9, abs=0)
-    assert pair["reference"] == m.reference == "top-rate-39-6"
-    assert round(m.share * 100, 1) == -14.8
 
 
-def test_pairwise_overlaps_stand_in_for_the_joint_run():
+def test_pairwise_overlaps_stand_in_for_the_joint_run(february_2026):
     """Build adds pairs. Lane BL3 registered 5% of the total as the most that may miss.
 
     Two sets miss by more. In both the end of the SALT cap and the tax increases beside it nearly
@@ -139,6 +131,7 @@ def test_pairwise_overlaps_stand_in_for_the_joint_run():
 #: household file, and REVIEW_gift_limit.md the last ones for the five of the limit on gifts. Its
 #: section 11 moved three of those from the household file to the tax returns.
 NEW_SHARES = {
+    ("salt-cap-repeal", "top-rate-39-6"): -0.148,
     ("charitable-deduction-cap", "top-rate-39-6"): 0.0470,
     ("charitable-deduction-cap", "salt-cap-repeal"): -0.1137,
     ("corporate-28pct", "fdii-repeal"): 0.244,
@@ -158,7 +151,7 @@ NEW_SHARES = {
 
 
 @pytest.mark.parametrize("pair", sorted(NEW_SHARES))
-def test_the_overlaps_registered_in_advance(pair):
+def test_the_overlaps_registered_in_advance(pair, february_2026):
     m = pi.measured_interaction_share(*pair)
     assert m is not None and m.share == pytest.approx(NEW_SHARES[pair], abs=6e-4)
 

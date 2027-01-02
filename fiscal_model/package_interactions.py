@@ -53,7 +53,7 @@ from functools import lru_cache
 from itertools import combinations
 from typing import Any
 
-from fiscal_model.edition import current_edition
+from fiscal_model.edition import EDITIONS, current_edition
 from fiscal_model.spending_options import CHANNEL_LABELS as _SPENDING_CHANNEL_LABELS
 from fiscal_model.spending_options import SPENDING_OPTIONS as _SPENDING_OPTIONS
 
@@ -422,10 +422,9 @@ def merge_reforms(reforms: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
 
 # ── The microsim (lazy; everything below is only reached on demand) ──────
 def _years() -> range:
-    """The ten tax years an overlap adds up, from the first fiscal year that Build shows."""
-    from fiscal_model.baseline import APP_DEFAULT_START_YEAR
-
-    return range(APP_DEFAULT_START_YEAR, APP_DEFAULT_START_YEAR + 10)
+    """The ten tax years an overlap adds up: those of the projection in use, as Build shows them."""
+    first = EDITIONS[current_edition()].first_year
+    return range(first, first + 10)
 
 
 def joint_tax_changes(packages: Sequence[Sequence[ReformsByYear]]) -> list[float]:
@@ -504,7 +503,7 @@ def _reforms_of(edition: str, build_id: str) -> dict[int, dict[str, Any]]:
     )
     if label is None:
         return {}
-    policy, _ = _build_preset_policy(label, PRESET_POLICIES[label])
+    policy, _ = _build_preset_policy(label, PRESET_POLICIES[label], start_year=_years()[0])
     first = first_year_in_force(policy)
     found = {}
     for year in _years():
@@ -614,17 +613,17 @@ def _foreign_income_revenue(build_id: str, corporate_rate: float) -> float:
 def _deduction_revenue(build_id: str, limit_on_taxes: str) -> float:
     """The ten-year score of one page under one limit on state and local taxes, $B."""
     from fiscal_model import FiscalPolicyScorer, tax_expenditures
-    from fiscal_model.baseline import APP_DEFAULT_START_YEAR
 
+    first = _years()[0]
     create = {
         "charitable-deduction-cap": tax_expenditures.create_cap_charitable_deduction,
         "mortgage-deduction-eliminate": tax_expenditures.create_eliminate_mortgage_deduction,
     }[build_id]
     policy = replace(
-        create(start_year=APP_DEFAULT_START_YEAR),
+        create(start_year=first),
         salt_baseline=tax_expenditures.SaltCapBaseline[limit_on_taxes],
     )
-    result = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR).score_policy(policy)
+    result = FiscalPolicyScorer(start_year=first).score_policy(policy)
     return -float(result.final_deficit_effect.sum())
 
 

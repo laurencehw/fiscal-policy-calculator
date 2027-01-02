@@ -72,7 +72,7 @@ def test_mapping_is_one_rule_at_every_threshold():
         }
 
 
-def test_threshold_policies_are_byte_identical_to_before(engine):
+def test_threshold_policies_are_byte_identical_to_before(engine, february_2026):
     """A policy above a threshold is untouched: same reform dict as the old
     branch, same table to the last bit. Recorded twice since then: in R6c, when
     the survey was first matched to the IRS's returns (21.06 -> 63.99), and with
