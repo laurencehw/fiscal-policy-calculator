@@ -214,7 +214,7 @@ billion (JCX-18-22). And the view with economic feedback treats these credits li
 dollar are spent, although companies get most of the money. That rule stays as section 5 said. The page on methods says
 so, and the roadmap has it as a gap.
 
-## 9. What a second reader found (January 2, 2027, 05:00 UTC)
+## 9. What a second reader found (January 2, 2027, 04:43 UTC)
 
 Gemini Neon High read the whole piece. It compared the 308 amounts in the file with the Treasury's two PDFs, worked
 out the four totals again without my code, and looked for texts that no longer hold. The amounts and the totals are
