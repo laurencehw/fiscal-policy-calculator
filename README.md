@@ -143,12 +143,12 @@ A score is set beside a published one wherever a document prints one for the pol
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 54 | 8.7% | 5.8% | 47 | 49 |
-| Real-policy checks (`reconstruction`) | 79 | 26.4% | 15.6% | 37 | 49 |
+| Real-policy checks (`reconstruction`) | 79 | 26.3% | 15.6% | 37 | 50 |
 | Tuned to match (`fitted`) | 8 | 10.9% | 0.2% | 6 | 6 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.4% over 82. Another 3 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.5% over 82.
-- **Gaps above 100%.** 3 of the 79 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.3%.
-- **Published figures.** Of the 141 comparisons that count, 135 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.4% (76 of them) and the tuned ones 16.5% (5).
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.2% over 82. Another 3 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.4% over 82.
+- **Gaps above 100%.** 3 of the 79 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.2%.
+- **Published figures.** Of the 141 comparisons that count, 135 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.2% (76 of them) and the tuned ones 16.5% (5).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 43.0% off on average. Only 3 of them had a typed-in amount to take away, and those average 68.2%.
 - **"Who pays".** Against nine published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.9 for ending the one for gifts, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
@@ -433,7 +433,7 @@ The range for taxable income is the one in Saez, Slemrod and Giertz (2012). The 
 3. **State modeling approximate** — Ten states only. The rate curves are for one single filer with wages, and local taxes and state credits are left out
 4. **Economic feedback is a scenario** — The responses are CBO's, but beside CBO's own estimates for three laws the amounts are far off. On 40 of the 77 pages the calculator can't work out how much more or less people would work, and counts no change
 5. **Aging source data** — Individual returns are for tax year 2023, corporate returns and deductions by state for 2022. Scores grow them with CBO's projections
-6. **Distributional tests are still narrow** — Nine published tables, with average gaps of 0.5 to 3.9 share points. The SALT cap is the weak one: returns above \$1 million get 40% of the tax cut here and 52% in the Joint Committee's table. No published table was found for the limit on gifts, only one for the whole deduction, and the household file comes close to that one. The investment tax on active owners goes by the IRS's count of S corporation profits and has no published table either. The highest fifth of families gets about half the share of the deductions for tips and overtime that the Tax Policy Center gives it
+6. **Distributional tests are still narrow** — Nine published tables, with average gaps of 0.5 to 3.9 share points. The SALT cap is the weak one: returns above \$1 million get 40% of the tax cut here and 52% in the Joint Committee's table. No published table was found for the limit on gifts, only one for the whole deduction, and the household file comes close to that one. The investment tax on active owners goes by the IRS's count of S corporation profits and has no published table either. The highest fifth of families gets 36% of the deduction for overtime, where the Tax Policy Center gives it 47%
 
 ### Data freshness
 

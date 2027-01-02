@@ -99,8 +99,22 @@ SCORED_BY_FAMILY_NOTE = (
 CLAIMS_NOTE = (
     "The survey does not say who claims this deduction. The Treasury counted the claims for 2025 "
     "below $100,000 of income, from $100,000 to $200,000, and above. Inside each of these classes "
-    "I assume that a family's income changes neither its chance of claiming nor the amount."
 )
+INSIDE_A_CLASS = {
+    "tips": (
+        "I assume that people with the same pay have the same chance. It comes from the Treasury's "
+        "share of people with tips in each occupation and from the pay in these occupations, which "
+        "another survey of the Census Bureau asks about every month."
+    ),
+    "overtime": (
+        "I assume that people with the same pay have the same chance. It comes from another survey "
+        "of the Census Bureau, which asks every month how much people paid by the hour worked and "
+        "earned."
+    ),
+    "car_loan": (
+        "I assume that a family's income changes neither its chance of claiming nor the amount."
+    ),
+}
 OLDER_PEOPLE_NOTE = (
     "Each person of 65 and over gets the deduction that the law allows at the family's income. "
     "It saves nothing to a family that owes no income tax."
@@ -117,9 +131,9 @@ DEPENDENTS_NOTE = (
 HIGHEST_FIFTH_NOTE = (
     "The Tax Policy Center's table for 2026 gives {published}% of this tax cut to the fifth of "
     "families with the highest incomes, by a broader measure of income. This one gives them "
-    "{calculated}%, so the share here for the highest fifth may be too low."
+    "{calculated}%."
 )
-HIGHEST_FIFTH_SHARES = {"tips": (21, 12), "overtime": (47, 25)}
+HIGHEST_FIFTH_SHARES = {"tips": (21, 23), "overtime": (47, 36)}
 
 
 @dataclass(frozen=True)
@@ -240,8 +254,9 @@ def _temporary_deduction_notes(policy: TemporaryDeductionPolicy, year: int) -> l
     if policy.deduction == "senior":
         parents = DEPENDENTS_NOTE.format(who="parents who live with a child", share="less than 1%")
         return [OLDER_PEOPLE_NOTE, families, parents]
-    students = DEPENDENTS_NOTE.format(who="students with a job", share="about 1%")
-    notes = [CLAIMS_NOTE, families, students]
+    share = "less than 1%" if policy.deduction == "overtime" else "about 1%"
+    students = DEPENDENTS_NOTE.format(who="students with a job", share=share)
+    notes = [CLAIMS_NOTE + INSIDE_A_CLASS[policy.deduction], families, students]
     if policy.deduction in HIGHEST_FIFTH_SHARES:
         published, calculated = HIGHEST_FIFTH_SHARES[policy.deduction]
         notes.append(HIGHEST_FIFTH_NOTE.format(published=published, calculated=calculated))

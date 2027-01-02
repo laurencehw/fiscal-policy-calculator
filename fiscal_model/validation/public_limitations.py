@@ -376,8 +376,7 @@ _CLAIMS = (
 )
 _WHO_CLAIMS = (
     "The survey behind the score does not say who claims the deduction. The Treasury counted "
-    "claims below $100,000 of income, from there to $200,000, and above. In each of these classes "
-    "I give everyone who could claim it the same chance, and every claim the same size."
+    "claims below $100,000 of income, from there to $200,000, and above. "
 )
 _SALT_ITEMIZERS = (
     "After 2029, when the cap falls back to $10,000, the calculator has far fewer "
@@ -1036,15 +1035,23 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     "tips-deduction-permanent": (
         _CLAIMS,
-        f"{_WHO_CLAIMS} If the chance rose in line with pay inside a class, the cost would be about "
-        "25% higher.",
+        f"{_WHO_CLAIMS}Inside each of these classes the chance and the size of a claim go by each "
+        "earner's pay. They come from the Treasury's figures on tips in each occupation and a Census "
+        "Bureau survey of pay. That people with the same pay have the same chance is an assumption. "
+        "Read in other ways, the survey gives a cost from 5% lower to 10% higher.",
+        "Nearly half of the claims save nothing here, because the return would owe no income tax "
+        "anyway. If only people with taxable income had claimed, the cost would be about a quarter "
+        "higher.",
         "The model leaves out pay relabeled as tips if the deduction became "
         "permanent, which would raise the cost.",
     ),
     "overtime-deduction-permanent": (
         _CLAIMS,
-        f"{_WHO_CLAIMS} If the chance rose in line with pay inside a class, the cost would be about "
-        "15% higher.",
+        f"{_WHO_CLAIMS}Inside each of these classes the chance and the size of a claim go by each "
+        "earner's pay. They come from a Census Bureau survey that asks people paid by the hour how "
+        "long they worked last week. That everybody who gets overtime pay gets it in the same share "
+        "of weeks is an assumption, and people with a salary are left out. Read in other ways, the "
+        "survey gives a cost from 1% lower to 4% higher.",
         "The model leaves out extra overtime hours and pay relabeled as "
         "overtime if the deduction became permanent, which would raise the cost.",
     ),
@@ -1068,7 +1075,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "Only loans made after 2024 qualify, so each year adds another year of loans. I assume "
         "that as many cars qualify every year as in 2025, and that a new loan grows with "
         "consumer prices.",
-        _WHO_CLAIMS,
+        f"{_WHO_CLAIMS}In each of these classes I give everyone who could claim it the same chance, "
+        "and every claim the same size.",
         "About 1.4 million returns claimed the deduction for 2025, far fewer "
         "than the published estimate implies. That estimate was made before "
         "anyone had filed.",

@@ -96,9 +96,9 @@ SCORED_FAMILY_PAGES = {
 #: the five groups, and the share of families that pay less.
 TEMPORARY_DEDUCTION_PAGES = {
     "car-loan-interest-deduction-permanent": ([0.0, 0.121, 0.211, 0.313, 0.355], 3.0),
-    "overtime-deduction-permanent": ([0.0, 0.140, 0.256, 0.353, 0.251], 13.6),
+    "overtime-deduction-permanent": ([0.0, 0.039, 0.187, 0.412, 0.362], 14.9),
     "senior-deduction-permanent": ([0.0, 0.075, 0.225, 0.430, 0.270], 15.1),
-    "tips-deduction-permanent": ([0.0, 0.167, 0.337, 0.375, 0.121], 3.3),
+    "tips-deduction-permanent": ([0.0, 0.169, 0.310, 0.286, 0.234], 2.2),
 }
 #: Pages that show somebody else's table, and that table's own total in billions.
 PUBLISHED_PAGES = {

@@ -1018,7 +1018,7 @@
     {
       "id": "temporary_deductions",
       "title": "Deductions for tips, overtime, older people and car loans",
-      "summary": "Four deductions in today's tax law are due to end after a few years. I score keeping one of them by working out every family's income tax twice in each later year, without the deduction and with it. The families have the number of people and the incomes that the Congressional Budget Office projects for the year, and the tax has all of that year's law, with the credits that are paid out. Older people get what the law allows at their income, and I raise the total until it matches what the Treasury counted in claims. The survey behind the families does not say who gets tips, works overtime or has a car loan. For those three I take the Treasury's count of claims in three classes of income. The law's income limits stay in dollars, so they take more away as incomes rise.",
+      "summary": "Four deductions in today's tax law are due to end after a few years. I score keeping one of them by working out every family's income tax twice in each later year, without the deduction and with it. The families have the number of people and the incomes that the Congressional Budget Office projects for the year, and the tax has all of that year's law, with the credits that are paid out. Older people get what the law allows at their income, and I raise the total until it matches what the Treasury counted in claims. The survey behind the families does not say who gets tips, works overtime or has a car loan. For those three I take the Treasury's count of claims in three classes of income. Inside a class the chance of tips and of overtime goes by each earner's pay. For tips it comes from the Treasury's figures for each occupation, and for both from a survey of the Census Bureau that asks about pay, hours and occupation every month. The law's income limits stay in dollars, so they take more away as incomes rise.",
       "equations": [
         {
           "text": "cost = sum(claiming * (tax_without - tax_with))",
@@ -1026,8 +1026,8 @@
           "source_symbol": "claiming"
         },
         {
-          "text": "deducted = max(0, amount * growth - off_per_1000 * steps)",
-          "where": "amount is what each claim had in 2025 before the income limit. growth is that of wages per return for tips and overtime. Each year brings as many new car loans, larger by the rise in consumer prices, and a loan costs less interest as it is paid off. steps counts the thousands of dollars that the family's income is above the limit, and off_per_1000 is what the law takes away for each. Older people have the law's own amount.",
+          "text": "deducted = max(0, min(most, amount * growth) - off_per_1000 * steps)",
+          "where": "amount is what a claim had in 2025 before the law's limits, and most is the largest deduction that the law allows. growth is that of wages per return for tips and overtime. Each year brings as many new car loans, larger by the rise in consumer prices, and a loan costs less interest as it is paid off. steps counts the thousands of dollars that the family's income is above the limit, and off_per_1000 is what the law takes away for each. Older people have the law's own amount.",
           "source_symbol": "off_per_1000"
         },
         {
@@ -1041,7 +1041,7 @@
       "validation_classes": [],
       "worked_example": "senior-deduction-permanent",
       "shortcuts": [
-        "Inside a class of income everyone who could claim has the same chance and the same amount. If people with more pay claimed more often, keeping the deductions for tips and overtime would cost more.",
+        "People with the same pay have the same chance of tips or overtime, and everybody who gets overtime pay gets it in the same share of weeks. People with a salary who get overtime pay are left out. For car loans every return in a class of income has the same chance and the same amount.",
         "People could call more of their pay tips or overtime if the deduction stayed. I leave that out, and it would raise the cost.",
         "Keeping the deduction for older people costs more here than in three published estimates, and I found no reason for it."
       ],

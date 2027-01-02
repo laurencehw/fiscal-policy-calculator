@@ -22,18 +22,18 @@
       "extend_enhanced_ptc"
     ],
     "reconstruction": {
-      "mean_abs_error": 26.4,
+      "mean_abs_error": 26.3,
       "median_abs_error": 15.6,
       "n": 79,
       "within_15pct": 37,
-      "within_25pct": 49
+      "within_25pct": 50
     },
     "reconstruction_carried_put_back": {
-      "mean_abs_error": 26.5,
+      "mean_abs_error": 26.4,
       "median_abs_error": 16.2,
       "n": 82,
       "within_15pct": 38,
-      "within_25pct": 50
+      "within_25pct": 51
     },
     "reconstruction_over_100pct": {
       "rows": [
@@ -51,26 +51,26 @@
         }
       ],
       "without_them": {
-        "mean_abs_error": 21.3,
+        "mean_abs_error": 21.2,
         "median_abs_error": 15.4,
         "n": 76,
         "within_15pct": 37,
-        "within_25pct": 49
+        "within_25pct": 50
       }
     },
     "reconstruction_published_targets": {
-      "mean_abs_error": 26.4,
+      "mean_abs_error": 26.2,
       "median_abs_error": 15.4,
       "n": 76,
       "within_15pct": 37,
-      "within_25pct": 47
+      "within_25pct": 48
     },
     "reconstruction_retired_held_in_place": {
-      "mean_abs_error": 35.4,
+      "mean_abs_error": 35.2,
       "median_abs_error": 16.8,
       "n": 82,
       "within_15pct": 37,
-      "within_25pct": 50
+      "within_25pct": 51
     },
     "retired_targets": {
       "n": 3,
@@ -1430,11 +1430,11 @@
             "worst_policy_id": "jct2024_buyback_tax_4pct"
           },
           {
-            "design_weighted_mean_abs_error": 30.0,
+            "design_weighted_mean_abs_error": 29.7,
             "designs": 37,
             "key": "adds_to_deficit",
             "label": "Adds to the deficit",
-            "mean_abs_error": 30.0,
+            "mean_abs_error": 29.7,
             "median_abs_error": 15.6,
             "n": 37,
             "within_15pct": 17,
@@ -1444,11 +1444,11 @@
         ],
         "by_size": [
           {
-            "design_weighted_mean_abs_error": 40.7,
+            "design_weighted_mean_abs_error": 40.3,
             "designs": 23,
             "key": "under_200",
             "label": "Under $200B",
-            "mean_abs_error": 40.7,
+            "mean_abs_error": 40.3,
             "median_abs_error": 22.3,
             "n": 23,
             "within_15pct": 8,
@@ -1482,11 +1482,11 @@
         ],
         "by_source": [
           {
-            "design_weighted_mean_abs_error": 25.5,
+            "design_weighted_mean_abs_error": 25.1,
             "designs": 23,
             "key": "cbo",
             "label": "CBO",
-            "mean_abs_error": 25.5,
+            "mean_abs_error": 25.1,
             "median_abs_error": 19.9,
             "n": 23,
             "within_15pct": 10,

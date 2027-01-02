@@ -21,7 +21,7 @@
     },
     "reconstruction": {
       "n": 79,
-      "mean_abs_percent_difference": 26.43696364,
+      "mean_abs_percent_difference": 26.31497209,
       "median_abs_percent_difference": 15.62392159,
       "within_15pct": 37
     },
@@ -202,7 +202,7 @@
     },
     "Deductions": {
       "n": 4,
-      "mean_abs_percent_difference": 42.57975363,
+      "mean_abs_percent_difference": 40.17042042,
       "within_15pct": 0,
       "ratings": {
         "Poor": 3,
@@ -3550,17 +3550,17 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2025-08",
       "benchmark_url": "https://www.cbo.gov/publication/61466",
-      "model_10yr_billions": 38.42407483,
-      "difference_billions": -13.57592517,
-      "percent_difference": -26.1075484,
-      "abs_percent_difference": 26.1075484,
+      "model_10yr_billions": 34.8224265,
+      "difference_billions": -17.1775735,
+      "percent_difference": -33.03379518,
+      "abs_percent_difference": 33.03379518,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
         "CBO's August 2025 figure predates the first filing season.",
         "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
       ],
-      "notes": "Worked out family by family from the claims for tax year 2025; planning/lanes/REVIEW_temporary_deductions.md.",
+      "notes": "Worked out family by family from the claims for tax year 2025; planning/lanes/REVIEW_temporary_deductions.md and planning/lanes/REVIEW_who_claims_tips_and_overtime.md.",
       "scored_window": "FY2025-2034",
       "scored_baseline": "February 2026",
       "provenance": "line_item",
@@ -3596,17 +3596,17 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2025-08",
       "benchmark_url": "https://www.cbo.gov/publication/61466",
-      "model_10yr_billions": 81.63635343,
-      "difference_billions": -55.36364657,
-      "percent_difference": -40.41142085,
-      "abs_percent_difference": 40.41142085,
+      "model_10yr_billions": 104.3284575,
+      "difference_billions": -32.67154247,
+      "percent_difference": -23.84784122,
+      "abs_percent_difference": 23.84784122,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
         "CBO's August 2025 figure predates the first filing season.",
         "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
       ],
-      "notes": "Worked out family by family from the claims for tax year 2025; planning/lanes/REVIEW_temporary_deductions.md.",
+      "notes": "Worked out family by family from the claims for tax year 2025; planning/lanes/REVIEW_temporary_deductions.md and planning/lanes/REVIEW_who_claims_tips_and_overtime.md.",
       "scored_window": "FY2025-2034",
       "scored_baseline": "February 2026",
       "provenance": "line_item",
@@ -7672,7 +7672,7 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 26.1075484,
+        "abs_percent_difference": 33.03379518,
         "known_limitations": [
           "CBO's August 2025 figure predates the first filing season.",
           "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
@@ -7690,7 +7690,7 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 40.41142085,
+        "abs_percent_difference": 23.84784122,
         "known_limitations": [
           "CBO's August 2025 figure predates the first filing season.",
           "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
