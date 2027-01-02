@@ -93,3 +93,26 @@ The two pages get a pull request each, because the second one waits for the IRS'
   p. 10).
 - `estimate_ptc_cost` had raised the first year of every change by 4% a year, also for ending the credits, which has an amount for each year.
   It adds up the years now. Nothing on the site uses it.
+
+## 7. Before the code for the minimum tax (January 2, 2027, 12:02 UTC)
+
+The owner allowed five IRS files for tax year 2023, and I read them. Nothing is scored yet. What they add to section 4:
+
+- **The IRS prints the tax twice.** Table 11 of the *Corporation Income Tax Returns Complete Report* and Schedule J in Publication 5108
+  (p. 17) have $5,387,400 thousand on 6,738 returns. Part II of Form 4626 (pp. 180 and 181) has $5,274,199 thousand on 5,933 returns.
+  The first is the tax as it stands in what companies owed. The second is the same line on the forms they attached, and some attached
+  none. I take the first. It is 2.1% higher, which adds about $1.4 billion over ten years.
+- **A file of its own.** The table for 2019 to 2022 that the corporate rate pages read stays as it is. Its newest year sets their
+  credit factor, and a rule says that the factor is not reset (`REVIEW_corporate_receipts.md`).
+- **Calendar years.** CBO's profits are for fiscal years. A tax year takes three quarters of its own fiscal year and a quarter of the next.
+- **The comparison** covers fiscal 2022 to 2031 and runs on the projection that all comparisons use. The tax began with 2023, so 2022
+  has nothing.
+- **A check on "the same share of profits".** Companies that print an amount in their annual reports paid $1.09 billion for 2023,
+  $1.14 billion for 2024 and $0.97 billion for 2025 (Ethington, Hoopes and Thornock, Tax Policy Network, July 13, 2026). Nine, nine and
+  seven companies are in these sums, so they say little about the level. They don't show a rise. CBO's profits grow 12% between the
+  same years. This sets no input.
+- **No official projection.** I looked for one in CBO's outlook of February 2026, as far as I could read it, in its report of August 2026
+  on revenue projections, in its report of December 2026 on accuracy, and in the budget's chapter on receipts of April 2026. None prints
+  what this tax is expected to bring in.
+
+The ranges in section 5 stay as they are.
