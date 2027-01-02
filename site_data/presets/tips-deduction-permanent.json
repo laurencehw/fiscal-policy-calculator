@@ -150,6 +150,7 @@
       "limitations": [
         "The base is what filers claimed for 2025, as the Treasury Department counted returns through the April 2026 deadline. Treasury prints those counts as minimums, so late-filed returns are missing.",
         "The survey behind the score does not say who claims the deduction. The Treasury counted claims below $100,000 of income, from there to $200,000, and above. Inside each of these classes the chance and the size of a claim go by each earner's pay. They come from the Treasury's figures on tips in each occupation and a Census Bureau survey of pay. That people with the same pay have the same chance is an assumption. Read in other ways, the survey gives a cost from 5% lower to 10% higher.",
+        "Nearly half of the claims save nothing here, because the return would owe no income tax anyway. If only people with taxable income had claimed, the cost would be about a quarter higher.",
         "The model leaves out pay relabeled as tips if the deduction became permanent, which would raise the cost."
       ],
       "caption": "No error range: none of the option checks is on a deduction for tips, overtime, seniors or car-loan interest. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
@@ -320,6 +321,7 @@
       "limitations": [
         "The base is what filers claimed for 2025, as the Treasury Department counted returns through the April 2026 deadline. Treasury prints those counts as minimums, so late-filed returns are missing.",
         "The survey behind the score does not say who claims the deduction. The Treasury counted claims below $100,000 of income, from there to $200,000, and above. Inside each of these classes the chance and the size of a claim go by each earner's pay. They come from the Treasury's figures on tips in each occupation and a Census Bureau survey of pay. That people with the same pay have the same chance is an assumption. Read in other ways, the survey gives a cost from 5% lower to 10% higher.",
+        "Nearly half of the claims save nothing here, because the return would owe no income tax anyway. If only people with taxable income had claimed, the cost would be about a quarter higher.",
         "The model leaves out pay relabeled as tips if the deduction became permanent, which would raise the cost."
       ],
       "caption": "No error range: none of the option checks is on a deduction for tips, overtime, seniors or car-loan interest. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
