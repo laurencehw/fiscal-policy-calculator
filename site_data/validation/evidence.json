@@ -689,7 +689,7 @@
     },
     "corporate_credit_factor": 0.739,
     "distinct_designs": 26,
-    "error_mass": 469.2,
+    "error_mass": 469.3,
     "mean_abs_error": 8.7,
     "median_abs_error": 5.8,
     "n": 54,
@@ -824,7 +824,7 @@
       "designs_deficit_increasing": 0,
       "designs_deficit_reducing": 3,
       "distinct_designs": 3,
-      "error_mass": 58.7,
+      "error_mass": 58.8,
       "label": "tax expenditure",
       "mean_abs_error": 14.7,
       "median_abs_error": 12.1,
@@ -1025,8 +1025,8 @@
     },
     {
       "class": "tax_expenditure",
-      "error": 14.5,
-      "model": -556.6,
+      "error": 14.6,
+      "model": -556.0,
       "policy_id": "cbo2023_opt6_employer_health_income_only",
       "published": -651.4
     },

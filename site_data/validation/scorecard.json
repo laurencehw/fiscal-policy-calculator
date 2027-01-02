@@ -9,7 +9,7 @@
   "by_tier": {
     "out_of_sample": {
       "n": 54,
-      "mean_abs_percent_difference": 8.681690019,
+      "mean_abs_percent_difference": 8.683373724,
       "median_abs_percent_difference": 5.790791382,
       "within_15pct": 47
     },
@@ -262,7 +262,7 @@
     },
     "Generic": {
       "n": 54,
-      "mean_abs_percent_difference": 8.681690019,
+      "mean_abs_percent_difference": 8.683373724,
       "within_15pct": 47,
       "ratings": {
         "Poor": 6,
@@ -2005,9 +2005,9 @@
         "CBO counts contributions to health savings, flexible spending and health reimbursement accounts toward the limits. The calculator counts premiums only.",
         "Employers would shift some pay from health coverage into wages, and those wages would owe payroll tax. The calculator leaves that out.",
         "Some workers would lose job-based coverage and get subsidized insurance instead. The calculator leaves that cost out, which works the other way.",
-        "The same method gives -$500.9B for the version in CBO's December 2024 volume, whose limits start in 2028. The published figure is -$697.0B."
+        "The same method gives -$701.8B for the version in CBO's December 2024 volume, whose limits start in 2028. The published figure is -$697.0B."
       ],
-      "notes": "From January 2030, employer health contributions above $12,000 for one person or $29,100 for a family count as income for the income tax. Worked out from the Joint Committee on Taxation's cost of the exclusion and CBO's premiums; nothing fitted.",
+      "notes": "From January 2030, employer health contributions above $12,000 for one person or $29,100 for a family count as income for the income tax. Worked out from CBO's projection of what the exclusion costs, the Treasury's split between the two taxes and CBO's premiums; nothing fitted.",
       "scored_window": "FY2027-2036",
       "scored_baseline": "February 2026",
       "provenance": "line_item",
@@ -6325,10 +6325,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2022-12",
       "benchmark_url": "https://www.cbo.gov/publication/58164",
-      "model_10yr_billions": -556.6243157,
-      "difference_billions": 94.77568425,
-      "percent_difference": 14.54953704,
-      "abs_percent_difference": 14.54953704,
+      "model_10yr_billions": -556.0320626,
+      "difference_billions": 95.36793737,
+      "percent_difference": 14.64045707,
+      "abs_percent_difference": 14.64045707,
       "rating": "Acceptable",
       "direction_match": true,
       "known_limitations": [
