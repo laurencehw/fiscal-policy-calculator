@@ -663,6 +663,13 @@ for (const [id, text] of Object.entries(CLEAN_ENERGY_REASONS)) {
   CHANGE_REASONS[`${CLEAN_ENERGY_DAY}:${id}`] = { text, href: `${REPO}/495` };
 }
 
+/** The larger premium credits, on the amount published for each year in place of one typed in. */
+const PREMIUM_CREDITS_DAY = "2027-01-02";
+CHANGE_REASONS[`${PREMIUM_CREDITS_DAY}:aca-ptc-extend-enhanced`] = {
+  text: "The old score was one amount, set to come close to the published total over ten years and raised with the economy. The score now takes the amount that the Congressional Budget Office and the Joint Committee on Taxation printed for each year. That comes to less, most of all in 2026",
+  href: `${REPO}/497`,
+};
+
 /**
  * The view with economic feedback, worked out anew. It moved the second figure of all 73 pages and no
  * score. A page whose score had moved earlier that day keeps the reason and the link for that, with a

@@ -1166,11 +1166,11 @@ PTC_VALIDATION_SCENARIOS_COMPARE = {
         "source": "CBO/JCT pub. 61734 (September 2025)",
         "notes": "Restore the enhanced subsidies, which lapsed after 2025",
         "limitations": [
-            "The calculator does not work this out. Its $30.5B a year was set "
-            "by hand in 2025 so that ten years of 4% growth reach about $350B, "
-            "the figure the row was first compared with. CBO and JCT's "
-            "September 2025 estimate is $350B too, so the small gap says "
-            "nothing about the method.",
+            "The calculator does not work this out. It repeats the amounts that "
+            "CBO and JCT print for each year, so this row is not a test.",
+            "CBO and JCT assumed that the larger credits would not lapse. They "
+            "ended on December 31, 2025, so a law passed later would cost less "
+            "at first.",
         ],
     },
     "repeal_ptc": {

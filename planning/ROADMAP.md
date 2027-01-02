@@ -10,11 +10,10 @@ This is the one list of what comes next for the Fiscal Policy Calculator, last r
 Each item is one pull request. One that can move a score starts with a plan in [`lanes/`](lanes/) that
 is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rules.
 
-1. **The last two typed amounts.** Ending the minimum tax on large companies carries $18.1 billion for fiscal
-   2026, and bringing the larger premium credits back $30.5 billion. Each was set so that ten years come to a
-   published total ([plan](lanes/REVIEW_rehearsal_january.md)). The newest published score of the first is two
-   thirds larger (Tax Foundation, July 2026), and Treasury guidance has eased that tax since 2022. Each page needs
-   yearly amounts from a document, or a method on data.
+1. **The last typed amount.** Ending the minimum tax on large companies carries $18.1 billion for fiscal 2026,
+   set so that ten years come to what the Joint Committee on Taxation expected in 2022. The IRS published its
+   first tables of that tax last fall, for tax year 2023, and they seem to show a small part of what was expected.
+   The page should rest on them ([plan](lanes/REVIEW_last_typed_amounts.md), section 4).
 2. **Ending the clean-energy credits that are left.** The three pages on these credits answer for the law before
    July 2025. What each credit still costs under today's law is on file, from the Treasury's list of December
    2026: $364 billion over fiscal 2026 to 2035. A live page needs a design first, with or without the plants that

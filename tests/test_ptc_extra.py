@@ -8,7 +8,6 @@ import pytest
 
 from fiscal_model.policies import PolicyType
 from fiscal_model.ptc import (
-    CBO_PTC_ESTIMATES,
     PremiumTaxCreditPolicy,
     create_extend_enhanced_ptc,
     create_lower_premium_cap,
@@ -90,29 +89,39 @@ def test_factory_helpers_produce_expected_static_costs():
 
 
 def test_estimate_ptc_cost_applies_growth_curve():
-    policy = create_extend_enhanced_ptc()
+    policy = create_lower_premium_cap(new_max_cap=0.05)
 
     cost = estimate_ptc_cost(policy)
     expected_static = sum(policy.annual_revenue_change_billions * (1.04**year) for year in range(10))
 
     assert cost["annual_static"] == pytest.approx(policy.annual_revenue_change_billions)
     assert cost["ten_year_static"] == pytest.approx(expected_static)
-    assert cost["behavioral_offset"] == 0.0
-    assert cost["net_effect"] == pytest.approx(expected_static)
-    # Publication 60437 p. 5's own subsidized marketplace line, since lane
-    # HSD/H11; it was ``MARKETPLACE_DATA``'s uncited 4.0.
-    assert cost["coverage_change_millions"] == pytest.approx(7.4)
+    assert cost["behavioral_offset"] == pytest.approx(expected_static * 0.03)
+    assert cost["net_effect"] == pytest.approx(expected_static * 0.97)
+
+
+@pytest.mark.parametrize(
+    ("policy", "ten_years", "offset", "coverage_change"),
+    [
+        # Publication 60437 p. 5's own subsidized marketplace line, since lane
+        # HSD/H11; it was ``MARKETPLACE_DATA``'s uncited 4.0.
+        (create_extend_enhanced_ptc(), -349.811, 0.0, 7.4),
+        (create_repeal_ptc(), 959.0, 118.16, -11.06),
+    ],
+)
+def test_estimate_ptc_cost_adds_up_the_years_where_each_has_its_own_amount(
+    policy, ten_years, offset, coverage_change
+):
+    cost = estimate_ptc_cost(policy)
+
+    assert cost["ten_year_static"] == pytest.approx(ten_years)
+    assert cost["behavioral_offset"] == pytest.approx(offset, abs=0.01)
+    assert cost["net_effect"] == pytest.approx(ten_years - offset, abs=0.01)
+    assert cost["coverage_change_millions"] == pytest.approx(coverage_change)
 
 
 def test_repeal_removes_the_vintages_own_credit_path_not_a_level():
-    """An uncalibrated repeal reads CBO's projection for the year it is asked about.
-
-    Before lane W7 this branch returned ``CBO_PTC_ESTIMATES``'
-    ``baseline_enhanced_annual``, an unsourced "~$95B/year" that no factory ever
-    reached — ``create_repeal_ptc`` pinned an annual of 83.0 on top of it. The
-    constant is left in the module for the other branches; nothing in the
-    scoring path reads it any more.
-    """
+    """An uncalibrated repeal reads CBO's projection for the year it is asked about."""
     policy = PremiumTaxCreditPolicy(
         name="Repeal",
         description="Repeal",
@@ -122,10 +131,6 @@ def test_repeal_removes_the_vintages_own_credit_path_not_a_level():
 
     assert policy.uses_baseline_credit_path() is True
     # Publication 51298 (February 2026) Table 2: FY2028 outlays 66 + revenue
-    # reductions 8. Not a level, and not 95.0.
+    # reductions 8. Not a level.
     assert policy.estimate_static_revenue_effect(0, year=2028) == pytest.approx(74.0)
     assert policy.estimate_static_revenue_effect(0, year=2034) == pytest.approx(113.0)
-    assert (
-        policy.estimate_static_revenue_effect(0, year=2028)
-        != CBO_PTC_ESTIMATES["baseline_enhanced_annual"]
-    )

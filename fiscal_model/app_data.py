@@ -1310,7 +1310,8 @@ PRESET_POLICIES = {
         "description": (
             "Bring back the larger premium tax credits that were in force from 2021 through 2025 for "
             "people who buy health insurance on the Affordable Care Act marketplaces. CBO and JCT put "
-            "restoring them for good at \\$350B over FY2026-2035 (pub. 61734, September 2025)."
+            "restoring them for good at \\$350B over FY2026-2035 (pub. 61734, September 2025), and this "
+            "page uses their amount for each year."
         ),
         "is_tcja": False,
         "is_corporate": False,

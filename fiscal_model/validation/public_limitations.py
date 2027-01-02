@@ -833,11 +833,13 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "billion, 22% above it.",
     ),
     "aca-ptc-extend-enhanced": (
-        "The yearly cost was set so that the ten years come to about $350B, the "
-        "figure CBO and the Joint Committee on Taxation published in September "
-        "2025. A close match with it is therefore not a test.",
-        "The calculator does not work the cost out from enrollment or premiums. "
-        "The yearly amounts grow with CBO's projection of the economy.",
+        "I don't work this cost out from enrollment or premiums. The page repeats "
+        "the amount that CBO and the Joint Committee on Taxation published for each "
+        "year in September 2025, so a match with their total is not a test.",
+        "CBO and the Joint Committee assumed that the larger credits would not "
+        "lapse. They ended on December 31, 2025, so a law passed now would cost "
+        "nothing in fiscal 2026, and its first years could cost less while people "
+        "come back.",
     ),
     "aca-ptc-repeal": (
         "The calculator starts from CBO's projection of what the credits cost, "

@@ -340,7 +340,7 @@ def test_a_typed_amount_stays_with_its_year_when_a_page_starts_later():
                 for first in (2026, 2027)
             )
         assert later[:-1] == pytest.approx(earlier[1:]), label
-    assert sorted(typed) == ["aca-ptc-extend-enhanced", "amt-repeal-corporate"]
+    assert typed == ["amt-repeal-corporate"]
 
 
 def test_no_page_names_a_projection_the_site_has_left():

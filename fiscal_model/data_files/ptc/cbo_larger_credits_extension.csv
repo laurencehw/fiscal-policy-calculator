@@ -1,0 +1,32 @@
+# What it would cost to keep the larger premium tax credits for good, by fiscal year, as the
+# Congressional Budget Office and the staff of the Joint Committee on Taxation estimated it.
+#
+# Source: letter to Leader Schumer and Ranking Members Sanders, Merkley and Wyden, "The Estimated
+#   Effects of Enacting Selected Health Coverage Policies on the Federal Budget and on the Number of
+#   People With Health Insurance", publication 61734, September 18, 2025, Table 1, report page 13,
+#   the policy "Permanently extend the expanded premium tax credit".
+#   https://www.cbo.gov/system/files/2025-09/61734-Health.pdf. Opened on January 2, 2027.
+#
+# Units: millions of dollars, as printed. Outlays and the deficit: plus is more. Revenues: minus is
+#   less. In every year the change in the deficit is outlays less revenues, and the ten years add up
+#   to the totals of the table: 295,702 of outlays, -54,109 of revenues and 349,811 of deficit
+#   (tests/test_ptc_larger_credits.py).
+#
+# What the estimate rests on: CBO's budget projections with the laws and administrative actions up
+#   to August 22, 2025, and a law passed by September 30, 2025, so that the larger credits would not
+#   have ended. They ended on December 31, 2025. Fiscal 2026 begins in October 2025, when the larger
+#   credits were still the law, so it holds nine months of the change.
+#
+# This is a published score of the policy and not an input to one. The page that reads it repeats it
+# and says so, and its comparison is no test of the calculator.
+fiscal_year,outlays_millions,revenues_millions,deficit_millions
+2026,24639,1222,23417
+2027,26266,-5653,31919
+2028,24098,-6284,30382
+2029,26598,-4556,31154
+2030,28304,-4510,32814
+2031,29869,-5251,35120
+2032,31999,-6755,38754
+2033,33470,-6815,40285
+2034,34745,-7299,42044
+2035,35714,-8208,43922

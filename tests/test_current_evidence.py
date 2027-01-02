@@ -519,8 +519,8 @@ def test_the_premium_credit_chapter_quotes_the_module() -> None:
     from fiscal_model import ptc
 
     text = _plain("docs/METHODOLOGY.md")
-    extension = -ptc.create_extend_enhanced_ptc().annual_revenue_change_billions
-    assert f"It carries ${extension}B for the first year" in text
+    extension = sum(ptc.larger_credits_cost(year) for year in range(2026, 2036))
+    assert f"the page takes those ten amounts, +${extension:.1f}B in all" in text
     share = ptc.repeal_offsetting_share(2026, 10, "cbo_feb_2026")
     assert f"The resulting share is {share:.2%}" in text
     assert f"{ptc.subsidized_enrollment(2026, 'cbo_feb_2026')}M in 2026" in text

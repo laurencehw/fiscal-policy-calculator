@@ -1081,10 +1081,11 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "old record carried $350B under a FY2025-2034 label with no "
             "document; bet 3b (`extend_enhanced_ptc.v2` -> `.v3`) keeps that "
             "lane's rule, a figure on its own window from a named document, "
-            "and applies it to the window the runner actually uses. The PTC "
-            "module's annual amount was set in December 2025 to come to about "
-            "$350B, this letter's figure, so the row is grouped with the tuned "
-            "ones (planning/lanes/REVIEW_older_figures.md)."
+            "and applies it to the window the runner actually uses. Since "
+            "January 2, 2027 the module repeats the amount that the letter's "
+            "Table 1 (report p. 13) prints for each year, $349.8B in all, so "
+            "the row is grouped with the tuned ones "
+            "(planning/lanes/REVIEW_last_typed_amounts.md)."
         ),
         alternatives=(
             "CBO/JCT, publication 60437 (June 2024): $335B over FY2025-2034, "

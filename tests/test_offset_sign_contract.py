@@ -523,10 +523,12 @@ def test_no_other_row_left_the_fitted_tier():
     assert {
         "biden_full_international",
         "biden_gilti_reform",
-        "extend_enhanced_ptc",
     } <= {e.policy_id for e in fitted if not e.carried_from_published}
     assert "cap_charitable" in reconstruction_ids
-    assert {e.policy_id for e in fitted if e.carried_from_published} == {"expand_niit"}
+    assert {e.policy_id for e in fitted if e.carried_from_published} == {
+        "expand_niit",
+        "extend_enhanced_ptc",
+    }
     assert {
         "extend_tcja_exemption",
         "tcja_full_extension",

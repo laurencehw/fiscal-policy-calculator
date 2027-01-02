@@ -253,17 +253,11 @@ def test_the_june_2024_vintage_reproduces_what_the_target_is_a_rounding_of():
     assert float(demonstration.total_10_year_cost) == pytest.approx(-1143.0, abs=0.01)
 
 
-def test_the_extension_benchmark_is_untouched_by_this_lane():
-    """No derived path, and no movement. §1.5 of the lane says why: the only
-    published quantity that would drive one is CBO's own score of that same
-    policy, which is its target."""
+def test_the_extension_does_not_read_the_path_of_the_repeal():
+    """It repeats CBO's own score of it instead (tests/test_ptc_larger_credits.py)."""
     policy = create_extend_enhanced_ptc()
-    assert policy.annual_revenue_change_billions == pytest.approx(-30.5)
+    assert policy.annual_revenue_change_billions is None
     assert policy.uses_baseline_credit_path() is False
-
-    scorer = FiscalPolicyScorer(start_year=2026, use_real_data=False)
-    result = scorer.score_policy(policy, dynamic=False)
-    assert float(result.total_10_year_cost) == pytest.approx(365.7416, abs=0.01)  # lane REVIEW-5: CBO's GDP path, not a flat 4%
 
 
 # ---------------------------------------------------------------------------

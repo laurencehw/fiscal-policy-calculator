@@ -3,6 +3,22 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2027-01-02 — The larger premium credits, on the amount published for each year
+
+Bringing the larger premium tax credits back (`aca-ptc-extend-enhanced`) carried one amount typed for fiscal 2026 and set to come
+close to a published total. The page now takes the amount that CBO and the Joint Committee on Taxation printed for each year
+in September 2025 (publication 61734, Table 1, in `fiscal_model/data_files/ptc/cbo_larger_credits_extension.csv`). The plan is in
+`planning/lanes/REVIEW_last_typed_amounts.md`.
+
+- **The score** is +$349.8B over fiscal 2026 to 2035, where the page said +$365.7B, and +$467.4B with economic feedback ($493.3B
+  before). The first year is $23.4B and was $30.5B.
+- **The comparison** (`extend_enhanced_ptc`) repeats a published score and says so. It stays with the tuned rows, whose average
+  is 9.9% over 9 (10.4% before) for that reason alone.
+- **The page names one more limit.** CBO and the Joint Committee assumed that the larger credits would not lapse. They ended with
+  2025, so a law passed now would cost nothing in fiscal 2026.
+- **A helper in the code**, `estimate_ptc_cost`, adds up the years of a change that has an amount for each of them. It had raised
+  the first one by 4% a year. No page uses it.
+
 ## 2027-01-02 — A second rehearsal of the move to CBO's next projection
 
 No page, sentence or comparison changes today. CBO publishes its projections for 2027 to 2037 early this year, and

@@ -2915,10 +2915,19 @@ The 2021 relief act let households above 400% qualify and lowered what everyone 
 
 ### Bringing the larger credits back
 
-This proposal repeats a published total. It carries $30.5B for the first year, grown with CBO's path
-for the economy, an amount set to match the $350B that CBO and JCT put on it over FY2026–2035. On
-the site it comes to **+$365.7B**, 4.5% over. Its scorecard row is therefore marked as tuned, and
-the match says nothing about accuracy. No enrollment figure enters the score.
+This proposal repeats a published score. CBO and JCT print what keeping the larger credits for good would
+have added to the deficit in each fiscal year from 2026 to 2035 (publication 61734, Table 1, in
+`fiscal_model/data_files/ptc/cbo_larger_credits_extension.csv`), and the page takes those ten amounts,
+**+$349.8B** in all. After 2035 the last one grows as the two offices project today's credits to grow,
+which is an assumption. The scorecard row is grouped with the tuned ones, and its match says nothing
+about accuracy.
+
+Working the cost out would test nothing either. Nine tenths of it is for people who would sign up
+because of the larger credits (publication 60437, Table 3). How many they are, and what credit they would
+get, comes only from CBO and JCT's estimate of this same policy.
+
+Both offices assumed that the larger credits would not lapse. They ended on December 31, 2025, so a law
+passed now would cost nothing in fiscal 2026, and its first years could cost less while people come back.
 
 ### Ending the credits
 
