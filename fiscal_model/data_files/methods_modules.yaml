@@ -1352,9 +1352,9 @@ modules:
         split of where people go for coverage is transferred from CBO's
         published score of extending the enhanced credits.
       - >-
-        The yearly cost of bringing back the enhanced credits was set by hand
-        and grows with CBO's projection of the economy. It is not worked out
-        from enrollment or premiums.
+        The yearly cost of bringing back the enhanced credits is copied from
+        CBO and the Joint Committee on Taxation. It is not worked out from
+        enrollment or premiums.
     drawn_from:
       - fiscal_model/ptc.py
       - fiscal_model/pharma.py
@@ -1373,11 +1373,12 @@ modules:
       and a curve through the two gives that share. Premiums are projected to
       grow faster than the limit, so the share rises every year.
     equations:
-      - text: "revenue(year) = exclusion_cost(year) * share_above_limit(year)"
+      - text: "revenue(year) = exclusion_cost(year) * (0.75 * share_above(year) + 0.25 * share_above(year - 1))"
         where: >-
           exclusion_cost is the income tax lost to the whole exclusion, and
-          share_above_limit is the share of premium dollars above the limit in
-          the months the fiscal year covers.
+          share_above is the share of a calendar year's premium dollars above
+          the limit. A fiscal year has nine months of its own calendar year and
+          three months of the one before.
         source_symbol: fiscal_year_effect
       - text: "exclusion_cost(year) = cbo_cost(year) * income_tax(year) / (income_tax(year) + payroll_tax(year))"
         where: >-
@@ -1385,7 +1386,7 @@ modules:
           payroll tax together. income_tax and payroll_tax are the Treasury's
           amounts for the same exclusion in the same year.
         source_symbol: exclusion_cost
-      - text: "share_above_limit = sum(max(0, premium - limit(year))) / sum(premium)"
+      - text: "share_above(year) = sum(max(0, premium(year) - limit(year))) / sum(premium(year))"
         where: >-
           The sums run over workers with coverage for one person and with family
           coverage. Each kind of plan has its own curve of premiums and its own

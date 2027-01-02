@@ -263,11 +263,12 @@ RUNNABLE_OPTIONS: tuple[RunnableOption, ...] = (
     RunnableOption(
         56, "56.9", "cbo_opt56_employer_health_income_only", "tax_expenditure",
         "Limit only the income-tax exclusion for employment-based health "
-        "insurance to the 50th percentile of premiums. Scored in the "
-        "expenditure module's derived mode: the yearly cost of the exclusion "
-        "times the share of premium dollars above CBO's own stated 2028 "
-        "limits ($10,000 individual, $24,400 family). No fitted annual is "
-        "read. The option's other two alternatives limit the payroll-tax "
+        "insurance to the 50th percentile of premiums. Scored by "
+        "employer_health_limit: CBO's projection of the exclusion's yearly "
+        "cost, the part of it that is income tax on the Treasury's list, and "
+        "the share of premium dollars above CBO's own stated 2028 limits "
+        "($10,000 individual, $24,400 family). No fitted annual is read. The "
+        "option's other two alternatives limit the payroll-tax "
         "exclusion as well and are out of scope per alternative.",
     ),
     # -- Carbon tax ---------------------------------------------------------
@@ -412,10 +413,8 @@ OUT_OF_SCOPE_ALTERNATIVES: dict[str, str] = {
         "carryover path."
     ),
     "56.3": (
-        "Limits the income *and payroll* tax exclusion. The expenditure module "
-        "carries the income-tax expenditure only and has no payroll base, so "
-        "scoring this alternative would be a known base mismatch rather than a "
-        "prediction. CBO's third alternative is the same cap on the income-tax "
+        "Limits the income *and payroll* tax exclusion, and the module scores "
+        "the income tax alone. CBO's third alternative is the same cap on the income-tax "
         "exclusion alone, and that is the one this battery scores."
     ),
     "56.6": (
@@ -637,8 +636,8 @@ MULTI_VOLUME_ALTERNATIVES_CSV = DATA_DIR / "cbo_options_multi_volume_alternative
 #: repository does not carry, so every row scores on ``CBO_FEB_2024``. What the
 #: stated one projected for its base comes from two smaller tables: corporate
 #: receipts (``corporate_receipts_vintage``), and wages, incomes, gains and prices
-#: (``incomes_vintage``). The row on employer health coverage has neither, because
-#: CBO's older projections of premiums are not on file. The carbon tax takes the
+#: (``incomes_vintage``). The row on employer health coverage takes the exclusion's cost,
+#: premiums and prices of its time from ``employer_health_limit.OPTIONS``. The carbon tax takes the
 #: emissions, energy prices and consumer prices of its time from
 #: ``carbon_tax.CASES``.
 MULTI_VOLUME_SOURCES: dict[str, dict[str, str]] = {

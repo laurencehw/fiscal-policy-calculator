@@ -85,7 +85,7 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   CBO's options describe the second one and give no size for it. It is the same for everybody, while an
   income tax moves people below the top bracket much less (0.03).
 - **Limits on employer health benefits.** The score leaves out what goes into health accounts, and the
-  payroll tax on wages that replace coverage. Beside CBO's option of December 2022 it is 14.5% under. CBO
+  payroll tax on wages that replace coverage. Beside CBO's option of December 2022 it is 14.6% under. CBO
   also priced limits on both taxes, and those could join as comparisons
   ([plan](lanes/REVIEW_employer_health_cost.md)).
 - **People in the top brackets.** For two more points on the two highest brackets the calculator is 26%

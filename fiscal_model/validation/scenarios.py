@@ -1614,8 +1614,8 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         "notes": (
             "From January 2030, employer health contributions above $12,000 for "
             "one person or $29,100 for a family count as income for the income "
-            "tax. Worked out from the Joint Committee on Taxation's cost of the "
-            "exclusion and CBO's premiums; nothing fitted."
+            "tax. Worked out from CBO's projection of what the exclusion costs, the "
+            "Treasury's split between the two taxes and CBO's premiums; nothing fitted."
         ),
         "limitations": [
             "CBO counts contributions to health savings, flexible spending and "
@@ -1626,7 +1626,7 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "Some workers would lose job-based coverage and get subsidized "
             "insurance instead. The calculator leaves that cost out, which works "
             "the other way.",
-            "The same method gives -$500.9B for the version in CBO's December "
+            "The same method gives -$701.8B for the version in CBO's December "
             "2024 volume, whose limits start in 2028. The published figure is "
             "-$697.0B.",
         ],

@@ -28,7 +28,7 @@ The plan is in `planning/lanes/REVIEW_employer_health_cost.md`.
 - **Beside CBO's estimate of the same limit** (`employer_health_limit_median`) it is 8.4% under, where it was 20.6%.
 - **Two option checks run on the page's method**, each on what CBO projected at the time. They had a cost without a year and a
   response of 20% without a source. The option of December 2024 goes from 12.8% under CBO to 0.7% over. The one of
-  December 2022 goes from 1.3% over to 14.5% under: two errors had offset each other there.
+  December 2022 goes from 1.3% over to 14.6% under: two errors had offset each other there.
 - **The page now shows a range.** Both options are scored the way the page is, so their class of option checks speaks for it.
 - **A check on the curves of premiums.** CBO wrote in 2022 that 29% of premiums would be below its limits by 2032. The
   curves have 26%.
