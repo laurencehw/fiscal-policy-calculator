@@ -49,7 +49,8 @@ def test_entries_are_plain_english(preset_id):
     assert lines, preset_id
     for line in lines:
         assert not CODE.search(line), (preset_id, line)
-        assert line[0].isupper() and line.rstrip().endswith("."), (preset_id, line)
+        # A space at the end is the sign of a sentence that lost the one after it.
+        assert line[0].isupper() and line.endswith("."), (preset_id, line)
     assert len(set(lines)) == len(lines), preset_id
 
 

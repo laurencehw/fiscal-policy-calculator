@@ -1072,7 +1072,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "Only loans made after 2024 qualify, so each year adds another year of loans. I assume "
         "that as many cars qualify every year as in 2025, and that a new loan grows with "
         "consumer prices.",
-        _WHO_CLAIMS,
+        f"{_WHO_CLAIMS}In each of these classes I give everyone who could claim it the same chance, "
+        "and every claim the same size.",
         "About 1.4 million returns claimed the deduction for 2025, far fewer "
         "than the published estimate implies. That estimate was made before "
         "anyone had filed.",
