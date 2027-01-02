@@ -78,11 +78,11 @@
       "hints": [
         {
           "level": 1,
-          "text": "The commitment is worth roughly what the option it rules out is worth. \"Limit the Employer Health Exclusion\" has a list price of -$825.7B, and the calculator scores it at about -$525B. The gap to the 3.0%-of-GDP target is $11,666.7B."
+          "text": "The commitment is worth roughly what the option it rules out is worth. \"Limit the Employer Health Exclusion\" has a list price of -$825.7B, and the calculator scores it at about -$604B. The gap to the 3.0%-of-GDP target is $11,666.7B."
         },
         {
           "level": 2,
-          "text": "Coverage is (deficit reduction) / (gap to target). The target line of a starting package uses the list prices unless you switch to the calculator's total. $826B against a gap of $11,666.7B is about 7 percentage points, and $525B is between 4 and 5."
+          "text": "Coverage is (deficit reduction) / (gap to target). The target line of a starting package uses the list prices unless you switch to the calculator's total. $826B against a gap of $11,666.7B is about 7 percentage points, and $604B is about 5."
         }
       ],
       "checked": true,

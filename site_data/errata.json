@@ -2,6 +2,31 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2027-009",
+      "date_logged": "2027-01-02",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/build",
+        "/audit",
+        "/data",
+        "/ask"
+      ],
+      "affected_presets": [
+        "cap-employer-health-exclusion"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The page on limiting the tax exclusion for employer health coverage started from an amount that is too small for a limit, so the saving on it was too small. The Joint Committee on Taxation's list of tax breaks counts that people without the exclusion could deduct their premiums as medical expenses. Under a limit most of the exclusion stays. The score now starts from CBO's projection of what the whole exclusion costs, and the Treasury's list says how much of it is income tax. The limit saves $604.3 billion over ten years and not $524.8 billion, and $728.5 billion and not $632.8 billion with economic feedback. Two comparisons with CBO's older options had a typed-in cost without a year and an assumed response. The one with the option of December 2024 goes from 12.8% under CBO to 0.7% over. The one with the option of December 2022 goes from 1.3% over to 14.5% under, because two errors had offset each other there.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_employer_health_cost.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_typed_in_pages.md",
+        "quote": "revenue in a fiscal year = JCT's income tax cost of the exclusion"
+      }
+    },
+    {
       "id": "ERR-2027-008",
       "date_logged": "2027-01-02",
       "severity": "substantive",
