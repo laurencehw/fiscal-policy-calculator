@@ -35,8 +35,6 @@ ROWS: dict[str, dict] = {
 #: Rows whose amount was set by hand somewhere other than the policy's typed-in
 #: annual, and where.
 HAND_SET_ELSEWHERE = {
-    # The credits' ten-year cost, typed into the climate module.
-    "repeal_ira_credits",
     # The foreign-profits base and its tax-credit offset, adjusted by hand in March
     # 2026 until the score came within 1% of $280B. About two thirds of the
     # international package is the same provision.
@@ -80,6 +78,9 @@ DESIGN_DIFFERS = {
     # The Budget Lab's surtax starts in 2026 and its thresholds rise with prices.
     # The bill starts in 2027 and keeps them where they are.
     "millionaires-surtax-act": {"first_tax_year", "threshold_indexation"},
+    # The Joint Committee's ten years begin with fiscal 2025, when the credits still ran.
+    # The 2025 law ended them as fiscal 2026 began, which is where the page's years begin.
+    "ev-credit-repeal": {"ended_from"},
     # The Joint Committee scored the 2025 budget, whose higher rate starts in 2024.
     # The bill would start it in 2027.
     "stock-buyback-tax-4pct": {"first_year"},

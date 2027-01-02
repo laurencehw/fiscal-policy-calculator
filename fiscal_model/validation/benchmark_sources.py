@@ -2219,7 +2219,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
     # ------------------------------------------------------------------
     BenchmarkSource(
         policy_id="repeal_ira_credits",
-        provenance=LINE_ITEM,
+        provenance=LINE_ITEM_DIFFERS,
         document=(
             "William McBride, 'Testimony: The Inflation Reduction Act's Green "
             "Energy Tax Credits', Tax Foundation, submitted to the U.S. House "
@@ -2239,6 +2239,11 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         page="testimony body",
         window="2025-2034",
         published_10yr_billions=-851.0,
+        scope_differs=(
+            "In Tax Foundation's estimate some costs go on for up to ten years, because plants that "
+            "already run keep the credit for the electricity they make. The calculator ends the "
+            "credits for them too."
+        ),
         note=(
             "Target revised 2026-09-09 "
             "(target_revisions.repeal_ira_credits.v2) from an untraceable "
@@ -2258,9 +2263,13 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "'Presently Unavailable', so all three clean-vehicle credits are "
             "outside the total. An acknowledged-incomplete total is a lower "
             "bound, and adopting a lower bound as a point target would "
-            "measure the missing lines. The climate module still carries the "
-            "superseded $783B as its typed-in total, so the row is grouped with "
-            "the tuned ones (planning/lanes/REVIEW_older_figures.md)."
+            "measure the missing lines. Until 2 January 2027 the climate module had the "
+            "superseded $783B typed in, and the row was grouped with the tuned ones. Now it adds "
+            "up what the Treasury's list of November 2024 says each credit costs, "
+            "$1,157B over 2025-2034, which is also where Tax Foundation's estimate starts. "
+            "Tax Foundation's article of March 2025 prints its estimate by credit: $170.2B for "
+            "electricity by output, where the list has $304.1B, and $192.9B for vehicles, "
+            "where it has $206.0B (planning/lanes/REVIEW_clean_energy_credits.md)."
         ),
         alternatives=(
             "JCT JCX-7-23, H.R. 2811 Title III NET TOTAL: $515.078B over "
@@ -2286,9 +2295,9 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "through 2033 absent the EPA emissions rule. That last figure is "
             "the likely origin of -783 — and it is a *projection of what the "
             "credits will cost*, not a scored repeal, which is a different "
-            "quantity. The climate module's annual constant is this target "
-            "restated, so the 0.0% error was never evidence of anything; now "
-            "the target is not evidence either."
+            "quantity. The climate module's yearly amount was that figure "
+            "restated until 2 January 2027, so the 0.0% error it once had was "
+            "never evidence of anything."
         ),
     ),
     BenchmarkSource(
@@ -2306,32 +2315,28 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         date="2025-07",
         table="Chapter 5, Subchapter A, fiscal years 2025-2034",
         row=(
-            "Termination of clean vehicle credit (sec. 30D) 77,829 + "
-            "Termination of qualified commercial clean vehicles credit "
-            "(sec. 45W) 104,516"
+            "Termination of previously-owned clean vehicle credit (sec. 25E) 7,430 + "
+            "Termination of clean vehicle credit (sec. 30D) 77,829 + Termination of "
+            "qualified commercial clean vehicles credit (sec. 45W) 104,516"
         ),
         page="p. 3 (PDF p. 5)",
         window="FY2025-2034",
-        published_10yr_billions=-182.3,
+        published_10yr_billions=-189.8,
         note=(
-            "The module's stated scope is exactly sections 30D and 45W, and "
-            "JCT scores terminating those two at $77,829M + $104,516M = "
-            "$182,345M over FY2025-2034 — 9.7% from the repository's old "
-            "-$200B, and adopted through the ledger in Wave 4 "
-            "(`repeal_ev_credits.v1` -> `.v2`). The Phase E pass recorded that "
-            "sum as $182.4B; the two rows add to $182.3B, and the figure is "
-            "corrected here. Both rows are already transcribed in this "
-            "repository in `data_files/validation/pl119_21_jct_line_items.csv`, "
-            "so the target is the same arithmetic the P.L. 119-21 block reads. "
-            "Adding the used-vehicle credit (sec. 25E, $7.4B) would give "
-            "$189.8B, and the module does not score it. The record's 'CBO' "
-            "attribution was wrong: this is a JCT estimate. For scale on how "
-            "much this number has moved, JCX-18-22 scored the same credits at "
-            "$14.2B over FY2022-2031."
+            "JCT's three rows on vehicles add to $189,775M. Until 2 January 2027 the page left "
+            "out the credit for used vehicles and the figure was the other two, $182.3B "
+            "(`target_revisions.repeal_ev_credits.v2` -> `.v3`). The page now rests on the "
+            "Treasury's list, which has one line for the vehicle credits. The list's text "
+            "names only the credit for new vehicles. It is read as all three, because nine "
+            "tenths of the tax that is not paid in it is companies' tax and no other line has "
+            "the other two. In fiscal 2032, the last full year, JCT's three rows add to "
+            "$41.9B and the list's line, with its payments, has $41.6B. When the credits were "
+            "enacted, JCX-18-22 scored the three at $12.5B over FY2022-2031."
         ),
         alternatives=(
-            "Including sec. 25E (previously-owned clean vehicle credit): "
-            "$189.8B.",
+            "Tax Foundation, March 2025, from the same list as the calculator: ending the "
+            "clean vehicle credits raises $192.9B over 2025-2034.",
+            "Without sec. 25E (used vehicles), JCT's rows add to $182.3B.",
         ),
     ),
     # Lane BL1: P.L. 119-21's temporary deductions kept past 2028.

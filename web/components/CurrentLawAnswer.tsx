@@ -46,7 +46,14 @@ export function CurrentLawAnswer({
           <a href={answer.url}>See {sameAsName ?? "that proposal"}.</a>
         ) : (
           <>
-            Source: <a href={answer.url}>{answer.source}</a>.
+            {answer.second_source ? "Sources" : "Source"}: <a href={answer.url}>{answer.source}</a>
+            {answer.second_source ? (
+              <>
+                {" and "}
+                <a href={answer.second_url}>{answer.second_source}</a>
+              </>
+            ) : null}
+            .
           </>
         )}
       </p>

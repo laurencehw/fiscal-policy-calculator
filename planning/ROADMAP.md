@@ -1,6 +1,6 @@
 # Roadmap
 
-This is the one list of what comes next for the Fiscal Policy Calculator, last reviewed on January 1,
+This is the one list of what comes next for the Fiscal Policy Calculator, last reviewed on January 2,
 2027. The other documents in this folder are records of finished work. What has changed is in the
 [changelog](../docs/CHANGELOG.md), today's accuracy figures are in the
 [README](../README.md#how-close-the-estimates-come), and open pull requests are on GitHub.
@@ -10,14 +10,19 @@ This is the one list of what comes next for the Fiscal Policy Calculator, last r
 Each item is one pull request. One that can move a score starts with a plan in [`lanes/`](lanes/) that
 is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rules.
 
-1. **The clean-energy credits.** `climate.py` holds amounts for them without a source. Three pages on the
-   law before July 2025 use them.
+1. **Ending the clean-energy credits that are left.** The three pages on these credits answer for the law before
+   July 2025. What each credit still costs under today's law is on file, from the Treasury's list of December
+   2026: $364 billion over fiscal 2026 to 2035. A live page needs a design first, with or without the plants that
+   already run. Tax Foundation has a score of a smaller step on today's law to compare with (July 2026, Option 75).
+2. **Responses without a source.** The ones for employer health insurance, retirement contributions and payroll
+   taxes, as listed under the smaller gaps below.
 
 ## On a date
 
-- **January 1, 2027.** The tariff on upholstered furniture is set to rise to 30% and the one on kitchen
-  cabinets to 50%. The scores already count that. If the President delays it again,
-  `data_files/trade/tariffs_in_force.csv` changes, and so do the five live tariff pages.
+- **January 2027.** The tariff on upholstered furniture was due to rise to 30% on January 1 and the one on
+  kitchen cabinets to 50%. The scores count that, and on that day I found no report of a new delay. A notice from
+  Customs should confirm it. If the step was delayed after all, `data_files/trade/tariffs_in_force.csv` changes,
+  and so do the five live tariff pages.
 - **January 3, 2027.** The 119th Congress ends. The Bill tracker marks its open bills as expired by
   itself. Bills of the new Congress join the list one at a time, after someone has opened CBO's
   estimate for each.
@@ -104,6 +109,12 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   gifts and the two option checks on all itemized deductions have that, and the pages on state and local taxes and on
   mortgage interest don't. With it the deduction for state and local taxes would cost 0.5% more in 2026 and 1.2%
   more in 2031 (the same plan).
+- **Who spends the clean-energy credits.** The view with economic feedback counts them like benefits, of which 70
+  cents on the dollar are spent. Companies get most of this money, and on the pages about taxes on companies
+  the view uses 29 cents ([plan](lanes/REVIEW_clean_energy_credits.md), section 8).
+- **The credits for homes.** For solar panels and the like the Treasury's list has $38 billion over fiscal 2027 to
+  2034, and the Joint Committee's score of ending that credit $78 billion. No document found says why (the
+  same plan).
 - **How many people have a kind of income.** The household file has the IRS's amount of each kind in every
   class of income. But 12 million of its returns have a profit from the owner's own business, where the IRS
   counts 21 million, and 91 million have interest, where the IRS counts 55 million

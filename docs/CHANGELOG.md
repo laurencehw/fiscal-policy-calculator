@@ -3,6 +3,31 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2027-01-02 — The clean-energy credits, on the Treasury's list of what each one costs
+
+Three archived pages on the tax credits of the 2022 law had yearly amounts typed in, and none of them had a source. They
+now rest on the Treasury's list of tax breaks of November 2024, the last one on the law before July 2025
+(`fiscal_model/climate.py`, `scripts/build_clean_energy_credits.py`). The plan, the ranges written down before the lists were
+opened and the outcome are in `planning/lanes/REVIEW_clean_energy_credits.md`. No amount was set to reach a published figure.
+
+- **Ending all of the credits** (`ira-clean-energy-repeal`) saves $1,126.4B over fiscal 2026 to 2035, where the page said
+  $783.0B, and $1,517.5B with economic feedback ($1,066.5B before).
+- **Ending the credits for vehicles** (`ev-credit-repeal`) saves $166.3B ($228.4B before), and $248.7B with economic feedback
+  ($311.1B). The page covers new, used and commercial vehicles now, because the Treasury has one line for all of them.
+- **Keeping the credits after 2032** (`ira-clean-energy-extend`) costs $232.4B ($400.0B before), and $282.0B with economic
+  feedback ($544.9B). All of it comes from fiscal 2033 on, where it was spread evenly over ten years.
+- **Comparisons.** `repeal_ira_credits` was tuned to an older figure. Now it is a real-policy check, 31.4% above Tax
+  Foundation's $851B, and the page says what the two count differently. `repeal_ev_credits` has the Joint Committee's three
+  lines as its figure, $189.8B ($182.3B for two of them before), and comes out 4.1% below it (25.3% above before). So the
+  real-policy checks average 26.3% over 77 (26.5% over 76 before), and the tuned ones 10.4% over 9 (10.1% over 10).
+- **Today's law.** The archived page says what the same credits still cost: $364B over fiscal 2026 to 2035, on the Treasury's
+  list of December 2026.
+- **A figure corrected.** The Joint Committee's first score of the credits for vehicles is $12.5B over fiscal 2022 to 2031. The
+  records had $14.2B, which counts charging stations too (JCX-18-22).
+- **Python package.** `CLIMATE_BASELINE` and the helpers in `climate.py` for emissions, a clean electricity standard and the
+  social cost of carbon are gone. No page used them, and their amounts had no source. A year before the Treasury's list
+  begins gets a clear error, and ending a credit that has already run out saves nothing.
+
 ## 2027-01-01 — The 28% limit on gifts to charity, worked out on tax returns
 
 The page `charitable-deduction-cap` added up $12.5 billion a year, typed in so that the score would land on $200 billion. No

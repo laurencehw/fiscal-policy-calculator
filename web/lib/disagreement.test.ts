@@ -193,7 +193,7 @@ test("the last row does not repeat the years a note or the row above already gav
 
 test("a check whose run lands on the page's figure is not called a different question", () => {
   // The same amount to the decimal.
-  for (const id of ["tariff-china-60pct", "ev-credit-repeal"]) {
+  for (const id of ["tariff-china-60pct", "tcja-extension-no-salt-cap"]) {
     const d = forPreset(id)!;
     assert.equal(d.steps.length, 2, id);
     assert.doesNotMatch(disagreementLead(d, "the publisher"), /different questions/, id);
@@ -202,6 +202,8 @@ test("a check whose run lands on the page's figure is not called a different que
   }
   // A real difference in years keeps its row, however small.
   assert.equal(forPreset("eitc-childless-expansion")!.steps.length, 3);
+  // The Treasury's amounts differ by year, so ending the vehicle credits over other years does too.
+  assert.equal(forPreset("ev-credit-repeal")!.steps.length, 3);
 });
 
 test("the run claims the published figure's years only where both are on record", () => {

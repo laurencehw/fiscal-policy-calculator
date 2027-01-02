@@ -216,6 +216,10 @@
 # 2027-01-01, lane REVIEW-gift-limit: the limit on gifts to charity is worked out on tax returns, so
 # cap_charitable is a test again. Both reasons in its approved note were about the amount that was set
 # by hand, so a new note arrives as a draft, with the old words kept in a comment.
+# 2027-01-02, lane REVIEW-clean-energy-credits: the clean-energy credits are worked out from
+# the Treasury's list of what each one costs. repeal_ira_credits leaves the tuned group and
+# arrives as a draft. The approved note on repeal_ev_credits came out, because its gap fell
+# below 15 percent and the reasons it gave no longer describe the calculator.
 
 schema_version: 1
 entries:
@@ -881,24 +885,24 @@ entries:
           - known_limitations
           - source_note
           - target_note
-  repeal_ev_credits:
+  repeal_ira_credits:
     tier: reconstruction
-    status: approved
-    approved_at: "2026-12-07"
-    # Open note when the owner approved this as drafted: The row's note lists both the flat vehicle-base approximation and the omitted demand response without saying which accounts for more of the gap.
+    status: draft
+    approved_at: null
     needs: null
     causes:
-      - code: base_definition_gap
-        summary: "JCT scores repealing the clean vehicle credit (section 30D) and commercial clean vehicle credit (section 45W) separately, while I apply a flat $7,500 credit to a 1.5 million vehicle base growing 15 percent per year without income caps, vehicle-price caps, or a separate commercial credit base."
-        share_note: "JCT scores section 30D at $77,829 million and section 45W at $104,516 million over FY2025-2034."
-        drawn_from:
-          - known_limitations
-          - source_note
-      - code: behavioral_response
-        summary: "This calculator also omits the demand response to withdrawing the electric-vehicle subsidy."
+      - code: scope_mismatch
+        summary: "I end the credits for plants that already run as well. In Tax Foundation's estimate those plants keep the credit for the electricity they make, and it takes up to ten years to run out. About half of the gap is in that one credit."
         share_note: null
         drawn_from:
           - known_limitations
+          - scope_differs
+      - code: behavioral_response
+        summary: "Both estimates start from the same list of the Treasury. Tax Foundation's model then takes something off for people who change what they do and for other taxes, and I leave the list's amounts as they are."
+        share_note: null
+        drawn_from:
+          - known_limitations
+          - source_note
 
   repeal_ptc:
     tier: reconstruction

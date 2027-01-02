@@ -85,11 +85,11 @@ GENERIC_CATEGORY = "Generic"
 #: existing figure for the policy, since replaced by another one
 #: (``planning/lanes/REVIEW_older_figures.md``). A row that is worked out again is a test
 #: again and leaves this list: seven on the 2017 tax law on 28 December
-#: (``planning/lanes/REVIEW_law_of_2017_from_returns.md``) and the limit on gifts to
-#: charity on 1 January 2027 (``planning/lanes/REVIEW_gift_limit.md``).
+#: (``planning/lanes/REVIEW_law_of_2017_from_returns.md``), the limit on gifts to
+#: charity on 1 January 2027 (``planning/lanes/REVIEW_gift_limit.md``) and the clean-energy
+#: credits on 2 January (``planning/lanes/REVIEW_clean_energy_credits.md``).
 ERROR_WHEN_LAST_TESTED: dict[str, float] = {
     "extend_enhanced_ptc": 4.498,
-    "repeal_ira_credits": 7.991,
     "biden_gilti_reform": 38.415,
     "biden_full_international": 44.051,
 }

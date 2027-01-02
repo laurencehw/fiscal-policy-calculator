@@ -32,7 +32,8 @@ def test_out_of_sample_tier_is_genuinely_uncalibrated():
     cal = report["calibrated_reference"]["summary"]
 
     assert oos["n"] >= 3, "expected several genuine out-of-sample predictions"
-    assert cal["n"] >= 10, "expected a substantial calibrated reference set"
+    # Nine since the clean-energy credits left. Rows leave this set as their amounts are worked out.
+    assert cal["n"] >= 5, "expected several rows tuned to their own figure"
     # A row tuned to its own target agrees by construction. One tuned to a figure
     # that has since been replaced shows the distance between two outside figures,
     # so it is left out here. If the rest ever converge with the holdout, one set
@@ -42,7 +43,7 @@ def test_out_of_sample_tier_is_genuinely_uncalibrated():
     # planning/lanes/REVIEW_older_projections.md. Five parts of the 2017 law, tuned as one
     # total and 7% to 22% from their own figures, made up most of the tuned mean then. They
     # are worked out from tax returns since planning/lanes/REVIEW_law_of_2017_from_returns.md,
-    # which leaves seven rows here, and the means are compared again as well.
+    # which leaves five rows here today, and the means are compared again as well.
     older_figure = {
         e.policy_id
         for e in cached_default_scorecard().entries

@@ -112,7 +112,6 @@ _SET_FROM_AN_OLDER_FIGURE = frozenset(
         "biden_gilti_reform",
         "extend_enhanced_ptc",
         "repeal_corporate_amt",
-        "repeal_ira_credits",
     }
 )
 
@@ -160,6 +159,7 @@ _REVISED_WITH_A_SCOPE_VERDICT = frozenset(
         "biden_estate_reform",
         "carbon_tax_50",
         "extend_tcja_amt",
+        "repeal_ira_credits",
         "tcja_full_extension",
     }
 )
@@ -262,7 +262,7 @@ _LEDGER: dict[str, tuple[float, float | None]] = {
     "extend_enhanced_ptc": (335.0, 350.0),
     "fdii_repeal": (-200.0, -158.0),
     "reciprocal_tariffs": (-1_200.0, None),
-    "repeal_ev_credits": (-200.0, -182.3),
+    "repeal_ev_credits": (-182.3, -189.8),
     "repeal_salt_cap": (1_100.0, 1_169.0),
     "trump_universal_10": (-2_000.0, -2_171.1),
     # Corporate/PTC lane -- a `model_estimate` target replaced by the two
@@ -317,7 +317,7 @@ _REVISED_LABELS: dict[str, str] = {
     "pillar_two_adoption": "\U0001f30d Pillar Two Adoption",
     "reciprocal_tariffs": "\U0001f3ed Reciprocal Tariffs (-$1.5T)",
     "repeal_corporate_amt": "⚖️ Repeal Corporate AMT (+$222B)",
-    "repeal_ev_credits": "\U0001f331 Repeal EV Credits (-$182B)",
+    "repeal_ev_credits": "\U0001f331 Repeal EV Credits (-$190B)",
     "trump_universal_10": "\U0001f3ed Trump Universal 10% Tariff (-$2.17T)",
     # H9 moved these six targets and renamed nothing; the 2026-09-11
     # label-figure lane took the five whose labels embedded a figure. See
@@ -440,6 +440,11 @@ SECOND_REVISIONS = {
         "ira_enforcement.v2",
         "ira_enforcement.v3",
     ),
+    "repeal_ev_credits": (
+        "repeal_ev_credits.v1",
+        "repeal_ev_credits.v2",
+        "repeal_ev_credits.v3",
+    ),
 }
 
 #: Live rows that replaced nothing. A range can only be stated in the ledger, so a
@@ -461,14 +466,14 @@ def test_the_ledger_holds_exactly_the_revisions_these_passes_made():
     # Plus one row per *second* revision of a policy already in the ledger, which
     # adds a live row without adding a policy, and one per row that replaced
     # nothing.
-    assert len(SECOND_REVISIONS) == 3
+    assert len(SECOND_REVISIONS) == 4
     assert (
         len(CALIBRATED_TARGETS)
         == 2 * len(_LEDGER)
         + len(RETIRED_POLICY_IDS)
         + len(SECOND_REVISIONS)
         + len(FIRST_ROWS)
-        == 75
+        == 76
     )
     for policy_id in FIRST_ROWS:
         assert live_target_for(policy_id).is_range, policy_id
@@ -650,6 +655,8 @@ def test_the_app_labels_carry_the_revised_figures():
         "\U0001f50d High-Income Enforcement",
         # REVIEW-older-figures.
         "\U0001f4cb Repeal SALT Cap ($1.17T)",
+        # REVIEW-clean-energy-credits.
+        "\U0001f331 Repeal EV Credits (-$182B)",
     ):
         assert stale not in CBO_SCORE_MAP
         assert stale not in PRESET_POLICIES
@@ -737,6 +744,18 @@ def test_the_old_typed_in_names_still_open_their_pages():
         ("\U0001f331 Carbon Tax \\$50/ton (-$1.7T)", "carbon-tax-50"),
     ):
         assert preset_id_for_token(old) == preset_id, old
+
+
+def test_the_old_names_of_the_vehicle_credits_still_open_their_page():
+    """In a link somebody saved, with the old figure or without it."""
+    from fiscal_model.preset_ids import preset_id_for_token
+
+    for old in (
+        "\U0001f331 Repeal EV Credits ($182B)",
+        "\U0001f331 Repeal EV Credits (-$182B)",
+        "Repeal EV Credits",
+    ):
+        assert preset_id_for_token(old) == "ev-credit-repeal", old
 
 
 def test_the_old_irs_names_still_open_their_pages():

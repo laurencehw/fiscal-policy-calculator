@@ -16,6 +16,7 @@ const EXPECTED_MODULE_ORDER = [
   "bonus_depreciation",
   "buyback_tax",
   "carbon_tax",
+  "clean_energy_credits",
   "foreign_income",
   "estate",
   "payroll",

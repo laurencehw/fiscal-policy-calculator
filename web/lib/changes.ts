@@ -649,6 +649,20 @@ CHANGE_REASONS[`${GIFTS_DAY}:charitable-deduction-cap`] = {
   href: `${REPO}/494`,
 };
 
+/** The clean-energy credits, on the Treasury's list of what each one costs in place of typed-in amounts. */
+const CLEAN_ENERGY_DAY = "2027-01-02";
+const CLEAN_ENERGY_REASONS: Record<string, string> = {
+  "ira-clean-energy-repeal":
+    "The old score was an amount that I could trace to no document, spread evenly over ten years. The score now adds up what each credit costs on the Treasury's list of tax breaks of November 2024, the last one on the law before July 2025. That comes to more",
+  "ev-credit-repeal":
+    "The old score paid the full credit on a number of vehicles that had no source. It now takes what the Treasury's list of November 2024 says the credits for new, used and commercial vehicles cost. That comes to less",
+  "ira-clean-energy-extend":
+    "The old score spread an amount without a source evenly over ten years. The credits run out after 2032, so keeping them costs nothing before that. The score now takes what each of them costs less from then on, on the Treasury's list of November 2024",
+};
+for (const [id, text] of Object.entries(CLEAN_ENERGY_REASONS)) {
+  CHANGE_REASONS[`${CLEAN_ENERGY_DAY}:${id}`] = { text, href: `${REPO}/495` };
+}
+
 /**
  * The view with economic feedback, worked out anew. It moved the second figure of all 73 pages and no
  * score. A page whose score had moved earlier that day keeps the reason and the link for that, with a

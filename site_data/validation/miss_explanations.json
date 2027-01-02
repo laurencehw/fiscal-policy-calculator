@@ -760,30 +760,6 @@
         "economics"
       ]
     },
-    "repeal_ev_credits": {
-      "tier": "reconstruction",
-      "approved_at": "2026-12-07",
-      "causes": [
-        {
-          "code": "base_definition_gap",
-          "label": "Tax base simplified",
-          "gap_kind": "calculator_limit",
-          "summary": "JCT scores repealing the clean vehicle credit (section 30D) and commercial clean vehicle credit (section 45W) separately, while I apply a flat $7,500 credit to a 1.5 million vehicle base growing 15 percent per year without income caps, vehicle-price caps, or a separate commercial credit base.",
-          "share_note": "JCT scores section 30D at $77,829 million and section 45W at $104,516 million over FY2025-2034."
-        },
-        {
-          "code": "behavioral_response",
-          "label": "Different behavioral response",
-          "gap_kind": "economics",
-          "summary": "This calculator also omits the demand response to withdrawing the electric-vehicle subsidy.",
-          "share_note": null
-        }
-      ],
-      "gap_kinds": [
-        "calculator_limit",
-        "economics"
-      ]
-    },
     "repeal_ptc": {
       "tier": "reconstruction",
       "approved_at": "2026-12-07",

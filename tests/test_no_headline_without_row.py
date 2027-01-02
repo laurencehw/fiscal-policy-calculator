@@ -140,7 +140,7 @@ def test_every_badge_names_its_tier():
 
 
 def test_the_tier_composition_is_what_the_lane_registered():
-    """5 fitted / 55 unfitted reconstructions / 1 out-of-sample. If this moves,
+    """4 fitted / 56 unfitted reconstructions / 1 out-of-sample. If this moves,
     a benchmark changed tier and the docs quoting it are stale.
 
     H6 registered 20 / 21 / 3; H9's provenance pass then moved five fitted
@@ -202,13 +202,15 @@ def test_the_tier_composition_is_what_the_lane_registered():
     works out the four pages on the 2017 law, which had repeated published amounts:
     7 / 51. Lane REVIEW-end-two-deductions added two pages: 7 / 53. Lane REVIEW-carbon-tax
     works the $50 carbon tax out from emissions: 6 / 54. Lane REVIEW-gift-limit works the
-    limit on gifts to charity out on tax returns: 5 / 55.
+    limit on gifts to charity out on tax returns: 5 / 55. Lane
+    REVIEW-clean-energy-credits works ending the clean-energy credits out from what the
+    Treasury says each of them costs: 4 / 56.
     """
     counts: dict[str, int] = {}
     for preset_id in PRESET_ID_TO_SCORECARD_ID:
         tier = get_validation_badge(preset_id)["tier"]
         counts[tier] = counts.get(tier, 0) + 1
-    assert counts == {"fitted": 5, "reconstruction": 55, "out_of_sample": 1}
+    assert counts == {"fitted": 4, "reconstruction": 56, "out_of_sample": 1}
 
 
 def test_the_three_tiers_are_never_collapsed_into_one_claim():

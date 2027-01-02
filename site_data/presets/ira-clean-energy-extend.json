@@ -2,13 +2,13 @@
   "id": "ira-clean-energy-extend",
   "conventional": {
     "policy_name": "🌱 Extend IRA Credits Beyond 2032",
-    "policy_description": "Keep the clean-energy tax credits in the Inflation Reduction Act of 2022 for five more years after 2032. No official score was found: the published figures cover the credits as enacted, or their repeal. The figure shown is this calculator's own estimate.",
+    "policy_description": "Keep the clean-energy tax credits in the Inflation Reduction Act of 2022 for five more years after 2032. That changes only the credits that run out after 2032: for vehicles, charging stations, homes, running nuclear plants and factories. No official score was found: the published figures cover the credits as enacted, or their repeal. The figure shown is this calculator's own estimate.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
-    "ten_year_deficit_impact": 400.0,
+    "ten_year_deficit_impact": 232.4,
     "static_revenue_effect": 0.0,
     "behavioral_offset": 0.0,
-    "final_static_effect": -400.0,
+    "final_static_effect": -232.4,
     "gdp_effect": null,
     "employment_effect": null,
     "revenue_feedback": 0.0,
@@ -23,7 +23,7 @@
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 40.0,
+        "final_effect": 0.0,
         "interest_on_existing_debt": null,
         "debt_service": null,
         "dynamic_effect": null
@@ -33,7 +33,7 @@
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 40.0,
+        "final_effect": 0.0,
         "interest_on_existing_debt": null,
         "debt_service": null,
         "dynamic_effect": null
@@ -43,7 +43,7 @@
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 40.0,
+        "final_effect": 0.0,
         "interest_on_existing_debt": null,
         "debt_service": null,
         "dynamic_effect": null
@@ -53,7 +53,7 @@
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 40.0,
+        "final_effect": 0.0,
         "interest_on_existing_debt": null,
         "debt_service": null,
         "dynamic_effect": null
@@ -63,7 +63,7 @@
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 40.0,
+        "final_effect": 0.0,
         "interest_on_existing_debt": null,
         "debt_service": null,
         "dynamic_effect": null
@@ -73,7 +73,7 @@
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 40.0,
+        "final_effect": 0.0,
         "interest_on_existing_debt": null,
         "debt_service": null,
         "dynamic_effect": null
@@ -83,7 +83,7 @@
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 40.0,
+        "final_effect": 0.0,
         "interest_on_existing_debt": null,
         "debt_service": null,
         "dynamic_effect": null
@@ -93,7 +93,7 @@
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 40.0,
+        "final_effect": 55.44,
         "interest_on_existing_debt": null,
         "debt_service": null,
         "dynamic_effect": null
@@ -103,7 +103,7 @@
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 40.0,
+        "final_effect": 88.48,
         "interest_on_existing_debt": null,
         "debt_service": null,
         "dynamic_effect": null
@@ -113,7 +113,7 @@
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 40.0,
+        "final_effect": 88.48,
         "interest_on_existing_debt": null,
         "debt_service": null,
         "dynamic_effect": null
@@ -149,7 +149,11 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.",
-        "The calculator spreads one rough figure, $400 billion, evenly over the ten years, although an extension past 2032 would cost nothing before then and part of its cost would come after 2035."
+        "On the Treasury's list of tax breaks of November 2024 I take what each credit that runs out after 2032 costs less from then on. This is what keeping it would cost. So I assume that the credits would go on costing what they did in 2032.",
+        "The credit for what factories make shrinks in steps from 2030, to a quarter of its full size in 2032. I keep it at what it costs in 2032. At its size of 2029 it would cost about $31 billion more by 2035.",
+        "Two thirds of the cost is the credits for vehicles. They cost $41.6 billion in 2032. In 2034 they bring in $15.7 billion, because a company takes the credit off the price that it writes off, and so deducts less later.",
+        "Electricity, hydrogen and stored carbon add nothing by 2035. The 2022 law pays the credits for electricity until power plants emit a quarter of what they did in 2022. The other two go to plants whose building starts before 2033, and are then paid for 10 or 12 years.",
+        "The extension runs through 2037, and this page ends with fiscal 2035. The list ends with 2034, and I use its amounts for 2034 again for 2035."
       ],
       "caption": "No error range: none of the option checks is on an energy credit. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
@@ -166,19 +170,19 @@
   },
   "dynamic": {
     "policy_name": "🌱 Extend IRA Credits Beyond 2032",
-    "policy_description": "Keep the clean-energy tax credits in the Inflation Reduction Act of 2022 for five more years after 2032. No official score was found: the published figures cover the credits as enacted, or their repeal. The figure shown is this calculator's own estimate.",
+    "policy_description": "Keep the clean-energy tax credits in the Inflation Reduction Act of 2022 for five more years after 2032. That changes only the credits that run out after 2032: for vehicles, charging stations, homes, running nuclear plants and factories. No official score was found: the published figures cover the credits as enacted, or their repeal. The figure shown is this calculator's own estimate.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
-    "ten_year_deficit_impact": 400.0,
+    "ten_year_deficit_impact": 232.4,
     "static_revenue_effect": 0.0,
     "behavioral_offset": 0.0,
-    "final_static_effect": -400.0,
-    "gdp_effect": 0.1285522224,
-    "employment_effect": 26.35954333,
-    "revenue_feedback": 6.237631696,
-    "interest_on_existing_debt": 59.09952692,
-    "debt_service": 92.00151642,
-    "dynamic_adjusted_impact": 544.8634117,
+    "final_static_effect": -232.4,
+    "gdp_effect": 0.1785153788,
+    "employment_effect": 35.23332319,
+    "revenue_feedback": 13.95042153,
+    "interest_on_existing_debt": 46.27541327,
+    "debt_service": 17.29135788,
+    "dynamic_adjusted_impact": 282.0163496,
     "dynamic_model": "CBO's published responses",
     "dynamic_assumptions": {
       "whose_money": "benefits",
@@ -191,101 +195,101 @@
         "year": 2026,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 5.458942193,
-        "final_effect": 40.0,
-        "interest_on_existing_debt": 1.253420685,
-        "debt_service": 0.5232455195,
-        "dynamic_effect": 36.31772401
+        "dynamic_feedback": -0.0565844943,
+        "final_effect": 0.0,
+        "interest_on_existing_debt": 0.4884859268,
+        "debt_service": 0.01044277611,
+        "dynamic_effect": 0.5555131972
       },
       {
         "year": 2027,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 3.735864331,
-        "final_effect": 40.0,
-        "interest_on_existing_debt": 3.419083704,
-        "debt_service": 2.145920273,
-        "dynamic_effect": 41.82913965
+        "dynamic_feedback": -0.187764966,
+        "final_effect": 0.0,
+        "interest_on_existing_debt": 1.186904795,
+        "debt_service": 0.04774894426,
+        "dynamic_effect": 1.422418705
       },
       {
         "year": 2028,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 1.291102699,
-        "final_effect": 40.0,
-        "interest_on_existing_debt": 5.06074874,
-        "debt_service": 3.851504941,
-        "dynamic_effect": 47.62115098
+        "dynamic_feedback": -0.3459954708,
+        "final_effect": 0.0,
+        "interest_on_existing_debt": 1.92359627,
+        "debt_service": 0.1197214203,
+        "dynamic_effect": 2.389313161
       },
       {
         "year": 2029,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 0.8751353265,
-        "final_effect": 40.0,
-        "interest_on_existing_debt": 5.82745685,
-        "debt_service": 5.706730988,
-        "dynamic_effect": 50.65905251
+        "dynamic_feedback": -0.5235501498,
+        "final_effect": 0.0,
+        "interest_on_existing_debt": 2.560559696,
+        "debt_service": 0.2274223587,
+        "dynamic_effect": 3.311532205
       },
       {
         "year": 2030,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 0.1314982973,
-        "final_effect": 40.0,
-        "interest_on_existing_debt": 6.195095524,
-        "debt_service": 7.680671474,
-        "dynamic_effect": 53.7442687
+        "dynamic_feedback": -0.7150352238,
+        "final_effect": 0.0,
+        "interest_on_existing_debt": 3.200963725,
+        "debt_service": 0.3710029762,
+        "dynamic_effect": 4.287001925
       },
       {
         "year": 2031,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -0.6161001959,
-        "final_effect": 40.0,
-        "interest_on_existing_debt": 6.565482793,
-        "debt_service": 9.773659981,
-        "dynamic_effect": 56.95524297
+        "dynamic_feedback": -0.9176962029,
+        "final_effect": 0.0,
+        "interest_on_existing_debt": 3.853634041,
+        "debt_service": 0.5526321325,
+        "dynamic_effect": 5.323962377
       },
       {
         "year": 2032,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -0.9139191747,
-        "final_effect": 40.0,
-        "interest_on_existing_debt": 6.957767871,
-        "debt_service": 11.9844297,
-        "dynamic_effect": 59.85611674
+        "dynamic_feedback": -1.130499282,
+        "final_effect": 0.0,
+        "interest_on_existing_debt": 4.528862715,
+        "debt_service": 0.774857359,
+        "dynamic_effect": 6.434219356
       },
       {
         "year": 2033,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -1.069979399,
-        "final_effect": 40.0,
-        "interest_on_existing_debt": 7.473260531,
-        "debt_service": 14.30444599,
-        "dynamic_effect": 62.84768592
+        "dynamic_feedback": 6.317731774,
+        "final_effect": 55.44,
+        "interest_on_existing_debt": 6.177096942,
+        "debt_service": 1.748635073,
+        "dynamic_effect": 57.04800024
       },
       {
         "year": 2034,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -1.237787102,
-        "final_effect": 40.0,
-        "interest_on_existing_debt": 7.930668958,
-        "debt_service": 16.73888437,
-        "dynamic_effect": 65.90734043
+        "dynamic_feedback": 8.510373213,
+        "final_effect": 88.48,
+        "interest_on_existing_debt": 9.631423383,
+        "debt_service": 4.81305536,
+        "dynamic_effect": 94.41410553
       },
       {
         "year": 2035,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -1.41712528,
-        "final_effect": 40.0,
-        "interest_on_existing_debt": 8.416541268,
-        "debt_service": 19.29202319,
-        "dynamic_effect": 69.12568974
+        "dynamic_feedback": 2.999442331,
+        "final_effect": 88.48,
+        "interest_on_existing_debt": 12.72388578,
+        "debt_service": 8.625839481,
+        "dynamic_effect": 106.8302829
       }
     ],
     "dynamic_scoring_enabled": true,
@@ -318,7 +322,11 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.",
-        "The calculator spreads one rough figure, $400 billion, evenly over the ten years, although an extension past 2032 would cost nothing before then and part of its cost would come after 2035."
+        "On the Treasury's list of tax breaks of November 2024 I take what each credit that runs out after 2032 costs less from then on. This is what keeping it would cost. So I assume that the credits would go on costing what they did in 2032.",
+        "The credit for what factories make shrinks in steps from 2030, to a quarter of its full size in 2032. I keep it at what it costs in 2032. At its size of 2029 it would cost about $31 billion more by 2035.",
+        "Two thirds of the cost is the credits for vehicles. They cost $41.6 billion in 2032. In 2034 they bring in $15.7 billion, because a company takes the credit off the price that it writes off, and so deducts less later.",
+        "Electricity, hydrogen and stored carbon add nothing by 2035. The 2022 law pays the credits for electricity until power plants emit a quarter of what they did in 2022. The other two go to plants whose building starts before 2033, and are then paid for 10 or 12 years.",
+        "The extension runs through 2037, and this page ends with fiscal 2035. The list ends with 2034, and I use its amounts for 2034 again for 2035."
       ],
       "caption": "No error range: none of the option checks is on an energy credit. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
@@ -342,121 +350,121 @@
         "static_revenue": 0.0,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 40.0,
-        "revenue_feedback": 5.458942193,
-        "interest_on_existing_debt": 1.253420685,
-        "debt_service": 0.5232455195,
-        "dynamic_deficit": 36.31772401
+        "conventional_deficit": 0.0,
+        "revenue_feedback": -0.0565844943,
+        "interest_on_existing_debt": 0.4884859268,
+        "debt_service": 0.01044277611,
+        "dynamic_deficit": 0.5555131972
       },
       {
         "year": 2027,
         "static_revenue": 0.0,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 40.0,
-        "revenue_feedback": 3.735864331,
-        "interest_on_existing_debt": 3.419083704,
-        "debt_service": 2.145920273,
-        "dynamic_deficit": 41.82913965
+        "conventional_deficit": 0.0,
+        "revenue_feedback": -0.187764966,
+        "interest_on_existing_debt": 1.186904795,
+        "debt_service": 0.04774894426,
+        "dynamic_deficit": 1.422418705
       },
       {
         "year": 2028,
         "static_revenue": 0.0,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 40.0,
-        "revenue_feedback": 1.291102699,
-        "interest_on_existing_debt": 5.06074874,
-        "debt_service": 3.851504941,
-        "dynamic_deficit": 47.62115098
+        "conventional_deficit": 0.0,
+        "revenue_feedback": -0.3459954708,
+        "interest_on_existing_debt": 1.92359627,
+        "debt_service": 0.1197214203,
+        "dynamic_deficit": 2.389313161
       },
       {
         "year": 2029,
         "static_revenue": 0.0,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 40.0,
-        "revenue_feedback": 0.8751353265,
-        "interest_on_existing_debt": 5.82745685,
-        "debt_service": 5.706730988,
-        "dynamic_deficit": 50.65905251
+        "conventional_deficit": 0.0,
+        "revenue_feedback": -0.5235501498,
+        "interest_on_existing_debt": 2.560559696,
+        "debt_service": 0.2274223587,
+        "dynamic_deficit": 3.311532205
       },
       {
         "year": 2030,
         "static_revenue": 0.0,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 40.0,
-        "revenue_feedback": 0.1314982973,
-        "interest_on_existing_debt": 6.195095524,
-        "debt_service": 7.680671474,
-        "dynamic_deficit": 53.7442687
+        "conventional_deficit": 0.0,
+        "revenue_feedback": -0.7150352238,
+        "interest_on_existing_debt": 3.200963725,
+        "debt_service": 0.3710029762,
+        "dynamic_deficit": 4.287001925
       },
       {
         "year": 2031,
         "static_revenue": 0.0,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 40.0,
-        "revenue_feedback": -0.6161001959,
-        "interest_on_existing_debt": 6.565482793,
-        "debt_service": 9.773659981,
-        "dynamic_deficit": 56.95524297
+        "conventional_deficit": 0.0,
+        "revenue_feedback": -0.9176962029,
+        "interest_on_existing_debt": 3.853634041,
+        "debt_service": 0.5526321325,
+        "dynamic_deficit": 5.323962377
       },
       {
         "year": 2032,
         "static_revenue": 0.0,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 40.0,
-        "revenue_feedback": -0.9139191747,
-        "interest_on_existing_debt": 6.957767871,
-        "debt_service": 11.9844297,
-        "dynamic_deficit": 59.85611674
+        "conventional_deficit": 0.0,
+        "revenue_feedback": -1.130499282,
+        "interest_on_existing_debt": 4.528862715,
+        "debt_service": 0.774857359,
+        "dynamic_deficit": 6.434219356
       },
       {
         "year": 2033,
         "static_revenue": 0.0,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 40.0,
-        "revenue_feedback": -1.069979399,
-        "interest_on_existing_debt": 7.473260531,
-        "debt_service": 14.30444599,
-        "dynamic_deficit": 62.84768592
+        "conventional_deficit": 55.44,
+        "revenue_feedback": 6.317731774,
+        "interest_on_existing_debt": 6.177096942,
+        "debt_service": 1.748635073,
+        "dynamic_deficit": 57.04800024
       },
       {
         "year": 2034,
         "static_revenue": 0.0,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 40.0,
-        "revenue_feedback": -1.237787102,
-        "interest_on_existing_debt": 7.930668958,
-        "debt_service": 16.73888437,
-        "dynamic_deficit": 65.90734043
+        "conventional_deficit": 88.48,
+        "revenue_feedback": 8.510373213,
+        "interest_on_existing_debt": 9.631423383,
+        "debt_service": 4.81305536,
+        "dynamic_deficit": 94.41410553
       },
       {
         "year": 2035,
         "static_revenue": 0.0,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 40.0,
-        "revenue_feedback": -1.41712528,
-        "interest_on_existing_debt": 8.416541268,
-        "debt_service": 19.29202319,
-        "dynamic_deficit": 69.12568974
+        "conventional_deficit": 88.48,
+        "revenue_feedback": 2.999442331,
+        "interest_on_existing_debt": 12.72388578,
+        "debt_service": 8.625839481,
+        "dynamic_deficit": 106.8302829
       }
     ],
     "totals": {
       "static_revenue": 0.0,
       "behavioral_offset": 0.0,
       "outlays": null,
-      "conventional_deficit": 400.0,
-      "revenue_feedback": 6.237631696,
-      "interest_on_existing_debt": 59.09952692,
-      "debt_service": 92.00151642,
-      "dynamic_deficit": 544.8634117
+      "conventional_deficit": 232.4,
+      "revenue_feedback": 13.95042153,
+      "interest_on_existing_debt": 46.27541327,
+      "debt_service": 17.29135788,
+      "dynamic_deficit": 282.0163496
     },
     "checks": {
       "conventional_identity": false,

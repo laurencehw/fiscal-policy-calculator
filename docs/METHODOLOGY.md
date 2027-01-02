@@ -28,16 +28,17 @@ chosen and what it replaced. For the older chapters that story is in
 16. [TCJA Extension](#tcja-extension)
 17. [Tariff and Trade Policy](#tariff-and-trade-policy)
 18. [Carbon Tax](#carbon-tax)
-19. [IRS Enforcement](#irs-enforcement)
-20. [Drug Pricing and Pharmaceutical Policy](#drug-pricing-and-pharmaceutical-policy)
-21. [State-Level Modeling](#state-level-modeling)
-22. [Overlapping Generations Model](#overlapping-generations-model)
-23. [Spending Proposals](#spending-proposals)
-24. [Uncertainty Analysis](#uncertainty-analysis)
-25. [Comparison to Official Methods](#comparison-to-official-methods)
-26. [Validation Results](#validation-results)
-27. [References](#references)
-28. [Appendix: Parameter Defaults](#appendix-parameter-defaults)
+19. [The Clean-Energy Credits of 2022](#the-clean-energy-credits-of-2022)
+20. [IRS Enforcement](#irs-enforcement)
+21. [Drug Pricing and Pharmaceutical Policy](#drug-pricing-and-pharmaceutical-policy)
+22. [State-Level Modeling](#state-level-modeling)
+23. [Overlapping Generations Model](#overlapping-generations-model)
+24. [Spending Proposals](#spending-proposals)
+25. [Uncertainty Analysis](#uncertainty-analysis)
+26. [Comparison to Official Methods](#comparison-to-official-methods)
+27. [Validation Results](#validation-results)
+28. [References](#references)
+29. [Appendix: Parameter Defaults](#appendix-parameter-defaults)
 
 ---
 
@@ -3302,6 +3303,103 @@ fiscal year brings in 64% to 67% of the second in the options of 2018 to 2024, a
 - Any use of the money, such as payments to households, and a duty at the border.
 - What higher prices add to benefits and to the government's purchases.
 - Who pays. There is no table by income yet.
+
+---
+
+## The Clean-Energy Credits of 2022
+
+Three archived pages are about the tax credits for clean energy in the Inflation Reduction Act of 2022, on the
+law before July 2025: ending all of them, ending the ones for vehicles, and keeping the credits for five more
+years after 2032. They are scored in `fiscal_model/climate.py` from what the Treasury says each credit costs.
+
+### The Treasury's list
+
+The Treasury prints what every tax break costs in each fiscal year. Its
+[list for fiscal year 2026](https://home.treasury.gov/policy-issues/tax-policy/tax-expenditures), which came out in
+November 2024, rests on the law of July 31, 2024 and covers 2024 to 2034. It is the last list that has the
+credits as the 2022 law wrote them. For each credit it gives the tax that companies and people do not pay, and
+the payments to owners who owe no tax. A score counts all three.
+
+Fourteen of its lines are credits or deductions that the 2022 law created, extended or changed.
+`scripts/build_clean_energy_credits.py` reads them from the Treasury's spreadsheet, checks their names, their
+ten-year totals and their parts, and writes `data_files/energy/clean_energy_credits.csv`. Together they cost
+$1,156.9B over fiscal 2025 to 2034, and $330.9B of that is payments.
+[Tax Foundation](https://taxfoundation.org/testimony/inflation-reduction-act-ira-green-energy-tax-credits/)
+quotes the same two sums from the list, rounded.
+
+The list has one line for vehicles, and its text names only the credit for new ones. The calculator reads the
+line as the credits for new, used and commercial vehicles together, which is an assumption. Nine tenths of the
+unpaid tax in the line is companies' tax. In fiscal 2032 the line has $41.6B, and the Joint Committee on
+Taxation's three lines for the law of July 2025 have $41.9B.
+
+### Ending the credits
+
+A credit that nobody can claim costs nothing, so a year's saving is what the list says the credit costs. Plants
+that already run lose their credit too. Three rules come on top:
+
+- *The first fiscal year.* It has three quarters of the tax that companies save, because they pay three
+  quarters of a year's tax in the fiscal year of the same number (26 U.S.C. 6655), and three quarters of the
+  line for vehicles. What people claim on their returns and what owners without tax are paid comes with the
+  return, a fiscal year later.
+- *Fiscal 2035.* The list ends with 2034, and 2035 takes the same amounts. This is an assumption. It matters
+  for vehicles, whose line has -$15.7B in 2034. With nothing in 2035 for vehicles, ending these credits would save
+  $182.0B, ending all of them $1,142.1B, and keeping them would cost $216.7B.
+- *Responses.* None is counted, because a credit that is gone costs nothing however much is built.
+
+### Keeping them after 2032
+
+The 2022 law ends six of the fourteen with 2032: the ones for vehicles, charging stations, new homes, existing
+homes, running nuclear plants and what factories make. A seventh, for solar panels and the like on homes, falls
+from 30% of their cost to 26% in 2033 and 22% in 2034, and then ends. From fiscal 2033 on, keeping such a credit
+costs what its line has lost since fiscal 2032. For the two that people claim on their own returns the count
+starts from 2033. So the extension costs nothing before 2033.
+
+The credit for what factories make shrinks before it ends, to 75% of its full size in 2030, 50% in 2031 and 25%
+in 2032 (26 U.S.C. 45X(b)(3)). It is kept at what it costs in fiscal 2032, $19.3B. At the $29.5B of fiscal 2029,
+before the steps, keeping it would cost $30.5B more by 2035.
+
+The credits for electricity run on until power plants give off a quarter of the CO2 of 2022. The ones for hydrogen
+and stored carbon go to plants whose building starts before 2033, and are then paid for 10 and 12 years. For these
+the extension adds nothing by 2035.
+
+| FY2026–2035, $ billions | Ending them saves | Keeping them costs |
+|---|--:|--:|
+| Electricity, by output and by investment | 472.8 | 0.0 |
+| Factories | 173.0 | 42.6 |
+| Vehicles | 166.3 | 154.5 |
+| Hydrogen | 122.5 | 0.0 |
+| Homes and commercial buildings | 68.0 | 8.6 |
+| Running nuclear plants | 54.3 | 20.9 |
+| Stored carbon | 48.0 | 0.0 |
+| Clean fuel and charging stations | 21.7 | 5.9 |
+| **All of them** | **1,126.4** | **232.4** |
+| The same, with economic feedback | 1,517.5 | 282.0 |
+
+The amounts are rounded, so the lines do not add up exactly.
+
+Ending the credits for vehicles alone saves $166.3B, or $248.7B with economic feedback. The line for vehicles turns
+negative in fiscal 2034. A company has to take the credit off the price of the vehicle before it writes that price
+off (26 U.S.C. 30D(f)(1) and 45W(d)(1)), so it deducts less and pays more tax in later years. That is why keeping
+these credits costs so much, and why ending them gives some money back from fiscal 2034 on.
+
+### How far from the published figures
+
+- **Tax Foundation, 2025**, ending all of the credits over fiscal 2025 to 2034: $851.0B. The calculator has
+  $1,118.6B, or 31% more, from the same list. Tax Foundation's model takes something off for people who change what
+  they do and for other taxes. In its estimate plants that already run keep their credit for the electricity
+  they make, which takes up to ten years to run out. About half of the gap is in that one credit.
+- **The Joint Committee on Taxation, July 2025**, ending the three credits for vehicles: $189.8B over the same
+  years. The calculator has $182.0B, or 4% less.
+- No published score of keeping the credits after 2032 was found.
+
+### What the scores leave out
+
+- Without the credits companies would build less, deduct less and pay more tax.
+- Today's law. The July 2025 law ended most of these credits or cut them. The Treasury's list of December 2026
+  puts what the same fourteen lines still cost at $364B over fiscal 2026 to 2035. That is a cost and no score.
+- Who pays. There is no table by income.
+- Who spends the money. The view with economic feedback counts the credits like benefits, of which 70 cents on
+  the dollar are spent, although companies get most of this money.
 
 ---
 

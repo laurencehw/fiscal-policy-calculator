@@ -591,8 +591,8 @@ LINE_ITEMS: tuple[LineItem, ...] = (
         pdf_page=5,
         revenue_effect_2025_34_millions=165_669,
         mapping_status=OUT_OF_SCOPE,
-        note="Largest single energy-credit termination. See the subchapter row "
-             "for why the climate module cannot score any of them.",
+        note="The largest of the 15 rows that end or cut an energy credit. The "
+             "subchapter row says why none of them is scored here.",
     ),
     LineItem(
         provision_id="pl119_21_commercial_clean_vehicles_credit",
@@ -603,8 +603,8 @@ LINE_ITEMS: tuple[LineItem, ...] = (
         pdf_page=5,
         revenue_effect_2025_34_millions=104_516,
         mapping_status=OUT_OF_SCOPE,
-        note="One of the 15 subchapter A terminations; excluded for leakage "
-             "with the rest - see the subchapter row.",
+        note="Together with the other two rows on vehicles it is the published figure "
+             "of a comparison of its own, repeal_ev_credits.",
     ),
     LineItem(
         provision_id="pl119_21_clean_vehicle_credit",
@@ -615,8 +615,8 @@ LINE_ITEMS: tuple[LineItem, ...] = (
         pdf_page=5,
         revenue_effect_2025_34_millions=77_829,
         mapping_status=OUT_OF_SCOPE,
-        note="One of the 15 subchapter A terminations; excluded for leakage "
-             "with the rest - see the subchapter row.",
+        note="Together with the other two rows on vehicles it is the published figure "
+             "of a comparison of its own, repeal_ev_credits.",
     ),
     LineItem(
         provision_id="pl119_21_residential_clean_energy_credit",
@@ -627,8 +627,8 @@ LINE_ITEMS: tuple[LineItem, ...] = (
         pdf_page=5,
         revenue_effect_2025_34_millions=77_361,
         mapping_status=OUT_OF_SCOPE,
-        note="One of the 15 subchapter A terminations; excluded for leakage "
-             "with the rest - see the subchapter row.",
+        note="One of the 15 rows of subchapter A. The subchapter row says why none "
+             "of them is scored here.",
     ),
     LineItem(
         provision_id="pl119_21_advanced_manufacturing_credit_phaseout",
@@ -641,8 +641,8 @@ LINE_ITEMS: tuple[LineItem, ...] = (
         pdf_page=6,
         revenue_effect_2025_34_millions=49_966,
         mapping_status=OUT_OF_SCOPE,
-        note="One of the 15 subchapter A terminations; excluded for leakage "
-             "with the rest - see the subchapter row.",
+        note="One of the 15 rows of subchapter A. The subchapter row says why none "
+             "of them is scored here.",
     ),
     LineItem(
         provision_id="pl119_21_energy_credit_terminations",
@@ -658,11 +658,13 @@ LINE_ITEMS: tuple[LineItem, ...] = (
         is_reference_row=True,
         note="'Termination of Green New Deal Subsidies' is JCT's own "
              "printed subchapter heading (JCX-35-25 p. 5), quoted verbatim; "
-             "the parenthetical says what was summed. LEAKAGE, not a missing "
-             "feature: the climate module's IRA-repeal annual is documented as "
-             "calibrated to reproduce the -$783B IRA-repeal target, so scoring "
-             "an energy-credit repeal through it would reproduce a constant "
-             "fitted to the same reform. The subchapter has no printed "
+             "the parenthetical says what was summed. Not scored here: climate.py "
+             "has what the Treasury says each credit costs in a year, and the law "
+             "ends the credits on different dates, cuts some of them in steps and "
+             "adds rules on foreign ownership. The three rows on vehicles have a "
+             "comparison of their own (repeal_ev_credits), and "
+             "planning/lanes/REVIEW_clean_energy_credits.md, section 8, sets the "
+             "others that ended outright beside theirs. The subchapter has no printed "
              "subtotal, so this figure is the sum of its 15 rows and is the "
              "one transcribed total the PDF check cannot confirm; it is "
              "checked against the chapter total below instead.",

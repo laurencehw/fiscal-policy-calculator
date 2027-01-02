@@ -1,265 +1,221 @@
 """
-Climate & Energy Policy Revenue Module
+The clean-energy tax credits of the 2022 law, on the Treasury's list of what each one costs.
 
-Models the budget effects of changes to the clean-energy tax credits of the Inflation
-Reduction Act (IRA) of 2022: ending or extending all of them, and ending the credit for
-electric vehicles. The amounts are typed in. The carbon tax has a module of its own,
+Three archived proposals are scored here against the law before July 2025: ending all of the
+credits in the Inflation Reduction Act of 2022, ending the ones for vehicles, and keeping the
+credits for five more years after 2032. The carbon tax has a module of its own,
 ``carbon_tax.py``.
 
-Key estimates:
-- IRA clean energy credits total: $783B over ten years, typed in. No CBO or JCT
-  document prints it. Tax Foundation's May 2025 estimate of full repeal is $851B
-  over 2025-2034.
-- EV credit repeal: saves ~$200B/10yr
-- IRA extension beyond 2032: costs ~$400B additional
+The Treasury prints what every tax break costs in each fiscal year. Its list of November 2024 is
+the last one on the law before July 2025, and it covers 2024 to 2034. A credit that nobody can
+claim any more costs nothing, so ending the credits saves what the list says they cost. The list
+of December 2026 has the same lines on today's law. ``scripts/build_clean_energy_credits.py``
+reads both into ``data_files/energy/clean_energy_credits.csv``.
 
-References:
-- EPA (2023): Social Cost of Carbon — $51/ton (Biden administration)
+Two things are assumptions. The list ends with 2034, so 2035 takes the amounts of 2034. And the
+list has one line for vehicles whose text names only the credit for new ones. It is read here as
+the credits for new, used and commercial vehicles together.
+
+Method, sources and the evidence for that reading: ``planning/lanes/REVIEW_clean_energy_credits.md``.
 """
 
+from __future__ import annotations
+
+import csv
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import Enum
+from functools import lru_cache
+from pathlib import Path
+from typing import NamedTuple
 
+from .corporate import ESTIMATED_PAYMENT_SAME_FY_SHARE
 from .policies import Policy, PolicyType
+
+_FILE = Path(__file__).resolve().parent / "data_files" / "energy" / "clean_energy_credits.csv"
+
+#: The two lists in the file, by the law they rest on.
+BEFORE_JULY_2025 = "july_2024"
+TODAYS_LAW = "july_2026"
+
+#: Every credit or deduction that the 2022 law created, extended or changed, with its section of
+#: the Internal Revenue Code.
+CREDITS: dict[str, str] = {
+    "electricity_by_output": "45 and 45Y",
+    "electricity_by_investment": "48 and 48E",
+    "running_nuclear_plants": "45U",
+    "clean_fuel": "45Z",
+    "hydrogen": "45V",
+    "vehicles": "30D, 25E and 45W",
+    "charging_stations": "30C",
+    "commercial_buildings": "179D",
+    "new_homes": "45L",
+    "existing_homes": "25C",
+    "home_power": "25D",
+    "factories_by_investment": "48C",
+    "factories_by_output": "45X",
+    "stored_carbon": "45Q",
+}
+
+#: The last calendar year in which the 2022 law pays a credit, for the credits that it ends. The one
+#: for what factories make shrinks before that, to 75% of its full size in 2030, 50% in 2031 and 25%
+#: in 2032. The one for solar panels and the like on homes falls from 30% of the cost to 26% in 2033
+#: and 22% in 2034. The others have no such year. The credits for electricity run on until power
+#: plants emit a quarter of what they did in 2022. The ones for hydrogen and stored carbon go to
+#: plants whose building starts before 2033, and are then paid for 10 and 12 years.
+LAST_YEAR_PAID: dict[str, int] = {
+    "clean_fuel": 2027,
+    "running_nuclear_plants": 2032,
+    "vehicles": 2032,
+    "charging_stations": 2032,
+    "new_homes": 2032,
+    "existing_homes": 2032,
+    "home_power": 2034,
+    "factories_by_output": 2032,
+}
+
+#: The extension keeps for five more years what runs out after this year.
+LAST_YEAR = 2032
+YEARS_KEPT = 5
+END_AFTER_THE_LAST_YEAR = tuple(credit for credit, last in LAST_YEAR_PAID.items() if last >= LAST_YEAR)
+
+#: Credits that people claim on the return they file the year after.
+ON_PEOPLES_RETURNS = ("existing_homes", "home_power")
+
+
+class Cost(NamedTuple):
+    """What one credit costs in one fiscal year, in billions of dollars."""
+
+    companies: float
+    people: float
+    payments: float
+
+    @property
+    def total(self) -> float:
+        return self.companies + self.people + self.payments
+
+
+@lru_cache(maxsize=1)
+def _costs() -> dict[tuple[str, str, int], Cost]:
+    with _FILE.open(encoding="utf-8") as handle:
+        rows = csv.DictReader(line for line in handle if not line.startswith("#"))
+        return {
+            (row["law_of"], row["credit"], int(row["fiscal_year"])): Cost(
+                float(row["companies"]) / 1000, float(row["people"]) / 1000, float(row["payments"]) / 1000
+            )
+            for row in rows
+        }
+
+
+@lru_cache(maxsize=2)
+def years_of(law_of: str) -> tuple[int, int]:
+    """First and last fiscal year of a list."""
+    years = [year for law, _credit, year in _costs() if law == law_of]
+    return min(years), max(years)
+
+
+def cost_in(credit: str, year: int, law_of: str = BEFORE_JULY_2025) -> Cost:
+    """What a credit costs in a fiscal year. After the list's last year it costs the same again."""
+    first, last = years_of(law_of)
+    if year < first:
+        law = law_of.replace("_", " ").capitalize()
+        raise ValueError(f"The Treasury's list on the law of {law} begins with fiscal {first}, not {year}.")
+    return _costs()[law_of, credit, min(year, last)]
+
+
+def cost_of_all(years: Iterable[int], law_of: str = BEFORE_JULY_2025) -> float:
+    """What all of the credits cost over some fiscal years, in billions of dollars."""
+    return sum(cost_in(credit, year, law_of).total for year in years for credit in CREDITS)
+
+
+def saved_by_ending(credit: str, year: int, first: int) -> float:
+    """What ending a credit saves in a fiscal year, if nobody earns it from January 1 of ``first``.
+
+    Companies pay three quarters of a year's tax in the fiscal year of the same number, and nine
+    months of vehicle sales fall in it. The credits on people's own returns and the payments to
+    owners without tax come with the return, a fiscal year later. A credit that has already run
+    out saves nothing.
+    """
+    if year < first or first > LAST_YEAR_PAID.get(credit, first):
+        return 0.0
+    cost = cost_in(credit, year)
+    if year > first:
+        return cost.total
+    return ESTIMATED_PAYMENT_SAME_FY_SHARE * (cost.total if credit == "vehicles" else cost.companies)
+
+
+def cost_of_keeping(credit: str, year: int) -> float:
+    """What a credit would cost more in a fiscal year if it were kept for five years after 2032.
+
+    That is what its line has lost since fiscal 2032, or since 2033 for a credit that people claim
+    on their returns. So the credit for what factories make is kept at its small size of 2032.
+    """
+    if credit not in END_AFTER_THE_LAST_YEAR or not LAST_YEAR < year <= LAST_YEAR + YEARS_KEPT:
+        return 0.0
+    kept = cost_in(credit, LAST_YEAR).total
+    if credit in ON_PEOPLES_RETURNS:
+        kept = max(kept, cost_in(credit, LAST_YEAR + 1).total)
+    return max(0.0, kept - cost_in(credit, year).total)
 
 
 class ClimatePolicyType(Enum):
     IRA_REPEAL = "ira_repeal"
     IRA_EXTENSION = "ira_extension"
     EV_CREDIT_CHANGE = "ev_credit_change"
-    CLEAN_ENERGY_STANDARD = "clean_energy_standard"
-    CUSTOM = "custom"
-
-
-# Baseline data calibrated to CBO/JCT and EPA estimates
-CLIMATE_BASELINE = {
-    # IRA clean energy credits. Typed in; no document prints the total
-    # (`repeal_ira_credits` in validation/benchmark_sources.py records the search).
-    "ira_total_10yr_billions": 783.0,       # Total IRA clean energy credits over 10 years
-    "ira_ev_credits_10yr_billions": 200.0,  # EV tax credits (30D, 45W)
-    "ira_renewable_10yr_billions": 250.0,   # Renewable energy PTC/ITC (45, 48)
-    "ira_manufacturing_10yr_billions": 100.0,  # Clean manufacturing credits (45X, 48C)
-    "ira_other_10yr_billions": 233.0,       # Other credits (45Q, 45V, 45Z, etc.)
-    "ira_annual_avg_billions": 78.3,        # Average annual IRA credit cost
-
-    # IRA extension beyond 2032
-    "ira_extension_5yr_billions": 400.0,    # Cost of 5-year extension beyond 2032
-
-    # U.S. emissions baseline
-    "us_co2_emissions_gt_per_year": 5.0,    # U.S. CO2 emissions (gigatons/year)
-
-    # Social cost of carbon (EPA 2023, Biden administration)
-    "social_cost_of_carbon_per_ton": 51.0,  # $/ton CO2
-
-    # EV credits
-    "ev_credit_per_vehicle": 7500.0,        # Current per-vehicle credit ($7,500)
-    "ev_sales_millions_per_year": 1.5,      # Current annual EV sales (millions)
-    "ev_sales_growth_rate": 0.15,           # 15% annual growth in EV adoption
-
-    # Clean energy standard
-    "electricity_sector_emissions_gt": 1.6,   # Electricity sector CO2 (GT/year)
-    "ces_compliance_cost_per_ton": 30.0,      # Avg compliance cost under CES
-}
 
 
 @dataclass
 class ClimateEnergyPolicy(Policy):
-    """
-    Climate and energy policy.
+    """Ending the clean-energy credits of the 2022 law, or keeping them after 2032."""
 
-    Models fiscal effects from clean energy credits and EV subsidies. Includes
-    environmental metrics (emissions reduction, social cost of carbon).
-    """
-    reform_type: ClimatePolicyType = ClimatePolicyType.CUSTOM
+    reform_type: ClimatePolicyType = ClimatePolicyType.IRA_REPEAL
 
-    # EV credit change
-    ev_credit_change: float = 0.0            # Change in per-vehicle credit (current $7,500)
+    #: Nobody earns the credits from January 1 of this year. ``None`` is the first year scored.
+    ended_from: int | None = None
 
-    # IRA credit controls
-    repeal_ira_credits: bool = False          # Repeal all IRA clean energy credits
-    extend_ira_credits: bool = False          # Extend IRA credits beyond 2032
-    ira_extension_years: int = 5             # How many years to extend
+    def credits_concerned(self) -> tuple[str, ...]:
+        if self.reform_type is ClimatePolicyType.EV_CREDIT_CHANGE:
+            return ("vehicles",)
+        return tuple(CREDITS)
 
-    # Environmental output toggle
-    include_emissions_impact: bool = True    # Include CO2/environmental metrics
-
-    def __post_init__(self):
-        # Set policy_type based on reform_type before calling super
-        if self.reform_type == ClimatePolicyType.CLEAN_ENERGY_STANDARD:
-            self.policy_type = PolicyType.EXCISE_TAX
-        else:
-            self.policy_type = PolicyType.MANDATORY_SPENDING
-        super().__post_init__()
+    def estimate_cost_effect_for_year(self, year: int) -> float:
+        """Billions of dollars in a fiscal year. Plus adds to the deficit and minus reduces it."""
+        if self.reform_type is ClimatePolicyType.IRA_EXTENSION:
+            return sum(cost_of_keeping(credit, year) for credit in self.credits_concerned())
+        first = self.start_year if self.ended_from is None else self.ended_from
+        return -sum(saved_by_ending(credit, year, first) for credit in self.credits_concerned())
 
     def estimate_cost_effect(self, baseline_cost: float = 0.0) -> float:
-        """
-        Estimate annual budgetary impact.
+        """The average over the policy's years, for a caller that wants one yearly amount."""
+        years = range(self.start_year, self.start_year + self.duration_years)
+        return sum(self.estimate_cost_effect_for_year(year) for year in years) / len(years)
 
-        Returns:
-            Billions per year. Negative = increases revenue / reduces deficit.
-            Positive = increases spending / increases deficit.
-        """
-        total = 0.0
-
-        # IRA repeal saves money (positive = deficit reduction in spending terms)
-        if self.repeal_ira_credits:
-            total -= CLIMATE_BASELINE["ira_annual_avg_billions"]
-
-        # IRA extension costs money (only during extension years, not full window)
-        if self.extend_ira_credits:
-            # Extension cost is spread over extension years, then averaged over budget window
-            annual_extension_cost = (
-                CLIMATE_BASELINE["ira_extension_5yr_billions"]
-                / max(1, self.duration_years)
-            )
-            total += annual_extension_cost
-
-        # EV credit change (reduction saves, increase costs)
-        if self.ev_credit_change != 0:
-            total += self._estimate_ev_credit_impact()
-
-        return total
-
-    def _estimate_ev_credit_impact(self) -> float:
-        """
-        Estimate annual budgetary impact of EV credit changes.
-
-        Returns:
-            Billions per year. Positive = costs money. Negative = saves money.
-        """
-        base = CLIMATE_BASELINE
-        current_credit = base["ev_credit_per_vehicle"]
-        new_credit = current_credit + self.ev_credit_change
-
-        if new_credit < 0:
-            new_credit = 0.0
-
-        # Average EV sales over budget window (growing market)
-        avg_sales = base["ev_sales_millions_per_year"]
-        growth = base["ev_sales_growth_rate"]
-        total_sales = 0.0
-        for yr in range(self.duration_years):
-            total_sales += avg_sales * (1 + growth) ** yr
-        avg_annual_sales = total_sales / self.duration_years
-
-        # Change in credit cost
-        credit_change_per_vehicle = new_credit - current_credit
-        annual_cost_change = credit_change_per_vehicle * avg_annual_sales * 1e6 / 1e9
-
-        return annual_cost_change
-
-    def estimate_emissions_reduction(self) -> float:
-        """
-        Estimate total CO2 emissions reduction over the budget window.
-
-        Returns:
-            Gigatons of CO2 reduced over the full budget window.
-        """
-        if not self.include_emissions_impact:
-            return 0.0
-
-        total_reduction_gt = 0.0
-
-        # IRA repeal increases emissions (less clean energy investment)
-        if self.repeal_ira_credits:
-            # IRA estimated to reduce emissions by ~1 GT over 10 years
-            total_reduction_gt -= 1.0
-
-        # IRA extension further reduces emissions
-        if self.extend_ira_credits:
-            # Proportional to extension length relative to original 10-year window
-            total_reduction_gt += 1.0 * (self.ira_extension_years / 10.0)
-
-        return total_reduction_gt
-
-    def get_environmental_metrics(self) -> dict:
-        """
-        Get environmental impact metrics.
-
-        Returns:
-            Dict with CO2 reduction and social benefit.
-        """
-        base = CLIMATE_BASELINE
-
-        co2_reduction_gt = self.estimate_emissions_reduction()
-        co2_reduction_tons = co2_reduction_gt * 1e9
-
-        # Social benefit of emissions reduction
-        social_benefit_billions = (
-            co2_reduction_tons * base["social_cost_of_carbon_per_ton"] / 1e9
-        )
-
-        return {
-            "co2_reduction_gt": round(co2_reduction_gt, 2),
-            "co2_reduction_pct": round(
-                co2_reduction_gt / (base["us_co2_emissions_gt_per_year"] * self.duration_years) * 100,
-                1,
-            ) if co2_reduction_gt != 0 else 0.0,
-            "social_benefit_billions": round(social_benefit_billions, 1),
-            "social_cost_of_carbon_per_ton": base["social_cost_of_carbon_per_ton"],
-        }
-
-
-# Factory functions
 
 def create_repeal_ira_credits() -> ClimateEnergyPolicy:
-    """Full repeal of IRA clean energy credits (saves ~$783B/10yr)."""
+    """End all of the credits for everybody, plants that already run included."""
     return ClimateEnergyPolicy(
         name="Repeal IRA Clean Energy Credits",
-        description=(
-            "Repeal all IRA clean energy tax credits including EV, renewable, "
-            "and manufacturing credits. Estimated: +\\$783B/10yr savings."
-        ),
+        description="End all of the clean-energy tax credits in the Inflation Reduction Act of 2022.",
         policy_type=PolicyType.MANDATORY_SPENDING,
         reform_type=ClimatePolicyType.IRA_REPEAL,
-        repeal_ira_credits=True,
     )
 
 
 def create_repeal_ev_credits() -> ClimateEnergyPolicy:
-    """Repeal EV tax credits only (saves ~$200B/10yr)."""
+    """End the credits for new, used and commercial clean vehicles."""
     return ClimateEnergyPolicy(
         name="Repeal EV Tax Credits",
-        description=(
-            "Repeal EV purchase credits (Section 30D, 45W) while keeping other "
-            "IRA clean energy provisions. Estimated: +\\$200B/10yr savings."
-        ),
+        description="End the tax credits for new, used and commercial clean vehicles.",
         policy_type=PolicyType.MANDATORY_SPENDING,
         reform_type=ClimatePolicyType.EV_CREDIT_CHANGE,
-        ev_credit_change=-7500.0,  # Eliminate the full $7,500 credit
     )
 
 
 def create_extend_ira() -> ClimateEnergyPolicy:
-    """Extend IRA clean energy credits 5 years beyond 2032 (costs ~$400B)."""
+    """Keep for five more years the credits that run out after 2032."""
     return ClimateEnergyPolicy(
         name="Extend IRA Credits (5 years)",
-        description=(
-            "Extend all IRA clean energy tax credits 5 years beyond their 2032 "
-            "expiration. Estimated: +\\$400B/5yr additional cost."
-        ),
+        description="Keep the clean-energy tax credits of the 2022 law for five more years after 2032.",
         policy_type=PolicyType.MANDATORY_SPENDING,
         reform_type=ClimatePolicyType.IRA_EXTENSION,
-        extend_ira_credits=True,
-        ira_extension_years=5,
     )
-
-
-# Validation scenarios
-CLIMATE_VALIDATION_SCENARIOS = {
-    "repeal_ira_credits": {
-        "description": "Full repeal of IRA clean energy credits",
-        "expected_10yr": 783.0,
-        "source": "the typed-in total above; unpublished",
-    },
-    "ev_credit_repeal": {
-        "description": "Repeal EV credits only",
-        "expected_10yr": 200.0,
-        "source": "CBO (2024)",
-    },
-    "extend_ira_5yr": {
-        "description": "Extend IRA credits 5 years beyond 2032",
-        "expected_10yr": -400.0,
-        "source": "CBO-style estimate",
-    },
-}

@@ -255,6 +255,13 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
         "counts fiscal years 2026-2035 with today's. See "
         "planning/lanes/REVIEW_carbon_tax_older_volumes.md.",
     ),
+    "ev-credit-repeal": (
+        "runner_shape",
+        "app -166.3 vs row -182.0 (8.6%), measured 2027-01-02: the row counts "
+        "FY2025-2034, as the Joint Committee's score does, and ends the credits from "
+        "FY2026, when the 2025 law did. The page counts FY2026-2035, so it has one more of "
+        "the years in which companies deduct less for vehicles bought with the credit.",
+    ),
     "stock-buyback-tax-4pct": (
         "runner_shape",
         "app 144.7 vs row 170.3 (15.1%), measured 2026-12-27: the app scores the "

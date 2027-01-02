@@ -28,6 +28,7 @@ from fiscal_model.assistant.tools import TOOL_SCHEMAS, web_search_tool_definitio
 from fiscal_model.baseline import APP_DEFAULT_START_YEAR
 from fiscal_model.behavioral_weight import OTHER_ELASTICITY
 from fiscal_model.carbon_tax import create_carbon_tax_25, create_carbon_tax_50
+from fiscal_model.climate import TODAYS_LAW, cost_of_all
 from fiscal_model.corporate import CorporateTaxPolicy
 from fiscal_model.economic_feedback import (
     Proposal,
@@ -439,6 +440,23 @@ def test_the_clean_energy_note_describes_the_pages(scorer: FiscalPolicyScorer):
     for preset_id in ("ira-clean-energy-repeal", "ev-credit-repeal", "ira-clean-energy-extend"):
         status = get_policy_status(label_for_preset_id(preset_id))
         assert status is not None and status.pre_2025_law, preset_id
+
+    everything, vehicles, keeping = _figures(
+        note,
+        r"ending all of them saves about \$([\d,]+) billion, ending the ones for vehicles about "
+        r"\$(\d+) billion, and keeping them after 2032 costs about \$(\d+) billion",
+    )
+    assert everything == pytest.approx(-_live_score("ira-clean-energy-repeal", scorer), abs=0.5)
+    assert vehicles == pytest.approx(-_live_score("ev-credit-repeal", scorer), abs=0.5)
+    assert keeping == pytest.approx(_live_score("ira-clean-energy-extend", scorer), abs=0.5)
+    left, first, last = _figures(
+        note,
+        r"changed at \$(\d+) billion over fiscal years 2026-2035, with what owners without tax are "
+        r"paid. For 2026 alone it has \$(\d+) billion, and for 2035 \$(\d+) billion",
+    )
+    assert left == pytest.approx(cost_of_all(range(2026, 2036), TODAYS_LAW), abs=0.5)
+    assert first == pytest.approx(cost_of_all([2026], TODAYS_LAW), abs=0.5)
+    assert last == pytest.approx(cost_of_all([2035], TODAYS_LAW), abs=0.5)
 
     high, low, rise = _figures(
         note, r"Its carbon taxes start at \$(\d+) and \$(\d+) a ton and rise (\d+)% a year"
