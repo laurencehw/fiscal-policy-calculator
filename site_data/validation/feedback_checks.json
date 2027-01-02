@@ -136,5 +136,33 @@
         "here": 0.5971562325
       }
     ]
+  },
+  "rates": {
+    "id": "tax_on_pay_under_the_law_of_2025",
+    "law": "Tax on pay under the 2025 law",
+    "years": "2026",
+    "document": "CBO, working paper 2026-06, June 2026",
+    "url": "https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf",
+    "goes_in": "the law before it and the law itself, on the returns behind the scores",
+    "lines": [
+      {
+        "what": "Income tax on one more dollar of pay",
+        "unit": "points",
+        "cbo": -2.7,
+        "here": -3.268657174
+      },
+      {
+        "what": "Income tax over all income",
+        "unit": "points",
+        "cbo": -2.0,
+        "here": -2.332736548
+      },
+      {
+        "what": "Hours worked with these two, average change over 2025 to 2034",
+        "unit": "%",
+        "cbo": 0.56,
+        "here": 0.732970748
+      }
+    ]
   }
 }
