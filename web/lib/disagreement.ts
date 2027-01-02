@@ -204,7 +204,7 @@ export function disagreementLead(d: Disagreement, producer: string): string {
     const how = same
       ? "even on its own years the two cover different policies"
       : `the two cover different policies${same === false ? " as well as different years" : ""}`;
-    return `${capitalized(theirs)} is a related estimate, not a check: ${how}, and the calculator is ${pct(d.matchedPct)} from it. The last row says what the published figure includes that this one does not.`;
+    return `${capitalized(theirs)} is a related estimate, not a check: ${how}, and the calculator is ${pct(d.matchedPct)} from it. The last row says how the two policies differ.`;
   }
   if (d.steps.length === 3 && d.visiblePct !== null) {
     const asked =
