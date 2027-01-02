@@ -242,6 +242,10 @@ class CBOScore:
     ] = "cap"
     expenditure_cap_amount: float | None = None
     expenditure_caps_by_tier: dict[str, float] | None = None
+    # A limit on employer health benefits: the edition of CBO's option, a key of
+    # ``employer_health_limit.OPTIONS``. It names the premiums, the cost of the
+    # exclusion and the prices of that time. The limits above are the same ones.
+    employer_health_option: str | None = None
     # All itemized deductions together (``expenditure_key="itemized_deductions"``):
     # the most that a dollar of them may save, where the source sets such a limit.
     # CBO's 22 percent of their value is 0.22. None with ``eliminate`` ends them.
@@ -1511,15 +1515,15 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         expenditure_action="cap",
         expenditure_cap_amount=10_000.0,
         expenditure_caps_by_tier={"single": 10_000.0, "family": 24_400.0},
+        employer_health_option="december_2024",
         notes="CBO Options 2025-2034, option 56, third alternative (report p. 66; "
               "PDF p. 72), 'Decrease (-) in the deficit' row: -$697B over FY2025-2034. "
               "The option takes effect in January 2028 and CBO prints zeros for "
               "2025-2027, so the model window starts there too. The cap dollars are "
               "CBO's own stated design — the 50th percentile of 2026 premiums indexed "
-              "to 2028, $10,000 individual and $24,400 family. This is the only one of "
-              "the option's three alternatives the module can express: the other two "
-              "limit the payroll-tax exclusion as well, and the expenditure module has "
-              "no payroll base.",
+              "to 2028, $10,000 individual and $24,400 family. It is the alternative "
+              "that the site's page scores. The other two limit the payroll tax "
+              "exclusion as well.",
     ),
 
     # -------------------------------------------------------------------------
@@ -2196,6 +2200,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         expenditure_action="cap",
         expenditure_cap_amount=8_900.0,
         expenditure_caps_by_tier={"single": 8_900.0, "family": 21_600.0},
+        employer_health_option="december_2022",
         notes="CBO Options 2023-2032 Volume I (pub. 58164), option 6, third "
               "alternative (report p. 30), 'Decrease (-) in the Deficit' row: "
               "-$651.4B over FY2023-2032. The cap dollars are CBO's own stated "
@@ -2204,9 +2209,8 @@ KNOWN_SCORES: dict[str, CBOScore] = {
               "would be included in employees' taxable income', the 50th "
               "percentile of 2024 premiums indexed to 2026 - and the option "
               "takes effect in January 2026, which CBO's zeros for 2023-2025 "
-              "confirm. As in the 2024 edition, this is the only one of the "
-              "option's three alternatives the module can express: the other "
-              "two limit the payroll-tax exclusion as well.",
+              "confirm. It is the alternative that the site's page scores. The "
+              "other two limit the payroll tax exclusion as well.",
     ),
 
     "cbo2023_opt37_ltcg_qdiv_2pp": CBOScore(

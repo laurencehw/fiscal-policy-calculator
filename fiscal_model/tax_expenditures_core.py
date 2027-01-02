@@ -119,9 +119,11 @@ one at a time, and **two of the five have a document**. Those two are in
 mortgage repeal on Poterba & Sinai's own pair of published figures, and the
 limit on gifts to charity on a published price elasticity of giving, which
 ``charitable_gifts`` applies return by return. SALT's is zero, because CBO names a response and
-gives no size for it. The other two -- employer health and retirement -- are
-still unsourced, stay in :data:`BEHAVIORAL_ELASTICITIES`, and carry the searches
-that failed in ``planning/lanes/HSD_h7_expenditure_magnitudes.md`` section 1.
+gives no size for it. Retirement's is zero for the same reason. The one for employer
+health is still unsourced and stays in :data:`BEHAVIORAL_ELASTICITIES` for one tuned
+comparison. The page and CBO's options on that exclusion run on
+``employer_health_limit``, which adds no response. The searches that failed are in
+``planning/lanes/HSD_h7_expenditure_magnitudes.md`` section 1.
 """
 
 import math
@@ -460,10 +462,9 @@ def salt_cap_at(
 #
 # The yearly amounts were typed in and credited to JCT's 2024 list without a
 # table or a page, and most are not in it (JCX-48-24, Table 1; docs/METHODOLOGY.md
-# sets the two side by side under Tax Expenditures). ``employer_health`` is behind
-# CBO's two option checks, where it is applied in the option's own first year
-# although it has no year (planning/lanes/BT6_employer_health_level_dating.md).
-# Changing it moves a score, so it needs a plan written first. The amounts for
+# sets the two side by side under Tax Expenditures). ``employer_health`` was behind
+# two of CBO's options until January 2027 (planning/lanes/REVIEW_employer_health_cost.md).
+# It now serves the derived reading of an old cap alone. The amounts for
 # ``salt`` and ``mortgage_interest`` are read by no reform that ends the deduction
 # or changes its cap: those are worked out on tax returns, year by year.
 #
@@ -606,19 +607,20 @@ TAX_EXPENDITURE_DATA_KEYS = {
 #: all, and absence of a sourced magnitude is not evidence that the magnitude
 #: is zero. That is the same standard W7 applied to directions.
 #:
-#: **Two are still unsourced and are still live**, each with the search that
-#: failed recorded in ``planning/lanes/HSD_h7_expenditure_magnitudes.md``
-#: section 1:
+#: **One is still unsourced and still read**, by one tuned comparison
+#: (``cap_employer_health``). The search that failed is in
+#: ``planning/lanes/HSD_h7_expenditure_magnitudes.md`` section 1:
 #:
 #: * ``EMPLOYER_HEALTH`` 0.20 -- CBO 60557 Option 56 names two channels, ranks
 #:   plan switching above coverage dropping, and quantifies neither. The offer
 #:   elasticities CBO and JCT publish (-0.07 to -1.14 by firm size) price the
 #:   channel CBO calls the lesser one, so they would attach a citation to the
-#:   wrong half of the mechanism.
-#: * ``RETIREMENT_CONTRIBUTIONS`` 0.30 -- CBO ``budget-options/2018/54799``
-#:   quantifies exactly one leg ("The constraints on Roth conversions would
-#:   reduce revenues by $6 billion over that period") and says the net reverses
-#:   *outside* the window. Nothing scored reads this entry.
+#:   wrong half of the mechanism. The page and CBO's options use
+#:   ``employer_health_limit``, which adds no response.
+#:
+#: ``RETIREMENT_CONTRIBUTIONS`` is zero. It was 0.30 without a source until January
+#: 2027. CBO ``budget-options/2018/54799`` gives a size for one part of the response
+#: only ($6 billion from limits on Roth conversions). Nothing scored reads the entry.
 #:
 #: ``SALT`` is zero. It was 0.05 without a source until ``salt_itemizers`` worked
 #: out who itemizes. CBO 58635 says that people and states would respond and gives
@@ -636,7 +638,7 @@ TAX_EXPENDITURE_DATA_KEYS = {
 BEHAVIORAL_ELASTICITIES = {
     TaxExpenditureType.CHARITABLE: 0.4,
     TaxExpenditureType.MORTGAGE_INTEREST: 0.1,
-    TaxExpenditureType.RETIREMENT_CONTRIBUTIONS: 0.3,
+    TaxExpenditureType.RETIREMENT_CONTRIBUTIONS: 0.0,
     TaxExpenditureType.EMPLOYER_HEALTH: 0.2,
     TaxExpenditureType.SALT: 0.0,
 }

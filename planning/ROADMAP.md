@@ -14,8 +14,9 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    set so that ten years come to what the Joint Committee on Taxation expected in 2022. The IRS published its
    first tables of that tax last fall, for tax year 2023, and they seem to show a small part of what was expected.
    The page should rest on them ([plan](lanes/REVIEW_last_typed_amounts.md), section 4).
-2. **Responses without a source.** The ones for employer health insurance, retirement contributions and payroll
-   taxes, as listed under the smaller gaps below.
+2. **What the 2025 law does to tax rates and work.** CBO prints both for the whole law
+   ([working paper 2026-06](https://www.cbo.gov/publication/62267), pp. 6 and 7). `law_of_2017.py` has that
+   law's amounts too, and nothing compares the two yet.
 
 ## On a date
 
@@ -78,10 +79,13 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 Each is described where it was found, in [`lanes/`](lanes/) or in a comment beside the code.
 
 - **Responses without a source.** The extra response of capital gains in the first year (1.20 at a 22%
-  tax rate), employer health insurance (0.20, on no page and in three comparisons) and retirement
-  contributions (0.30, on no page) in `tax_expenditures_core.py`, and how strongly pay moves into untaxed benefits under a payroll tax
-  (0.25 in `payroll.py`). That one is the same for everybody, while an income tax moves people below the
-  top bracket much less (0.03).
+  tax rate), and how strongly pay moves into untaxed benefits under a payroll tax (0.25 in `payroll.py`).
+  CBO's options describe the second one and give no size for it. It is the same for everybody, while an
+  income tax moves people below the top bracket much less (0.03).
+- **Limits on employer health benefits.** The score leaves out what goes into health accounts, and the
+  payroll tax on wages that replace coverage. Beside CBO's option of December 2022 it is 14.6% under. CBO
+  also priced limits on both taxes, and those could join as comparisons
+  ([plan](lanes/REVIEW_employer_health_cost.md)).
 - **People in the top brackets.** For two more points on the two highest brackets the calculator is 26%
   above CBO's volume of December 2026 and within 1% of those of 2018 and 2020 for one point. CBO's
   figure keeps 65% of the amount before anyone responds, where the two older ones kept 78% and 79%. Its
@@ -96,9 +100,6 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   comes out 2% over the Joint Committee. From CBO's projection of 2024 to the one of 2025 it grows by 12%
   on the tax returns, and the official estimates hardly moved
   ([plan](lanes/REVIEW_minimum_tax_inside_law.md)).
-- **What the 2025 law does to tax rates and work.** CBO prints both for the whole law
-  ([working paper 2026-06](https://www.cbo.gov/publication/62267), pp. 6 and 7). `law_of_2017.py` has
-  that law's amounts too, and nothing compares the two yet.
 - **A limit on deductions.** From a limit of 22% on all itemized deductions the calculator raises a third
   less than CBO ($471 billion and $711 billion over fiscal 2027 to 2036), and from one of 28% a third more than
   Tax Foundation. How much people with the highest incomes deduct after 2023 is the first thing to look at
@@ -205,11 +206,9 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **The lasting response of capital gains.** It is 0.72 at a 22% rate, which the Congressional Research
   Service gives as the Treasury's. It gives 0.68 for the Joint Committee. The owner froze the choice in
   September 2026.
-- **Older projections of premiums, and of gains in July 2021.** One option check on employer health coverage
-  comes from an older volume of CBO's and still runs on 2024's amounts, because CBO's projection of premiums
-  at the time is not on file ([plan](lanes/REVIEW_older_projections.md)). The Joint Committee's surtax of
-  2021 rests on CBO's projection of that July, and no amount of gains was found for it. There gains move
-  with all incomes ([plan](lanes/REVIEW_gains_on_cbo_path.md), section 2).
+- **Gains in July 2021.** The Joint Committee's surtax of 2021 rests on CBO's projection of that July, and no
+  amount of gains was found for it. There gains move with all incomes
+  ([plan](lanes/REVIEW_gains_on_cbo_path.md), section 2).
 - **The income above a surtax's threshold.** CBO prints what the top 1% of returns have of all income, and
   the surtax pages start from that. It prints no table by level above it, so how the income of the top 1% is
   spread over $1 million, $2 million and $10 million comes from the IRS's classes of 2023

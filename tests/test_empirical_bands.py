@@ -188,7 +188,6 @@ _NO_BAND_MODULES = (
     "BonusDepreciationPolicy",
     "ClimateEnergyPolicy",
     "DrugPricingPolicy",
-    "EmployerHealthLimitPolicy",
     "EstateTaxPolicy",
     "ForeignIncomePolicy",
     "IRSEnforcementPolicy",

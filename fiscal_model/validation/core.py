@@ -771,33 +771,36 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "its ten years and the other one $9,874B.",
     ],
     "cbo_opt56_employer_health_income_only": [
-        "The limit rises with prices while premiums grow with health costs, as "
-        "CBO's text specifies, so a growing part of every premium sits above it. "
-        "From the second year on the calculator's path grows about as fast as "
-        "CBO's and stays below it, which the two items below help explain. The "
-        "first year is above CBO's, because the calculator counts a full year "
-        "although the limit starts in January 2028.",
-        "The base is premiums only. CBO caps 'the total amount of contributions for a "
-        "worker's premiums and health spending accounts' (pub. 60557, report p. 66), "
-        "and the repository's premium distribution has no flexible-spending, health "
-        "reimbursement or health-savings-account dimension, so the dollars above the "
-        "limit are understated by whatever those contributions add.",
-        "No plan-switching channel. CBO's own text names enrollment in lower-premium "
-        "plans as the dominant behavioral response, which converts excluded premium "
-        "into taxable wages; the module carries only a flat 0.2 elasticity. The "
-        "option states the direction and publishes no magnitude, so a value for it "
-        "would have to be fitted to this row.",
-        "The limit follows CBO's projection of consumer prices (the PCE index) in "
-        "place of the chained CPI-U the option names. CBO's own projections of the "
-        "two grow at nearly the same rate.",
-        "The yearly cost of the exclusion is a typed-in $250 billion with no source year, "
-        "applied in the option's first year. JCT's December 2024 list has $256.3 billion for "
-        "2028.",
+        "CBO counts contributions to health savings, flexible spending and health "
+        "reimbursement accounts toward the limits (publication 60557, p. 66). The "
+        "calculator counts premiums only, which makes its figure smaller.",
+        "Employers would shift some pay from coverage into wages, and those wages would "
+        "owe payroll tax. CBO describes that and gives no size. The calculator leaves it "
+        "out, which makes its figure smaller too.",
+        "Workers who would lose job-based coverage and get subsidized insurance instead "
+        "are left out, which works the other way. CBO has $12 billion of spending on them.",
+        "What the exclusion costs comes from CBO's projection of June 2024, and the part "
+        "of it that is income tax from the Treasury's list of November 2024. Premiums grow "
+        "5% a year, as CBO projected in September 2023.",
+        "Until January 2027 this comparison used a typed-in cost without a year and an "
+        "assumed response. The calculator was then 12.8% under CBO.",
     ],
     "cbo2023_opt6_employer_health_income_only": [
-        "The yearly cost of the exclusion is a typed-in $250 billion with no source year, "
-        "applied in the option's first year. JCT's December 2024 list has $237.7 billion for "
-        "2026.",
+        "CBO counts contributions to health savings, flexible spending and health "
+        "reimbursement accounts toward the limits. The calculator counts premiums only, "
+        "which makes its figure smaller.",
+        "Employers would shift some pay from coverage into wages, and those wages would "
+        "owe payroll tax. CBO describes that and gives no size. The calculator leaves it "
+        "out, which makes its figure smaller too.",
+        "What the exclusion costs comes from CBO's projection of June 2022, which also has "
+        "premiums growing 5% a year. The part of it that is income tax comes from the "
+        "Treasury's list of November 2024, the oldest on file with the rates of 2017 ending "
+        "after 2025.",
+        "CBO's projection of May 2022 is on file with the CPI-U only. The gap to chained CPI, "
+        "which the option names, comes from the projection of February 2024.",
+        "Until January 2027 this comparison used a typed-in cost without a year and an "
+        "assumed response. The calculator was then 1.3% above CBO, because two errors "
+        "offset each other.",
     ],
     "cbo2027_opt40_end_itemized_deductions": [
         "The first score of this option was committed before CBO's amounts were opened. The "
@@ -1856,6 +1859,13 @@ def create_policy_from_score(
             worth_at_most=score.expenditure_worth_at_most,
             start_year=start_year,
             duration_years=10,
+        )
+
+    if shape == "tax_expenditure" and score.employer_health_option:
+        from ..employer_health_limit import create_employer_health_limit
+
+        return create_employer_health_limit(
+            start_year=start_year, option=score.employer_health_option
         )
 
     if shape == "tax_expenditure":

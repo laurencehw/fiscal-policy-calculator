@@ -1229,7 +1229,7 @@
       "worked_example": "aca-ptc-repeal",
       "shortcuts": [
         "I found no CBO or JCT score of ending the credits on their own, so the split of where people go for coverage is transferred from CBO's published score of extending the enhanced credits.",
-        "The yearly cost of bringing back the enhanced credits was set by hand and grows with CBO's projection of the economy. It is not worked out from enrollment or premiums."
+        "The yearly cost of bringing back the enhanced credits is copied from CBO and the Joint Committee on Taxation. It is not worked out from enrollment or premiums."
       ],
       "drawn_from": [
         "fiscal_model/ptc.py",
@@ -1242,20 +1242,20 @@
     {
       "id": "employer_health",
       "title": "Limit on the employer health exclusion",
-      "summary": "Employers' payments for workers' health coverage are left out of taxable income. I score a dollar limit on that by starting from the income tax the Joint Committee on Taxation says the whole exclusion costs in each year. I then multiply it by the share of all premium dollars above the limit. CBO publishes the middle premium and a higher one for each kind of plan, and a curve through the two gives that share. Premiums are projected to grow faster than the limit, so the share rises every year.",
+      "summary": "Employers' payments for workers' health coverage are left out of taxable income. I score a dollar limit on that by starting from CBO's projection of what the whole exclusion costs in each year. The Treasury's list of tax breaks shows how much of it is income tax and how much is payroll tax. I multiply the income tax part by the share of all premium dollars above the limit. CBO publishes the middle premium and a higher one for each kind of plan, and a curve through the two gives that share. Premiums are projected to grow faster than the limit, so the share rises every year.",
       "equations": [
         {
-          "text": "revenue(year) = exclusion_cost(year) * share_above_limit(year)",
-          "where": "exclusion_cost is the income tax lost to the whole exclusion, and share_above_limit is the share of premium dollars above the limit in the months the fiscal year covers.",
+          "text": "revenue(year) = exclusion_cost(year) * (0.75 * share_above(year) + 0.25 * share_above(year - 1))",
+          "where": "exclusion_cost is the income tax lost to the whole exclusion, and share_above is the share of a calendar year's premium dollars above the limit. A fiscal year has nine months of its own calendar year and three months of the one before.",
           "source_symbol": "fiscal_year_effect"
         },
         {
-          "text": "exclusion_cost(year) = jct_cost(last_year) * cbo_cost(year) / cbo_cost(last_year)",
-          "where": "This applies after last_year, the final year of the Joint Committee's estimate, jct_cost. cbo_cost is CBO's projection of what the exclusion costs in income and payroll tax together, and only its growth is used.",
+          "text": "exclusion_cost(year) = cbo_cost(year) * income_tax(year) / (income_tax(year) + payroll_tax(year))",
+          "where": "cbo_cost is CBO's projection of what the exclusion costs in income and payroll tax together. income_tax and payroll_tax are the Treasury's amounts for the same exclusion in the same year.",
           "source_symbol": "exclusion_cost"
         },
         {
-          "text": "share_above_limit = sum(max(0, premium - limit(year))) / sum(premium)",
+          "text": "share_above(year) = sum(max(0, premium(year) - limit(year))) / sum(premium(year))",
           "where": "The sums run over workers with coverage for one person and with family coverage. Each kind of plan has its own curve of premiums and its own limit, and limit(year) rises with the chained consumer price index.",
           "source_symbol": "share_above"
         }

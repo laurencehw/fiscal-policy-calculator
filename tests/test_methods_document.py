@@ -124,9 +124,9 @@ def test_the_sizes_of_the_responses_to_a_changed_tax_break(text):
     assert "| 14.5%, shrinks the score |" in text
     assumed = {kind.value: share for kind, share in core.BEHAVIORAL_ELASTICITIES.items()}
     assert assumed == {
-        "charitable": 0.40, "mortgage_interest": 0.10, "retirement_contrib": 0.30, "employer_health": 0.20, "salt": 0.0,
+        "charitable": 0.40, "mortgage_interest": 0.10, "retirement_contrib": 0.0, "employer_health": 0.20, "salt": 0.0,
     }
-    assert "gifts 40%, mortgage interest 10%, retirement saving 30%" in text
+    assert "| gifts 40%, mortgage interest 10% | assumptions" in text
 
 
 # --- The deductions for state and local taxes and for mortgage interest ------

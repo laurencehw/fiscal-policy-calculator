@@ -23,6 +23,8 @@ These tests pin four things:
 
 from __future__ import annotations
 
+import dataclasses
+
 import pytest
 
 from fiscal_model.baseline import BaselineVintage
@@ -242,7 +244,10 @@ def test_the_scored_path_tracks_cbos_growth_rather_than_the_expenditures():
         create_policy_from_score,
     )
 
-    score = KNOWN_SCORES["cbo_opt56_employer_health_income_only"]
+    # Without the name of its edition the row runs on the older method, which this file is about.
+    score = dataclasses.replace(
+        KNOWN_SCORES["cbo_opt56_employer_health_income_only"], employer_health_option=None
+    )
     policy = create_policy_from_score(score)
     result = build_scorer_for_vintage(Vintage.CBO_FEB_2024).score_policy(
         policy, dynamic=False

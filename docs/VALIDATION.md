@@ -20,19 +20,19 @@ calculator has 84.3% of the published amount.
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 54 | 8.7% | 5.8% | 47 | 49 |
-| Real-policy checks (`reconstruction`) | 78 | 26.0% | 16.2% | 36 | 49 |
+| Real-policy checks (`reconstruction`) | 78 | 25.8% | 15.6% | 37 | 49 |
 | Tuned to match (`fitted`) | 9 | 9.9% | 0.2% | 7 | 7 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.0% over 81. Another 3 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.1% over 81.
-- **Gaps above 100%.** 3 of the 78 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 20.8%.
-- **Published figures.** Of the 141 comparisons that count, 135 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.9% (75 of them) and the tuned ones 14.1% (6).
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 34.9% over 81. Another 3 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 25.9% over 81.
+- **Gaps above 100%.** 3 of the 78 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 20.6%.
+- **Published figures.** Of the 141 comparisons that count, 135 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.7% (75 of them) and the tuned ones 14.1% (6).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 43.0% off on average. Only 3 of them had a typed-in amount to take away, and those average 68.2%.
 - **"Who pays".** Against nine published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.9 for ending the one for gifts, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
 | Capital gains changes | 7 | 18.6% | 43.9% |
-| Changes to deductions and exclusions | 4 | 14.4% | 33.8% |
+| Changes to deductions and exclusions | 4 | 14.7% | 33.8% |
 | Income surtaxes | 5 | 11.5% | 42.5% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
 | Carbon taxes | 7 | 7.2% | 13.2% |
@@ -174,8 +174,8 @@ Published for a slightly different policy:
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
-| CBO Option 56: Limit the Income-Tax Exclusion for Employer Health Benefits | [Congressional Budget Office](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -697.0 | -608.1 | 12.8% smaller |
-| CBO 2022 Option 6: Limit the Income-Tax Exclusion for Employer Health Benefits | [Congressional Budget Office](https://www.cbo.gov/publication/58164) | FY2023-2032 (February 2024) | -651.4 | -659.9 | 1.3% larger |
+| CBO Option 56: Limit the Income-Tax Exclusion for Employer Health Benefits | [Congressional Budget Office](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -697.0 | -701.8 | 0.7% larger |
+| CBO 2022 Option 6: Limit the Income-Tax Exclusion for Employer Health Benefits | [Congressional Budget Office](https://www.cbo.gov/publication/58164) | FY2023-2032 (May 2022) | -651.4 | -556.0 | 14.6% smaller |
 | CBO 2026 Option 40: End All Itemized Deductions | [Joint Committee on Taxation](https://www.cbo.gov/budget-options/62987) | FY2027-2036 (February 2026) | -1,242.1 | -1,362.3 | 9.7% larger |
 | CBO 2026 Option 40: Limit What Itemized Deductions Are Worth to 22% | [Joint Committee on Taxation](https://www.cbo.gov/budget-options/62987) | FY2027-2036 (February 2026) | -711.2 | -471.1 | 33.8% smaller |
 
@@ -200,7 +200,7 @@ Published for a slightly different policy:
 | The 2017 and 2025 tax laws | 13 | 9.7% | 34.4% | 2 | 11 |
 | Surtaxes, larger deductions and a limit on the tax people owe | 8 | 32.4% | 83.9% | 2 | 6 |
 | Tax credits | 6 | 11.4% | 23.6% | 4 | 2 |
-| Tax breaks | 8 | 25.8% | 55.0% | 4 | 4 |
+| Tax breaks | 8 | 24.3% | 55.0% | 4 | 4 |
 | Capital gains | 2 | 175.5% | 235.9% | 2 | 0 |
 | The minimum tax | 2 | 61.6% | 72.5% | 0 | 2 |
 | The estate tax | 3 | 15.5% | 22.9% | 0 | 3 |
@@ -294,7 +294,7 @@ Close because larger gaps cancel:
 | Repeal SALT $10K cap | [Penn Wharton Budget Model, Table 3 (Feb 2024)](https://budgetmodel.wharton.upenn.edu/issues/2024/2/8/lifting-the-salt-cap-budget-effect) | FY2025-2034 (February 2024) | +1,169.0 | +1,198.7 | 2.5% larger |
 | Eliminate SALT deduction entirely | [CBO pub. 60557, Option 49 (report p. 59)](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -1,621.0 | -1,672.8 | 3.2% larger |
 | Cap charitable deduction at 28% | Reference figure, no published score | FY2026-2035 (February 2026) | -200.0 | -122.6 | 38.7% smaller |
-| Limit the employer health exclusion to the median premium | [CBO, Options 2027-2036, Option 41, third alternative](https://www.cbo.gov/budget-options/62988) | FY2027-2036 (February 2026) | -825.7 | -656.0 | 20.6% smaller |
+| Limit the employer health exclusion to the median premium | [CBO, Options 2027-2036, Option 41, third alternative](https://www.cbo.gov/budget-options/62988) | FY2027-2036 (February 2026) | -825.7 | -756.6 | 8.4% smaller |
 | Tax gains at death with no exemption | [CBO, Options 2027-2036, Option 47, second alternative](https://www.cbo.gov/budget-options/62994) | FY2027-2036 (February 2026) | -757.5 | -340.6 | 55.0% smaller |
 | Repeal the SALT cap in force today | [Tax Foundation, Options 3.0, Option 28](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/) | CY2027-2036 (February 2026) | +916.3 | +1,243.1 | 35.7% larger |
 | End the SALT deduction on today's law | [Tax Foundation, Options 3.0, Option 27](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction/) | CY2027-2036 (February 2026) | -207.2 | -282.9 | 36.6% larger |
@@ -811,8 +811,9 @@ Not scored:
    ([`projections_by_date.py`](../fiscal_model/projections_by_date.py)). CBO's own scores give a check
    on that rule. One more point on every rate raises 1% of ordinary taxable income before anybody
    responds. The scores in the volumes of 2024, 2022 and 2020 are 12.4%, 12.9% and 13.1% below that
-   amount once each takes the incomes of its own projection. The older options on employer health
-   coverage still run on the amounts of 2024. Two figures on capital gains leave no time to sell before
+   amount once each takes the incomes of its own projection. CBO's options of 2022 and 2024 on employer
+   health coverage take the cost of the exclusion, the premiums and the prices that CBO projected at the
+   time. Two figures on capital gains leave no time to sell before
    the higher rate starts: CBO's of 2018 says so, and the Treasury's of 2021 is for a rate that starts on
    the day of the announcement. Their rows leave out the sales that people make a year early, which every
    other row and page counts.

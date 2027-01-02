@@ -53,9 +53,11 @@ are added together.
 
 - **Employer health coverage.** The proposal on the site is
   `cap-employer-health-exclusion`. From 2030 it taxes the part of a premium
-  above the middle premium. This calculator (FY2026-2035): \$525 billion,
-  starting from JCT's yearly cost of the exclusion. CBO has \$825.7 billion for
-  the same limit over FY2027-2036 (December 2026, Option 41).
+  above the middle premium. This calculator (FY2026-2035): \$604 billion. It
+  starts from CBO's projection of what the exclusion costs and not from JCT's
+  list, which counts a deduction that people could take instead. CBO has
+  \$825.7 billion for the same limit over FY2027-2036 (December 2026, Option
+  41), where the calculator has \$757 billion.
 - **Gains held until death.** The proposal is `step-up-basis-eliminate`. See
   the note on capital gains taxes.
 - **Itemized deductions.** `salt-deduction-eliminate` and
