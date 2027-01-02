@@ -2639,7 +2639,7 @@ revenue in a fiscal year = income tax cost of the exclusion
 - **Why not the Joint Committee's list.** It has $255.1B for FY2026 and $327.3B for FY2030, which is 12% to
   14% less. It measures a tax break against the next best treatment that a taxpayer could claim, and its
   example is this exclusion: without it, people could deduct the premiums as medical expenses
-  ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/), pp. 11 and 13). Under a limit most of the
+  ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/), p. 11). Under a limit most of the
   exclusion stays. That few people could deduct the part above the limit, because only costs above 7.5% of
   income count, is an assumption.
 - **The share** comes from a lognormal curve for each kind of plan, fixed by the median and
@@ -2659,14 +2659,14 @@ on the projection and the premiums of its time:
 |---|---|---|--:|--:|
 | [December 2026](https://www.cbo.gov/budget-options/62988), Option 41 | $12,000 and $29,100 from 2030 | FY2027–2036 | −$825.7B | −$756.6B, 8.4% under |
 | [December 2024](https://www.cbo.gov/publication/60557), Option 56 | $10,000 and $24,400 from 2028 | FY2025–2034 | −$697.0B | −$701.8B, 0.7% over |
-| [December 2022](https://www.cbo.gov/budget-options/58627), Option 6 | $8,900 and $21,600 from 2026 | FY2023–2032 | −$651.4B | −$556.6B, 14.5% under |
+| [December 2022](https://www.cbo.gov/budget-options/58627), Option 6 | $8,900 and $21,600 from 2026 | FY2023–2032 | −$651.4B | −$556.0B, 14.6% under |
 
 The first is a real-policy check, because CBO's figure had been read before the method was built. The other
 two are option checks. Both take the split between the two taxes from the Treasury's list of November 2024,
 which rests on the law of that time.
 
 CBO also priced limits on both taxes. CBO's whole exclusion times the same shares gives 1% less than CBO's
-revenue for the limits at the median in the volume of 2026, 8% more in the one of 2024 and 7% less in the one
+revenue for the limits at the median in the volume of 2026, 8% more in the one of 2024 and 8% less in the one
 of 2022. For the limits at the 75th percentile it gives 7% less, 6% more and 13% less. This side check
 counts in no average.
 

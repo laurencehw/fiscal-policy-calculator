@@ -174,6 +174,9 @@ CBO's tax parameters work that way, and the page and the option of 2024 take the
 before the run, because the reader worked it out: the row `cbo2023_opt6_employer_health_income_only` goes from −556.6 to
 −556.0, and its gap from 14.5% to 14.6%. The page and the two other rows must stay as they are.
 
+It came out that way: −556.0 and 14.6%. In the side check on both taxes, the limits of the volume of 2022 are now 7.6% under
+CBO's revenue at the median and 13.3% at the 75th percentile.
+
 **Corrected with it, without any effect on a score:**
 
 - Asking for the cost of the exclusion in fiscal 2022 or 2023 stopped with an unclear error, because the Treasury's list on

@@ -175,7 +175,7 @@ Published for a slightly different policy:
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
 | CBO Option 56: Limit the Income-Tax Exclusion for Employer Health Benefits | [Congressional Budget Office](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -697.0 | -701.8 | 0.7% larger |
-| CBO 2022 Option 6: Limit the Income-Tax Exclusion for Employer Health Benefits | [Congressional Budget Office](https://www.cbo.gov/publication/58164) | FY2023-2032 (May 2022) | -651.4 | -556.6 | 14.5% smaller |
+| CBO 2022 Option 6: Limit the Income-Tax Exclusion for Employer Health Benefits | [Congressional Budget Office](https://www.cbo.gov/publication/58164) | FY2023-2032 (May 2022) | -651.4 | -556.0 | 14.6% smaller |
 | CBO 2026 Option 40: End All Itemized Deductions | [Joint Committee on Taxation](https://www.cbo.gov/budget-options/62987) | FY2027-2036 (February 2026) | -1,242.1 | -1,362.3 | 9.7% larger |
 | CBO 2026 Option 40: Limit What Itemized Deductions Are Worth to 22% | [Joint Committee on Taxation](https://www.cbo.gov/budget-options/62987) | FY2027-2036 (February 2026) | -711.2 | -471.1 | 33.8% smaller |
 

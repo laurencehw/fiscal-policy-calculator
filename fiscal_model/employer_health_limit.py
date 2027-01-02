@@ -20,9 +20,9 @@ together. The Treasury's list of tax breaks has the two apart, and its income ta
 part over both is the share of CBO's amount that counts here.
 
 The Joint Committee's list is not used. It measures the exclusion against the
-deduction for medical expenses that people could claim without it (JCX-56-26, pp.
-11 and 13), which makes the amount smaller. Under a limit most of the exclusion
-stays, and the part above the limit is seldom large enough for that deduction.
+deduction for medical expenses that people could claim without it (JCX-56-26, p.
+11), which makes the amount smaller. Under a limit most of the exclusion stays,
+and the part above the limit is seldom large enough for that deduction.
 
 The share
 ---------
@@ -164,17 +164,21 @@ def income_tax_share(fiscal_year: int, option: str = TODAY) -> float:
 
 def exclusion_cost(fiscal_year: int, option: str = TODAY) -> float:
     """Income tax lost to the whole exclusion in one fiscal year, $ billions."""
-    whole = published_costs()[OPTIONS[option].whole, INCOME_AND_PAYROLL_TAX]
-    if fiscal_year not in whole:
-        raise ValueError(f"No cost of the exclusion for fiscal year {fiscal_year}")
+    costs, chosen = published_costs(), OPTIONS[option]
+    whole = costs[chosen.whole, INCOME_AND_PAYROLL_TAX]
+    for name, years in ((chosen.whole, whole), (chosen.split, costs[chosen.split, INCOME_TAX])):
+        if fiscal_year not in years:
+            raise ValueError(f"No cost of the exclusion for fiscal year {fiscal_year} in {name}")
     return whole[fiscal_year] * income_tax_share(fiscal_year, option)
 
 
 def chained_prices(from_year: int, to_year: int, projection: str | None = None) -> float:
-    """What chained CPI multiplies a dollar amount by between two years.
+    """What chained CPI multiplies a dollar amount by between two years, as the tax law does it.
 
-    Of a projection older than the ones on file only the CPI-U is known. The gap
-    between the two indexes then comes from the projection of February 2024.
+    The law moves an amount with the prices of the year before. CBO's tax parameters have
+    such an index. Of a projection older than the ones on file only the CPI-U of each
+    calendar year is known, so this reads it one year earlier. The gap between the two
+    indexes then comes from the tax parameters of February 2024.
     """
     if projection not in LAST_COMPLETED_YEAR:
         return price_factor(projection or current_edition(), from_year, to_year)
@@ -182,7 +186,7 @@ def chained_prices(from_year: int, to_year: int, projection: str | None = None) 
     gap = price_factor(BOTH_INDEXES, from_year, to_year) / price_factor(
         BOTH_INDEXES, from_year, to_year, index=CPI_U
     )
-    return prices[to_year] / prices[from_year] * gap
+    return prices[to_year - 1] / prices[from_year - 1] * gap
 
 
 def premium_curves(option: str = TODAY) -> PremiumDistribution:

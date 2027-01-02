@@ -35,7 +35,8 @@ day, and update one only from its own new edition.
 | Input | Where | Where a newer one comes from |
 |---|---|---|
 | Health insurance subsidies (the ACA credits) | `data_files/ptc/`, `ptc.PTC_BASELINE_VINTAGE` | CBO and JCT's own tables, published apart from the projection |
-| The cost of tax breaks (employer health coverage, foreign income) | `data_files/tax_expenditures/`, `data_files/international/` | JCT's list, each December |
+| What the exclusion for employer health coverage costs, and how much of it is income tax | `data_files/tax_expenditures/employer_health_exclusion_cost.csv`, read through `TODAY` in `employer_health_limit.py` | CBO and JCT's tables on health insurance for the whole, and the Treasury's list of tax breaks for the split |
+| The cost of the deductions for foreign income | `data_files/international/` | JCT's list, each December |
 | What faster deductions for equipment save | `JCT_LISTS` in `bonus_depreciation.py`, each with its own projection | JCT's list, each December |
 | What today's 1% tax on stock buybacks brings in | `rev_excise_stock_buybacks` in the receipts file. `buyback_tax.py` stops with an error if a projection has no such line. `RECEIVED` there holds fiscal year 2025, which only the comparison needs | CBO's detailed receipts, with each projection |
 | CO2 from energy and energy prices, for the carbon tax | `data_files/energy/`, by `scripts/build_energy_inputs.py`, from EIA's spreadsheets and CBO's input file, each pinned by SHA-256. The price index follows the projection | EIA's Annual Energy Outlook, which came out in April in 2026, and CBO's [Carbon Price Model](https://github.com/US-CBO/carbon-price-model) on GitHub. A new outlook moves both pages and no comparison |

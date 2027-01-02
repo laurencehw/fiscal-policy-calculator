@@ -11,6 +11,7 @@ from statistics import NormalDist
 
 import pytest
 
+from fiscal_model.cbo_tax_parameters import CPI_U, price_factor
 from fiscal_model.employer_health_limit import (
     FAMILY,
     INCOME_AND_PAYROLL_TAX,
@@ -29,6 +30,7 @@ from fiscal_model.employer_health_limit import (
     published_costs,
     share_above,
 )
+from fiscal_model.projections_by_date import consumer_prices
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.validation.cbo_scores import KNOWN_SCORES
 from fiscal_model.validation.compare import validate_policy
@@ -54,7 +56,7 @@ def test_the_page():
     ("row", "cbo", "here", "projection"),
     [
         ("cbo_opt56_employer_health_income_only", -697.0, -701.8, "cbo_feb_2024"),
-        ("cbo2023_opt6_employer_health_income_only", -651.4, -556.6, "cbo_may_2022"),
+        ("cbo2023_opt6_employer_health_income_only", -651.4, -556.0, "cbo_may_2022"),
     ],
 )
 def test_cbos_older_options_run_on_the_pages_method(row, cbo, here, projection):
@@ -147,6 +149,21 @@ def test_a_lower_limit_raises_more():
             EmployerHealthLimitPolicy(name="probe", description="probe", family_limit=wrong)
 
 
+def test_an_older_option_takes_the_prices_of_the_year_before():
+    """As the tax law does, and as CBO's own index for the two newer options does."""
+    prices, newer = consumer_prices("cbo_may_2022"), "cbo_feb_2024"
+    gap = price_factor(newer, 2024, 2026) / price_factor(newer, 2024, 2026, index=CPI_U)
+    assert chained_prices(2024, 2026, "cbo_may_2022") == pytest.approx(prices[2025] / prices[2023] * gap)
+    assert chained_prices(2024, 2026, newer) == price_factor(newer, 2024, 2026)
+
+
+def test_a_year_that_a_list_does_not_have_is_named():
+    with pytest.raises(ValueError, match="fiscal year 2023 in treasury_2024_11"):
+        exclusion_cost(2023, "december_2022")
+    with pytest.raises(ValueError, match="fiscal year 2037 in cbo_2026_07"):
+        exclusion_cost(2037)
+
+
 def _plans_below(option: str, limits, year: int) -> float:
     chosen, normal, below = OPTIONS[option], NormalDist(), 0.0
     for tier in premium_curves(option).tiers:
@@ -169,7 +186,7 @@ def test_the_curves_agree_with_what_cbo_says_about_2032():
 BOTH_TAXES = {
     TODAY: (2027, 1220.2, 688.5, -1, -7),
     "december_2024": (2025, 985.0, 534.0, 8, 6),
-    "december_2022": (2023, 911.6, 513.7, -7, -13),
+    "december_2022": (2023, 911.6, 513.7, -8, -13),
 }
 
 
