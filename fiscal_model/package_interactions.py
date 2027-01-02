@@ -48,7 +48,7 @@ household file gives under the laws the "Who pays" tables already state.
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from itertools import combinations
 from typing import Any
@@ -247,23 +247,17 @@ MICROSIM_MEASURABLE_IDS: frozenset[str] = frozenset(
     }
 )
 
-#: Reforms built here because the "Who pays" tables work them out another way, which this
-#: must not change (lane BL3). They are the same in every year.
-_OVERLAP_ONLY_REFORMS: dict[str, dict[str, Any]] = {
-    "charitable-deduction-cap": {"charitable_value_cap": 0.28},
-}
-
 #: Corporate rates the Build options set, and the foreign-income options whose
 #: value depends on them. The archived Biden package and Pillar Two are left out:
 #: neither has a score on today's law, so Build never adds them up.
 _CORPORATE_RATES: dict[str, float] = {"corporate-28pct": 0.28, "corporate-15pct": 0.15}
 _FOREIGN_INCOME_IDS: frozenset[str] = frozenset({"gilti-reform", "fdii-repeal"})
 
-#: Ending the deduction for mortgage interest is worth more or less with another limit on
-#: state and local taxes beside it, because that limit decides with who itemizes. The options
-#: that change it, and the ``SaltCapBaseline`` each one leaves in force. The tax returns behind
-#: the scores of all of them do this.
-_MORTGAGE_ID = "mortgage-deduction-eliminate"
+#: A change to the deduction for mortgage interest or for gifts to charity is worth more or
+#: less with another limit on state and local taxes beside it, because that limit decides with
+#: who itemizes. The options that change it, and the ``SaltCapBaseline`` each one leaves in
+#: force. The tax returns behind the scores of all of them do this.
+_OTHER_DEDUCTIONS: tuple[str, ...] = ("charitable-deduction-cap", "mortgage-deduction-eliminate")
 _SALT_LIMIT_AFTER: dict[str, str] = {
     "salt-deduction-eliminate": "NO_DEDUCTION",
     "salt-cap-repeal": "LAPSED_CAP",
@@ -500,8 +494,6 @@ def _share(interaction: float, standalone: float) -> float | None:
 @lru_cache(maxsize=64)
 def _reforms_of(edition: str, build_id: str) -> dict[int, dict[str, Any]]:
     del edition  # the key only: the amounts in a year's dollars come from it
-    if build_id in _OVERLAP_ONLY_REFORMS:
-        return {year: dict(_OVERLAP_ONLY_REFORMS[build_id]) for year in _years()}
     from fiscal_model.app_data import PRESET_POLICIES
     from fiscal_model.composer.composer import _build_preset_policy
     from fiscal_model.distribution_laws import first_year_in_force, policy_to_microsim_law
@@ -530,7 +522,7 @@ def microsim_reforms(build_id: str) -> dict[int, dict[str, Any]]:
     Empty when the policy has no microsim path here (or no preset to build one from). The
     laws are the ones its "Who pays" table runs
     (:func:`fiscal_model.distribution_laws.policy_to_microsim_law`); nothing here translates
-    a policy itself, except the entries of ``_OVERLAP_ONLY_REFORMS``.
+    a policy itself.
     """
     return dict(_reforms_of(current_edition(), build_id))
 
@@ -593,17 +585,17 @@ def measure_reforms(
     )
 
 
-def _is_mortgage_pair(a: str, b: str) -> bool:
-    """True for the end of the mortgage interest deduction beside a change to the SALT one."""
+def _is_deduction_pair(a: str, b: str) -> bool:
+    """True for a change to another itemized deduction beside a change to the SALT one."""
     pair = {a, b}
-    return _MORTGAGE_ID in pair and bool(pair & set(_SALT_LIMIT_AFTER))
+    return bool(pair & set(_OTHER_DEDUCTIONS)) and bool(pair & set(_SALT_LIMIT_AFTER))
 
 
 def _is_formula_pair(a: str, b: str) -> bool:
     """True for a pair where one member is scored again with the other in force."""
     pair = {a, b}
     corporate = bool(pair & set(_CORPORATE_RATES)) and bool(pair & _FOREIGN_INCOME_IDS)
-    return corporate or _is_mortgage_pair(a, b)
+    return corporate or _is_deduction_pair(a, b)
 
 
 def _foreign_income_revenue(build_id: str, corporate_rate: float) -> float:
@@ -619,14 +611,18 @@ def _foreign_income_revenue(build_id: str, corporate_rate: float) -> float:
     return float(static - policy.estimate_behavioral_offset(static))
 
 
-def _mortgage_revenue(limit_on_taxes: str) -> float:
-    """The mortgage page's ten-year score under one limit on state and local taxes, $B."""
-    from fiscal_model import FiscalPolicyScorer
+def _deduction_revenue(build_id: str, limit_on_taxes: str) -> float:
+    """The ten-year score of one page under one limit on state and local taxes, $B."""
+    from fiscal_model import FiscalPolicyScorer, tax_expenditures
     from fiscal_model.baseline import APP_DEFAULT_START_YEAR
-    from fiscal_model.tax_expenditures import SaltCapBaseline, create_eliminate_mortgage_deduction
 
-    policy = create_eliminate_mortgage_deduction(
-        start_year=APP_DEFAULT_START_YEAR, salt_baseline=SaltCapBaseline[limit_on_taxes]
+    create = {
+        "charitable-deduction-cap": tax_expenditures.create_cap_charitable_deduction,
+        "mortgage-deduction-eliminate": tax_expenditures.create_eliminate_mortgage_deduction,
+    }[build_id]
+    policy = replace(
+        create(start_year=APP_DEFAULT_START_YEAR),
+        salt_baseline=tax_expenditures.SaltCapBaseline[limit_on_taxes],
     )
     result = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR).score_policy(policy)
     return -float(result.final_deficit_effect.sum())
@@ -636,16 +632,16 @@ def _measure_formula_pair(a: str, b: str) -> InteractionMeasurement:
     """Overlap of two proposals, one of which is scored again with the other in force.
 
     A foreign-income proposal is worked out at the new corporate rate. That changes it by
-    the same share in every year. The end of the mortgage interest deduction is scored under
-    the limit on state and local taxes that the other proposal leaves. The share is over ten
-    years, as Build's totals are.
+    the same share in every year. The end of the mortgage interest deduction and the limit on
+    gifts to charity are scored under the limit on state and local taxes that the other
+    proposal leaves. The share is over ten years, as Build's totals are.
     """
     from fiscal_model.corporate import CURRENT_CORPORATE_RATE
 
-    if _is_mortgage_pair(a, b):
-        other, reference = (a, b) if b == _MORTGAGE_ID else (b, a)
-        alone = _mortgage_revenue("CURRENT_LAW")
-        overlap = _mortgage_revenue(_SALT_LIMIT_AFTER[other]) - alone
+    if _is_deduction_pair(a, b):
+        other, reference = (a, b) if b in _OTHER_DEDUCTIONS else (b, a)
+        alone = _deduction_revenue(reference, "CURRENT_LAW")
+        overlap = _deduction_revenue(reference, _SALT_LIMIT_AFTER[other]) - alone
     else:
         corporate, reference = (a, b) if a in _CORPORATE_RATES else (b, a)
         alone = _foreign_income_revenue(reference, CURRENT_CORPORATE_RATE)

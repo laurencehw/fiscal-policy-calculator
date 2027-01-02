@@ -45,7 +45,7 @@ npm ci && npm test && npm run typecheck && npm run build
 python scripts/cold_holdout.py --max-mean-error 10 --min-within-25pct 48
 python scripts/cold_holdout.py --max-class-mean-error \
   agi_inclusive_surtax=15 ordinary_rate_change=7 capital_gains=24 corporate=11 \
-  enacted_law_spending=6 discretionary_spending=6 payroll=7 tax_expenditure=19 \
+  enacted_law_spending=6 discretionary_spending=6 payroll=7 tax_expenditure=18 \
   carbon_tax=9
 python scripts/run_loo.py --donor-matrix --max-mean-error 75
 
@@ -118,20 +118,20 @@ where it also writes every comparison (`scripts/validation_tables.py`).
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 54 | 8.7% | 5.5% | 47 | 49 |
-| Real-policy checks (`reconstruction`) | 75 | 26.3% | 16.8% | 34 | 47 |
-| Tuned to match (`fitted`) | 11 | 10.6% | 4.0% | 8 | 9 |
+| Option checks (`out_of_sample`) | 54 | 8.7% | 5.8% | 47 | 49 |
+| Real-policy checks (`reconstruction`) | 76 | 26.5% | 18.4% | 34 | 47 |
+| Tuned to match (`fitted`) | 10 | 10.1% | 3.0% | 8 | 8 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.7% over 78. Another 5 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.0% over 80.
-- **Gaps above 100%.** 3 of the 75 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.0%.
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.8% over 79. Another 4 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.4% over 80.
+- **Gaps above 100%.** 3 of the 76 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.2%.
 - **Published figures.** Of the 140 comparisons that count, 134 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.4% (73 of them) and the tuned ones 13.9% (7).
-- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 42.3% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
-- **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 43.0% off on average. Only 3 of them had a typed-in amount to take away, and those average 68.2%.
+- **"Who pays".** Against nine published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.9 for ending the one for gifts, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
 | Capital gains changes | 7 | 18.6% | 43.9% |
-| Changes to deductions and exclusions | 4 | 15.0% | 42.6% |
+| Changes to deductions and exclusions | 4 | 14.4% | 33.8% |
 | Income surtaxes | 5 | 11.5% | 42.5% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
 | Carbon taxes | 7 | 7.2% | 13.2% |
@@ -214,13 +214,13 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   (`REVIEW_minimum_tax_inside_law.md`).
 - Each SALT score names its own document's law, incomes and years, and adds no response, because CBO
   describes one without giving its size (`REVIEW_salt_method.md`).
-- Two rules on gifts began in 2026: a floor of 0.5% of income for people who itemize, and up to $1,000
-  for those who don't. How unequal gifts are is an assumption. With them the yearly costs of the SALT
-  and mortgage deductions are a fifth to a quarter under the official lists, for no reason found, so set
-  no input because of it (`REVIEW_gift_rules.md`, `REVIEW_mortgage_deduction.md`).
-- The deductions that end after 2028 are worked out on each year's families, from the Treasury's claims of
-  2025 in three bands of income. One chance and one amount for all in a band is an assumption. The one for
-  older people costs a fifth more than CBO says, for no reason found (`REVIEW_temporary_deductions.md`).
+- Two rules on gifts began in 2026: a floor of 0.5% of income for itemizers, and up to $1,000 for
+  others. How unequal gifts are is an assumption. A limit on gifts counts each dollar for itself
+  (`REVIEW_gift_limit.md`). The SALT and mortgage deductions cost a fifth to a quarter less here than on
+  official lists, for no reason found, so set no input by it (`REVIEW_gift_rules.md`).
+- The deductions that end after 2028 rest on the Treasury's claims of 2025 in three income bands. One
+  chance and one amount in a band is an assumption. The one for older people costs a fifth more than CBO
+  says, for no reason found (`REVIEW_temporary_deductions.md`).
 
 **Taxes on companies and payrolls, tariffs, drugs, the IRS**
 - Corporate rate changes follow CBO's receipts. The credit factor is not reset to a newer estimate,
@@ -316,7 +316,7 @@ Paths are under `fiscal_model/` unless they start with another folder.
 | Scoring | `scoring.py` (`FiscalPolicyScorer`), `scoring_engine.py`, `policies.py`, `policies_core.py`, `behavioral_weight.py`, `parameter_registry.py` |
 | Proposals | `app_data.py` (the presets), `preset_ids.py`, `policy_status.py`, `current_law_view.py`, `preset_handler.py` |
 | CBO's projection | `edition.py`, `projections_by_date.py`, `baseline.py`, `cbo_baseline_data.py`, `cbo_income_detail.py`, `cbo_revenue_detail.py`, `cbo_tax_parameters.py` |
-| Income taxes | `rate_base.py`, `surtax.py`, `income_classes.py`, `tax_exemption.py`, `standard_deduction.py`, `keep_your_pay.py`, `additional_deductions.py`, `tcja.py`, `law_of_2017.py`, `amt.py`, `salt_itemizers.py`, `mortgage_interest.py`, `itemized_deductions.py`, `tax_expenditures_core.py`, `temporary_deductions.py`, `data/irs_soi.py`, `data/capital_gains.py` |
+| Income taxes | `rate_base.py`, `surtax.py`, `income_classes.py`, `tax_exemption.py`, `standard_deduction.py`, `keep_your_pay.py`, `additional_deductions.py`, `tcja.py`, `law_of_2017.py`, `amt.py`, `salt_itemizers.py`, `mortgage_interest.py`, `charitable_gifts.py`, `itemized_deductions.py`, `tax_expenditures_core.py`, `temporary_deductions.py`, `data/irs_soi.py`, `data/capital_gains.py` |
 | Credits, health, drugs | `credits_core.py`, `credits_current_law.py`, `monthly_child_credit.py`, `cbo_population.py`, `ptc.py`, `employer_health_limit.py`, `pharma.py` |
 | Companies and trade | `corporate.py`, `bonus_depreciation.py`, `buyback_tax.py`, `foreign_income.py` (before 2026: `international.py`), `trade.py`, `tariff_model.py`, `carbon_tax.py`, `climate.py` |
 | Payroll, estates, the IRS | `payroll.py`, `payroll_offset.py`, `social_security/`, `estate.py`, `estate_receipts.py`, `enforcement.py` |

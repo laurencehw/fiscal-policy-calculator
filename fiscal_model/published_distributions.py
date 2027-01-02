@@ -280,9 +280,10 @@ def jct_salt_cap_repeal() -> tuple[IncomeClass, ...]:
 
 
 def jct_itemized_deduction(deduction: str) -> tuple[IncomeClass, ...]:
-    """What ending one itemized deduction costs each class in 2026, from JCX-56-26.
+    """What ending one deduction costs each class in 2026, from JCX-56-26.
 
-    ``deduction`` is ``"state_local_taxes"`` or ``"mortgage_interest"``.
+    ``deduction`` is ``"state_local_taxes"``, ``"mortgage_interest"`` or ``"charitable"``, which
+    also has the gifts that people deduct beside the standard deduction.
     """
     *rows, _ = read_table("jct_2026_itemized_deductions.csv")
     return tuple(

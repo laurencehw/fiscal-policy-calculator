@@ -2,6 +2,33 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2027-007",
+      "date_logged": "2027-01-01",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/tailor",
+        "/build",
+        "/audit",
+        "/methods",
+        "/data",
+        "/ask"
+      ],
+      "affected_presets": [
+        "charitable-deduction-cap"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The page on a 28% limit on what gifts to charity save in tax added up a yearly amount that had been typed in so that the score would land on $200 billion, and no document prints that figure for this policy. Worked out on tax returns under today's law, the limit raises $122.6 billion over ten years. The page said $168.8 billion, and $220.2 billion with economic feedback where it now says $158.3 billion. The old amount took no account of two rules that began in 2026: the highest rate at which a dollar of deductions saves tax is 35 cents, and people who itemize deduct only the part of their gifts above 0.5% of their income. The table of who pays left out everybody below $500,000 of income, although some of them save more than 28 cents on the dollar. Two checks on all itemized deductions counted gifts larger than the 60% of income that the law lets people deduct. With that ceiling, ending all itemized deductions comes out 9.7% above CBO's figure (3.1% below it before), and a limit of 22% on what they save 33.8% below (42.6% before).",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_gift_limit.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_gift_limit.md",
+        "quote": "No document prints that figure for this policy."
+      }
+    },
+    {
       "id": "ERR-2027-006",
       "date_logged": "2027-01-01",
       "severity": "editorial",

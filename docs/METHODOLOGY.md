@@ -486,17 +486,10 @@ response (JCX-48-24, p. 12), so what is added here is all of it.
 | Change to a tax break | Response, as a share of the revenue effect | Where the size comes from |
 |---|---|---|
 | Ending the deduction for mortgage interest | 14.5%, shrinks the score | Poterba and Sinai (NBER working paper 14253, section 6.1 and Table 8): $72.4B if nobody responds and $61.9B once people use savings to pay down the loan |
-| A 28% limit on the benefit from gifts to charity | 22.1%, enlarges it | the price elasticity of 0.5 in CRS R40518 (p. 27), turned into a share of the revenue with IRS table 2.1. Under a 15% limit the share would be 11.4% |
+| A 28% limit on the benefit from gifts to charity | 20%, enlarges it | the price elasticity of 0.5 in CRS R40518 (p. 27), applied to every tax return at [the limit](#the-limit-on-gifts-to-charity) in each year. Under a 15% limit the share would be 11% |
 | The state and local tax (SALT) deduction | none | CBO and Yale's Budget Lab describe the direction, and neither gives a size |
 | A limit on the exclusion for employer health coverage, in three comparisons | 20%, enlarges it | CBO describes the direction (publication 60557, pp. 66–67: fewer people would take that coverage). The size is an assumption. The page has a module of its own and adds no response |
 | Any other change to a tax break in this class | gifts 40%, mortgage interest 10%, retirement saving 30% | assumptions (`BEHAVIORAL_ELASTICITIES`). No page and no comparison uses them |
-
-The share for the limit on gifts depends on the limit `c`, on each income class's amount of gifts `A` and
-on its tax rate `m`:
-
-```
-share = c · Σ A · 0.5 · (m − c)⁺ / (1 − m)  ÷  Σ A · (m − c)⁺
-```
 
 Six kinds of policy add no response of their own: money for the IRS, the write-off of equipment, the limit
 on the employer health exclusion, the monthly child credit, the limit on what people owe and the SALT cap.
@@ -1110,7 +1103,7 @@ get to their new hours over three years, a third in each. One percent more hours
 output, and three quarters of the added hours come from people who join the workforce (working paper
 2026-01, pp. 15 and 16).
 
-- **Pages with a change in work.** Twenty pages have a law that the calculator can run on its
+- **Pages with a change in work.** Twenty-one pages have a law that the calculator can run on its
   [household file](#the-household-file), at the [incomes and on the law of each
   year](#the-families-and-the-law-of-a-year), and for four pages on Social Security taxes it works out
   the tax person by person. A payroll tax is measured on the same base, what is left after income
@@ -1275,8 +1268,8 @@ and [`planning/lanes/REVIEW_who_pays_year.md`](../planning/lanes/REVIEW_who_pays
    archived pages. `fiscal_model/distribution_laws.py` says what a proposal changes in it.
    Repealing the SALT cap, for example, compares no cap with the cap in law that
    year ($40,400 in 2026).
-2. **One split, with a source.** Every split is one of three kinds. A proposal
-   that fits none of them has no table, and its page says why.
+2. **One split, with a source.** Every split is one of two kinds. A proposal
+   that fits neither has no table, and its page says why.
    - *Published.* Extending the whole 2017 law uses the Treasury's table. The
      version without the SALT cap adds the Joint Committee on Taxation's table for
      ending that cap. A corporate rate change uses the Joint Committee's. These
@@ -1288,11 +1281,10 @@ and [`planning/lanes/REVIEW_who_pays_year.md`](../planning/lanes/REVIEW_who_pays
      [the incomes and the law of the table's year](#the-families-and-the-law-of-a-year):
      income tax rates, surtaxes, capital gains
      rates, the child credit, the EITC, the deductions for state and local taxes and for
-     mortgage interest, [the four deductions that end after
+     mortgage interest, [the limit on gifts to charity](#the-limit-on-gifts-to-charity),
+     [the four deductions that end after
      2028](#the-four-deductions-that-end-after-2028), and
      [payroll taxes and the investment tax on active owners](#pay-by-income-class).
-   - *Shared out by IRS income class* for 2022: the 28 percent limit on charitable
-     deductions.
 3. **The score's dollars.** One factor multiplies every group so that the table
    adds up to the score's effect in one year, before any behavioral response. That
    is a tax year where the score is worked out by tax year, and a fiscal year
@@ -1301,16 +1293,14 @@ and [`planning/lanes/REVIEW_who_pays_year.md`](../planning/lanes/REVIEW_who_pays
    says so.
 4. **The year** is the first one whose effect is at least 90% of the next
    year's. That is the last year of the window for a change still phasing in.
-5. **Averages** divide by every family in the group, whether or not it files a return, or by
-   every return where the table rests on IRS classes. Families, incomes and the cutoffs
-   between groups are those of the table's year. A table made from IRS classes carries the
-   number of returns and their income to its year with CBO's projections, and its cutoffs
-   stay in the dollars of 2022. A threshold that a bill fixes in dollars is the bill's own.
+5. **Averages** divide by every family in the group, whether or not it files a return.
+   Families, incomes and the cutoffs between groups are those of the table's year. A
+   threshold that a bill fixes in dollars is the bill's own.
    One that a page types in the dollars of 2023 rises with income per return, as in its score.
 6. **Counts** of who pays more or less appear only where families are counted one
    by one.
 
-Eight published tables test the calculated split
+Nine published tables test the calculated split
 ([VALIDATION.md](VALIDATION.md#who-pays)). The dollars are the
 score's, and the revenue comparisons test those.
 
@@ -1341,7 +1331,7 @@ For each income group:
 | `TaxCreditPolicy` | Household file: credit phase-in and phase-out, return by return. The 2021 child credit and the 2021 credit for workers without children use their scores' own families, counted as families, with no tax rates |
 | `TemporaryDeductionPolicy` | The score's own families: people of 65 and over by their age and income, and the Treasury's claims of 2025 for tips, overtime and car loans. Dependents who file their own return get about 1% of the tax cut, spread over all groups |
 | `TCJAExtensionPolicy` | Whole law: the Treasury's table of January 2025, plus the Joint Committee's of June 2019 where the SALT cap ends. Rates only runs on the household file |
-| `TaxExpenditurePolicy` | SALT on the household file. A limit on the rate a deduction is worth: what each IRS income class deducts, times how far its tax rate is above the limit. No table for any other tax break |
+| `TaxExpenditurePolicy` | Household file: another SALT cap, the end of the deduction for state and local taxes or for mortgage interest, and the limit on gifts to charity. No table for any other tax break |
 | `CorporateTaxPolicy` | The Joint Committee's table of August 2021 for a 28 percent rate, effect in 2031 |
 | `PayrollTaxPolicy` | Household file: the change of the rate on each person's pay, with the file weighted to the [IRS's counts of pay](#pay-by-income-class). For the investment tax on active owners, the profits of S corporations. No table for covering state and local workers |
 
@@ -1428,7 +1418,7 @@ comes from:
 
 | Source of the first share | The fifth's share of after-tax income |
 |---|---|
-| The calculator's own "Who pays" table, which counts tax returns | 61% to 63%, from the same table |
+| The calculator's own "Who pays" table, which counts tax returns | 62% to 63%, from the same table |
 | A table or study of families or tax returns | 56% ([Treasury, January 2025](https://home.treasury.gov/system/files/131/The-Cost-and-Distribution-of-Extending-Expiring-Provisions-of-TCJA-01102025.pdf), Table 2) |
 | Figures on households from CBO or the Bureau of Labor Statistics | 48% ([CBO, 2019](https://www.cbo.gov/publication/58353), Exhibit 21) |
 
@@ -1458,7 +1448,7 @@ its result are in
 
 `MicroTaxCalculator` (`fiscal_model/microsim/engine.py`) works out the federal income tax of
 every return in a file, once under one set of rules and once under another. It is behind the
-"Who pays" tables for income tax rates, surtaxes, credits and two deductions, the scores of the
+"Who pays" tables for income tax rates, surtaxes, credits and itemized deductions, the scores of the
 child credit and childless earned income credit proposals, the change in work behind the view
 with [economic feedback](#work), and most of the overlaps that Build measures. A proposal's page
 also shows the total of its table's calculation over ten years, as a second estimate beside the
@@ -2705,7 +2695,7 @@ Research Service has [−$495B](https://www.everycrsreport.com/reports/IF13190.h
 −$315.5B for those years, and Yale's Budget Lab has
 [−$323B](https://budgetlab.yale.edu/research/mortgage-interest-deduction-options-reform). So most of
 what is not explained lies in the years when the cap on state and local taxes is higher. The
-calculator is about a quarter under the Joint Committee's cost for 2026 to 2029 and 10% under it for
+calculator is a quarter under the Joint Committee's cost for 2026 to 2029 and 5% under it for
 2030.
 
 **Beside a change to the deduction for state and local taxes** this one is worth more or less,
@@ -2719,10 +2709,72 @@ as interest. The checks, the ranges written down before the first run and four r
 assumptions are in
 [`planning/lanes/REVIEW_mortgage_deduction.md`](../planning/lanes/REVIEW_mortgage_deduction.md).
 
+### The Limit on Gifts to Charity
+
+The page limits what a deducted dollar of gifts to charity may save in income tax to 28 cents.
+`fiscal_model/charitable_gifts.py` works it out on the tax returns of the [SALT cap](#salt-cap), with
+[the incomes of each year](#the-incomes-of-a-year) and that year's law:
+
+1. **Who gives, and how much.** IRS Table 2.1 has the itemizers of each income class who deducted gifts in
+   2023, and what they deducted. That share of a class's itemizers gives. Their gifts are the same part of
+   their other deductions as in the class: 40% from $200,000 to $500,000 of income, 46% up to $1 million,
+   and 54% to 72% above that.
+2. **The law's ceiling.** Nobody deducts gifts of more than 60% of their income (26 U.S.C. 170(b)(1)(G)).
+   The curve that spreads the deductions would give some of the highest incomes more. What lies above the
+   ceiling goes to the other itemizers of the same group, in proportion, so that their number and the total of
+   their deductions stay the IRS's.
+3. **What a gift saves.** Gifts come off after all other deductions, and since 2026 only the part above 0.5%
+   of income counts. What a dollar of them saves includes the AMT, the lower rates on gains and the limit in
+   the top bracket.
+4. **The limit** counts each dollar for itself, as the President's budgets for fiscal 2010 to 2017 proposed for all
+   itemized deductions. A dollar that saves more than 28 cents pays the difference. One that saves less gives
+   nothing back. A return takes the standard deduction where that is cheaper then.
+5. **People give less.** At the limit the last dollar given costs 72 cents. Today it costs most of the people who
+   would pay more 65 or 68. Giving falls by 0.5% for each percent that it gets dearer. Each dollar that is not given
+   is taxed at the 28 cents that it would have saved. One under the floor would have saved nothing, and no return
+   pays more than it would with the standard deduction.
+
+In 2026 the limit takes $9.1B from 2.3 million returns, and the gifts that are no longer made add 20% to that.
+60% of a tax year's amount counts in its own fiscal year and 40% in the next, as for other itemized deductions. Over fiscal
+2026 to 2035 the score is −$122.6B. A second calculation that draws every return at random agrees with the first
+one within 1% (`tests/test_charitable_gifts.py`).
+
+**Beside a change to the deduction for state and local taxes** the limit raises less, and Build works it out again
+under the other cap, as it does for mortgage interest. Without any cap it raises 11% less, mostly because more of
+the people it reaches then pay the minimum tax, where a dollar saves 26 or 28 cents. Without that deduction it
+raises 3% less, because fewer people itemize.
+
+No document was found that prints a score of this limit for gifts alone. The gifts themselves can be checked against the Joint
+Committee's list of tax breaks, which sets nothing here:
+
+| What the deduction for gifts saves | Calculator | [JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/) |
+|---|---:|---:|
+| Everybody who itemizes, fiscal 2026–2030 | $350.8B | $406.7B, with people who take the standard deduction |
+| Income of $1 million and more, 2026 | $41.1B | $42.8B |
+| $500,000 to $1 million, 2026 | $7.0B | $8.7B |
+
+The Joint Committee measures income more widely, so its classes hold more people.
+
+**Assumptions and limits:**
+
+- Gifts are the same part of everybody's list within a class of income. No table was found of how unequal they
+  are. If gifts had nothing to do with the rest of a list, the limit would raise about 6% more.
+- Everybody in a class has the class's share of capital gains. Somebody who lives on gains alone saves 20 cents on a
+  dollar of gifts and would pay nothing more. The score may be too high by what they give.
+- The response of 0.5 is the middle value in CRS R40518. With its low and high values, 0.1 and 0.79, the
+  score would be −$106.4B and −$134.2B.
+- The deduction of up to $1,000 for people who don't itemize stays as it is. Giving more in the year before the
+  limit, and the lower limits on gifts of shares and to private foundations, are left out.
+- The ceiling of 60% also cuts the lists of people who give nothing. Without that, ending all itemized deductions
+  would raise 0.9% more. The floor under gifts is an average of a group of returns, which adds 0.1% to the limit.
+
+The ranges written down before the first run, the outcome and the checks are in
+[`planning/lanes/REVIEW_gift_limit.md`](../planning/lanes/REVIEW_gift_limit.md).
+
 ### All Itemized Deductions Together
 
 `fiscal_model/itemized_deductions.py` works out two changes to every itemized deduction at once, on
-the same tax returns. No page uses it. It is there for two option checks, both versions of
+the same tax returns, with [the ceiling on gifts](#the-limit-on-gifts-to-charity). No page uses it. It is there for two option checks, both versions of
 [option 40](https://www.cbo.gov/budget-options/62987) in CBO's volume of December 2026:
 
 1. **An end to itemized deductions.** Whoever itemizes takes the standard deduction instead.
@@ -2730,24 +2782,25 @@ the same tax returns. No page uses it. It is there for two option checks, both v
    deduction less its tax today. Whatever is above 22% of the deductions is taken away. A return can
    still take the standard deduction, which has no such limit, if that is cheaper then.
 
-Homeowners respond as in the section above. Nothing is counted for state and local taxes or for
-gifts. The first scores, −$1,183.1B and −$397.0B, were committed before CBO's amounts were opened.
-Since then only the incomes of each year have changed:
+The limit counts the deductions together, because CBO describes one on their total value. Homeowners respond as
+in the section on [mortgage interest](#mortgage-interest-deduction). Nothing is counted for state and local taxes
+or for gifts. The first scores, −$1,183.1B and −$397.0B, were committed before CBO's amounts were opened. Since
+then the incomes of each year and the ceiling on gifts have changed them:
 
 | Fiscal 2027–2036 | Calculator | CBO | Gap |
 |---|---:|---:|---:|
-| End itemized deductions | −$1,203.8B | −$1,242.1B | 3.1% smaller |
-| Limit what they are worth to 22% | −$408.4B | −$711.2B | 42.6% smaller |
+| End itemized deductions | −$1,362.3B | −$1,242.1B | 9.7% larger |
+| Limit what they are worth to 22% | −$471.1B | −$711.2B | 33.8% smaller |
 
 No document was found that explains the second gap. The limit takes most from people with the
 highest incomes, and what they deduct comes from the IRS's table for 2023 and keeps its share of their income. Penn Wharton's estimates of [two such limits](https://budgetmodel.wharton.upenn.edu/blog/BE2025-1/)
-are also far above the calculator's, and its table for the one of 24% puts the difference in the top 5%
+are also about a third above the calculator's, and its table for the one of 24% puts the difference in the top 5%
 of incomes. For [a limit of
 28%](https://taxfoundation.org/tax-reform-guide/option/tighten-the-limitation-on-itemized-deductions/)
-Tax Foundation's estimate is 13% below the calculator's.
+Tax Foundation has $169.0B over calendar 2027 to 2036, 26% below the calculator's $227.7B.
 
 CBO projects that itemized deductions grow faster than incomes, and here they grow with those of each class. With
-CBO's amounts the first score would be −$1,759.6B and the second −$535.0B. The designs, the ranges
+CBO's amounts the first score would be −$2,012.4B and the second −$642.4B. The designs, the ranges
 written down first and what was looked at afterward are in
 [`planning/lanes/REVIEW_end_two_deductions.md`](../planning/lanes/REVIEW_end_two_deductions.md),
 sections 9 to 11.
@@ -3927,13 +3980,13 @@ JCT is the official congressional scorer for tax legislation, using IRS SOI micr
 | TCJA component breakdown | ✅ | ✅ |
 | Public methodology | ✅ | ✅ |
 
-**The household calculation is tested against eight published tables**, five from
+**The household calculation is tested against nine published tables**, six from
 the Joint Committee on Taxation and one each from the Tax Policy Center, the
 Treasury and the Penn Wharton Budget Model. The average gap is 0.5 share points for
 the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits,
 **3.9 for ending the SALT cap**, 0.7 for ending the SALT deduction, 0.7 for ending the one
-for mortgage interest, 0.7 for today's payroll taxes, and **3.4 for a higher
-Social Security maximum**. For the SALT cap the calculator gives returns of $1 million
+for mortgage interest, 0.9 for ending the one for gifts, 0.7 for today's payroll taxes, and
+**3.4 for a higher Social Security maximum**. For the SALT cap the calculator gives returns of $1 million
 and over 39.5% of the tax cut, and the Joint Committee gives them 52.2%. The full
 tables are in
 [VALIDATION.md](VALIDATION.md#who-pays), and

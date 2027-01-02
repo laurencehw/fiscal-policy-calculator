@@ -293,7 +293,6 @@ def test_app_mode_is_reported_so_no_shipped_number_moves():
     ("factory", "typed_in"),
     [
         (create_cap_employer_health_exclusion, 31.2),
-        (create_cap_charitable_deduction, 12.5),
         (create_cap_retirement_contributions, 13.1),
         (create_eliminate_step_up_basis, 43.6),
         (create_eliminate_like_kind_exchange, 7.0),
@@ -332,9 +331,19 @@ def test_the_salt_and_mortgage_reforms_carry_no_typed_in_amount(factory, kwargs)
 
 def test_derived_mode_ignores_the_fitted_constant():
     """Derived must not silently fall back to the answer it was given."""
-    policy = create_cap_charitable_deduction(mode=EXPENDITURE_MODE_DERIVED)
-    assert policy.annual_revenue_change_billions == 12.5
-    assert policy.estimate_static_revenue_effect(0.0) == pytest.approx(10.831, rel=1e-4)
+    policy = create_cap_employer_health_exclusion(mode=EXPENDITURE_MODE_DERIVED)
+    assert policy.annual_revenue_change_billions == 31.2
+    assert policy.estimate_static_revenue_effect(0.0) != pytest.approx(31.2, rel=0.5)
+
+
+def test_the_limit_on_gifts_has_no_typed_in_amount_in_any_mode():
+    """It is worked out on tax returns, so there is no constant to fall back to."""
+    worked_out = [
+        create_cap_charitable_deduction(mode=mode).estimate_static_revenue_effect(0.0)
+        for mode in EXPENDITURE_MODES
+    ]
+    assert create_cap_charitable_deduction().annual_revenue_change_billions is None
+    assert worked_out == pytest.approx([worked_out[0]] * len(worked_out))
 
 
 def test_unknown_mode_is_rejected():

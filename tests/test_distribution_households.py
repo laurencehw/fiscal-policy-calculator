@@ -308,11 +308,11 @@ class TestEngineUniverseSelection:
 
     def test_household_request_on_a_synthetic_policy_reports_tax_units(self):
         """The honest fallback: say what was ranked, not what was asked for."""
-        from fiscal_model.tax_expenditures import create_cap_charitable_deduction
+        from fiscal_model.tax_expenditures import create_cap_employer_health_exclusion
 
         engine = DistributionalEngine(data_year=2022, unit=HOUSEHOLD)
         result = engine.analyze_policy(
-            create_cap_charitable_deduction(), group_type=IncomeGroupType.DECILE
+            create_cap_employer_health_exclusion(), group_type=IncomeGroupType.DECILE
         )
         assert result.engine == "synthetic"
         assert result.unit == TAX_UNIT

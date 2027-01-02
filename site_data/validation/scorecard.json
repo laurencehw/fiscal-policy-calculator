@@ -1,28 +1,28 @@
 {
   "total_entries": 143,
-  "within_5pct": 52,
+  "within_5pct": 51,
   "within_10pct": 79,
   "within_15pct": 89,
-  "within_20pct": 97,
+  "within_20pct": 96,
   "direction_match": 143,
-  "poor": 46,
+  "poor": 47,
   "by_tier": {
     "out_of_sample": {
       "n": 54,
-      "mean_abs_percent_difference": 8.700967415,
-      "median_abs_percent_difference": 5.509085498,
+      "mean_abs_percent_difference": 8.659854114,
+      "median_abs_percent_difference": 5.790791382,
       "within_15pct": 47
     },
     "fitted": {
-      "n": 11,
-      "mean_abs_percent_difference": 10.62458562,
-      "median_abs_percent_difference": 4.026745888,
+      "n": 10,
+      "mean_abs_percent_difference": 10.12864491,
+      "median_abs_percent_difference": 3.013494871,
       "within_15pct": 8
     },
     "reconstruction": {
-      "n": 75,
-      "mean_abs_percent_difference": 26.33544048,
-      "median_abs_percent_difference": 16.81259176,
+      "n": 76,
+      "mean_abs_percent_difference": 26.49845647,
+      "median_abs_percent_difference": 18.35906077,
       "within_15pct": 34
     },
     "retired": {
@@ -37,10 +37,10 @@
   "holdout_entries": 10,
   "validation_note": "Scorecard entries compare the calculator with a figure on file, published except where target_is_published is false. The post-lock holdout protocol revenue-scorecard-post-lock-2026-05-02 was locked on 2026-05-02; holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.",
   "ratings_breakdown": {
-    "Acceptable": 18,
-    "Good": 27,
-    "Poor": 46,
-    "Excellent": 52
+    "Acceptable": 17,
+    "Good": 28,
+    "Poor": 47,
+    "Excellent": 51
   },
   "provenance_breakdown": {
     "line_item": 122,
@@ -143,12 +143,12 @@
     },
     "Expenditures": {
       "n": 10,
-      "mean_abs_percent_difference": 18.73035131,
+      "mean_abs_percent_difference": 21.04441764,
       "within_15pct": 5,
       "ratings": {
         "Excellent": 4,
-        "Acceptable": 2,
-        "Poor": 4
+        "Acceptable": 1,
+        "Poor": 5
       }
     },
     "International": {
@@ -260,13 +260,13 @@
     },
     "Generic": {
       "n": 54,
-      "mean_abs_percent_difference": 8.700967415,
+      "mean_abs_percent_difference": 8.659854114,
       "within_15pct": 47,
       "ratings": {
         "Poor": 6,
         "Acceptable": 8,
-        "Excellent": 25,
-        "Good": 15
+        "Excellent": 24,
+        "Good": 16
       }
     }
   },
@@ -1901,23 +1901,25 @@
       "benchmark_kind": "Reference figure",
       "benchmark_date": null,
       "benchmark_url": null,
-      "model_10yr_billions": -168.8320146,
-      "difference_billions": 31.16798537,
-      "percent_difference": 15.58399269,
-      "abs_percent_difference": 15.58399269,
-      "rating": "Acceptable",
+      "model_10yr_billions": -122.550688,
+      "difference_billions": 77.44931199,
+      "percent_difference": 38.724656,
+      "abs_percent_difference": 38.724656,
+      "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
-        "The calculator does not work this out. Its $12.5B a year was set by hand so that, with the 40% response the calculator used then, the score landed on $200B. The response is now 22%, from the Congressional Research Service's review of studies of giving (R40518), and 40% of each year's tax arrives in the next fiscal year. Those two changes opened the gap.",
-        "The -$200B target is itself `secondhand` and sits in EXAMINED_NOT_REVISED: the 28% limitation it points at is a real Green Book proposal with a real score, but that proposal limits the value of ALL itemized deductions plus several exclusions, so its $645,538M is not a charitable-only cap. The residual is therefore a distance from an unsourced figure rather than a measurement against a document."
+        "No document was found that prints $200B for this limit. CBO expected $171.5B over FY2017-2026 from the same limit on every itemized deduction, so $200B is probably not a score of gifts alone. The gap is a distance from a figure of unknown origin.",
+        "Within a class of income, gifts are the same part of everybody's list of deductions. No table was found of how unequal they are. If gifts had nothing to do with the rest of a list, the limit would raise about 6% more.",
+        "Everybody in a class of income has the same share of capital gains. Somebody who lives on gains alone saves 20 cents on a dollar of gifts and would pay nothing more, so the calculator may have too much at the top.",
+        "People give less when it costs them more, by 0.5% for each percent. That is the middle value of the Congressional Research Service's report R40518. With its low and high values, 0.1 and 0.79, the calculator would have $106.5B and $134.6B."
       ],
-      "notes": "Pease-style limitation",
+      "notes": "A deducted dollar of gifts may save 28 cents at most",
       "scored_window": "FY2026-2035",
       "scored_baseline": "February 2026",
       "provenance": "secondhand",
       "target_is_published": false,
-      "calibrated_to_target": true,
-      "declared_calibrated_to_target": true,
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
       "carried_from_published": false,
       "target_revision_id": null,
       "superseded_10yr_billions": null,
@@ -1930,7 +1932,7 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": null,
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "The 28% limitation the record points at is a real Green Book proposal with a real score — 'Reduce the value of certain tax expenditures', $645,538M over FY2017-2026 in the FY2017 Green Book (report p. 268) and $584,197M over FY2013-2022 in the FY2013 one. It is not a charitable-deduction cap: the proposal text (FY2017, report p. 154) limits the value of 'all itemized deductions' *and* specified exclusions — municipal bond interest, employer health coverage, retirement contributions, HSAs, student-loan interest — to 28%. Scoring a charitable-only cap against a figure three times larger and mostly driven by other provisions would be worse than leaving it unsourced. CBO's Option 50 caps charitable giving specifically, but by a 2%-of-AGI floor ($347.7B) or cash-only rule ($324.3B), not a rate limitation. RE-SEARCHED 2026-09-09 (lane H9) across CBO's 2011, 2013, 2016, 2018, 2020, 2022 and 2024 volumes, its May 2011 study 'Options for Changing the Tax Treatment of Charitable Giving' (eleven options, none a rate cap, and its results stated 'for tax year 2006'), JCT, CRS R45922, TPC and Tax Foundation's *Options 3.0*. Still nothing charitable-only. One non-official ten-year figure for the exact design exists and is NOT adopted: CRFB, 'The Tax Break-Down: Charitable Deduction' (16 December 2013), table 'Revenue Impact from Reforming the Charitable Deduction (Billions, 2014-2023)', row 'Impose a 28% limit on the value of the deduction | $75', beneath which CRFB prints 'All scores are rough estimates and may not match official CBO scores. Scores were chiefly estimated from a 2011 CBO analysis based on 2006 data.' A rough estimate off tax-year-2006 microdata on a window that closed in 2023 is not a target; adopting it would move this row from 0.3% to 167% on a figure its own publisher declines to stand behind. Recorded so the next pass does not re-find it and decide otherwise. See target_revisions.EXAMINED_NOT_REVISED.",
+      "sourcing_note": "The 28% limitation the record points at is a real Green Book proposal with a real score — 'Reduce the value of certain tax expenditures', $645,538M over FY2017-2026 in the FY2017 Green Book (report p. 268) and $584,197M over FY2013-2022 in the FY2013 one. It is not a charitable-deduction cap: the proposal text (FY2017, report p. 154) limits the value of 'all itemized deductions' *and* specified exclusions — municipal bond interest, employer health coverage, retirement contributions, HSAs, student-loan interest — to 28%. Scoring a charitable-only cap against a figure three times larger and mostly driven by other provisions would be worse than leaving it unsourced. CBO's Option 50 caps charitable giving specifically, but by a 2%-of-AGI floor ($347.7B) or cash-only rule ($324.3B), not a rate limitation. RE-SEARCHED 2026-09-09 (lane H9) across CBO's 2011, 2013, 2016, 2018, 2020, 2022 and 2024 volumes, its May 2011 study 'Options for Changing the Tax Treatment of Charitable Giving' (eleven options, none a rate cap, and its results stated 'for tax year 2006'), JCT, CRS R45922, TPC and Tax Foundation's *Options 3.0*. Still nothing charitable-only. One non-official ten-year figure for the exact design exists and is NOT adopted: CRFB, 'The Tax Break-Down: Charitable Deduction' (16 December 2013), table 'Revenue Impact from Reforming the Charitable Deduction (Billions, 2014-2023)', row 'Impose a 28% limit on the value of the deduction | $75', beneath which CRFB prints 'All scores are rough estimates and may not match official CBO scores. Scores were chiefly estimated from a 2011 CBO analysis based on 2006 data.' A rough estimate off tax-year-2006 microdata on a window that closed in 2023 is not a target; adopting it would move this row from 0.3% to 167% on a figure its own publisher declines to stand behind. Recorded so the next pass does not re-find it and decide otherwise. See target_revisions.EXAMINED_NOT_REVISED. RE-SEARCHED 2027-01-01 (lane REVIEW-gift-limit), when the calculator began to work the limit out: still nothing for gifts alone. CRS R40518 (March 2010, section 'Policy Options') puts what leaving gifts out of the 28% limit proposed then would cost at about $7 billion a year, from the share of gifts in itemized deductions, which is no score. CRFB's article of 19 October 2026 names the limit without an amount. Penn Wharton's limits of 32% and 24% ($110.4B and $475.3B over FY2026-2035) and Tax Foundation's of 28% ($169.0B over 2027-2036) reach all itemized deductions.",
       "scope_differs": "",
       "offsetting_gaps": "",
       "budget_window": "FY2017-2026",
@@ -6553,16 +6555,16 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2026-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/62987",
-      "model_10yr_billions": -1203.753386,
-      "difference_billions": 38.34661381,
-      "percent_difference": 3.087240465,
-      "abs_percent_difference": 3.087240465,
-      "rating": "Excellent",
+      "model_10yr_billions": -1362.323327,
+      "difference_billions": -120.2233273,
+      "percent_difference": -9.679037705,
+      "abs_percent_difference": 9.679037705,
+      "rating": "Good",
       "direction_match": true,
       "known_limitations": [
-        "Both scores of this option were committed before CBO's amounts were opened.",
-        "In fiscal 2027 the calculator has 16% less than CBO, because less of a year's tax arrives in the year in which the change starts. In every other year it is within 5%.",
-        "What people deduct grows with their incomes here. CBO projects that it grows faster. With CBO's amounts of itemized deductions the calculator would have $1,759.6B, 42% more than CBO's figure for this option.",
+        "The first score of this option was committed before CBO's amounts were opened. The calculation has changed since, most of all in January 2027, when gifts to charity were held to 60% of a person's income, as the law says. Until then it was 3.1% under CBO's.",
+        "In fiscal 2027 the calculator has 7% less than CBO, because less of a year's tax arrives in the year in which the change starts. In every other year it has 9% to 18% more.",
+        "What people deduct grows with their incomes here. CBO projects that it grows faster. With CBO's amounts of itemized deductions the calculator would have $2,012.4B, 62% more than CBO's figure for this option.",
         "Homeowners are taken to sell other assets and pay down their loans, which takes 14.5% off the part on mortgage interest. No response is counted for state and local taxes or for gifts."
       ],
       "notes": "CBO Options 2027-2036 (pub. 62259), option 40, first alternative: -$1,242.1B over FY2027-2036, estimated by the staff of the Joint Committee on Taxation. The second alternative also ends the deduction of state taxes that a business pays for its owners. The tax returns behind this score don't show those, so it is not scored.",
@@ -6601,18 +6603,18 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2026-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/62987",
-      "model_10yr_billions": -408.4258465,
-      "difference_billions": 302.7741535,
-      "percent_difference": 42.57229379,
-      "abs_percent_difference": 42.57229379,
+      "model_10yr_billions": -471.0961895,
+      "difference_billions": 240.1038105,
+      "percent_difference": 33.76037831,
+      "abs_percent_difference": 33.76037831,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
-        "Both scores of this option were committed before CBO's amounts were opened. This one is 40% to 46% under CBO's in every year, and no document was found that explains it.",
+        "The first score of this option was committed before CBO's amounts were opened, and the calculation has changed since. It is 32% to 39% under CBO's in every year, and no document was found that explains it.",
         "The limit takes most from people with the highest incomes. What they deduct comes from the IRS's table for 2023 here and keeps its share of their income.",
-        "Other estimates of such limits on today's law are far apart. Penn Wharton has $110.4B for a limit of 32% and $475.3B for one of 24% over fiscal 2026 to 2035, where the calculator has $70.1B and $303.9B. Tax Foundation has $169.0B for one of 28% over calendar 2027 to 2036, where the calculator has $193.3B.",
+        "Other estimates of such limits on today's law are far apart. Penn Wharton has $110.4B for a limit of 32% and $475.3B for one of 24% over fiscal 2026 to 2035, where the calculator has $80.6B and $355.5B. Tax Foundation has $169.0B for one of 28% over calendar 2027 to 2036, where the calculator has $227.7B.",
         "In Penn Wharton's table for the limit of 24% in 2027 the top 5% of incomes pay 94% of the money. They pay more than nine tenths of it in the calculator too, so the difference lies in the amount and not in who pays.",
-        "What people deduct grows with their incomes here. CBO projects that it grows faster. With CBO's amounts of itemized deductions the calculator would have $535.0B."
+        "What people deduct grows with their incomes here. CBO projects that it grows faster. With CBO's amounts of itemized deductions the calculator would have $642.4B."
       ],
       "notes": "CBO Options 2027-2036 (pub. 62259), option 40, third alternative: -$711.2B over FY2027-2036, estimated by the staff of the Joint Committee on Taxation. The fourth alternative adds the same change for businesses as the second and is not scored.",
       "scored_window": "FY2027-2036",
@@ -7235,6 +7237,26 @@
     {
       "surface": "revenue_scorecard",
       "severity": "warn",
+      "policy_id": "cap_charitable",
+      "category": "Expenditures",
+      "rating": "Poor",
+      "message": "cap_charitable has a Poor revenue scorecard rating.",
+      "details": {
+        "reason": "documented_or_generic_poor",
+        "direction_match": true,
+        "abs_percent_difference": 38.724656,
+        "known_limitations": [
+          "No document was found that prints $200B for this limit. CBO expected $171.5B over FY2017-2026 from the same limit on every itemized deduction, so $200B is probably not a score of gifts alone. The gap is a distance from a figure of unknown origin.",
+          "Within a class of income, gifts are the same part of everybody's list of deductions. No table was found of how unequal they are. If gifts had nothing to do with the rest of a list, the limit would raise about 6% more.",
+          "Everybody in a class of income has the same share of capital gains. Somebody who lives on gains alone saves 20 cents on a dollar of gifts and would pay nothing more, so the calculator may have too much at the top.",
+          "People give less when it costs them more, by 0.5% for each percent. That is the middle value of the Congressional Research Service's report R40518. With its low and high values, 0.1 and 0.79, the calculator would have $106.5B and $134.6B."
+        ],
+        "holdout_status": "post_lock_holdout"
+      }
+    },
+    {
+      "surface": "revenue_scorecard",
+      "severity": "warn",
       "policy_id": "employer_health_limit_median",
       "category": "Expenditures",
       "rating": "Poor",
@@ -7852,13 +7874,13 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 42.57229379,
+        "abs_percent_difference": 33.76037831,
         "known_limitations": [
-          "Both scores of this option were committed before CBO's amounts were opened. This one is 40% to 46% under CBO's in every year, and no document was found that explains it.",
+          "The first score of this option was committed before CBO's amounts were opened, and the calculation has changed since. It is 32% to 39% under CBO's in every year, and no document was found that explains it.",
           "The limit takes most from people with the highest incomes. What they deduct comes from the IRS's table for 2023 here and keeps its share of their income.",
-          "Other estimates of such limits on today's law are far apart. Penn Wharton has $110.4B for a limit of 32% and $475.3B for one of 24% over fiscal 2026 to 2035, where the calculator has $70.1B and $303.9B. Tax Foundation has $169.0B for one of 28% over calendar 2027 to 2036, where the calculator has $193.3B.",
+          "Other estimates of such limits on today's law are far apart. Penn Wharton has $110.4B for a limit of 32% and $475.3B for one of 24% over fiscal 2026 to 2035, where the calculator has $80.6B and $355.5B. Tax Foundation has $169.0B for one of 28% over calendar 2027 to 2036, where the calculator has $227.7B.",
           "In Penn Wharton's table for the limit of 24% in 2027 the top 5% of incomes pay 94% of the money. They pay more than nine tenths of it in the calculator too, so the difference lies in the amount and not in who pays.",
-          "What people deduct grows with their incomes here. CBO projects that it grows faster. With CBO's amounts of itemized deductions the calculator would have $535.0B."
+          "What people deduct grows with their incomes here. CBO projects that it grows faster. With CBO's amounts of itemized deductions the calculator would have $642.4B."
         ],
         "holdout_status": "generic_reference"
       }

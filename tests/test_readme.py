@@ -171,8 +171,8 @@ def test_the_known_limitation_on_who_pays_has_todays_gaps():
     evidence = ROOT / "fiscal_model" / "data_files" / "validation" / "current_evidence.json"
     tables = json.loads(evidence.read_text(encoding="utf-8"))["distribution_tests"]
     gaps = [table["average_gap_pp"] for table in tables]
-    assert len(tables) == 8
-    assert f"Eight published tables, with average gaps of {min(gaps)} to {max(gaps)} share points" in README
+    assert len(tables) == 9
+    assert f"Nine published tables, with average gaps of {min(gaps)} to {max(gaps)} share points" in README
     worst = max(tables, key=lambda table: table["average_gap_pp"])
     assert worst["policy_id"] == "jct_salt_cap_2019"
     top = worst["groups"][-1]

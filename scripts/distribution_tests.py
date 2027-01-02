@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Print the "Who pays" calculation beside eight published distribution tables.
+Print the "Who pays" calculation beside nine published distribution tables.
 
     python scripts/distribution_tests.py
 

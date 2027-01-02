@@ -12,13 +12,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from fiscal_model.charitable_gifts import GIFTS_AT_MOST
 from fiscal_model.microsim.engine import MicroTaxCalculator
 from fiscal_model.microsim.population import load_filed_returns
-from fiscal_model.microsim.salt_imputation import (
-    GIFT_LIMIT,
-    _with_ceiling,
-    impute_salt_and_itemized,
-)
+from fiscal_model.microsim.salt_imputation import _with_ceiling, impute_salt_and_itemized
 from fiscal_model.microsim.top_tail import SYNTHETIC_SOURCE_LABEL
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -194,9 +191,9 @@ def test_no_return_deducts_more_gifts_than_the_law_allows():
     """60% of income is the limit, and the rest of the class makes up for what is cut."""
     returns = impute_salt_and_itemized(load_filed_returns())
     gifts = returns["charitable_deductions"] / returns["agi"]
-    assert gifts.max() == pytest.approx(GIFT_LIMIT)
+    assert gifts.max() == pytest.approx(GIFTS_AT_MOST)
     # It binds for about 19,000 of 158 million returns, and for one in forty above $10 million.
-    at_the_limit = gifts > GIFT_LIMIT - 1e-9
+    at_the_limit = gifts > GIFTS_AT_MOST - 1e-9
     weight, top = returns["weight"], returns["agi"] >= 10_000_000
     assert weight[at_the_limit].sum() == pytest.approx(18_700, abs=1_000)
     assert weight[at_the_limit & top].sum() / weight[top].sum() == pytest.approx(0.025, abs=0.005)

@@ -182,47 +182,6 @@ def calculate_group_effect(
     )
 
 
-def calculate_deduction_limit_effect(policy: Any, group: IncomeGroup) -> DistributionalResult:
-    """Who pays for a ceiling on the tax rate a deduction is worth.
-
-    Each IRS income class loses what it deducted times how far its tax rate is
-    above the ceiling, the sum the score itself takes
-    (``DeductionDistribution.benefit_share_above_rate``). A class's rate is read
-    at the bottom of its range, so people nearer the top of a class can face a
-    higher rate than this shows. Inside a class the loss is spread evenly over
-    the income range, and the open top class belongs to the group its floor is in.
-    """
-    deduction = policy.rate_limited_deduction()
-    group_ceiling = group.ceiling if group.ceiling else float("inf")
-    whole = lost = claimants = 0.0
-    ceilings = [*(b.agi_lower for b in deduction.brackets[1:]), None]
-    for bracket, ceiling in zip(deduction.brackets, ceilings, strict=True):
-        denied = bracket.amount_billions * max(0.0, bracket.marginal_rate - policy.cap_rate)
-        if denied <= 0:
-            continue
-        whole += denied
-        if ceiling is None:
-            part = 1.0 if group.floor <= bracket.agi_lower < group_ceiling else 0.0
-        else:
-            low, high = max(bracket.agi_lower, group.floor), min(ceiling, group_ceiling)
-            part = max(0.0, high - low) / (ceiling - bracket.agi_lower)
-        lost += denied * part
-        claimants += bracket.claimants * part
-
-    change = policy.estimate_static_revenue_effect(0.0) * lost / whole if whole else 0.0
-    after_tax_income = group.total_agi - group.baseline_tax
-    return build_distribution_result(
-        group=group,
-        tax_change_total=change,
-        tax_change_avg=change * 1e9 / group.num_returns if group.num_returns else 0.0,
-        tax_change_pct_income=change / after_tax_income * 100 if after_tax_income > 0 else 0.0,
-        pct_with_increase=(
-            min(100.0, claimants / group.num_returns * 100) if group.num_returns else 0.0
-        ),
-        pct_with_decrease=0.0,
-    )
-
-
 def dispatch_distributional_effect(
     policy: Policy,
     group: IncomeGroup,
@@ -233,10 +192,6 @@ def dispatch_distributional_effect(
     Zero for every group means there is no calculator for it and no table should
     be shown (``distribution_reporting.distribution_not_representable``).
     """
-    from .tax_expenditures import TaxExpenditurePolicy
-
-    if isinstance(policy, TaxExpenditurePolicy) and policy.rate_limited_deduction() is not None:
-        return calculate_deduction_limit_effect(policy, group)
     if type(policy) is TaxPolicy:
         return calculate_group_effect(policy, group, brackets=brackets)
     return DistributionalResult(income_group=group)

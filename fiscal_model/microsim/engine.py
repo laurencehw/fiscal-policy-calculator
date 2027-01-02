@@ -2,6 +2,7 @@
 import math
 from bisect import bisect_right
 from collections.abc import Mapping
+from copy import copy
 from typing import Any, NamedTuple
 
 import numpy as np
@@ -169,8 +170,7 @@ class MicroTaxCalculator:
         "gains_rate_change",
     )
 
-    #: The most a dollar of itemized gifts may be worth (None: no limit). Only
-    #: the package-overlap reforms set it (lane BL3).
+    #: The most a deducted dollar of gifts may save (None: no limit). Only a reform sets it.
     charitable_value_cap: float | None = None
 
     #: The most home mortgage interest a return may deduct, in dollars (None: today's limit, which
@@ -500,8 +500,6 @@ class MicroTaxCalculator:
         #    here: what comes later has to see it.
         more_on_gains = self._gains_rate_change_tax(df)
         tax = self._calculate_income_tax_vectorized(df) + more_on_gains
-        if self.charitable_value_cap is not None:
-            tax = tax + self._charitable_limit_tax(df)
         if self.income_tax_limit is not None:
             tax = np.minimum(tax, self._most_owed(df, self.income_tax_limit))
         df.loc[:, 'income_tax_before_credits'] = tax
@@ -522,6 +520,8 @@ class MicroTaxCalculator:
         amt = self._calculate_amt(df, more_on_gains)
         df.loc[:, 'amt_tax'] = amt
         gross_tax = np.maximum(df['income_tax_before_credits'].values, amt)
+        if self.charitable_value_cap is not None:
+            gross_tax = gross_tax + self._gift_limit_tax(pop, active_salt_cap, df, gross_tax)
 
         # 7. Split the CTC into non-refundable (offsets tax) and refundable.
         ctc_nonref = np.minimum(ctc_total, gross_tax)
@@ -705,26 +705,78 @@ class MicroTaxCalculator:
             ordinary_ti, pref, status
         )
 
-    def _charitable_limit_tax(self, df: pd.DataFrame) -> np.ndarray:
-        """Tax owed because itemized gifts are worth at most the capped rate.
+    def _gift_limit_tax(
+        self, pop: pd.DataFrame, salt_cap: Any, today: pd.DataFrame, owed: np.ndarray
+    ) -> np.ndarray:
+        """What the limit on the worth of gifts takes from each family that itemizes.
 
-        An itemizer whose marginal ordinary rate is above the cap repays the
-        difference on each dollar that counts. The rate is the one on the last dollar
-        of ordinary income, so a gift that crosses a bracket is slightly
-        overcharged. In the top bracket the limit on itemized deductions has taken
-        a part of the gift's worth already.
+        It counts dollar by dollar, as :func:`fiscal_model.charitable_gifts.price_gifts` does.
+        Gifts come off after the other deductions, and the part of them that takes income out of
+        the brackets above the limit saves the limit's rate at most. ``today`` and ``owed`` are
+        the families and their tax before credits without the limit. A family takes the standard
+        deduction where that is cheaper.
+
+        The brackets here are the ordinary ones. Where the exemption of the minimum tax shrinks a
+        dollar saves 39 to 42 cents below them too. With a limit of 28% that is next to nothing,
+        and with one of 35% it is a quarter of the amount, which this leaves out.
         """
-        taxable = np.maximum(0, df['taxable_income'].values)
-        ordinary = taxable - np.minimum(self.preferential_income(df), taxable)
-        status = filing_status(df)
-        rate = np.zeros(len(df))
+        limit, more = float(self.charitable_value_cap or 0.0), np.zeros(len(pop))
+        if 'itemized_after_salt_cap' not in today.columns:
+            return more
+        status, counted = filing_status(pop), self._gifts_that_count(pop)[0]
+        if self.mortgage_interest_limit is not None:
+            # A family's interest and gifts are drawn apart and can add up to more than its list.
+            interest = np.maximum(pop['mortgage_interest'] - self.mortgage_interest_limit, 0.0)
+            others = pop['itemized_deductions'] - pop['state_and_local_taxes']
+            counted = np.clip(others - interest, 0.0, counted).to_numpy(dtype=float)
+        line = np.full(len(pop), np.inf)
         for which in (SINGLE, MARRIED, HEAD_OF_HOUSEHOLD):
-            for floor, _, bracket_rate in self._ordinary_schedule(which):
-                rate = np.where((status == which) & (ordinary > floor), bracket_rate, rate)
-        itemizing = df['itemized_after_salt_cap'].values > df['std_deduction'].values
-        gifts = np.where(itemizing, self._gifts_that_count(df)[0], 0.0)
-        worth = rate * (1.0 - df['share_of_deduction_lost'].to_numpy(dtype=float))
-        return np.asarray(gifts * np.maximum(0.0, worth - float(self.charitable_value_cap or 0.0)))
+            above = [low for low, _, rate in self._ordinary_schedule(which) if rate > limit]
+            line = np.where(status == which, min(above, default=np.inf), line)
+        itemizes = (today['itemized_after_salt_cap'] > today['std_deduction']).to_numpy()
+        reached = itemizes & (counted > 0.0) & (pop['agi'].to_numpy(dtype=float) > line)
+        if not reached.any():
+            return more
+
+        some, gifts, line, owed = pop[reached], counted[reached], line[reached], owed[reached]
+        without_limit = copy(self)
+        without_limit.charitable_value_cap = None
+        itemized_only = copy(without_limit)
+        for name in ('single', 'married', 'head'):
+            setattr(itemized_only, f'std_deduction_{name}', 0.0)
+        itemized_only.additional_deduction_married = 0.0
+        itemized_only.additional_deduction_unmarried = 0.0
+        itemized_only.gift_limits = (0.0, 0.0)
+
+        def tax(calculator: MicroTaxCalculator, **columns: Any) -> tuple[np.ndarray, np.ndarray]:
+            """Income above the limit's brackets, and the tax before credits."""
+            run = calculator.calculate(some.assign(**columns), salt_cap)
+            taxable = run['taxable_income'].to_numpy(dtype=float)
+            ordinary = taxable - np.minimum(self.preferential_income(run), taxable)
+            return np.maximum(ordinary - line, 0.0), np.maximum(
+                run['income_tax_before_credits'].to_numpy(dtype=float), run['amt_tax'].to_numpy()
+            )
+
+        so_far, above_limit = np.zeros(len(some)), np.zeros(len(some))
+        in_reach, before = tax(
+            itemized_only, itemized_deductions=some['itemized_deductions'] - gifts
+        )
+        # Twice, because in the top bracket a dollar takes off less than a dollar of income.
+        for everything in (False, False, True):
+            if everything:
+                up_to, after = gifts, owed
+            else:
+                up_to = np.minimum(so_far + in_reach, gifts)
+                in_reach, after = tax(
+                    itemized_only, itemized_deductions=some['itemized_deductions'] - gifts + up_to
+                )
+            above_limit += np.maximum(before - after - limit * (up_to - so_far), 0.0)
+            so_far, before = up_to, after
+        _, with_standard = tax(
+            without_limit, itemized_deductions=0.0, state_and_local_taxes=0.0
+        )
+        more[reached] = np.minimum(above_limit, np.maximum(with_standard - owed, 0.0))
+        return more
 
     def _most_owed(self, df: pd.DataFrame, limit: IncomeTaxLimit) -> np.ndarray:
         """What the limit leaves of the income tax at most; no bound above its reach.

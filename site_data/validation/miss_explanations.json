@@ -179,30 +179,6 @@
         "economics"
       ]
     },
-    "cap_charitable": {
-      "tier": "fitted",
-      "approved_at": "2026-12-29",
-      "causes": [
-        {
-          "code": "behavioral_response",
-          "label": "Different behavioral response",
-          "gap_kind": "economics",
-          "summary": "The yearly amount was set by hand so that the score would land on $200B with a response of 40 percent. The response is now 22 percent, from the Congressional Research Service's review of studies of giving.",
-          "share_note": null
-        },
-        {
-          "code": "timing_or_phase_in",
-          "label": "Timing or phase-in",
-          "gap_kind": "scoring_rules",
-          "summary": "Since then 40 percent of each year's tax arrives in the next fiscal year, so part of the last year's falls outside the ten years.",
-          "share_note": "The $200B figure has no document behind it that I could find."
-        }
-      ],
-      "gap_kinds": [
-        "scoring_rules",
-        "economics"
-      ]
-    },
     "cbo2021_opt2_ltcg_qdiv_2pp": {
       "tier": "out_of_sample",
       "approved_at": "2026-12-29",

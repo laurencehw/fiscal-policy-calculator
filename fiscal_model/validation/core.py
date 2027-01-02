@@ -800,30 +800,34 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "2026.",
     ],
     "cbo2027_opt40_end_itemized_deductions": [
-        "Both scores of this option were committed before CBO's amounts were opened.",
-        "In fiscal 2027 the calculator has 16% less than CBO, because less of a year's tax "
-        "arrives in the year in which the change starts. In every other year it is within 5%.",
+        "The first score of this option was committed before CBO's amounts were opened. The "
+        "calculation has changed since, most of all in January 2027, when gifts to charity were "
+        "held to 60% of a person's income, as the law says. Until then it was 3.1% under CBO's.",
+        "In fiscal 2027 the calculator has 7% less than CBO, because less of a year's tax "
+        "arrives in the year in which the change starts. In every other year it has 9% to 18% "
+        "more.",
         "What people deduct grows with their incomes here. CBO projects that it grows faster. "
-        "With CBO's amounts of itemized deductions the calculator would have $1,759.6B, 42% "
+        "With CBO's amounts of itemized deductions the calculator would have $2,012.4B, 62% "
         "more than CBO's figure for this option.",
         "Homeowners are taken to sell other assets and pay down their loans, which takes 14.5% "
         "off the part on mortgage interest. No response is counted for state and local taxes "
         "or for gifts.",
     ],
     "cbo2027_opt40_itemized_worth_22pct": [
-        "Both scores of this option were committed before CBO's amounts were opened. This one is "
-        "40% to 46% under CBO's in every year, and no document was found that explains it.",
+        "The first score of this option was committed before CBO's amounts were opened, and the "
+        "calculation has changed since. It is 32% to 39% under CBO's in every year, and no "
+        "document was found that explains it.",
         "The limit takes most from people with the highest incomes. What they deduct comes from "
         "the IRS's table for 2023 here and keeps its share of their income.",
         "Other estimates of such limits on today's law are far apart. Penn Wharton has $110.4B "
         "for a limit of 32% and $475.3B for one of 24% over fiscal 2026 to 2035, where the "
-        "calculator has $70.1B and $303.9B. Tax Foundation has $169.0B for one of 28% over "
-        "calendar 2027 to 2036, where the calculator has $193.3B.",
+        "calculator has $80.6B and $355.5B. Tax Foundation has $169.0B for one of 28% over "
+        "calendar 2027 to 2036, where the calculator has $227.7B.",
         "In Penn Wharton's table for the limit of 24% in 2027 the top 5% of incomes pay 94% of the "
         "money. They pay more than nine tenths of it in the calculator too, so the difference lies "
         "in the amount and not in who pays.",
         "What people deduct grows with their incomes here. CBO projects that it grows faster. "
-        "With CBO's amounts of itemized deductions the calculator would have $535.0B.",
+        "With CBO's amounts of itemized deductions the calculator would have $642.4B.",
     ],
     # -- Phase D: enacted-law component replications -------------------------
     # Each row states whether its miss is attributable to the missing

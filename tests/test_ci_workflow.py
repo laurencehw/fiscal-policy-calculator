@@ -465,10 +465,12 @@ def test_the_tax_expenditure_ceiling_was_raised_by_the_owner():
     registered before either was scored. One is 4.8% under CBO's figure and the other
     44.2%, and the class went from 7.1% to 15.8% with them. The rule of the other limits
     gives ``ceil(15.8 x 1.25) = 20``, and only the owner can loosen a limit. It came down
-    to 19 the next day, when the class went to 15.0% on the same four rows.
+    to 19 the next day, when the class went to 15.0% on the same four rows, and to 18 on
+    2027-01-01, when it went to 14.4%.
     """
     workflow = VALIDATION_DASHBOARD_WORKFLOW_PATH.read_text(encoding="utf-8")
-    assert _per_class_ceilings(workflow)["tax_expenditure"] == 19
+    assert _per_class_ceilings(workflow)["tax_expenditure"] == 18
+    assert "tax_expenditure       ceil(14.4 x 1.25) = 18, lowered 19 -> 18" in workflow
     assert "tax_expenditure       ceil(15.0 x 1.25) = 19, lowered 20 -> 19" in workflow
     assert "RAISED, 9 -> 20, by the owner's decision of 2026-12-29" in workflow
     assert "ceil(15.8 x 1.25) = 20, raised 9 -> 20" in workflow

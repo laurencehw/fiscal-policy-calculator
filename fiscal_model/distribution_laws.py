@@ -109,6 +109,19 @@ def _mortgage_law(policy: Any, year: int) -> MicrosimLaw:
     )
 
 
+def _gift_limit_law(policy: Any, year: int) -> MicrosimLaw:
+    """A limit on what a deducted dollar of gifts may save, under one cap on state taxes."""
+    law, most = _starting_cap(policy.salt_baseline, year), policy.most_a_gift_may_save()
+    return MicrosimLaw(
+        baseline=law,
+        reform={**law, "charitable_value_cap": float(most)},
+        note=(
+            "A family that itemizes pays what each deducted dollar of its gifts saves today above "
+            f"{most * 100:.0f} cents. Both sides have the {year} cap on state and local taxes."
+        ),
+    )
+
+
 def _schedule(edition: str, year: int, raised: float = 1.0) -> dict[str, list[float]]:
     """The rates and brackets of ``year`` in one CBO edition, its floors times ``raised``."""
     from . import cbo_tax_parameters as cbo
@@ -335,6 +348,8 @@ def policy_to_microsim_law(policy: Any, year: int | None = None) -> MicrosimLaw 
                 return law
         elif policy.takes_away_mortgage_interest() and policy.action == "eliminate":
             return _mortgage_law(policy, year)
+        elif policy.limits_worth_of_gifts():
+            return _gift_limit_law(policy, year)
     if extends_only_the_rates(policy):
         return MicrosimLaw(
             baseline={"ordinary_schedule": expired_rate_schedule(year)},

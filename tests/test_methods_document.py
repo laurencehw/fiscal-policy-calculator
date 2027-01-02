@@ -118,8 +118,8 @@ def test_the_sizes_of_the_responses_to_a_changed_tax_break(text):
         "mortgage-deduction-eliminate",
         "charitable-deduction-cap",
     }
-    assert -ours["charitable-deduction-cap"].estimate_behavioral_offset(100.0) == pytest.approx(22.1, abs=0.05)
-    assert "| 22.1%, enlarges it |" in text
+    assert -ours["charitable-deduction-cap"].estimate_behavioral_offset(100.0) == pytest.approx(20, abs=0.5)
+    assert "| A 28% limit on the benefit from gifts to charity | 20%, enlarges it |" in text
     assert f"{1 - 61.9 / 72.4:.1%}" == "14.5%"
     assert "| 14.5%, shrinks the score |" in text
     assumed = {kind.value: share for kind, share in core.BEHAVIORAL_ELASTICITIES.items()}
@@ -179,7 +179,7 @@ def test_the_two_checks_on_all_itemized_deductions(document, rows):
         row = rows[policy_id]
         assert (
             f"| {label} | {signed(row['model_10yr_billions'])} | {signed(row['official_10yr_billions'])} "
-            f"| {_gap(row).replace('under', 'smaller')} |"
+            f"| {_gap(row).replace('under', 'smaller').replace('over', 'larger')} |"
         ) in document
 
 

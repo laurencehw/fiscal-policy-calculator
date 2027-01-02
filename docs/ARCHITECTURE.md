@@ -12,7 +12,7 @@ Near-term reality:
 
 - One scoring engine powers the public site, the API and the older Streamlit app
 - Three pilot models (a CBO-style one, a household microsimulation and a generational one) can be shown beside it. They are experiments and carry no accuracy claim
-- The "Who pays" tables run on a household file by default: the Census Bureau's March 2024 survey, matched to IRS totals for each kind of income in 2023 and given CBO's people, returns and incomes of the year a table shows. Proposals it cannot represent are split with IRS statistics by income group, or show a published table
+- The "Who pays" tables run on a household file by default: the Census Bureau's March 2024 survey, matched to IRS totals for each kind of income in 2023 and given CBO's people, returns and incomes of the year a table shows. Proposals it cannot represent show a published table, or none
 
 Target architecture:
 
@@ -176,6 +176,7 @@ fiscal_model/
 ├── tax_expenditures_factory.py
 ├── salt_itemizers.py     # Who itemizes, on the IRS's returns of 2023 carried to later years
 ├── mortgage_interest.py  # What the deduction for mortgage interest is worth, on the same returns
+├── charitable_gifts.py   # What the deduction for gifts is worth, and a limit on it, on the same returns
 ├── itemized_deductions.py  # An end to all itemized deductions, or a limit on what they are worth
 ├── yearly_policy.py      # What a change builds on when each tax year has an answer of its own
 │
@@ -706,7 +707,7 @@ class ModelComparison:
 
 | Source | Read by | Used for |
 |--------|---------|----------|
-| IRS Statistics of Income (CSV files, 2021 to 2023) | `IRSSOIData`, `income_classes.py`, `salt_itemizers.py`, `mortgage_interest.py` | The income above a surtax's threshold, how ordinary income is spread inside a tax bracket, and who itemizes |
+| IRS Statistics of Income (CSV files, 2021 to 2023) | `IRSSOIData`, `income_classes.py`, `salt_itemizers.py`, `mortgage_interest.py`, `charitable_gifts.py` | The income above a surtax's threshold, how ordinary income is spread inside a tax bracket, and who itemizes |
 | American Housing Survey 2023 (pinned by SHA-256) | `mortgage_interest.py` | How unequal homeowners' mortgage interest is |
 | CBO's own tables (pinned by commit and SHA-256) | `CBOBaseline`, `cbo_income_detail.py`, `cbo_revenue_detail.py`, `cbo_tax_parameters.py`, `projections_by_date.py` | Deficits, debt and GDP, the growth of incomes and receipts, tax brackets and the income in each of them |
 | Census household file (March 2024 survey) | `load_tax_microdata()`, `load_default_population()`, `households_in()` | "Who pays" tables, the change in work, the second estimate, Build's overlaps, and the child credit and childless-worker credit pages |

@@ -34,17 +34,15 @@ import numpy as np
 import pandas as pd
 from scipy.special import ndtri
 
-from ..data.irs_soi import IRSSOIData
+from ..charitable_gifts import GIFTS_AT_MOST, gifts_over_lists
 from ..mortgage_interest import interest_at
 from ..salt_itemizers import (
-    FIT_YEAR,
     STATUSES,
     class_floors,
     fitted_column,
     returns_of_2023,
 )
 from ..tax_expenditure_distributions import (
-    load_deduction_distribution,
     load_state_capped_deduction_distribution,
 )
 from .engine import HEAD_OF_HOUSEHOLD, MARRIED, SINGLE, filing_status
@@ -64,30 +62,9 @@ _FIPS_TO_STATE = {
 _STATUS_NAMES = {SINGLE: "single", MARRIED: "joint", HEAD_OF_HOUSEHOLD: "head_of_household"}
 
 
-#: Cash gifts can be deducted up to this share of adjusted gross income (26 U.S.C. 170(b)(1)(G)).
-#: The limits for shares and for gifts to private foundations are lower.
-GIFT_LIMIT = 0.60
-
-
 def _class_of(income: np.ndarray, floors: np.ndarray) -> np.ndarray:
     """The place of each income among the ``floors``, or -1 below the first."""
     return np.asarray(np.searchsorted(floors, income, side="right") - 1)
-
-
-@lru_cache(maxsize=1)
-def _gifts_share() -> tuple[np.ndarray, np.ndarray]:
-    """Floors of the IRS's income classes, and gifts over all deductions but taxes in each."""
-    itemized = IRSSOIData().get_itemized_deductions(FIT_YEAR)
-    floors = np.array(sorted(set(class_floors())))
-    other = np.array([itemized[floor] for floor in floors])
-    gifts = np.zeros(len(floors))
-    for item, total, sign in (("salt_limited", other, -1.0), ("charitable", gifts, 1.0)):
-        # This table has finer classes than the one with all deductions.
-        for part in load_deduction_distribution(item).brackets:
-            if part.agi_lower >= floors[0]:
-                place = _class_of(np.array(part.agi_lower), floors)
-                total[place] += sign * part.amount_billions * 1e9
-    return floors, gifts / other
 
 
 @lru_cache(maxsize=64)
@@ -178,7 +155,7 @@ def impute_salt_and_itemized(df: pd.DataFrame) -> pd.DataFrame:
 
     fitted, floors = returns_of_2023(), np.array(class_floors())
     has_mortgage, middle = fitted_column("interest_chance"), fitted_column("interest_middle")
-    gift_floors, gift_share = _gifts_share()
+    gift_floors, gift_share = gifts_over_lists()
     gifts = gift_share[np.clip(_class_of(income, gift_floors), 0, None)]
     taxes, others, interest = np.zeros(len(df)), np.zeros(len(df)), np.zeros(len(df))
     for code, name in _STATUS_NAMES.items():
@@ -203,7 +180,7 @@ def impute_salt_and_itemized(df: pd.DataFrame) -> pd.DataFrame:
             drawn = np.exp(center + spread * ndtri(for_others))
             if few:
                 drawn = _to_the_average(drawn, center, spread, dollars)
-            others[here] = _with_ceiling(drawn, GIFT_LIMIT / gifts[here], dollars)
+            others[here] = _with_ceiling(drawn, GIFTS_AT_MOST / gifts[here], dollars)
             interest[here] = np.where(
                 by_chance < has_mortgage[group].item(),
                 interest_at(rank, (income * others)[here], middle[group].item()),

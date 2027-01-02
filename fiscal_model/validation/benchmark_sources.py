@@ -3212,7 +3212,16 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "that closed in 2023 is not a target; adopting it would move this "
             "row from 0.3% to 167% on a figure its own publisher declines to "
             "stand behind. Recorded so the next pass does not re-find it and "
-            "decide otherwise. See target_revisions.EXAMINED_NOT_REVISED."
+            "decide otherwise. See target_revisions.EXAMINED_NOT_REVISED. "
+            "RE-SEARCHED 2027-01-01 (lane REVIEW-gift-limit), when the calculator "
+            "began to work the limit out: still nothing for gifts alone. CRS "
+            "R40518 (March 2010, section 'Policy Options') puts what leaving "
+            "gifts out of the 28% limit proposed then would cost at about $7 "
+            "billion a year, from the share of gifts in itemized deductions, "
+            "which is no score. CRFB's article of 19 October 2026 names the "
+            "limit without an amount. Penn Wharton's limits of 32% and 24% "
+            "($110.4B and $475.3B over FY2026-2035) and Tax Foundation's of 28% "
+            "($169.0B over 2027-2036) reach all itemized deductions."
         ),
         alternatives=(
             "CRFB (16 December 2013): $75B over 2014-2023 for a 28% limit -- "

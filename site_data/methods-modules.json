@@ -862,6 +862,45 @@
       "validation": []
     },
     {
+      "id": "gifts_limit",
+      "title": "A limit on gifts to charity",
+      "summary": "I score a limit on what a deducted dollar of gifts may save on the same tax returns as the deduction for state and local taxes. IRS tables show how many people who itemize in each income class deduct gifts, and how much. In every year of the score, gifts come off after a person's other deductions, and each dollar that saves more than the limit pays the difference. A return that is then better off with the standard deduction takes that one. Giving costs more at the limit, so people give less, and the money they keep is taxed.",
+      "equations": [
+        {
+          "text": "gifts = min(part * other_deductions, 0.60 * income)",
+          "where": "part is the share of gifts in the deductions of the people who give, by income class, from the IRS's table for 2023. The law lets nobody deduct gifts of more than 60% of their income. What the method would put above that goes to the other people of the same group.",
+          "source_symbol": "lists_of_itemizers"
+        },
+        {
+          "text": "taken = sum(max(saved_by_the_dollar - 0.28, 0))",
+          "where": "The sum runs over each dollar of gifts above 0.5% of income, the floor that began in 2026. What a dollar saves includes the alternative minimum tax, the lower rates on gains and the limit in the top bracket.",
+          "source_symbol": "price_gifts"
+        },
+        {
+          "text": "less_given = 0.5 * gifts * (rate - 0.28) / (1 - rate)",
+          "where": "rate is what the last dollar given saves today. 0.5 is the middle value in a report of the Congressional Research Service on a limit of 28%. A dollar that is not given is taxed at the 28 cents it would have saved.",
+          "source_symbol": "GIVING_FALLS_BY"
+        }
+      ],
+      "source_file": "fiscal_model/charitable_gifts.py",
+      "parameter_modules": [],
+      "validation_classes": [],
+      "worked_example": "charitable-deduction-cap",
+      "shortcuts": [
+        "Within a class of income, gifts are the same part of everybody's other deductions. I found no table of how unequal gifts are.",
+        "Everybody in a class has the same share of capital gains. Somebody who lives on gains alone would pay nothing more, and the method does not see who they are.",
+        "The lower limits on gifts of shares and on gifts to private foundations are left out.",
+        "Nobody gives more in the year before the limit to get ahead of it."
+      ],
+      "drawn_from": [
+        "fiscal_model/charitable_gifts.py",
+        "fiscal_model/salt_itemizers.py",
+        "fiscal_model/tax_expenditures_core.py"
+      ],
+      "parameters": [],
+      "validation": []
+    },
+    {
       "id": "tax_limit",
       "title": "A limit on what people owe",
       "summary": "Some bills keep today's rates and deductions and put a limit on the tax. I work out today's income tax and the limited one for each group of returns that prices the state and local tax deduction, and the tax is the smaller of the two. Families often owe less than their child credit, and a lower tax gives them less than it seems, because only part of that credit can be paid as a refund. I leave out any response, because the Joint Committee on Taxation finds almost none at these incomes.",

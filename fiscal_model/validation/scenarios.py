@@ -1565,35 +1565,25 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         "policy_factory": create_cap_charitable_deduction,
         "expected_10yr": -200.0,
         "source": UNPUBLISHED_FIGURE_SOURCE,
-        # Set by hand (``planning/lanes/REVIEW_older_figures.md``):
-        # ``create_cap_charitable_deduction``'s 12.5 a year was chosen so that
-        # adding the 40% response the module used then lands on -$200.0B. Lane H7
-        # (2026-09-11) replaced that response, which had no source, with the
-        # 0.220780 that CRS R40518's central price elasticity of giving (0.5,
-        # Appendix A report p. 27) implies on the module's own SOI charitable
-        # distribution. The 12.5 stayed, so the row moved 0.3% -> 12.5%.
-        #
-        # Since 2026-12-27 the money of the last tax year that arrives after the
-        # window is out of the score, which takes it from -174.9 to -168.8.
-        # ``tests/test_loo.py`` undoes both, the timing and the response --
-        # -174.9 x 1.40 / 1.220780 = -200.6 -- and requires that within 1% of
-        # the target.
-        "calibrated_to_target": True,
-        "notes": "Pease-style limitation",
+        # Until January 2027 the amount was a typed-in $12.5B a year, chosen so
+        # that the score landed on -$200.0B with a response of 40%. The limit is
+        # worked out on tax returns now (``charitable_gifts.py``), and nothing in
+        # it was set from this figure (``planning/lanes/REVIEW_gift_limit.md``).
+        "calibrated_to_target": False,
+        "notes": "A deducted dollar of gifts may save 28 cents at most",
         "limitations": [
-            "The calculator does not work this out. Its $12.5B a year was set "
-            "by hand so that, with the 40% response the calculator used then, "
-            "the score landed on $200B. The response is now 22%, from the "
-            "Congressional Research Service's review of studies of giving "
-            "(R40518), and 40% of each year's tax arrives in the next fiscal year. "
-            "Those two changes opened the gap.",
-            "The -$200B target is itself `secondhand` and sits in "
-            "EXAMINED_NOT_REVISED: the 28% limitation it points at is a real "
-            "Green Book proposal with a real score, but that proposal limits "
-            "the value of ALL itemized deductions plus several exclusions, so "
-            "its $645,538M is not a charitable-only cap. The residual is "
-            "therefore a distance from an unsourced figure rather than a "
-            "measurement against a document.",
+            "No document was found that prints $200B for this limit. CBO expected $171.5B over "
+            "FY2017-2026 from the same limit on every itemized deduction, so $200B is probably "
+            "not a score of gifts alone. The gap is a distance from a figure of unknown origin.",
+            "Within a class of income, gifts are the same part of everybody's list of deductions. "
+            "No table was found of how unequal they are. If gifts had nothing to do with the rest "
+            "of a list, the limit would raise about 6% more.",
+            "Everybody in a class of income has the same share of capital gains. Somebody who "
+            "lives on gains alone saves 20 cents on a dollar of gifts and would pay nothing more, "
+            "so the calculator may have too much at the top.",
+            "People give less when it costs them more, by 0.5% for each percent. That is the "
+            "middle value of the Congressional Research Service's report R40518. With its low and "
+            "high values, 0.1 and 0.79, the calculator would have $106.5B and $134.6B.",
         ],
     },
     "eliminate_step_up": {

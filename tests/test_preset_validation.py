@@ -148,7 +148,6 @@ def test_an_amount_that_gives_its_figure_back_says_that_it_does_so_by_constructi
     [
         ("aca-ptc-extend-enhanced", "4.5%"),
         ("amt-repeal-corporate", "2.0%"),
-        ("charitable-deduction-cap", "15.6%"),
         ("international-package", "44.1%"),
     ],
 )
@@ -173,7 +172,8 @@ def test_the_result_page_calls_only_set_amounts_calibrated():
     def tier(preset_id: str) -> str:
         return _resolve_tier(label_for_preset_id(preset_id), CBO_SCORE_MAP)[0]
 
-    assert tier("charitable-deduction-cap") == "calibrated"
+    assert tier("international-package") == "calibrated"
+    assert tier("charitable-deduction-cap") == "benchmarked"
     assert tier("carbon-tax-50") == "benchmarked"
     assert tier("tcja-full-extension") == "benchmarked"
     assert tier("corporate-28pct") == "benchmarked"

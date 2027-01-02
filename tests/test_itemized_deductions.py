@@ -13,8 +13,6 @@ from pathlib import Path
 import numpy as np
 import pytest
 from scipy.optimize import brentq
-from scipy.special import ndtri
-from scipy.stats import qmc
 
 from fiscal_model.cbo_income_detail import series
 from fiscal_model.itemized_deductions import (
@@ -34,7 +32,9 @@ from fiscal_model.salt_itemizers import (
 )
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.tax_expenditures_core import salt_cap_schedule
+from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
 from fiscal_model.validation.scorecard import row_for
+from tests.test_charitable_gifts import drawn_returns
 
 pytestmark = pytest.mark.usefixtures("february_2026")
 
@@ -54,43 +54,27 @@ def _policy(worth_at_most: float | None, start_year: int = 2027) -> ItemizedDedu
 
 
 def _drawn(year: int, worth_at_most: float | None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Draw taxes, other deductions and gifts for each return, and apply CBO's words to it.
+    """Apply CBO's words to returns that are drawn one by one (``test_charitable_gifts.py``).
 
     The answer has each draw's income, how many returns it stands for, and what it pays more.
     """
-    who = returns_of(FEBRUARY_2026, year)
-    law = law_in(year, FEBRUARY_2026, RestOfLaw.TODAY).of(who.status)
-    income = who.income
-    slices, draws = income.shape[1], 1_024
-    ranks = qmc.Halton(4, scramble=False).random(1 + slices * draws)[1:]
-    taxes_draw, others_draw, gifts_draw = ndtri(ranks[:, :3]).T.reshape(3, 1, slices, draws, 1)
-    paid = income * np.exp(who.taxes_center + who.taxes_spread * taxes_draw)
-    allowed = np.minimum(paid, salt_cap_schedule(year).caps_at(income, who.is_separate))
-    spread = who.others_spread
-    gives = ranks[:, 3].reshape(1, slices, draws, 1) < who.gift_chance
-    gifts = gives * who.gift_share * income * np.exp(spread * gifts_draw - spread**2 / 2)
-    others = income * np.exp(who.others_center + spread * others_draw)
-    others = np.maximum(others - np.minimum(gifts, law.gift_floor * income), 0.0)
-    beside = np.minimum(gifts, law.gift_limit)
+    drawn = drawn_returns(year, 1_024)
+    who, law, income, taxes = drawn.who, drawn.law, drawn.who.income, drawn.taxes
+    others = np.maximum(drawn.lists - drawn.lost, 0.0)
 
-    def tax(under, taxes, other, gift):
-        return income_tax(under, who, income, taxes=taxes, others=other, beside_standard=gift)[0]
+    def tax(under, allowed, other, gift):
+        return income_tax(under, who, income, taxes=allowed, others=other, beside_standard=gift)[0]
 
-    standard_deduction = (
-        law.standard_deduction + who.age_amount * law.age_amount_growth + beside
-    )
-    itemizes = others + allowed > standard_deduction
-    today = tax(law, allowed, others, beside)
-    with_standard = tax(law, 0.0, 0.0, beside)
+    today = tax(law, taxes, others, drawn.beside)
+    with_standard = tax(law, 0.0, 0.0, drawn.beside)
     none = np.zeros_like(law.standard_deduction)
     no_deduction = replace(law, standard_deduction=none, age_amount_growth=none)
     without_any = tax(no_deduction, 0.0, 0.0, 0.0)
     after = with_standard
     if worth_at_most is not None:
-        benefit = np.minimum(without_any - today, worth_at_most * (others + allowed))
+        benefit = np.minimum(without_any - today, worth_at_most * (others + taxes))
         after = np.minimum(without_any - benefit, with_standard)
-    each = who.count / slices / draws
-    return np.broadcast_arrays(income, each, itemizes * (after - today))
+    return np.broadcast_arrays(income, drawn.each, drawn.itemizes * (after - today))
 
 
 @pytest.mark.parametrize("year", [2027, 2031])
@@ -133,11 +117,12 @@ def test_homeowners_win_back_a_part_of_what_the_change_takes_from_interest():
 
 @pytest.mark.parametrize(
     ("worth_at_most", "ten_years", "five_years"),
-    [(None, -1_203.8, -575.0), (0.22, -408.4, -191.6)],
+    [(None, -1_362.3, -644.5), (0.22, -471.1, -219.0)],
 )
 def test_the_scores_of_the_two_alternatives(worth_at_most, ten_years, five_years):
-    """-1,183.1 and -397.0 before CBO's amounts were opened, and until the returns had CBO's
-    incomes of each year (``planning/lanes/REVIEW_incomes_of_each_year.md``)."""
+    """-1,183.1 and -397.0 before CBO's amounts were opened. They moved with the incomes of each
+    year (``planning/lanes/REVIEW_incomes_of_each_year.md``) and again when gifts were held to 60%
+    of income, as the law says (``planning/lanes/REVIEW_gift_limit.md``)."""
     result = FiscalPolicyScorer(start_year=2027).score_policy(_policy(worth_at_most))
     assert next(iter(result.years)) == 2027
     assert result.final_deficit_effect.sum() == pytest.approx(ten_years, abs=0.05)
@@ -162,6 +147,19 @@ def test_what_other_limits_raise_is_what_the_record_says():
     parts = [_policy(0.28).in_tax_year(year) for year in range(2027, 2037)]
     raised = sum(part.static - part.response for part in parts)
     assert f"where the calculator has ${raised:.1f}B" in said
+
+    # The same in words, in the methods document and on the page about gifts.
+    document = (Path(__file__).parents[1] / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8")
+    share = f"{1 - 169.0 / raised:.0%} below the calculator's ${raised:.1f}B."
+    assert f"Tax Foundation has $169.0B over calendar 2027 to 2036, {share}" in document
+    assert "about a third above the calculator's" in " ".join(document.split())
+    for limit, penn_wharton in ((0.32, 110.4), (0.24, 475.3)):
+        assert penn_wharton / ten_years(limit) == pytest.approx(4 / 3, abs=0.05)
+    page = " ".join(PUBLIC_LIMITATIONS["charitable-deduction-cap"])
+    assert "a third less than CBO for a limit of 22%, and a third more than Tax Foundation" in page
+    cbo = row_for("cbo2027_opt40_itemized_worth_22pct")
+    assert cbo.model_10yr_billions / cbo.official_10yr_billions == pytest.approx(2 / 3, abs=0.02)
+    assert raised / 169.0 == pytest.approx(4 / 3, abs=0.02)
 
 
 def test_nearly_all_of_a_limit_comes_from_the_top_5_percent():

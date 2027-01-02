@@ -26,7 +26,7 @@ from fiscal_model.credits import (
 from fiscal_model.distribution_engine import tax_changes_by_record
 from fiscal_model.edition import COMPARISON_EDITION, on_edition
 from fiscal_model.microsim.population import without_dependents
-from fiscal_model.microsim.year_law import FILE_YEAR, raised_to
+from fiscal_model.microsim.year_law import FILE_YEAR, calculator_in, households_in, raised_to
 from fiscal_model.pay_by_income import tax_by_return
 from fiscal_model.payroll import MEDICARE_PARAMS, SOCIAL_SECURITY_PARAMS, taxable_maximum
 from fiscal_model.published_distributions import change_by_count_from_top
@@ -97,8 +97,29 @@ BENCHMARK_PAYROLL_TAXES: dict[str, Callable[[], pd.DataFrame]] = {
 }
 
 
+def _without_gifts_of_2026() -> pd.DataFrame:
+    """What every family's gifts save it in 2026, itemized or beside the standard deduction."""
+    families, law = households_in(2026), calculator_in(2026)
+    today = law.calculate(families)
+    without = law.calculate(
+        families.assign(
+            itemized_deductions=families["itemized_deductions"] - families["charitable_deductions"],
+            charitable_deductions=0.0,
+        )
+    )
+    return today.assign(tax_change=without["final_tax"] - today["final_tax"])
+
+
+#: Tables of a deduction that no proposal here ends.
+BENCHMARK_DEDUCTIONS: dict[str, Callable[[], pd.DataFrame]] = {
+    "jct_gifts_to_charity_2026": _without_gifts_of_2026,
+}
+
+
 def _families(benchmark: DistributionalBenchmark) -> pd.DataFrame:
     """Every family with the ``tax_change`` that a table splits."""
+    if benchmark.policy_id in BENCHMARK_DEDUCTIONS:
+        return without_dependents(BENCHMARK_DEDUCTIONS[benchmark.policy_id]())
     # The household file starts in 2023, so a table for 2019 or 2021 is compared with that year.
     if benchmark.policy_id in BENCHMARK_PAYROLL_TAXES:
         families = BENCHMARK_PAYROLL_TAXES[benchmark.policy_id]()
@@ -137,6 +158,7 @@ def default_model_runner(benchmark: DistributionalBenchmark) -> tuple[float, ...
 
 
 __all__ = [
+    "BENCHMARK_DEDUCTIONS",
     "BENCHMARK_PAYROLL_TAXES",
     "BENCHMARK_POLICIES",
     "default_model_runner",

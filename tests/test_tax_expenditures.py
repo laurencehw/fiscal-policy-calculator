@@ -79,11 +79,10 @@ def test_get_expenditure_data_defaults_to_charitable_for_unmapped_type():
         # 39.0, from a share-affected rule that compared the cap with
         # `avg_benefit` -- a *tax benefit* of $2,800, not a deduction.
         ("cap", {"cap_amount": 1_000}, pytest.approx(67.272, rel=1e-4)),
-        # A 28% ceiling on the deduction's value denies 15.47% of it: the share
-        # of charitable deductions claimed by filers whose statutory marginal
-        # rate exceeds 28%. Previously a flat 0.15 with no distribution behind
-        # it, which landed near the right answer by coincidence.
-        ("cap", {"cap_rate": 0.28}, pytest.approx(10.831, rel=1e-4)),
+        # A 28% ceiling on what a dollar of gifts may save is worked out on tax
+        # returns (``charitable_gifts.py``), here for 2025. That year had no floor under
+        # gifts yet, and a top bracket in which each dollar saved 37 cents.
+        ("cap", {"cap_rate": 0.28}, pytest.approx(11.702, rel=1e-3)),
         ("phase_out", {}, pytest.approx(14.0)),
         ("convert", {}, pytest.approx(7.0)),
     ],

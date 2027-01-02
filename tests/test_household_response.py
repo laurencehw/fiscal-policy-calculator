@@ -86,7 +86,7 @@ def test_the_2025_law_beside_cbos_change_in_work():
 PAGES = {
     ("households", "households"): """
         american-family-act-child-credit ctc-expansion-2021 ctc-extension eitc-childless-expansion
-        salt-cap-40k-permanent salt-cap-repeal salt-deduction-eliminate
+        salt-cap-40k-permanent salt-cap-repeal salt-deduction-eliminate charitable-deduction-cap
         mortgage-deduction-eliminate tcja-rates-only top-rate-39-6 top-rate-45
         middle-class-rate-cut-2pp across-the-board-rate-cut-5pp medicare-surcharge-2pp
         millionaire-surtax-5pp millionaires-surtax-act ultra-millionaire-surtax-3pp
@@ -101,7 +101,7 @@ PAGES = {
     ("top_third", "not_counted"): """
         corporate-15pct corporate-28pct bonus-depreciation-repeal stock-buyback-tax-4pct
         estate-extend-tcja estate-exemption-3-5m estate-repeal step-up-basis-eliminate niit-expand
-        amt-extend-tcja-relief amt-repeal-individual amt-repeal-corporate charitable-deduction-cap
+        amt-extend-tcja-relief amt-repeal-individual amt-repeal-corporate
         gilti-reform fdii-repeal pillar-two-adoption international-package""",
     ("benefits", "not_counted"): """
         ss-chained-cpi-cola ss-retirement-age-68 ev-credit-repeal ira-clean-energy-repeal
@@ -148,11 +148,11 @@ def test_what_a_page_assumes(preset_id):
 def test_the_methods_document_counts_the_pages():
     counted = [preset for preset, (_, work) in KINDS.items() if work == "households"]
     payroll = [preset for preset in counted if isinstance(_page(preset), PayrollTaxPolicy)]
-    assert (len(counted) - len(payroll), len(payroll)) == (20, 4)
+    assert (len(counted) - len(payroll), len(payroll)) == (21, 4)
     assert len(PAGES["broad", "law_of_2017"].split()) == 2
     assert len(PAGES["tariffs", "tariffs"].split()) == 10
     text = " ".join((Path(__file__).parents[1] / "docs/METHODOLOGY.md").read_text(encoding="utf-8").split())
-    assert "Twenty pages have a law that the calculator can run" in text
+    assert "Twenty-one pages have a law that the calculator can run" in text
     assert "for four pages on Social Security taxes" in text
     assert "The two pages that extend the whole 2017 law" in text
     assert "The ten tariff pages take both in proportion" in text

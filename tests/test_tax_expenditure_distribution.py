@@ -40,22 +40,15 @@ def test_salt_cap_repeal_concentrates_at_top():
     assert shares["$500K-$1M"] + shares["$1M and over"] >= 0.50
 
 
-def test_a_charitable_ceiling_is_split_by_the_sum_its_score_takes():
-    """Only gifts deducted at more than 28 cents on the dollar lose anything."""
-    policy = create_cap_charitable_deduction()
-    result = _run(policy)
-    assert result.engine == "synthetic"
+def test_a_limit_on_gifts_is_split_by_the_families_who_pay_it():
+    """Only gifts that save more than 28 cents on the dollar lose anything."""
+    result = _run(create_cap_charitable_deduction())
+    assert result.engine == "microsim"
     shares = {r.income_group.floor: r.share_of_total_change for r in result.results}
-    assert shares[1_000_000] == pytest.approx(0.912, abs=5e-4)
-    assert shares[500_000] == pytest.approx(0.088, abs=5e-4)
-    assert all(share == 0 for floor, share in shares.items() if floor < 500_000)
-
-    lost = {
-        b.agi_lower: b.amount_billions * max(0.0, b.marginal_rate - policy.cap_rate)
-        for b in policy.rate_limited_deduction().brackets
-    }
-    above_a_million = sum(amount for floor, amount in lost.items() if floor >= 1_000_000)
-    assert shares[1_000_000] == pytest.approx(above_a_million / sum(lost.values()))
+    assert shares[1_000_000] == pytest.approx(0.88, abs=0.02)
+    assert shares[500_000] == pytest.approx(0.096, abs=0.02)
+    assert 0.0 < shares[200_000] < 0.05
+    assert all(abs(share) < 0.001 for floor, share in shares.items() if floor < 200_000)
 
 
 @pytest.mark.parametrize(

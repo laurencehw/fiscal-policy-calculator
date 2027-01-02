@@ -177,7 +177,6 @@ def test_one_row_still_repeats_a_published_amount(rows: dict):
 SET_BY_HAND_AND_ONCE_REPORTED_AS_TESTS = {
     "biden_full_international",
     "biden_gilti_reform",
-    "cap_charitable",
     "extend_enhanced_ptc",
     "repeal_ira_credits",
 }
@@ -187,15 +186,15 @@ def test_every_row_that_stopped_being_a_test_keeps_its_last_gap_on_record(rows: 
     """The real-policy average is also printed with these rows put back.
 
     Seven rows of the 2017 and 2025 laws left this list in December 2026, when their amounts
-    began to come from tax returns and they became tests again. The row that repeats a
-    published amount had been tuned before, so it never was a test.
+    began to come from tax returns and they became tests again, and the limit on gifts to
+    charity did in January 2027. The row that repeats a published amount had been tuned
+    before, so it never was a test.
     """
     assert set(ERROR_WHEN_LAST_TESTED) == SET_BY_HAND_AND_ONCE_REPORTED_AS_TESTS
     for policy_id, gap in ERROR_WHEN_LAST_TESTED.items():
         assert gap > 0 and rows[policy_id].calibrated_to_target, policy_id
-    # Their amounts did not move with the grouping, so neither did their gaps. The cap on
-    # deductions for gifts has moved since, when its money began to count as it arrives.
-    for policy_id in SET_BY_HAND_AND_ONCE_REPORTED_AS_TESTS - {"cap_charitable"}:
+    # Their amounts did not move with the grouping, so neither did their gaps.
+    for policy_id in SET_BY_HAND_AND_ONCE_REPORTED_AS_TESTS:
         assert rows[policy_id].abs_percent_difference == pytest.approx(
             ERROR_WHEN_LAST_TESTED[policy_id], abs=0.001
         ), policy_id

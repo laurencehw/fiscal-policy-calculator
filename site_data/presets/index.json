@@ -745,7 +745,7 @@
       "id": "charitable-deduction-cap",
       "name": "📋 Cap Charitable Deduction",
       "display_name": "Cap Charitable Deduction",
-      "description": "Limit the value of the charitable deduction to 28 cents on the dollar, even for people in higher tax brackets.",
+      "description": "Limit what a deducted dollar of gifts to charity may save in income tax to 28 cents. Today it saves people in the three highest tax brackets up to 35 cents. Gifts of people who take the standard deduction keep the small deduction they have.",
       "cbo_score": -200.0,
       "cbo_published": false,
       "cbo_range": null,
@@ -754,7 +754,7 @@
       "status": {
         "status": "partially",
         "label": "Partly overtaken since proposed",
-        "note": "President Obama's budgets, the last of them for fiscal 2017, proposed a 28% limit on all itemized deductions. From 2026 the July 2025 law (P.L. 119-21) limits what those deductions save people in the top bracket to 35 cents on the dollar, and this score does not count that.",
+        "note": "President Obama's budgets, the last of them for fiscal 2017, proposed a 28% limit on all itemized deductions. From 2026 the July 2025 law (P.L. 119-21) limits what those deductions save people in the top bracket to 35 cents on the dollar, and this score starts from that.",
         "pre_2025_law": false,
         "scored_against": null,
         "starts_from": null,

@@ -135,7 +135,7 @@ def _render_table_source(
             "🟢 Return-level microsimulation "
             "(ordinary/preferential rates, SALT, refundable credits), on the incomes and "
             f"the tax law of {dist_analysis.year}. It is "
-            "compared with eight published tables on the Methodology page."
+            "compared with nine published tables on the Methodology page."
         )
     else:
         st_module.caption(

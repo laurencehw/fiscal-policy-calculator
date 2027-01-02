@@ -1,26 +1,27 @@
-# Who saves tax by two itemized deductions, by income class, calendar 2026, and the number of all tax returns in each class.
+# Who saves tax by three deductions, by income class, calendar 2026, and the number of all tax returns in each class.
 # Staff of the Joint Committee on Taxation, "Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030"
 # (JCX-56-26), December 8, 2026.
 # https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf
 # units_thousands: Table 2, p. 36. Includes people who do not file; leaves out dependents' returns and negative incomes.
 # state_local_taxes_* and mortgage_interest_*: Table 3, pp. 39 and 40, the returns that save tax and what they save,
 # each deduction by itself.
+# charitable_*: Table 3, p. 37, the same for gifts to charity, itemized or beside the standard deduction.
 # Income is adjusted gross income plus items such as tax-exempt interest, employer-paid health insurance, the
 # employer's payroll tax, untaxed Social Security and the insurance value of Medicare, at 2026 income levels.
 # Blank where JCT prints "less than" a small amount.
 # In the PDF's text a heading stands after its numbers, so each block was matched by its total with Table 1.
-# Read twice (Table 2) and three times (Table 3) on December 29, 2026.
-income_floor,income_ceiling,units_thousands,state_local_taxes_returns_thousands,state_local_taxes_millions,mortgage_interest_returns_thousands,mortgage_interest_millions
-0,15000,18795,2,,,
-15000,30000,22215,51,16,48,16
-30000,40000,15762,115,41,76,43
-40000,50000,14107,148,70,98,67
-50000,60000,13047,208,116,159,130
-60000,80000,22833,742,436,517,366
-80000,100000,16938,1048,881,806,831
-100000,150000,27171,3464,4630,2809,4307
-150000,200000,15026,3108,5673,2488,5075
-200000,500000,22171,9982,35269,8407,27784
-500000,1000000,3028,2073,10170,1655,9423
-1000000,,1256,862,1334,709,4949
-total,,192350,21803,58636,17772,52991
+# Read twice (Table 2) and three times (Table 3) on December 29, 2026. Gifts read on January 1, 2027.
+income_floor,income_ceiling,units_thousands,state_local_taxes_returns_thousands,state_local_taxes_millions,mortgage_interest_returns_thousands,mortgage_interest_millions,charitable_returns_thousands,charitable_millions
+0,15000,18795,2,,,,2,
+15000,30000,22215,51,16,48,16,2093,88
+30000,40000,15762,115,41,76,43,2391,139
+40000,50000,14107,148,70,98,67,3126,222
+50000,60000,13047,208,116,159,130,3916,301
+60000,80000,22833,742,436,517,366,8466,863
+80000,100000,16938,1048,881,806,831,7340,1133
+100000,150000,27171,3464,4630,2809,4307,15070,3717
+150000,200000,15026,3108,5673,2488,5075,9520,4031
+200000,500000,22171,9982,35269,8407,27784,13566,15032
+500000,1000000,3028,2073,10170,1655,9423,1830,8701
+1000000,,1256,862,1334,709,4949,861,42801
+total,,192350,21803,58636,17772,52991,68181,77028
