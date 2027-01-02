@@ -249,10 +249,11 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "carbon-tax-50": (
         "runner_shape",
-        "app -1,684.9 vs row -1,729.1 (2.6%), measured 2027-01-01: the row counts ten "
+        "app -1,689.5 vs row -1,763.2 (4.4%), measured 2027-01-01: the row counts ten "
         "calendar years, 2020-2029, with the emissions and energy prices projected in "
-        "January 2020. The page counts fiscal years 2026-2035 with today's. See "
-        "planning/lanes/REVIEW_carbon_tax.md.",
+        "January 2020 and the Joint Committee's percentages of February 2020. The page "
+        "counts fiscal years 2026-2035 with today's. See "
+        "planning/lanes/REVIEW_carbon_tax_older_volumes.md.",
     ),
     "stock-buyback-tax-4pct": (
         "runner_shape",

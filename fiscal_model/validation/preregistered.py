@@ -292,6 +292,17 @@ OPTION_73_ENTERED_DATE = "2027-01-01"
 #: Commit in which the three designs of option 73 were first scored.
 OPTION_73_FIRST_SCORED_COMMIT = "d71d258d2efd3e0b67c49ccfd756b2dcb7cdc24d"
 
+#: Commit that entered CBO's carbon tax of its volumes of December 2018, 2020 and 2022, four
+#: designs. The plan and the inputs were committed before CBO's amounts were opened. Written
+#: here and into ``KNOWN_SCORES`` with ``runnable=False``, and first scored in
+#: :data:`OLDER_CARBON_FIRST_SCORED_COMMIT`, a *later* commit. Zeros mean "not stamped yet".
+#: ``planning/lanes/REVIEW_carbon_tax_older_volumes.md``.
+OLDER_CARBON_ENTERED_COMMIT = "33af6bba694ec15e47223bd7f779e4e5604f3dbd"
+OLDER_CARBON_ENTERED_DATE = "2027-01-01"
+
+#: Commit in which the four designs were first scored.
+OLDER_CARBON_FIRST_SCORED_COMMIT = "c589e91ef4af288b5719f42958083a27a6394d51"
+
 #: Commit that entered the two option checks that moved to the ten years of
 #: their own figure in December 2026 (``fra_2023_discretionary_caps.v2`` and
 #: ``illustrative_1pp_all.v3``). The two-commit protocol of the window rows
@@ -2386,6 +2397,90 @@ PREREGISTERED_CASES: tuple[PreregisteredCase, ...] = (
             "transportation."
         ),
     ),
+    # ---- CBO's carbon tax in the volumes of 2018, 2020 and 2022 ----
+    PreregisteredCase(
+        case_id="cbo2019_opt35_carbon_tax_25_rising_2pct.v1",
+        policy_id="cbo2019_opt35_carbon_tax_25_rising_2pct",
+        official_10yr_billions=-1099.0,
+        source_name="Congressional Budget Office",
+        source_url="https://www.cbo.gov/budget-options/54821",
+        source_date="2018-12",
+        source_baseline_vintage=(
+            "CBO April 2018 baseline, as stated by Options for Reducing the Deficit: "
+            "2019 to 2028 (pub. 54667). The row takes consumer prices from it, and emissions "
+            "and energy prices from EIA's outlook of February 2018"
+        ),
+        entered_commit=OLDER_CARBON_ENTERED_COMMIT,
+        entered_date=OLDER_CARBON_ENTERED_DATE,
+        first_scoring_run_commit=OLDER_CARBON_FIRST_SCORED_COMMIT,
+        note=(
+            "Option 35 (report p. 292). The plan with the inputs and the range was "
+            "committed before CBO's amount was opened. It is public and I can't rule out "
+            "having met it before. " + FY2022_TARGET_WINDOW_RULE
+        ),
+    ),
+    PreregisteredCase(
+        case_id="cbo2021_opt28_carbon_tax_25_rising_5pct.v1",
+        policy_id="cbo2021_opt28_carbon_tax_25_rising_5pct",
+        official_10yr_billions=-1032.5,
+        source_name="Congressional Budget Office",
+        source_url="https://www.cbo.gov/budget-options/56873",
+        source_date="2020-12",
+        source_baseline_vintage=(
+            "CBO September 2020 baseline, as stated by Options for Reducing the Deficit: "
+            "2021 to 2030 (pub. 56783). The row takes consumer prices from it, and emissions "
+            "and energy prices from EIA's outlook of January 2020"
+        ),
+        entered_commit=OLDER_CARBON_ENTERED_COMMIT,
+        entered_date=OLDER_CARBON_ENTERED_DATE,
+        first_scoring_run_commit=OLDER_CARBON_FIRST_SCORED_COMMIT,
+        note=(
+            "Option 28 (report p. 85). Entered with the option of 2018, in the same order. "
+            + FY2022_TARGET_WINDOW_RULE
+        ),
+    ),
+    PreregisteredCase(
+        case_id="cbo2023_opt17_carbon_tax_25_rising_5pct.v1",
+        policy_id="cbo2023_opt17_carbon_tax_25_rising_5pct",
+        official_10yr_billions=-865.4,
+        source_name="Congressional Budget Office",
+        source_url="https://www.cbo.gov/budget-options/58638",
+        source_date="2022-12",
+        source_baseline_vintage=(
+            "CBO May 2022 baseline, as stated by Options for Reducing the Deficit: "
+            "2023 to 2032 (pub. 58164). The row takes consumer prices from it, and emissions "
+            "and energy prices from EIA's outlook of March 2023"
+        ),
+        entered_commit=OLDER_CARBON_ENTERED_COMMIT,
+        entered_date=OLDER_CARBON_ENTERED_DATE,
+        first_scoring_run_commit=OLDER_CARBON_FIRST_SCORED_COMMIT,
+        note=(
+            "Option 17, alternative 1 (report p. 88). EIA's outlook is three months younger "
+            "than the volume. It is the first with the law of August 2022, which CBO's option "
+            "counts. " + FY2022_TARGET_WINDOW_RULE
+        ),
+    ),
+    PreregisteredCase(
+        case_id="cbo2023_opt17_carbon_tax_25_rising_2pct.v1",
+        policy_id="cbo2023_opt17_carbon_tax_25_rising_2pct",
+        official_10yr_billions=-768.9,
+        source_name="Congressional Budget Office",
+        source_url="https://www.cbo.gov/budget-options/58638",
+        source_date="2022-12",
+        source_baseline_vintage=(
+            "CBO May 2022 baseline, as stated by Options for Reducing the Deficit: "
+            "2023 to 2032 (pub. 58164). The row takes consumer prices from it, and emissions "
+            "and energy prices from EIA's outlook of March 2023"
+        ),
+        entered_commit=OLDER_CARBON_ENTERED_COMMIT,
+        entered_date=OLDER_CARBON_ENTERED_DATE,
+        first_scoring_run_commit=OLDER_CARBON_FIRST_SCORED_COMMIT,
+        note=(
+            "Option 17, alternative 2 (report p. 88). Alternative 3 leaves gasoline out, which "
+            "the energy data here do not split from the rest of transportation. "
+            + FY2022_TARGET_WINDOW_RULE
+        ),
+    ),
 )
 
 
@@ -2591,6 +2686,8 @@ def summarize_preregistration() -> dict[str, Any]:
         "option_40_first_scored_commit": OPTION_40_FIRST_SCORED_COMMIT,
         "option_73_entered_commit": OPTION_73_ENTERED_COMMIT,
         "option_73_first_scored_commit": OPTION_73_FIRST_SCORED_COMMIT,
+        "older_carbon_entered_commit": OLDER_CARBON_ENTERED_COMMIT,
+        "older_carbon_first_scored_commit": OLDER_CARBON_FIRST_SCORED_COMMIT,
         "rows": [
             {
                 "case_id": case.case_id,

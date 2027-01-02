@@ -540,9 +540,9 @@ export default function AuditPage() {
           </li>
           <li>
             <b>The who-pays check is narrow.</b> I compare my own split of a tax change with a few published tables (see{" "}
-            <Link href="/methods">Methods</Link>). The tables for a limit on the deduction for gifts and for the
-            investment income of active owners rest on IRS totals by income class, and I have not compared those with
-            published tables.
+            <Link href="/methods">Methods</Link>). For a limit on the deduction for gifts I found a published table of
+            the whole deduction and none of the limit. The table for the investment income of active owners rests on
+            IRS totals by income class, and I have not compared it with a published one.
           </li>
         </ul>
       </section>

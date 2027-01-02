@@ -328,7 +328,7 @@ def test_a_class_with_no_pre_registered_row_draws_no_band():
     )
     assert band is None
     assert note.startswith("No error range: ")
-    assert "bundle" in note
+    assert "keeping the 2017 tax law" in note
 
 
 def test_the_band_no_longer_reads_the_engine_uncertainty_arrays():

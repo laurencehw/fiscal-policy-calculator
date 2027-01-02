@@ -124,15 +124,16 @@ CORPORATE_MODES = (CORPORATE_MODE_REPORTED, CORPORATE_MODE_DERIVED)
 #: **``derived`` wins both of the two metrics this repository records**, so the
 #: default moved on 2026-09-11. Against the three estimates published before the
 #: July 2025 tax law, on the February 2024 receipts, and since 2026-12-28 on
-#: those of February 2021 for the book for fiscal 2022, on its own years:
+#: those of February 2021 for the book for fiscal 2022, on its own years. Since
+#: 2027-01-01 the first row has the Treasury's figure as its table prints it:
 #:
 #: ================================  ==========  ==========  =========  ========
 #: Benchmark                         Target      Reported    Derived    Winner
 #: ================================  ==========  ==========  =========  ========
-#: ``biden_corporate_28``            -$1,347.0B  3.73%       29.08%     reported
+#: ``biden_corporate_28``            -$1,349.9B  3.50%       29.23%     reported
 #: ``biden_corporate_28_fy2022``     -$857.8B    62.88%      23.77%     derived
 #: ``trump_corporate_15``            +$673.1B    77.92%      37.95%     derived
-#: **mean abs**                                  **48.18%**  **30.27%** derived
+#: **mean abs**                                  **48.10%**  **30.32%** derived
 #: ================================  ==========  ==========  =========  ========
 #:
 #: **Read that as the two-of-three-rows-won result it is.** ``derived`` wins

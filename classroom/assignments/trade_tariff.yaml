@@ -43,7 +43,9 @@ exercises:
       Formula: Revenue = Tariff Rate × Import Base × Coverage × (1 − Volume Reduction)
 
       Enter your estimate of 10-year tariff revenue in billions of dollars
-      (negative = revenue gain, deficit falls).
+      (negative = revenue gain, deficit falls). The check compares it with the
+      calculator's own score, which does more than this formula, and accepts
+      anything within 15% of it.
     parameters:
       - name: tariff_rate
         label: "Tariff rate (decimal, e.g. 0.10 = 10%)"
@@ -69,7 +71,7 @@ exercises:
             Step 3: Volume reduction = −0.50 elasticity × 6% = −3% fewer imports,
               so the adjusted base = $2,240B × 0.97 = $2,173B.
             Step 4: Annual revenue = 10% × $2,173B = $217B.
-            Step 5: 10-year = ~$2,170B (before behavioral decay).
+            Step 5: 10 years = about $2,170B.
       - level: 2
         text: >
           The model scores a universal 10% tariff at about −$2,430B over 10 years
@@ -91,7 +93,7 @@ exercises:
         tariff_rate: "{tariff_rate}"
         import_base_billions: "{import_base_billions}"
       target_field: total_10_year_cost
-      tolerance: 0.05
+      tolerance: 0.15
     expected_insight: >
       Tariff revenue is significant, though the fall in imports and the loss of
       income and payroll taxes offset part of it. In the model a universal 10%

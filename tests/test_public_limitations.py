@@ -23,6 +23,7 @@ from fiscal_model.policies import PolicyType, TaxPolicy
 from fiscal_model.policies_core import DEFAULT_THRESHOLD_INDEXATION
 from fiscal_model.policy_status import get_policy_status
 from fiscal_model.preset_ids import resolve_preset
+from fiscal_model.receipts_timing import ITEMIZED_DEDUCTIONS
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.validation import public_limitations
 from fiscal_model.validation.credibility import get_credibility_for_result
@@ -322,10 +323,10 @@ def test_the_salt_pages_quote_the_checks_of_their_method():
 
     itemizers = deduction_in(2030, salt_cap_schedule(2030)).itemizers
     cbo = series("cbo_feb_2026", "rev_iit_returns_itemized")[2030]
-    # The timing of both official lists, as in the tests of their tables: a quarter of a tax
-    # year reaches the next fiscal year.
+    # Fiscal years as the scores count them.
     cost = {year: deduction_in(year, salt_cap_schedule(year)).cost for year in range(2025, 2036)}
-    fiscal = {year: 0.25 * cost[year - 1] + 0.75 * cost[year] for year in range(2026, 2036)}
+    own = ITEMIZED_DEDUCTIONS.share
+    fiscal = {year: (1 - own) * cost[year - 1] + own * cost[year] for year in range(2026, 2036)}
     first, last = (sum(fiscal[year] for year in range(start, start + 5)) for start in (2026, 2031))
     for text in (repeal, keep, end):
         assert f"{itemizers:.1f} million in 2030 against {cbo:.1f} million" in text

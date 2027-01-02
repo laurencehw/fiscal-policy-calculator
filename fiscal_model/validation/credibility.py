@@ -557,13 +557,15 @@ def band_decision(
         )
 
     if design_count < MIN_DISTINCT_DESIGNS:
-        designs = "distinct design" if design_count == 1 else "distinct designs"
+        designs = "one design" if design_count == 1 else f"{design_count} designs"
+        # Seven checks can be one tax at other rates and in other years.
+        verb = "cover" if band.n == design_count else "are versions of"
         return BandDecision(
             band=None,
             reason_code="too_few_designs",
             reason=(
-                f"{_checks_that(band, 'cover')} {design_count} {designs}, and I show a "
-                f"range only when there are at least {MIN_DISTINCT_DESIGNS}"
+                f"{_checks_that(band, verb)} {designs}, and I show a range only when "
+                f"there are at least {MIN_DISTINCT_DESIGNS}"
             ),
             policy_class=band.policy_class,
             class_label=band.class_label,

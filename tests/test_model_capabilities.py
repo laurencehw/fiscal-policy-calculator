@@ -36,7 +36,13 @@ from fiscal_model.models.comparison import (
 from fiscal_model.payroll import create_ss_donut_hole
 from fiscal_model.policies import CapitalGainsPolicy, Policy, PolicyType, TaxPolicy
 from fiscal_model.preset_handler import create_policy_from_preset
-from fiscal_model.tax_expenditures import create_keep_raised_salt_cap, create_repeal_salt_cap
+from fiscal_model.tax_expenditures import (
+    create_cap_charitable_deduction,
+    create_eliminate_mortgage_deduction,
+    create_eliminate_salt_deduction,
+    create_keep_raised_salt_cap,
+    create_repeal_salt_cap,
+)
 from fiscal_model.ui.tabs import multi_model
 from fiscal_model.yearly_policy import YearlyTaxPolicy
 
@@ -78,7 +84,9 @@ def test_ctc_and_eitc_map_to_microsim_reforms():
     # mapped to a single multiplier over all four child counts.
     assert "eitc_childless_max_credit" in policy_to_microsim_law(eitc, 2024).reform
     assert support_label(ctc) == "CBO+TPC"
-    assert support_label(eitc) == "CBO+TPC"
+    # Its score is already the sum over these families, so a second estimate would be the score again.
+    assert support_label(eitc) == "CBO only"
+    assert "this would be the score again" in tpc_support(eitc).reason
 
 
 def test_a_capital_gains_rate_change_is_declined_for_want_of_a_response():
@@ -164,8 +172,24 @@ def test_a_proposal_that_changes_nothing_in_the_pilots_year_is_declined():
     assert support.reason == (
         "This proposal changes nothing before 2030, and the pilot looks only at 2026."
     )
-    assert tpc_support(policy, year=2030).supported is True
-    assert tpc_support(create_repeal_salt_cap(), year=2026).supported is True
+    assert tpc_support(policy, year=2030, has_deductions=True).supported is True
+    assert tpc_support(create_repeal_salt_cap(), year=2026, has_deductions=True).supported is True
+
+
+@pytest.mark.parametrize(
+    ("create", "what"),
+    [
+        (create_repeal_salt_cap, "state and local taxes"),
+        (create_eliminate_salt_deduction, "state and local taxes"),
+        (create_eliminate_mortgage_deduction, "mortgage interest"),
+        (create_cap_charitable_deduction, "charitable gifts"),
+    ],
+)
+def test_the_list_declines_what_the_pilot_itself_would_refuse(create, what):
+    """The list said that both models score these, and the second one then refused to."""
+    policy = create(start_year=2026)
+    assert support_label(policy) == "CBO only"
+    assert tpc_support(policy).reason == f"The household data does not record {what}."
 
 
 def test_a_payroll_tax_that_starts_later_is_declined_because_it_is_a_payroll_tax():

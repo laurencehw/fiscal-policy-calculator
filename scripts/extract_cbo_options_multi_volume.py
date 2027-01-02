@@ -54,6 +54,10 @@ The **2018** volume has no workbook. Its figures are transcribed by hand from
 the PDF with a report-page reference on every row, and ``--pdf`` re-reads that
 PDF and asserts every transcribed ten-year total appears on its stated page.
 
+The **carbon tax** of all three volumes was added on 2027-01-01 by hand, from
+CBO's own web page of each option (budget-options/54821, 56873 and 58638)
+(``planning/lanes/REVIEW_carbon_tax_older_volumes.md``).
+
 WHAT IT WRITES
 --------------
 ``fiscal_model/data_files/validation/cbo_options_multi_volume.csv``
@@ -228,12 +232,6 @@ R_NEW_TAX = (
     "A new tax on a base the model does not carry (consumption, financial "
     "transactions, derivatives, large financial institutions)."
 )
-# The carbon tax is worked out from emissions and energy prices since 2027-01-01
-# (planning/lanes/REVIEW_carbon_tax.md).
-R_GREENHOUSE = (
-    "A tax on greenhouse gases. It needs the emissions and energy prices that were "
-    "projected when CBO priced it, and they are not on file for this volume."
-)
 # Kept as lane R3 recorded it in September 2026. The constants it names left
 # the module on 2026-12-23 (planning/lanes/REVIEW_social_security_cap.md), so a
 # later lane may register these rows.
@@ -330,7 +328,7 @@ OPTION_INDEX += _opts("2018", "Revenues", [
     (32, "Impose an Excise Tax on Overland Freight Transport", R_EXCISE),
     (33, "Impose Fees to Cover the Costs of Government Regulations and Charge for Services Provided to the Private Sector", R_FEE),
     (34, "Impose a 5 Percent Value-Added Tax", R_NEW_TAX),
-    (35, "Impose a Tax on Emissions of Greenhouse Gases", R_GREENHOUSE),
+    (35, "Impose a Tax on Emissions of Greenhouse Gases", ""),
     (36, "Impose a Fee on Large Financial Institutions", R_NEW_TAX),
     (37, "Impose a Tax on Financial Transactions", R_NEW_TAX),
     (38, "Tax Gains From Derivatives as Ordinary Income on a Mark-to-Market Basis", R_NEW_TAX),
@@ -366,7 +364,7 @@ OPTION_INDEX += _opts("2020", "Revenues", [
     (25, "Increase Excise Taxes on Motor Fuels and Index for Inflation", R_EXCISE),
     (26, "Impose an Excise Tax on Overland Freight Transport", R_EXCISE),
     (27, "Impose a 5 Percent Value-Added Tax", R_NEW_TAX),
-    (28, "Impose a Tax on Emissions of Greenhouse Gases", R_GREENHOUSE),
+    (28, "Impose a Tax on Emissions of Greenhouse Gases", ""),
     (29, "Impose a Tax on Financial Transactions", R_NEW_TAX),
     (30, "Increase Federal Civilian Employees' Contributions to the Federal Employees Retirement System", R_FEE),
     (31, "Increase Appropriations for the Internal Revenue Service's Enforcement Initiatives", R_ENFORCEMENT),
@@ -378,7 +376,7 @@ OPTION_INDEX += _opts("2022", "Volume I", [
     (14, "Eliminate or Limit Itemized Deductions", R_BASE),
     (15, "Impose a New Payroll Tax", ""),
     (16, "Impose a Tax on Consumption", R_NEW_TAX),
-    (17, "Impose a Tax on Emissions of Greenhouse Gases", R_GREENHOUSE),
+    (17, "Impose a Tax on Emissions of Greenhouse Gases", ""),
 ])
 
 OPTION_INDEX += _opts("2022", "Volume II, Revenues", [
@@ -452,6 +450,10 @@ R_HEALTH_BOTH = (
     "no payroll base. Out of scope per alternative, as in the 2024 volume."
 )
 R_AGI_ALT = ""
+R_GASOLINE = (
+    "Leaves gasoline out. The energy data here do not split gasoline from the "
+    "rest of transportation, as in the 2024 volume."
+)
 
 
 ALTERNATIVES: list[Alternative] = [
@@ -519,6 +521,13 @@ ALTERNATIVES: list[Alternative] = [
         (4.6, 6.8, 7.8, 8.4, 9.5, 10.4, 11.2, 11.9, 12.7, 13.0),
         266, True,
     ),
+    Alternative(
+        "2018", "Revenues", 35, "35.1",
+        "Apply a $25 tax per metric ton of emissions and increase it annually by 2 percent, adjusted for inflation",
+        "change_in_revenues", 494.7, 1099.0,
+        (66.0, 103.4, 105.9, 108.2, 111.2, 115.1, 118.9, 119.5, 123.2, 127.1),
+        292, True,
+    ),
     # -- 2020 volume, publication 56783 ------------------------------------
     Alternative(
         "2020", "Revenues", 1, "1.1",
@@ -573,6 +582,13 @@ ALTERNATIVES: list[Alternative] = [
         "Increase the Corporate Income Tax Rate by 1 Percentage Point",
         "change_in_revenues", 39.2, 99.3, (), 293, True,
         workbook_cell=("Revenues", 260),
+    ),
+    Alternative(
+        "2020", "Revenues", 28, "28.1",
+        "Apply a $25 tax per metric ton of emissions and increase it annually by 5 percent, adjusted for inflation",
+        "change_in_revenues", 438.6, 1032.5,
+        (58.2, 89.9, 92.1, 96.6, 101.8, 106.2, 111.4, 117.9, 125.1, 133.4),
+        85, True,
     ),
     # -- 2022 volume, publications 58164 (Vol I) and 58163 (Vol II) --------
     Alternative(
@@ -630,6 +646,28 @@ ALTERNATIVES: list[Alternative] = [
         "Impose a payroll tax of 2 percent on earnings",
         "decrease_in_deficit", 983.6, 2252.7, (), 76, True,
         workbook_cell=("Volume I", 264), printed_sign=-1,
+    ),
+    Alternative(
+        "2022", "Volume I", 17, "17.1",
+        "Apply a $25 tax per metric ton of emissions and increase tax annually by 5 percent, adjusted for inflation",
+        "decrease_in_deficit", 389.0, 865.4,
+        (55.2, 86.2, 83.5, 82.4, 81.8, 81.3, 87.3, 95.4, 102.9, 109.5),
+        88, True, printed_sign=-1,
+    ),
+    Alternative(
+        "2022", "Volume I", 17, "17.2",
+        "Apply a $25 tax per metric ton of emissions and increase tax annually by 2 percent, adjusted for inflation",
+        "decrease_in_deficit", 372.5, 768.9,
+        (55.2, 84.7, 80.4, 77.3, 74.9, 72.2, 75.0, 79.6, 83.4, 86.2),
+        88, True, printed_sign=-1,
+    ),
+    Alternative(
+        "2022", "Volume I", 17, "17.3",
+        "Apply a $25 tax per metric ton of emissions (excluding gasoline) and increase tax annually by 2 percent, "
+        "adjusted for inflation",
+        "decrease_in_deficit", 282.1, 570.9,
+        (43.3, 65.9, 61.0, 57.4, 54.6, 51.6, 54.0, 58.1, 61.5, 63.7),
+        88, False, R_GASOLINE, printed_sign=-1,
     ),
     Alternative(
         "2022", "Volume II, Revenues", 37, "37.1",
@@ -723,7 +761,8 @@ def _numbers(row: tuple) -> list[float]:
 def fill_from_workbooks(source_dir: Path | None = None) -> list[str]:
     """Read each workbook-backed alternative's annual path and totals.
 
-    Every figure the CSV carries for the 2020 and 2022 volumes comes from here.
+    Every figure the CSV carries for the 2020 and 2022 volumes comes from here, but for the
+    four carbon taxes. Those are typed from the report and marked ``manual``.
     The label cell is asserted, so a re-tagged workbook fails loudly.
     """
     problems: list[str] = []
@@ -809,7 +848,8 @@ _HEADER_LINES = (
     "# 2022: publications 58164 (Vol I) and 58163 (Vol II), FY2023-2032,",
     "#       CBO May 2022 baseline, https://www.cbo.gov/publication/58164",
     "# cbo.gov returns HTTP 403 to this environment; every file was read through",
-    "# the Wayback Machine and pinned by SHA-256 (see the script).",
+    "# the Wayback Machine and pinned by SHA-256 (see the script). The carbon tax was",
+    "# read from CBO's own web page of each option on 2027-01-01.",
     "# Sign conventions: savings_* follow CBO (positive = reduces the deficit);",
     "#   deficit_effect_* follow this app (positive = increases the deficit).",
 )
@@ -819,7 +859,7 @@ def _write(path: Path, header: tuple[str, ...], fieldnames: list[str], rows: lis
     with path.open("w", newline="", encoding="utf-8") as handle:
         for line in header:
             handle.write(line + "\n")
-        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer = csv.DictWriter(handle, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
         for row in rows:
             writer.writerow(row)

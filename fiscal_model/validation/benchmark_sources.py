@@ -331,8 +331,8 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "the higher corporate rate alone."
         ),
         note=(
-            "Published $1,349,941 million of revenue over FY2025-2034; the "
-            "repository's -$1,347B is that figure rounded (0.2%), so the "
+            "Published $1,349,941 million of revenue over FY2025-2034. The "
+            "row carried -$1,347B until 2027-01-01. The "
             "FIGURE agrees and the REFORM does not — see `scope_differs`, and "
             "`planning/memos/CORPORATE_PER_POINT_YIELD.md`, which established "
             "this. The GILTI leg's size is never printed and cannot be "
@@ -759,7 +759,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         document=_CRS_TCJA_EXTENSION,
         publisher="Congressional Research Service (transcribing CBO)",
         url=_CRS_TCJA_EXTENSION_URL,
-        date="2024-11",
+        date="2025-01",
         table=_CRS_TCJA_TABLE,
         row="Increased Estate and Gift Exemption",
         page="Table 1",
@@ -825,7 +825,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         document=_CRS_TCJA_EXTENSION,
         publisher="Congressional Research Service (transcribing CBO)",
         url=_CRS_TCJA_EXTENSION_URL,
-        date="2024-11",
+        date="2025-01",
         table=_CRS_TCJA_TABLE,
         row="Increased Alternative Minimum Tax Exemption",
         page="Table 1 (FY2025-FY2034 column)",
@@ -897,8 +897,8 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         # scores and the repository's sign convention makes positive.
         published_10yr_billions=222.2,
         note=(
-            "$222,248 million as enacted; the repository's $220B is that "
-            "rounded, 1.0% away. The record's source string said 'CBO'; the "
+            "$222,248 million as enacted. Until 2027-01-01 the row carried it "
+            "rounded to $220B. The record's source string said 'CBO'; the "
             "estimate is JCT's and is corrected here."
         ),
     ),
@@ -1004,7 +1004,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         table="Table 1, from the Tax Policy Center's tables T26-0029 and T26-0031",
         row="American Family Act, impact on revenue, fiscal years 2026-2035",
         page="Table 1",
-        window="2026-2035",
+        window="FY2026-2035",
         published_10yr_billions=1353.5,
         note=(
             "Read 2026-12-27. The table prints revenue, so -$1,353.5B there is +$1,353.5B "
@@ -1573,7 +1573,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         table="Table 3, 'Conventional Revenue Estimates, in Billions'",
         row="10 Percent Universal Tariff, column 2025-2034",
         page="report p. 4",
-        window="FY2025-2034",
+        window="2025-2034",
         published_10yr_billions=-2_171.1,
         note=(
             "Conventional $2,171.1B against the repository's old -$2,000B "
@@ -3212,7 +3212,16 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "that closed in 2023 is not a target; adopting it would move this "
             "row from 0.3% to 167% on a figure its own publisher declines to "
             "stand behind. Recorded so the next pass does not re-find it and "
-            "decide otherwise. See target_revisions.EXAMINED_NOT_REVISED."
+            "decide otherwise. See target_revisions.EXAMINED_NOT_REVISED. "
+            "RE-SEARCHED 2027-01-01 (lane REVIEW-gift-limit), when the calculator "
+            "began to work the limit out: still nothing for gifts alone. CRS "
+            "R40518 (March 2010, section 'Policy Options') puts what leaving "
+            "gifts out of the 28% limit proposed then would cost at about $7 "
+            "billion a year, from the share of gifts in itemized deductions, "
+            "which is no score. CRFB's article of 19 October 2026 names the "
+            "limit without an amount. Penn Wharton's limits of 32% and 24% "
+            "($110.4B and $475.3B over FY2026-2035) and Tax Foundation's of 28% "
+            "($169.0B over 2027-2036) reach all itemized deductions."
         ),
         alternatives=(
             "CRFB (16 December 2013): $75B over 2014-2023 for a 28% limit -- "
@@ -3495,7 +3504,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "https://www.congress.gov/crs_external_products/R/HTML/"
             "R48286.web.html"
         ),
-        date="2024-11",
+        date="2025-01",
         table=(
             "Table 1, 'Revenue Costs of Extending the TCJA: Major Provisions "
             "(Billions of Dollars)', FY2025-FY2034 column"

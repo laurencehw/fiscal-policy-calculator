@@ -14,8 +14,8 @@ import math
 
 import pytest
 
+from fiscal_model.charitable_gifts import GIVING_FALLS_BY, gift_deduction_in
 from fiscal_model.policies import PolicyType
-from fiscal_model.tax_expenditure_distributions import load_deduction_distribution
 from fiscal_model.tax_expenditures_core import (
     BEHAVIORAL_ELASTICITIES,
     OFFSET_MAGNITUDES,
@@ -24,6 +24,7 @@ from fiscal_model.tax_expenditures_core import (
     OffsetMagnitudeRule,
     TaxExpenditurePolicy,
     TaxExpenditureType,
+    salt_cap_schedule,
 )
 from fiscal_model.tax_expenditures_factory import (
     create_cap_charitable_deduction,
@@ -61,61 +62,33 @@ def test_mortgage_repeal_uses_poterba_and_sinais_own_ratio():
     assert policy.resolved_offset_magnitude() == pytest.approx(0.145028, abs=5e-7)
 
 
-def test_the_charitable_ceiling_is_derived_and_not_a_constant():
-    """The share moves with the cap rate, because the identity is evaluated.
+def test_the_response_to_a_limit_on_gifts_is_worked_out_and_not_a_constant():
+    """The share moves with the limit and with the year, because the returns at it do.
 
-    A 15% ceiling (CBO Option 49's alternative) bites more of the deduction and
-    raises the price of giving further, but it also recaptures each forgone
-    dollar at a *lower* rate, and the second effect dominates. A constant
-    computed once at 28% could not say that.
+    A lower limit takes more of the deduction and makes giving dearer still, but it
+    also taxes each dollar that is no longer given at a lower rate. The second effect
+    is the larger one.
     """
-    at_28 = create_cap_charitable_deduction(cap_rate=0.28).resolved_offset_magnitude()
-    at_15 = create_cap_charitable_deduction(cap_rate=0.15).resolved_offset_magnitude()
+    at_28 = create_cap_charitable_deduction(cap_rate=0.28, start_year=2026)
+    at_15 = create_cap_charitable_deduction(cap_rate=0.15, start_year=2026)
 
-    assert at_28 == pytest.approx(0.220780, abs=5e-7)
-    assert at_15 == pytest.approx(0.114040, abs=5e-7)
-    assert at_15 < at_28
+    assert at_28.resolved_offset_magnitude() == pytest.approx(0.1962, abs=5e-4)
+    assert at_15.resolved_offset_magnitude() == pytest.approx(0.1071, abs=5e-4)
+    shares = [-at_28.estimate_behavioral_offset_for_year(1.0, y) for y in range(2026, 2036)]
+    assert shares[0] == pytest.approx(at_28.resolved_offset_magnitude())
+    assert min(shares) > 0.195
+    assert max(shares) < 0.199
 
 
-def test_the_charitable_share_is_crss_elasticity_times_the_modules_own_base():
-    """Recompute the identity here, so the module cannot quietly change inputs.
-
-    ``e = eps * c * sum(A_b (m_b - c)+ / (1 - m_b)) / sum(A_b (m_b - c)+)``.
-    """
-    distribution = load_deduction_distribution("charitable")
-    cap_rate, elasticity = 0.28, 0.5
-    static = 0.0
-    offset = 0.0
-    for bracket in distribution.brackets:
-        excess = max(0.0, bracket.marginal_rate - cap_rate)
-        if excess <= 0.0:
-            continue
-        static += bracket.amount_billions * excess
-        offset += (
-            cap_rate
-            * bracket.amount_billions
-            * elasticity
-            * excess
-            / (1.0 - bracket.marginal_rate)
-        )
-
-    assert create_cap_charitable_deduction().resolved_offset_magnitude() == pytest.approx(
-        offset / static, abs=1e-12
+def test_the_share_comes_from_the_gifts_behind_the_score():
+    """Less giving, at the ceiling's rate, over what the ceiling takes from today's gifts."""
+    policy = create_cap_charitable_deduction(start_year=2026)
+    gifts = gift_deduction_in(2026, salt_cap_schedule(2026), worth_at_most=0.28)
+    assert policy.resolved_offset_magnitude() == pytest.approx(
+        gifts.response / gifts.taken, abs=1e-12
     )
-
-
-def test_the_shipped_040_inverts_to_an_elasticity_above_crss_whole_band():
-    """The finding the lane registered: 0.40 was the right identity, wrong input.
-
-    CRS R40518 Table 3 runs 0.1 low / 0.5 central / 0.79 high. Inverting the
-    module's old 0.40 through the same identity puts it near 0.91 — above the
-    top of that band, not merely above its centre.
-    """
-    unit = create_cap_charitable_deduction().resolved_offset_magnitude() / 0.5
-    implied = 0.40 / unit
-
-    assert implied == pytest.approx(0.906, abs=0.005)
-    assert implied > 0.79
+    rule = OFFSET_MAGNITUDES[(TaxExpenditureType.CHARITABLE, "cap")]
+    assert rule.price_elasticity == GIVING_FALLS_BY
 
 
 def test_a_sourced_rule_only_reaches_the_design_its_document_priced():
@@ -242,22 +215,11 @@ def test_a_rule_carries_a_share_or_an_elasticity_and_never_both():
         OffsetMagnitudeRule(kind=OffsetMagnitudeKind.PUBLISHED_SHARE, source="x")
 
 
-def test_a_price_elasticity_is_taken_as_a_magnitude():
-    """A source quoting -0.5 and one quoting 0.5 mean the same response.
-
-    The sign of the *offset* is ``OFFSET_DIRECTIONS``'s job, and a negative
-    elasticity leaking into the magnitude would silently flip it.
-    """
-    distribution = load_deduction_distribution("charitable")
-    assert distribution.benefit_rate_ceiling_offset_share(
-        0.28, -0.5
-    ) == pytest.approx(distribution.benefit_rate_ceiling_offset_share(0.28, 0.5))
-
-
 def test_a_ceiling_above_every_bracket_offsets_nothing():
-    """No filer is above the cap, so there is no static effect and no response."""
-    distribution = load_deduction_distribution("charitable")
-    assert distribution.benefit_rate_ceiling_offset_share(0.99, 0.5) == 0.0
+    """Nobody saves more than the ceiling, so there is no static effect and no response."""
+    policy = create_cap_charitable_deduction(cap_rate=0.99, start_year=2026)
+    assert policy.estimate_static_revenue_effect(0.0) == 0.0
+    assert policy.resolved_offset_magnitude() == 0.0
 
 
 def test_the_two_movers_are_the_only_reforms_whose_offset_changed():
@@ -266,7 +228,7 @@ def test_the_two_movers_are_the_only_reforms_whose_offset_changed():
     Every factory's offset on a $100B static is pinned. The two sourced ones
     carry their published shares; the others carry exactly what they carried
     before H7 opened a file, except the two SALT reforms, whose 5% went when lane
-    REVIEW-salt-method worked out who itemizes.
+    REVIEW-salt-method worked out who itemizes. The one on gifts is its start year's.
     """
     expected = {
         "create_cap_employer_health_exclusion": -20.0,
@@ -274,7 +236,7 @@ def test_the_two_movers_are_the_only_reforms_whose_offset_changed():
         "create_eliminate_salt_deduction": 0.0,
         "create_cap_retirement_contributions": 30.0,
         "create_eliminate_step_up_basis": 0.0,
-        "create_cap_charitable_deduction": -22.077987,
+        "create_cap_charitable_deduction": -19.620543,
         "create_eliminate_mortgage_deduction": 14.502762,
     }
     factories = {
@@ -310,7 +272,8 @@ def test_the_caption_carries_the_scored_figures_and_its_document():
 
     # The headline is the score, so that is the figure the caption has to give.
     assert f"instead of -\\${-result.total_10_year_cost:.1f}B" in note
-    assert "22.1%" in note  # the share the module now applies
+    share = float(result.behavioral_offset.sum() / result.static_deficit_effect.sum())
+    assert f"{share:.1%}" in note  # the share the module now applies
     assert "40%" in note  # what it applied before
     assert "28%" in note  # the ceiling the share is derived at
     assert "R40518" in note

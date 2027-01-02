@@ -321,8 +321,8 @@ def render_multi_model_tab(
         elif len(bundle.results) == 1:
             st_module.info(
                 "Only one default pilot could score this policy, so there is "
-                "no cross-model spread. Pick a **CBO+TPC** preset (income-tax "
-                "rate, CTC, EITC, or SALT) to compare engines."
+                "no cross-model spread. Pick a **CBO+TPC** preset (a "
+                "change in income-tax rates, or CTC Extension) to compare engines."
             )
 
         annual_frame = _annual_effects_frame(bundle)

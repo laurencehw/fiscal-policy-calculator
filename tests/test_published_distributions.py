@@ -102,6 +102,8 @@ class TestDataFiles:
             ("jct_2026_itemized_deductions.csv", "state_local_taxes_millions", 0),
             ("jct_2026_itemized_deductions.csv", "mortgage_interest_returns_thousands", 0),
             ("jct_2026_itemized_deductions.csv", "mortgage_interest_millions", 0),
+            ("jct_2026_itemized_deductions.csv", "charitable_returns_thousands", 4),
+            ("jct_2026_itemized_deductions.csv", "charitable_millions", 5),
         ],
     )
     def test_the_classes_add_up_to_the_printed_total(self, filename, column, within):

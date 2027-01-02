@@ -53,6 +53,7 @@ pytestmark = pytest.mark.usefixtures("february_2026")
 #: for the table's year, in billions. Its incomes and its law of that year are CBO's.
 HOUSEHOLD_PAGES = {
     "across-the-board-rate-cut-5pp": -535.8,
+    "charitable-deduction-cap": 8.6,
     "ctc-extension": -67.6,
     "medicare-surcharge-2pp": 67.3,
     "middle-class-rate-cut-2pp": -142.6,
@@ -99,8 +100,6 @@ TEMPORARY_DEDUCTION_PAGES = {
     "senior-deduction-permanent": ([0.0, 0.075, 0.225, 0.430, 0.270], 15.1),
     "tips-deduction-permanent": ([0.0, 0.167, 0.337, 0.375, 0.121], 3.3),
 }
-#: Pages whose split comes from IRS income classes.
-BRACKET_PAGES = {"charitable-deduction-cap"}
 #: Pages that show somebody else's table, and that table's own total in billions.
 PUBLISHED_PAGES = {
     "corporate-15pct": -68.0,
@@ -113,7 +112,6 @@ PAGES = sorted(
         *COUNTED_PAGES,
         *SCORED_FAMILY_PAGES,
         *TEMPORARY_DEDUCTION_PAGES,
-        *BRACKET_PAGES,
         *PUBLISHED_PAGES,
     }
 )
@@ -241,10 +239,17 @@ class TestSiteTables:
         shares, credit_in_law = SCORED_FAMILY_PAGES[preset_id]
         fifths = view["groupings"]["quintile"]["groups"]
         assert [g["share_of_total"] for g in fifths] == pytest.approx(shares, abs=0.001)
-        assert credit_in_law in view["notes"][0]
-        assert "do not file a tax return" in view["notes"][1]
+        if preset_id == "keep-your-pay-act":
+            # Only the two credits are worked out family by family, and the note says so.
+            law, who = view["notes"][:2]
+            assert law.startswith("The score works out the two credits family by family")
+        else:
+            opening, law, who = view["notes"][:3]
+            assert opening.startswith("The score adds up families one by one")
+        assert credit_in_law in law
+        assert "do not file a tax return" in who
         nothing_taxed = families["weight"][families["agi"] == 0].sum() / 1e6
-        assert f"About {nothing_taxed:.0f} million of the families" in view["notes"][1]
+        assert f"About {nothing_taxed:.0f} million of the families" in who
         # The note says that they make up about a third of the lowest fifth.
         assert nothing_taxed / fifths[0]["returns_millions"] == pytest.approx(1 / 3, abs=0.02)
 
@@ -262,16 +267,14 @@ class TestSiteTables:
         fifths = view["groupings"]["quintile"]
         assert [g["share_of_total"] for g in fifths["groups"]] == pytest.approx(shares, abs=0.001)
         assert fifths["pct_with_decrease"] == pytest.approx(paying_less, abs=0.1)
-        assert "For 2029 they have the number of people" in view["notes"][1]
+        assert view["notes"][0].startswith("The score adds up families one by one")
+        assert "For 2029 they have the number of people" in view["notes"][2]
 
-    @pytest.mark.parametrize("preset_id", sorted(BRACKET_PAGES))
-    def test_the_bracket_method_counts_nobody(self, preset_id):
-        table = _fifths(preset_id)
-        assert table["engine"] == "synthetic"
-        assert table["income_year"] == 2022
-        assert table["counts_measured"] is False
-        assert table["pct_with_increase"] is None
-        assert all(g["pct_with_decrease"] is None for g in table["groups"])
+    def test_no_page_takes_its_split_from_the_irss_classes_alone(self):
+        """The limit on gifts was the last one. It is worked out family by family since January 2027."""
+        for preset_id in PAGES:
+            for table in _page(preset_id)[2]["groupings"].values():
+                assert table["engine"] in {"microsim", "score", "published"}, preset_id
 
     @pytest.mark.parametrize("preset_id", sorted(PUBLISHED_PAGES))
     def test_a_published_table_is_the_sources_own(self, preset_id):

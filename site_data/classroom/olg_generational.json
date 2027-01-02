@@ -1,7 +1,7 @@
 {
   "id": "olg_generational",
   "title": "Generational Burden: Who Pays for Today's Deficits?",
-  "description": "Use the Overlapping Generations (OLG) model to analyze how today's fiscal choices affect future generations. Explore how deficit financing crowds out capital, reduces wages, and shifts the tax burden to workers who have not yet been born. Evaluate Social Security reform across generations.",
+  "description": "Use a small Overlapping Generations (OLG) model, written for the classroom, to analyze how today's fiscal choices affect future generations. Explore how deficit financing crowds out capital and lowers wages, and what a lifetime tax rate leaves out. Evaluate Social Security reform across generations.",
   "levels": [
     "undergraduate",
     "graduate",
@@ -29,7 +29,7 @@
       "title": "Reading Generational Accounts",
       "type": "parameter_exploration",
       "level": "undergraduate",
-      "prompt": "The OLG model computes a \"net lifetime tax rate\" for each birth cohort: the ratio of (lifetime taxes paid − lifetime SS benefits received) to lifetime wages earned.\nUnder the baseline (current law), the model shows rising net lifetime tax rates for younger cohorts. This is because:\n\n  (a) The national debt is being passed to future taxpayers\n  (b) Social Security is projected to face funding shortfalls after 2035\n  (c) Capital crowding out reduces wages for future workers\n\nRun the baseline OLG simulation and report: what is the average net lifetime tax rate for cohorts born 1980-2010 (current workers)?\nEnter the average net tax rate (as a percentage, e.g., enter 28.5 for 28.5%).",
+      "prompt": "This set runs on a small model written for the classroom, not on the larger one behind the Generations page. It follows one cohort for each year, named by the first year that it works. A cohort works for 40 years and is retired for 20.\nFor each cohort the model computes a \"net lifetime tax rate\": the ratio of (lifetime taxes paid − lifetime Social Security benefits received) to lifetime wages earned, all in present value.\nThree things in the model matter here:\n\n  (a) The tax rates (25% of wages, 20% of profits) and the benefit (40% of\n      the wage at retirement) never change.\n  (b) Government borrowing crowds out private capital, 33 cents for each\n      dollar. Less capital means lower wages and higher interest rates.\n  (c) Nobody pays the debt back. The model leaves that bill out.\n\nRun the baseline and look at how the rate changes from the oldest cohorts to the youngest. Then report the average net lifetime tax rate of the cohorts that began to work from 1985, the first in the model, to 2010.\nEnter the average as a percentage (e.g., enter 28.5 for 28.5%).",
       "parameters": [
         {
           "name": "debt_shock_pct_gdp",
@@ -45,24 +45,24 @@
       "hints": [
         {
           "level": 1,
-          "text": "The baseline net tax rate for current workers reflects: labor taxes (~25%), minus Social Security benefits they will receive (~40% of final wage), as a share of lifetime wages. With baseline labor tax 25% and SS replacement 40%, the net rate depends on when cohorts enter/exit. For 1980-2010 cohorts, expect roughly 15-20%."
+          "text": "Start with the taxes. Each cohort pays 25% of its wages and some more on what its savings earn, which makes about 29% of lifetime wages. Then take off the benefits. They replace 40% of a wage for 20 years, but they come late in life and are discounted by 3% a year, so they are worth only 11% to 12% of lifetime wages."
         },
         {
           "level": 2,
-          "text": "Run: from fiscal_model.models.olg import SimpleOLGModel; model = SimpleOLGModel() result = model.run(); mask = (result.birth_years >= 1980) & (result.birth_years <= 2010) print(result.net_tax_rate[mask].mean())"
+          "text": "Run: from fiscal_model.models.olg import SimpleOLGModel; model = SimpleOLGModel() result = model.run(); mask = (result.birth_years >= 1985) & (result.birth_years <= 2010) print(result.net_tax_rate[mask].mean())"
         }
       ],
       "checked": true,
       "check": "relative_to_model",
       "answer_unit": "%",
-      "insight": "Current workers (born 1980-2010) face substantial net lifetime taxes even before accounting for future deficit burdens. The net tax rate reflects that SS benefits are generous (40% replacement) but labor taxes are high (25%). The generational equity question arises when comparing these rates to those of older cohorts who paid lower taxes and receive higher relative benefits."
+      "insight": "The rate falls a little from one cohort to the next, from 17.7% for the cohort of 1985 to 16.7% for the one of 2060. Later cohorts pay a slightly larger part of their wages in taxes, because interest rates rise in the model and with them the tax on savings. Their benefits rise by more: wages grow faster after 2025 in the model than before, and the benefit follows the wage at retirement. So a debt that grows without end looks harmless here, because the model sends nobody the bill. The generational accounts of Auerbach, Gokhale and Kotlikoff add that bill, and it falls on later generations."
     },
     {
       "id": "olg_ug_ex2",
       "title": "Deficit Spending: Burden on Future Workers",
       "type": "comparison",
       "level": "undergraduate",
-      "prompt": "Compare two scenarios:\n\n  A) Baseline: current-law deficit path (~6% GDP/year)\n  B) Higher deficit: add 2% of GDP more borrowing each year for 10 years\n\nIn scenario B, the government borrows more now to finance spending (perhaps on infrastructure or social programs). Future taxpayers must service the additional debt.\nRun both scenarios and report: by how many percentage points does the average net lifetime tax rate increase for cohorts born 2025-2060 in Scenario B vs. Scenario A?\nEnter the average net lifetime tax rate for cohorts born 2025-2060 in Scenario B, in percent (for example, enter 24.0 for 24.0%). Compare it with Scenario A yourself; the check reads the Scenario B level.",
+      "prompt": "Compare two scenarios:\n\n  A) Baseline: the government borrows 6% of GDP each year, besides the\n     interest on its debt\n  B) Higher deficit: it borrows another 2% of GDP in every year\n\nIn this model the added borrowing reaches future workers in one way only. It crowds out capital, which lowers wages and raises interest rates. Tax rates and benefits stay as they are, so the added debt itself is billed to no one.\nRun both scenarios. By how much does the average net lifetime tax rate change for the cohorts that begin to work from 2025 to 2060, and how much of the burden does that rate show?\nEnter the average net lifetime tax rate of these cohorts in Scenario B, in percent with two decimals (for example, enter 24.05 for 24.05%). Compare it with Scenario A yourself; the check reads the Scenario B level.",
       "parameters": [
         {
           "name": "debt_shock_pct_gdp",
@@ -78,28 +78,32 @@
       "hints": [
         {
           "level": 1,
-          "text": "More debt → more crowding out → lower capital stock → lower wages for future workers → but also higher future taxes to service the debt. The net effect on future net tax rates comes through both channels. Run model.run(debt_shock_pct_gdp=2.0) and compare net_tax_rate for birth_years 2025-2060 to the baseline."
+          "text": "More debt → less capital → lower wages and higher interest rates. Lower wages shrink what these workers earn and what they pay in tax on it by the same percentage, so the rate hardly moves. Higher interest rates add a little to the tax on savings. Expect a difference of about a tenth of a point between the two scenarios."
+        },
+        {
+          "level": 2,
+          "text": "The model takes a share of GDP, so 2% is 0.02. Run: from fiscal_model.models.olg import SimpleOLGModel; model = SimpleOLGModel() result = model.run(debt_shock_pct_gdp=0.02) mask = (result.birth_years >= 2025) & (result.birth_years <= 2060) print(result.net_tax_rate[mask].mean()) Then run it again with debt_shock_pct_gdp=0.0 and compare."
         }
       ],
       "checked": true,
       "check": "relative_to_model",
       "answer_unit": "%",
-      "insight": "Each percentage point of GDP in additional annual debt raises future generations' net lifetime tax rates by roughly 0.5-1.0pp, depending on the time horizon and discount rate. That shift is the \"generational transfer\" in deficit financing. Present generations receive services without paying for them, and future generations pay without having received them."
+      "insight": "Borrowing another 2% of GDP each year raises the net lifetime tax rate of future workers by only 0.1 points, from 16.84% to 16.95%. The rate hides the main effect: after 30 years wages are 1.5% lower. It also leaves out the larger debt, which the model bills to no one. To see what a deficit does to later generations, look at wages and at the debt as well, and ask who will pay it. That is the \"generational transfer\" in deficit financing: one generation gets services without paying for them, and a later one pays."
     },
     {
       "id": "olg_grad_ex1",
       "title": "Social Security Reform: Generational Winners and Losers",
       "type": "comparison",
       "level": "graduate",
-      "prompt": "Social Security faces a projected 75-year actuarial shortfall of ~$22T. Two reform options are commonly proposed:\nOption A: Cut benefits by 20% starting in 2035 (when trust funds are projected to be exhausted). This reduces benefits for current retirees and near-retirees.\nOption B: Increase the payroll tax rate by ~3pp immediately. This spreads the burden across all current workers.\nCompare the generational incidence of each option:\n\n  1. Which cohorts bear the burden in each scenario?\n  2. For cohorts born 1960-1970, which option is worse?\n  3. Which option is more generationally equitable?\n\nUse the OLG model's ss_replacement_change parameter to simulate Option A.",
+      "prompt": "The trustees' report of 2026 puts Social Security's shortfall over 75 years at 4.42% of taxable payroll and expects the combined trust funds to run out in 2034. Two ways to close much of the gap are commonly discussed:\nOption A: Cut all benefits by 20%.\nOption B: Raise the payroll tax rate by 3pp.\nIn the model both begin at once, in 2025, and last. Cohorts are named by the first year that they work, so the cohort of 1985 retires in 2025.\nCompare the generational incidence of each option:\n\n  1. Which cohorts bear the burden in each scenario?\n  2. For the cohorts that began to work from 1985 to 1990, which option is\n     worse? From which cohort on does the answer change?\n  3. Which option is more generationally equitable?\n\nUse the OLG model's ss_replacement_change parameter to simulate Option A and labor_tax_change for Option B.",
       "parameters": [
         {
           "name": "ss_replacement_change",
-          "label": "SS replacement rate change (decimal, -0.20 = 20% cut)",
-          "min": -0.3,
-          "max": 0.1,
+          "label": "SS replacement rate change (decimal; the rate is 0.40, so a 20% cut is -0.08)",
+          "min": -0.12,
+          "max": 0.04,
           "step": 0.01,
-          "default": -0.2,
+          "default": -0.08,
           "unit": "decimal",
           "description": ""
         },
@@ -117,20 +121,20 @@
       "hints": [
         {
           "level": 1,
-          "text": "Option A (benefit cut): primarily affects those already retired or near retirement. Cohorts born 1945-1965 face the largest benefit reduction as a share of their retirement income. Younger cohorts benefit from a more solvent system. Option B (tax increase): affects current workers (born 1960-2000) most. Retirees are unaffected. Compare net_tax_rate for birth years 1960-1970 under each option using labor_tax_change=0.03 vs. ss_replacement_change=-0.20."
+          "text": "Option A (benefit cut) reaches every cohort in the model, because the oldest one is just retiring. Option B (tax increase) reaches only the years of work that are left, so it passes by those who have just retired. Compare net_tax_rate under each option with the baseline, cohort by cohort: model.run(ss_replacement_change=-0.08) and model.run(labor_tax_change=0.03)."
         }
       ],
       "checked": false,
       "check": "none",
       "answer_unit": "$B",
-      "insight": "Option A (benefit cuts) is better for current workers but worse for current retirees. Option B (tax increases) is better for retirees but worse for current workers. Neither is clearly \"more equitable\" without value judgments about whose consumption should be protected. Politically, benefit cuts face stronger opposition because retirees are better organized and more numerous as voters, which helps explain why SS reform has historically favored tax increases over benefit cuts."
+      "insight": "Option A raises the net lifetime tax rate of every cohort by 2.2 to 2.6 points, and the oldest have no working years left to prepare for it. Option B costs the cohort of 1985 nothing and the cohort of 1990 0.3 points, because most of their working life is over, but everyone who begins to work in 2025 or later 3 points. So the benefit cut is worse for the cohorts that began to work before 2020, and the tax increase is worse for the later ones. Neither is clearly \"more equitable\" without value judgments about whose consumption should be protected. The last large reform, in 1983, used both sides. It brought payroll tax increases forward, made some benefits taxable and raised the retirement age for later cohorts."
     },
     {
       "id": "olg_adv_ex1",
       "title": "Generational Accounting: The Auerbach-Gokhale-Kotlikoff Framework",
       "type": "open_analysis",
       "level": "advanced",
-      "prompt": "The Auerbach-Gokhale-Kotlikoff (1991) generational accounting framework estimates the present value of all future net taxes for each cohort, enabling comparison across generations on an equal NPV basis.\n1. Using the OLG model, replicate the structure of a generational account\n   for the following cohorts: born 1960, 1980, 2000, 2020, 2040.\n   Report: (a) PV of taxes paid, (b) PV of SS benefits, (c) net burden,\n   (d) net lifetime tax rate.\n\n2. Apply the fiscal gap concept: the additional revenue needed today\n   (in perpetuity) to satisfy the government's intertemporal budget constraint.\n   How large is this gap as a % of GDP?\n\n3. Compare to Kotlikoff (2022) estimates of US fiscal gap (~$200T).\n4. Discuss limitations of the generational accounting framework:\n   - Sensitivity to discount rate assumption\n   - Treatment of government consumption\n   - Uncertainty about future policy\n   - Behavioral responses\n\n5. Write a 400-word methodological critique of generational accounting.",
+      "prompt": "The Auerbach-Gokhale-Kotlikoff (1991) generational accounting framework estimates the present value of all future net taxes for each cohort, enabling comparison across generations on an equal NPV basis.\n1. Using the OLG model, replicate the structure of a generational account\n   for the cohorts that begin to work in 1985, 2000, 2015, 2030 and 2045.\n   Report: (a) PV of taxes paid, (b) PV of SS benefits, (c) net burden,\n   (d) net lifetime tax rate.\n\n2. Apply the fiscal gap concept: the additional revenue needed today\n   (in perpetuity) to satisfy the government's intertemporal budget constraint.\n   How large is this gap as a % of GDP in the model's baseline?\n\n3. Compare it with a published estimate of the US fiscal gap. Which horizon\n   and which discount rate does that estimate use?\n\n4. Discuss limitations of the generational accounting framework:\n   - Sensitivity to discount rate assumption\n   - Treatment of government consumption\n   - Uncertainty about future policy\n   - Behavioral responses\n\n5. Write a 400-word methodological critique of generational accounting.",
       "parameters": [
         {
           "name": "debt_shock_pct_gdp",
@@ -146,13 +150,13 @@
       "hints": [
         {
           "level": 1,
-          "text": "The fiscal gap = PV(future spending) − PV(future revenue) − current debt. Kotlikoff uses a 2% discount rate; CBO uses the risk-free rate (~2.5%). Small changes in the discount rate have large effects on PV calculations over 75-year horizons, which is a main weakness of the framework."
+          "text": "The fiscal gap = PV(future spending without interest) + current debt − PV(future revenue). Divide it by PV(future GDP) to get the permanent change in revenue, as a share of GDP, that would close it. Small changes in the discount rate have large effects over 75 years: $100 due in 75 years is worth $23 today at 2% and $5 at 4%."
         }
       ],
       "checked": false,
       "check": "none",
       "answer_unit": "$B",
-      "insight": "Generational accounting is grounded in theory, but its estimates are sensitive to assumptions. Multi-trillion-dollar fiscal gap figures depend heavily on discount rates. At 2% vs. 4%, the same expenditure profile can differ by a factor of 10 over 75 years. Government spending is also not welfare-neutral, since education, defense, and infrastructure build human and physical capital. Treating all spending as a \"burden\" ignores those benefits. The framework is most useful for relative comparisons, not as an absolute measure of generational unfairness."
+      "insight": "Generational accounting is grounded in theory, but its estimates are sensitive to assumptions. A payment that is due in 75 years is worth more than four times as much at a discount rate of 2% as at 4%, so a fiscal gap in trillions of dollars says little without its discount rate and its horizon. Government spending is also not welfare-neutral, since education, defense, and infrastructure build human and physical capital. Treating all spending as a \"burden\" ignores those benefits. The framework is most useful for relative comparisons, not as an absolute measure of generational unfairness."
     }
   ]
 }

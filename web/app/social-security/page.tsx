@@ -53,8 +53,9 @@ export default function SocialSecurity() {
         <p className="note">
           CRFB&apos;s <a href={CRFB_REFORMER_URL}>Social Security Reformer</a> does not publish its option figures as a
           table, so I compare this page with the numbers in CRFB&apos;s posts. I have tuned nothing to close the gaps.
-          CRFB&apos;s figures rest on the 2025 Trustees Report, whose 75-year deficit was smaller, so the same option
-          closes a larger share there.
+          CRFB&apos;s figures for current law rest on the 2026 Trustees Report, like this page. Its figures for the
+          options rest on the report of 2025, whose 75-year deficit was smaller, so the same option closes a larger
+          share there.
         </p>
         <div className="tablewrap">
           <table className="sheet named">

@@ -116,10 +116,7 @@ def _render_table_source(
     )
     if engine_label == "score":
         st_module.info(
-            escape_markdown_dollars(
-                "This table is the score itself, which adds up families one by one.\n\n"
-                + "\n\n".join(table_notes(policy, dist_analysis))
-            )
+            escape_markdown_dollars("\n\n".join(table_notes(policy, dist_analysis)))
         )
         st_module.caption("Groups are ranked by adjusted gross income (AGI) per family.")
         return
@@ -138,7 +135,7 @@ def _render_table_source(
             "🟢 Return-level microsimulation "
             "(ordinary/preferential rates, SALT, refundable credits), on the incomes and "
             f"the tax law of {dist_analysis.year}. It is "
-            "compared with eight published tables on the Methodology page."
+            "compared with nine published tables on the Methodology page."
         )
     else:
         st_module.caption(

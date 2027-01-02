@@ -29,7 +29,7 @@
       "title": "Universal 10% Tariff: Revenue and Consumer Cost",
       "type": "parameter_exploration",
       "level": "undergraduate",
-      "prompt": "The US imported approximately $3.2 trillion in goods in 2024. A universal 10% tariff on all imports would generate revenue, but some is offset by: (a) reduced import volumes, (b) consumer price increases, and (c) retaliation against US exports.\nPass-through assumptions:\n\n  - 60% of tariff is passed to consumers as higher prices\n  - Import price elasticity = −0.50 (a 10% price rise reduces imports 5%)\n  - Only 70% of imports are effectively covered (exemptions, existing tariffs)\n\nUsing these assumptions, estimate the annual tariff revenue. Formula: Revenue = Tariff Rate × Import Base × Coverage × (1 − Volume Reduction)\nEnter your estimate of 10-year tariff revenue in billions of dollars (negative = revenue gain, deficit falls).",
+      "prompt": "The US imported approximately $3.2 trillion in goods in 2024. A universal 10% tariff on all imports would generate revenue, but some is offset by: (a) reduced import volumes, (b) consumer price increases, and (c) retaliation against US exports.\nPass-through assumptions:\n\n  - 60% of tariff is passed to consumers as higher prices\n  - Import price elasticity = −0.50 (a 10% price rise reduces imports 5%)\n  - Only 70% of imports are effectively covered (exemptions, existing tariffs)\n\nUsing these assumptions, estimate the annual tariff revenue. Formula: Revenue = Tariff Rate × Import Base × Coverage × (1 − Volume Reduction)\nEnter your estimate of 10-year tariff revenue in billions of dollars (negative = revenue gain, deficit falls). The check compares it with the calculator's own score, which does more than this formula, and accepts anything within 15% of it.",
       "parameters": [
         {
           "name": "tariff_rate",
@@ -55,7 +55,7 @@
       "hints": [
         {
           "level": 1,
-          "text": "The arithmetic, one step at a time:\n\n  Step 1: Effective import base = $3,200B × 70% coverage = $2,240B.\n  Step 2: Price increase = 10% tariff × 60% pass-through = 6% consumer price rise.\n  Step 3: Volume reduction = −0.50 elasticity × 6% = −3% fewer imports,\n    so the adjusted base = $2,240B × 0.97 = $2,173B.\n  Step 4: Annual revenue = 10% × $2,173B = $217B.\n  Step 5: 10-year = ~$2,170B (before behavioral decay)."
+          "text": "The arithmetic, one step at a time:\n\n  Step 1: Effective import base = $3,200B × 70% coverage = $2,240B.\n  Step 2: Price increase = 10% tariff × 60% pass-through = 6% consumer price rise.\n  Step 3: Volume reduction = −0.50 elasticity × 6% = −3% fewer imports,\n    so the adjusted base = $2,240B × 0.97 = $2,173B.\n  Step 4: Annual revenue = 10% × $2,173B = $217B.\n  Step 5: 10 years = about $2,170B."
         },
         {
           "level": 2,

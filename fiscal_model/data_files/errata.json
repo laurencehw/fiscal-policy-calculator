@@ -2,6 +2,101 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2027-007",
+      "date_logged": "2027-01-01",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/tailor",
+        "/build",
+        "/audit",
+        "/methods",
+        "/data",
+        "/ask"
+      ],
+      "affected_presets": [
+        "charitable-deduction-cap"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The page on a 28% limit on what gifts to charity save in tax added up a yearly amount that had been typed in so that the score would land on $200 billion, and no document prints that figure for this policy. Worked out on tax returns under today's law, the limit raises $122.6 billion over ten years. The page said $168.8 billion, and $220.2 billion with economic feedback where it now says $158.3 billion. The old amount took no account of two rules that began in 2026: the highest rate at which a dollar of deductions saves tax is 35 cents, and people who itemize deduct only the part of their gifts above 0.5% of their income. The table of who pays left out everybody below $500,000 of income, although some of them save more than 28 cents on the dollar. Two checks on all itemized deductions counted gifts larger than the 60% of income that the law lets people deduct. With that ceiling, ending all itemized deductions comes out 9.7% above CBO's figure (3.1% below it before), and a limit of 22% on what they save 33.8% below (42.6% before).",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_gift_limit.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_gift_limit.md",
+        "quote": "No document prints that figure for this policy."
+      }
+    },
+    {
+      "id": "ERR-2027-006",
+      "date_logged": "2027-01-01",
+      "severity": "editorial",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/audit",
+        "/estimates",
+        "/methods",
+        "/data",
+        "/ask"
+      ],
+      "affected_presets": [
+        "amt-repeal-corporate",
+        "eitc-childless-expansion",
+        "keep-your-pay-act",
+        "mortgage-deduction-eliminate",
+        "salt-cap-repeal",
+        "salt-deduction-eliminate",
+        "ss-cover-state-local"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Sentences beside several scores gave one fact in two ways or an old amount, while the scores themselves were right. The page on ending the company minimum tax had the Joint Committee's estimate as $222.2B in one place and $220.0B in another, and the page on a 28% corporate rate had the Treasury's as $1,347.0B where its table has $1,349.9B. Today's deduction for state and local taxes was said to cost $223B over fiscal 2026 to 2030 in the calculator. With the timing that the scores use it is $227.6B. The most that a worker without children can get in 2027 was given as $681, CBO's projection, and the IRS has set $685. The table of who pays under the Keep Your Pay Act said that the whole score adds up families one by one, which holds for its two credits alone. No score moved.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_second_reading.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_second_reading.md",
+        "quote": "with a quarter of each tax year's tax arriving in the next fiscal year"
+      }
+    },
+    {
+      "id": "ERR-2027-005",
+      "date_logged": "2027-01-01",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/classroom"
+      ],
+      "affected_presets": [],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Two classroom exercises printed a formula and then marked its result as wrong, and the one on generations described a model other than the one it runs. For a rate increase above $400,000 the formula gives $456B, and only answers within 2% of the calculator's own $488B counted. For a 10% tariff it gives $2,173B, and the check wanted $2,426B within 5%. The exercise on generations said that the net lifetime tax rate rises for younger cohorts. In its model the rate falls, from 17.7% to 16.7%, because nobody in it pays the debt back. Its cut of Social Security benefits by 20% was entered as one by half, and a payroll tax that begins in 2025 was also taken from earlier pay. The answer notes for instructors repeated the error about younger cohorts.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_second_reading.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_second_reading.md",
+        "quote": "The exercise on generations said that the net lifetime tax rate rises for younger cohorts"
+      }
+    },
+    {
+      "id": "ERR-2027-004",
+      "date_logged": "2027-01-01",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/states"
+      ],
+      "affected_presets": [],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The States page showed combined tax rates for 2025 with older tax rules for six of its ten states and for the federal part. New York had the brackets of 2022, and at $1 million of income its tax came to 8.9% of income where the law of 2025 gives 6.6%. Georgia, North Carolina, Ohio, Michigan and California had old rates, deductions or credits, which moved their state taxes by up to 2.5% of income. The federal part had a standard deduction of $15,000, and the law of July 2025 made it $15,750. The median incomes were about ten years old, and the average deduction and the combined rate of all state and local taxes had no source. What it costs to lift the cap on the deduction for state and local taxes was right and did not move.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_second_reading.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_second_reading.md",
+        "quote": "Its tax rates are typed in and old."
+      }
+    },
+    {
       "id": "ERR-2027-003",
       "date_logged": "2027-01-01",
       "severity": "substantive",

@@ -56,7 +56,7 @@ CBO_SCORE_MAP = {
     "🏛️ TCJA Rates Only": {
         "official_score": 2158.7,
         "source": "Congressional Research Service",
-        "source_date": "2024-11",
+        "source_date": "2025-01",
         "source_url": (
             "https://www.congress.gov/crs_external_products/R/HTML/"
             "R48286.web.html"
@@ -307,7 +307,7 @@ CBO_SCORE_MAP = {
         # own JCX-35-25 row for the same provision reads \\$1,362.8B.
         "official_score": 1357.1,
         "source": "Congressional Research Service",
-        "source_date": "November 2024",
+        "source_date": "2025-01",
         "source_url": (
             "https://www.congress.gov/crs_external_products/R/HTML/"
             "R48286.web.html"
@@ -333,11 +333,11 @@ CBO_SCORE_MAP = {
         ),
         "notes": "End the individual alternative minimum tax. The published row covers 2027-2036",
     },
-    "⚖️ Repeal Corporate AMT (+$220B)": {
+    "⚖️ Repeal Corporate AMT (+$222B)": {
         # Sign corrected 2026-09-09. This figure read -220.0, where the
-        # scorecard target (`scenarios.py`, expected_10yr 220.0), the benchmark
+        # scorecard target (`scenarios.py`, expected_10yr 220.0 then), the benchmark
         # source (`benchmark_sources.py`, JCX-18-22 at +$222.2B) and the model
-        # itself (+$220.1B) all carry **+**220.0. JCT scores enacting CAMT as a
+        # itself (+$220.1B) all carried a plus sign. JCT scores enacting CAMT as a
         # revenue raiser, so repealing it *costs* the deficit that amount. The
         # number is load-bearing rather than cosmetic:
         # `deficit_target.build_catalog` drives the Build page off
@@ -350,7 +350,10 @@ CBO_SCORE_MAP = {
         # every share link ever pasted still resolves. See
         # planning/lanes/HSA_h1_base_rule.md §10 and
         # planning/lanes/HSA_h6_no_headline_without_row.md §6.
-        "official_score": 220.0,
+        #
+        # Until 2027-01-01 the figure was 220.0, the Joint Committee's rounded, and the
+        # label said so (planning/lanes/REVIEW_second_reading.md §3).
+        "official_score": 222.2,
         # JCX-18-22 scores CAMT as enacted at \\$222,248M over FY2022-2031. The
         # estimate is JCT's, not CBO's.
         "source": "JCT (JCX-18-22)",
@@ -1080,7 +1083,8 @@ PRESET_POLICIES = {
             "buying back their own shares, in place of today's 1%. The 1% began in 2023. Shares "
             "that a company issues in the same year are taken off first. The higher rate would "
             "apply to buybacks from January 1, 2027. A company pays the tax for one year in the "
-            "spring of the next, so the money starts to come in fiscal year 2028. The bill also "
+            "spring of the next, so this money starts to come in fiscal year 2028. Companies would "
+            "pay out more in dividends instead, and the income tax on those starts in 2027. The bill also "
             "says that shares given to top executives, and to others who are paid more than "
             "\\$1 million a year, no longer come off. That part is not in the score."
         ),
@@ -1138,7 +1142,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Bring back the larger 2021 earned income tax credit for workers without children, with its amounts raised for prices since then. The most a worker could get would be about \\$1,880 in 2027, against \\$681 under today's law, and most workers aged 19 or over could claim it, where today's credit covers ages 25 to 64. The score is the change from today's credit. Published estimate: \\$143B over 2027-2036 (Tax Foundation, December 2026)."
+            "Bring back the larger 2021 earned income tax credit for workers without children, with its amounts raised for prices since then. The most a worker could get would be about \\$1,880 in 2027, against \\$685 under today's law, and most workers aged 19 or over could claim it, where today's credit covers ages 25 to 64. The score is the change from today's credit. Published estimate: \\$143B over 2027-2036 (Tax Foundation, December 2026)."
         ),
         "is_tcja": False,
         "is_corporate": False,
@@ -1198,7 +1202,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Apply the Social Security payroll tax to wages above \\$250K (a donut hole). Published estimate: \\$1,427B over FY2025-2034 (CBO, Options for Reducing the Deficit: 2025 to 2034, Option 62 alternative 2). This calculator prices it from the pay above the cap in CBO's projection. On CBO's own window and baseline, it comes out about 9% higher."
+            "Apply the Social Security payroll tax to pay above \\$250,000 as well. Pay between today's maximum, \\$184,500 in 2026, and \\$250,000 stays untaxed. This gap, the donut hole, closes over time, because the maximum rises with wages and the \\$250,000 does not. Published estimate: \\$1,427B over FY2025-2034 (CBO, Options for Reducing the Deficit: 2025 to 2034, Option 62 alternative 2). This calculator prices it from the pay above the cap in CBO's projection. On CBO's own window and baseline, it comes out about 9% higher."
         ),
         "is_tcja": False,
         "is_corporate": False,
@@ -1296,7 +1300,7 @@ PRESET_POLICIES = {
         "is_amt": True,
         "amt_type": "repeal_individual",
     },
-    "⚖️ Repeal Corporate AMT (+$220B)": {
+    "⚖️ Repeal Corporate AMT (+$222B)": {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
@@ -1400,7 +1404,7 @@ PRESET_POLICIES = {
     "📋 Cap Charitable Deduction": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Limit the value of the charitable deduction to 28 cents on the dollar, even for people in higher tax brackets.",
+        "description": "Limit what a deducted dollar of gifts to charity may save in income tax to 28 cents. Today it saves people in the three highest tax brackets up to 35 cents. Gifts of people who take the standard deduction keep the small deduction they have.",
         "is_tcja": False,
         "is_corporate": False,
         "is_expenditure": True,
@@ -1477,8 +1481,8 @@ PRESET_POLICIES = {
             "A 5-point surtax on taxable income above \\$1 million, with capital gains "
             "and qualified dividends included. No official score of it was found, so "
             "the figure shown is this calculator's own estimate. Counting gains and "
-            "dividends is a design choice made here, as in the two other surtaxes on "
-            "this site."
+            "dividends is a design choice made here, as in the site's other income "
+            "surtaxes."
         ),
         "is_tcja": False,
     },

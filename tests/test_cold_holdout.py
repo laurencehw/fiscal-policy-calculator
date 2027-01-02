@@ -84,12 +84,12 @@ def test_each_tier_is_also_read_without_the_unpublished_comparison_figures():
         assert abs(block["summary"]["mean_abs_error"] - sum(kept) / len(kept)) < 0.1
     assert left_out == {
         "calibrated_reference": [
-            "cap_charitable",
             "cap_employer_health",
             "eliminate_step_up",
             "repeal_individual_amt",
         ],
         "uncalibrated_reconstruction": [
+            "cap_charitable",
             "pillar_two_adoption",
             "repeal_ptc",
         ],
@@ -314,7 +314,8 @@ def test_the_class_block_reproduces_the_plans_nine_populations():
     # contain. See planning/lanes/R3_tier1_battery.md section 2.2.
     # Lane REVIEW_congress_surtax added a fifth surtax, the 2021 surcharge, and lane
     # REVIEW_option_40_checks two designs of option 40 in CBO's December 2026 volume. Lane
-    # REVIEW_carbon_tax added a ninth class with three designs of CBO's carbon tax.
+    # REVIEW_carbon_tax added a ninth class with three designs of CBO's carbon tax, and
+    # REVIEW_carbon_tax_older_volumes four more from the volumes of 2018, 2020 and 2022.
     assert classes["agi_inclusive_surtax"]["n"] == 5
     assert classes["capital_gains"]["n"] == 7
     assert classes["ordinary_rate_change"]["n"] == 11
@@ -323,8 +324,8 @@ def test_the_class_block_reproduces_the_plans_nine_populations():
     assert classes["discretionary_spending"]["n"] == 5
     assert classes["payroll"]["n"] == 8
     assert classes["tax_expenditure"]["n"] == 4
-    assert classes["carbon_tax"]["n"] == 3
-    assert sum(c["n"] for c in classes.values()) == 50
+    assert classes["carbon_tax"]["n"] == 7
+    assert sum(c["n"] for c in classes.values()) == 54
 
     # The two Option 46 rows are AGI-stated (H2b read the column off CBO's own
     # sentence); the two Option 45 rows are ordinary-rate. If those ever swap,

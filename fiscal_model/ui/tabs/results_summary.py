@@ -1611,17 +1611,18 @@ def expenditure_offset_magnitude_caption(policy: Any, result: Any) -> str:
       households sell taxable assets to retire mortgage debt, so the erosion is
       their own ratio rather than a round 10%;
     * **the charitable benefit-rate ceiling** — CRS R40518's central price
-      elasticity of giving (0.5), converted on the reform's own SOI deduction
-      distribution, because a price elasticity and a share of a revenue effect
-      are different quantities and the module needs the second.
+      elasticity of giving (0.5), worked out on tax returns
+      (``charitable_gifts.py``), because a price elasticity and a share of a
+      revenue effect are different quantities and the module needs the second.
 
     The shipped **Cap Charitable Deduction** preset moved by about 13% when
     that landed, so the number ships with its explanation rather than in
     silence (Decision 6). The page on ending the mortgage interest deduction came
     in December 2026 and carries the note too.
 
-    Computed from the scored result and from the module's own resolution, so it
-    cannot drift from the figure above it, and it reconstructs the previous
+    Computed from the scored result, whose response can be a different share of
+    the static effect in each year, so it cannot drift from the figure above it,
+    and it reconstructs the previous
     headline from ``BEHAVIORAL_ELASTICITIES`` — the table that *was* the answer
     — rather than from a literal written here. The headline is the conventional
     score, static plus behavioural, with the view with economic feedback on or
@@ -1637,12 +1638,12 @@ def expenditure_offset_magnitude_caption(policy: Any, result: Any) -> str:
     behavioural = float(np.sum(result.behavioral_offset))
     if behavioural == 0.0:
         return ""
-    share = policy.resolved_offset_magnitude()
+    static = float(np.sum(result.static_deficit_effect))
     previous_share = BEHAVIORAL_ELASTICITIES.get(policy.expenditure_type)
-    if not share or not previous_share:
+    if not static or not previous_share:
         return ""
 
-    static = float(np.sum(result.static_deficit_effect))
+    share = abs(behavioural / static)
     current = static + behavioural
     previous = static + behavioural * (previous_share / share)
     if rule.kind is OffsetMagnitudeKind.PUBLISHED_SHARE:
@@ -1659,9 +1660,9 @@ def expenditure_offset_magnitude_caption(policy: Any, result: Any) -> str:
             "a deductible dollar for every filer above it, and CRS R40518 - a "
             "whole report on this reform - settles the giving response at a "
             f"central price elasticity of {abs(float(rule.price_elasticity or 0.0)):.1f} "
-            "(Appendix A, report p. 27). Converted on this deduction's own SOI "
-            "distribution, because a price elasticity and a share of a revenue "
-            "effect are different quantities"
+            "(Appendix A, report p. 27). Worked out on tax returns, because a "
+            "gift becomes dearer the further a person's tax rate is above the "
+            "ceiling"
         )
     return (
         f"Behavioural response, {share:.1%} of the static effect: {provenance}. "

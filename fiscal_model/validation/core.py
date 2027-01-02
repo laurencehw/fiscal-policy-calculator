@@ -800,30 +800,34 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "2026.",
     ],
     "cbo2027_opt40_end_itemized_deductions": [
-        "Both scores of this option were committed before CBO's amounts were opened.",
-        "In fiscal 2027 the calculator has 16% less than CBO, because less of a year's tax "
-        "arrives in the year in which the change starts. In every other year it is within 5%.",
+        "The first score of this option was committed before CBO's amounts were opened. The "
+        "calculation has changed since, most of all in January 2027, when gifts to charity were "
+        "held to 60% of a person's income, as the law says. Until then it was 3.1% under CBO's.",
+        "In fiscal 2027 the calculator has 7% less than CBO, because less of a year's tax "
+        "arrives in the year in which the change starts. In every other year it has 9% to 18% "
+        "more.",
         "What people deduct grows with their incomes here. CBO projects that it grows faster. "
-        "With CBO's amounts of itemized deductions the calculator would have $1,759.6B, 42% "
+        "With CBO's amounts of itemized deductions the calculator would have $2,012.4B, 62% "
         "more than CBO's figure for this option.",
         "Homeowners are taken to sell other assets and pay down their loans, which takes 14.5% "
         "off the part on mortgage interest. No response is counted for state and local taxes "
         "or for gifts.",
     ],
     "cbo2027_opt40_itemized_worth_22pct": [
-        "Both scores of this option were committed before CBO's amounts were opened. This one is "
-        "40% to 46% under CBO's in every year, and no document was found that explains it.",
+        "The first score of this option was committed before CBO's amounts were opened, and the "
+        "calculation has changed since. It is 32% to 39% under CBO's in every year, and no "
+        "document was found that explains it.",
         "The limit takes most from people with the highest incomes. What they deduct comes from "
         "the IRS's table for 2023 here and keeps its share of their income.",
         "Other estimates of such limits on today's law are far apart. Penn Wharton has $110.4B "
         "for a limit of 32% and $475.3B for one of 24% over fiscal 2026 to 2035, where the "
-        "calculator has $70.1B and $303.9B. Tax Foundation has $169.0B for one of 28% over "
-        "calendar 2027 to 2036, where the calculator has $193.3B.",
+        "calculator has $80.6B and $355.5B. Tax Foundation has $169.0B for one of 28% over "
+        "calendar 2027 to 2036, where the calculator has $227.7B.",
         "In Penn Wharton's table for the limit of 24% in 2027 the top 5% of incomes pay 94% of the "
         "money. They pay more than nine tenths of it in the calculator too, so the difference lies "
         "in the amount and not in who pays.",
         "What people deduct grows with their incomes here. CBO projects that it grows faster. "
-        "With CBO's amounts of itemized deductions the calculator would have $535.0B.",
+        "With CBO's amounts of itemized deductions the calculator would have $642.4B.",
     ],
     # -- Phase D: enacted-law component replications -------------------------
     # Each row states whether its miss is attributable to the missing
@@ -1090,14 +1094,14 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
     ],
     "cbo_opt73_carbon_tax_25_rising_5pct": [
         "From the second year on, CBO's amounts are 28% to 30% under the tax that the "
-        "calculator finds on the emissions that are left. The calculator takes 24% off for "
+        "calculator finds on the emissions that are left. The calculator takes 26% off for "
         "lower income and payroll taxes. CBO also counts what higher prices add to benefits "
         "and to the government's own purchases.",
         "The emissions are CBO's, of November 2024. The energy prices are those of the Energy "
         "Information Administration's outlook of March 2023. I found no document that says "
         "which prices CBO used.",
-        "Three quarters of a calendar year's tax count in the same fiscal year, which is an "
-        "assumption. CBO's first fiscal year holds less.",
+        "Of a calendar year's tax 78% counts in the same fiscal year, as in two of the Joint "
+        "Committee's scores of a tax on coal. CBO's first fiscal year holds less.",
     ],
     "cbo_opt73_carbon_tax_25_rising_2pct": [
         "Same method and inputs as the design that rises by 5% a year above inflation, so the "
@@ -1106,6 +1110,35 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
     "cbo_opt73_carbon_tax_15_rising_8pct": [
         "Same method and inputs as the design that starts at $25 and rises by 5% a year above "
         "inflation, so the same reasons apply.",
+    ],
+    "cbo2019_opt35_carbon_tax_25_rising_2pct": [
+        "CBO expected in 2018 that taxed emissions would fall by about 4% in the first year and 11% "
+        "in the tenth. With the sensitivities of CBO's model of December 2026 they fall by 8% and "
+        "16% here. That accounts for more than four fifths of the gap.",
+        "Of a calendar year's tax 78% counts in the same fiscal year, as in two of the Joint "
+        "Committee's scores of a tax on coal. CBO's first fiscal year holds less.",
+    ],
+    "cbo2021_opt28_carbon_tax_25_rising_5pct": [
+        "From the second year on, CBO's amounts are 26% under the tax that the calculator finds on "
+        "the emissions that are left. The calculator takes 23% off for lower income and payroll "
+        "taxes.",
+        "Of a calendar year's tax 78% counts in the same fiscal year, as in two of the Joint "
+        "Committee's scores of a tax on coal. CBO's first fiscal year holds less, and about a "
+        "third of the gap is there.",
+    ],
+    "cbo2023_opt17_carbon_tax_25_rising_5pct": [
+        "About as many tons are left as CBO says, 3.9 billion a year on average. CBO's amounts are "
+        "34% under the tax on them, and the calculator takes 25% off for lower income and payroll "
+        "taxes. CBO's page names nothing else that it takes off.",
+        "The emissions and energy prices are those of the Energy Information Administration's "
+        "outlook of March 2023, three months younger than CBO's volume. It is the first outlook "
+        "with the law of August 2022.",
+        "Of a calendar year's tax 78% counts in the same fiscal year, as in two of the Joint "
+        "Committee's scores of a tax on coal. CBO's first fiscal year holds less.",
+    ],
+    "cbo2023_opt17_carbon_tax_25_rising_2pct": [
+        "Same method and inputs as the design that rises by 5% a year above inflation, so the "
+        "same reasons apply.",
     ],
     "cbo_opt64_corporate_rate_1pp": [
         "Scored in the corporate module's derived mode, so the base is not the "
@@ -1999,11 +2032,21 @@ def _model_parameters_for(
     and profit bases — so reporting those would make the validation output
     look auditable while describing nothing that moved the number.
     """
+    from ..carbon_tax import CarbonTaxPolicy
     from ..corporate import CorporateTaxPolicy
     from ..itemized_deductions import ItemizedDeductionsPolicy
 
     if isinstance(policy, ItemizedDeductionsPolicy):
         return {"worth_at_most": policy.worth_at_most}
+
+    if isinstance(policy, CarbonTaxPolicy):
+        return {
+            "carbon_tax_per_ton": policy.carbon_tax_per_ton,
+            "carbon_tax_growth_rate": policy.carbon_tax_growth_rate,
+            "rises_with_prices": policy.rises_with_prices,
+            "emissions_and_prices": policy.energy,
+            "taxes_other_gases": policy.taxes_other_gases,
+        }
 
     if isinstance(policy, PolicyPackage):
         # A rate level is a list of one-year changes, and no one of them

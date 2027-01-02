@@ -90,7 +90,7 @@ def test_the_report_agrees_with_cold_holdouts_own_summary(live_payload) -> None:
 
 def test_out_of_sample_rows_are_the_blind_cohort(report) -> None:
     rows = report["out_of_sample_rows"]
-    assert len(rows) == report["out_of_sample"]["n"] == 50
+    assert len(rows) == report["out_of_sample"]["n"] == 54
     assert [row["policy_id"] for row in rows] == sorted(row["policy_id"] for row in rows)
     for row in rows:
         assert set(row) == {"policy_id", "class", "model", "published", "error"}
@@ -329,6 +329,7 @@ def test_the_sentence_about_who_pays_gaps_matches_the_report(report, relative) -
         f"{gaps['jct_salt_cap_2019']} for ending the SALT cap, "
         f"{gaps['jct_salt_deduction_2026']} for ending the SALT deduction, "
         f"{gaps['jct_mortgage_interest_2026']} for ending the one for mortgage interest, "
+        f"{gaps['jct_gifts_to_charity_2026']} for ending the one for gifts, "
         f"{gaps['treasury_payroll_taxes_2025']} for today's payroll taxes, and "
         f"{gaps['pwbm_social_security_maximum_2021']} for a higher Social Security maximum"
     ) in _plain(relative)

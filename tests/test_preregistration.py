@@ -296,13 +296,13 @@ def test_only_rows_the_manifest_superseded_name_their_own_window():
     carry one **from registration**, because each is an option CBO published on
     its own decade and scoring it on a later one would measure nominal growth
     between decades rather than the model (R2 finding 3). The surcharge of the
-    House's 2021 bill carries one from registration for the same reason. Those
-    are the only two routes in, and this test says so.
+    House's 2021 bill and CBO's older carbon taxes carry one from registration for
+    the same reason. Those are the only two routes in, and this test says so.
 
     The stronger assertion is the second one — a window is not a number a lane
     may pick, it is the first year of the window the record's own
     ``budget_window`` states, which is :data:`FY2022_TARGET_WINDOW_RULE`
-    written as a test, and it holds for all 27.
+    written as a test, and it holds for all of them.
     """
     from fiscal_model.validation.preregistered import (
         PREREGISTERED_CASES,
@@ -330,6 +330,10 @@ def test_only_rows_the_manifest_superseded_name_their_own_window():
         "jct2021_bbba_high_income_surcharge",
         "cbo2027_opt40_end_itemized_deductions",
         "cbo2027_opt40_itemized_worth_22pct",
+        "cbo2019_opt35_carbon_tax_25_rising_2pct",
+        "cbo2021_opt28_carbon_tax_25_rising_5pct",
+        "cbo2023_opt17_carbon_tax_25_rising_5pct",
+        "cbo2023_opt17_carbon_tax_25_rising_2pct",
     }
     assert named == superseded_in | registered_by_r3 | registered_later
     for policy_id in named:

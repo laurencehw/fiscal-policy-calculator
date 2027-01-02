@@ -35,7 +35,7 @@ The calculator scores fiscal policy proposals through a three-stage pipeline:
 | Tax Expenditures | SALT cap, an end to the SALT deduction (-\$301B) and to the one for mortgage interest (-\$301B), employer health limit (-\$525B), gains taxed at death (-\$320B), charitable, tips, overtime, senior and car-loan deductions after 2028 | 11 |
 | IRS Enforcement | \$5B a year more for audits (-\$85B after its cost), the 2022 law's IRS money (archived) | 2 |
 | Trade / Tariffs | End the tariffs added since January 2025 (+\$1.54T), only the July 2026 ones on 60 economies, only those on metals or on cars, two more points on all imports; five older tariffs (archived) | 10 |
-| Climate / Energy | Carbon tax of \$50 a ton (-\$1.68T) or \$25 (-\$902B); IRA clean-energy credit repeal, EV credit repeal and IRA credit extension (all archived) | 5 |
+| Climate / Energy | Carbon tax of \$50 a ton (-\$1.69T) or \$25 (-\$904B); IRA clean-energy credit repeal, EV credit repeal and IRA credit extension (all archived) | 5 |
 | *Illustrative figures* | Expanded drug negotiation, insulin cap for private insurance, international reference pricing, drug negotiation and insulin package, restoring IRS funding | 5 |
 
 The last group comes after the other live groups on Explore and Build, under a note that calls its figures rough sketches and asks readers not to quote them as estimates. No constant is fitted to a published figure for any of them. Only two of the five have one: the insulin cap comes out at about a fifth of its figure, and the one for IRS funding is a rough range. Each proposal's page compares its score with the published figure, or says that none was found. Nothing was removed from any registry, so their share links and frozen assignment links still score. Plus fully custom policy design with adjustable parameters.
@@ -142,23 +142,23 @@ A score is set beside a published one wherever a document prints one for the pol
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 50 | 8.8% | 6.0% | 43 | 45 |
-| Real-policy checks (`reconstruction`) | 75 | 26.4% | 16.8% | 34 | 47 |
-| Tuned to match (`fitted`) | 11 | 10.7% | 4.0% | 8 | 9 |
+| Option checks (`out_of_sample`) | 54 | 8.7% | 5.8% | 47 | 49 |
+| Real-policy checks (`reconstruction`) | 76 | 26.5% | 18.4% | 34 | 47 |
+| Tuned to match (`fitted`) | 10 | 10.1% | 3.0% | 8 | 8 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.7% over 78. Another 5 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.0% over 80.
-- **Gaps above 100%.** 3 of the 75 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.0%.
-- **Published figures.** Of the 136 comparisons that count, 130 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.4% (73 of them) and the tuned ones 14.0% (7).
-- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 42.3% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
-- **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.8% over 79. Another 4 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.4% over 80.
+- **Gaps above 100%.** 3 of the 76 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.2%.
+- **Published figures.** Of the 140 comparisons that count, 134 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.4% (73 of them) and the tuned ones 13.9% (7).
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 43.0% off on average. Only 3 of them had a typed-in amount to take away, and those average 68.2%.
+- **"Who pays".** Against nine published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.9 for ending the one for gifts, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
 | Capital gains changes | 7 | 18.6% | 43.9% |
-| Changes to deductions and exclusions | 4 | 15.0% | 42.6% |
+| Changes to deductions and exclusions | 4 | 14.4% | 33.8% |
 | Income surtaxes | 5 | 11.5% | 42.5% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
-| Carbon taxes | 3 | 7.2% | 7.8% |
+| Carbon taxes | 7 | 7.2% | 13.2% |
 | Income tax rate changes | 11 | 5.6% | 27.5% |
 | Payroll tax changes | 8 | 5.0% | 6.6% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
@@ -203,7 +203,7 @@ Key routes:
 - `POST /ask/stream` streams the same response as Server-Sent Events: `event: token` frames carry the answer chunks and a terminal `event: done` frame carries the metadata payload.
 - Score responses include a `credibility` block: the published figure the policy is compared with and the gap, how far the calculator has missed on policies of the same kind, an error range where there are enough tests to give one, the known limitations, and a `holdout_status` from the locked holdout list.
 - `GET /validation/scorecard` exposes the consolidated revenue benchmark table, calibrated/generic/holdout counts, and a flattened `issues` list for material revenue benchmark problems.
-- `GET /benchmarks` lists the eight published "Who pays" tables with the published and calculated share of every group, and a flattened `issues` list if any needs improvement.
+- `GET /benchmarks` lists the nine published "Who pays" tables with the published and calculated share of every group, and a flattened `issues` list if any needs improvement.
 - `GET /summary` combines health, distributional benchmarks, microdata coverage, auth status, and a flattened `issues` list for dashboards.
 - `GET /readiness` (cached for 60 seconds; public output carries repo-relative paths only, never the server's absolute paths or interpreter) combines runtime, health, distribution benchmark, and revenue scorecard checks into one machine-readable verdict: `ready`, `ready_with_warnings`, or `not_ready`.
 - `GET /health` exposes Python runtime compatibility, baseline vintage, IRS/FRED freshness, microdata coverage, fallback status, and a flattened health `issues` list.
@@ -422,7 +422,7 @@ The range for taxable income is the one in Saez, Slemrod and Giertz (2012). The 
 ### When NOT to use this model
 
 - **Official scoring** — Use CBO/JCT for legislative budget estimates
-- **Precise distributional analysis** — The "Who pays" tables for income taxes add up returns made from a Census survey and matched to IRS totals. The returns above \$1 million are built from IRS averages, and a few proposals are shared out by income class with no households behind them
+- **Precise distributional analysis** — The "Who pays" tables for income taxes add up returns made from a Census survey and matched to IRS totals. The returns above \$1 million are built from IRS averages, and a few proposals show a published table instead
 - **State-level precision** — Ten states only, with local taxes, state credits and many state rules left out
 - **Effects on the economy** — The view with economic feedback puts published responses one after another. It is no model of the whole economy, and it leaves out inflation, saving and most changes in productivity
 
@@ -433,7 +433,7 @@ The range for taxable income is the one in Saez, Slemrod and Giertz (2012). The 
 3. **State modeling approximate** — Ten states only. The rate curves are for one single filer with wages, and local taxes and state credits are left out
 4. **Economic feedback is a scenario** — The responses are CBO's, but beside CBO's own estimates for three laws the amounts are far off. On 38 of the 75 pages the calculator can't work out how much more or less people would work, and counts no change
 5. **Aging source data** — Individual returns are for tax year 2023, corporate returns and deductions by state for 2022. Scores grow them with CBO's projections
-6. **Distributional tests are still narrow** — Eight published tables, with average gaps of 0.5 to 3.9 share points. The SALT cap is the weak one: returns above \$1 million get 40% of the tax cut here and 52% in the Joint Committee's table. The limit on gifts is shared out by IRS income class, and the investment tax on active owners goes by the IRS's count of S corporation profits. Neither has been compared with a published table. The highest fifth of families gets about half the share of the deductions for tips and overtime that the Tax Policy Center gives it
+6. **Distributional tests are still narrow** — Nine published tables, with average gaps of 0.5 to 3.9 share points. The SALT cap is the weak one: returns above \$1 million get 40% of the tax cut here and 52% in the Joint Committee's table. No published table was found for the limit on gifts, only one for the whole deduction, and the household file comes close to that one. The investment tax on active owners goes by the IRS's count of S corporation profits and has no published table either. The highest fifth of families gets about half the share of the deductions for tips and overtime that the Tax Policy Center gives it
 
 ### Data freshness
 

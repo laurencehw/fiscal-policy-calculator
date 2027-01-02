@@ -83,7 +83,7 @@ class Response(NamedTuple):
     money: str
     #: Lasting change in hours by calendar year, weighted by pay, in percent.
     hours: np.ndarray
-    #: ``households``, ``law_of_2017``, ``same_pay``, ``tariffs`` or ``not_counted``.
+    #: ``households``, ``law_of_2017``, ``tariffs`` or ``not_counted``.
     work: str
 
 
@@ -431,10 +431,11 @@ def respond(
         found = _by_household(policy, years, edition)
     if found is not None:
         hours = np.array(found.hours) * in_force
-        work = "households" if np.any(hours) else "same_pay"
         if found.share_spent is None:
-            return Response(share * net, share, kind, hours, work)
-        return Response(found.share_spent * net, found.share_spent, "households", hours, work)
+            return Response(share * net, share, kind, hours, "households")
+        return Response(
+            found.share_spent * net, found.share_spent, "households", hours, "households"
+        )
     if isinstance(policy, TCJAExtensionPolicy):
         hours, work = published("law_of_2017_hours") * in_force, "law_of_2017"
     else:

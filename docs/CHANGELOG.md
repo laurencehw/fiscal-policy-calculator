@@ -3,6 +3,98 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2027-01-01 — The 28% limit on gifts to charity, worked out on tax returns
+
+The page `charitable-deduction-cap` added up $12.5 billion a year, typed in so that the score would land on $200 billion. No
+document prints that figure for this policy. The score now works out on tax returns what the gifts of each year save under that
+year's law, and takes what is above 28 cents on the dollar (`fiscal_model/charitable_gifts.py`). The plan, the ranges written
+down before the first run and the outcome are in `planning/lanes/REVIEW_gift_limit.md`. No amount was set to reach a
+published figure.
+
+- **The page** raises $122.6B over fiscal 2026 to 2035, where it said $168.8B, and $158.3B with economic feedback ($220.2B
+  before). Of the $122.6B, $20.1B is there because people would give less. In 2026, 2.3 million returns would pay more.
+- **Who pays.** Of the tax of 2026, 88.0% falls on families with $1 million of income and more (91.2% before), 9.6% on those
+  with $500,000 to $1 million (8.8%) and 2.5% on those with $200,000 to $500,000 (nothing before). The table comes from the
+  household calculation. It used to take the tax rate at the bottom of each class of income.
+- **Comparisons.** `cap_charitable` was tuned to $200B. Now it is a real-policy check, 38.7% below that figure. So the
+  real-policy checks average 26.5% over 76 (26.3% over 75 before), and the tuned ones 10.1% over 10 (10.6% over 11).
+- **A ceiling on gifts.** Nobody may deduct gifts of more than 60% of income, and some of the largest lists of deductions
+  in the calculation had more. With the ceiling, two option checks on CBO's volume of December 2026 move. Ending all itemized
+  deductions is 9.7% above CBO's figure (3.1% below before), and limiting what they save to 22% is 33.8% below (42.6%). The
+  option checks average 8.7% over 54, as before. The pages on state and local taxes and on mortgage interest don't have the
+  ceiling yet and did not move.
+- **A ninth published table of who pays.** The deduction for gifts in the household file stands beside the Joint Committee's
+  table for 2026 (JCX-56-26, p. 37). The average gap is 0.9 points, and the total is $77.0B in both.
+- **Work and overlaps.** The view with economic feedback counts a change in work on this page too, so 38 of the 75 pages count
+  none (39 before). Build's overlaps of this page with five others are worked out on the same rule. Beside a top rate of 39.6%
+  the two raise more together, by 4.7% of the rate's score (4.1% before). Without the cap on state and local taxes the limit
+  raises 11% less, because more of the people it reaches then pay the minimum tax. Build took 7% of it off before.
+- **A second reader** listed ten faults. Eight are corrected, and two are described as simplifications. Gifts that save no tax no longer count in the response, which
+  took $0.2B off the score. In the Python package, a limit written by hand got the response of another kind of limit, and an end to
+  the deduction added up a typed $70B a year. Both are worked out on the returns now. The older app listed four pages on itemized
+  deductions as scored by its second model, which then declined them.
+
+## 2027-01-01 — A second reading of the whole site
+
+The text of all 108 pages was read again for contradictions, outdated sentences and sums that don't add up, with a second
+model as a reader. It listed 54 findings, and each was checked against the code or a source. No score, no table of who
+pays and no total with economic feedback moved. The plan and its outcome are in
+`planning/lanes/REVIEW_second_reading.md`, and three entries in the record of errors say what was wrong.
+
+- **States page.** The ten states' rates, brackets, deductions and exemptions are those of tax year 2025, and so are the
+  federal part and the median incomes. Six states had older ones. New York's tax falls by up to 2.3 points of income, at
+  $1 million, and Georgia's by up to 2.5, at $10,000. Ohio's rises by up to 1.1. The share of returns that deduct state and
+  local taxes and what they paid now come from the IRS file that also prices the cap by state, for 2022. In `states.json`
+  they are `salt_deduction_share_2022` and `salt_paid_per_deduction_2022`. `effective_salt_rate`, `pct_itemizers`,
+  `avg_salt_deduction_itemizers` and `effective_rate_change_ppts` are gone, because no source was on file for them.
+- **Classroom.** Two exercises marked the result of their own formula as wrong, and the one on generations said that the
+  net lifetime tax rate rises for younger cohorts, where its model has it fall. Its text, its checks and its questions now
+  match the model, and a tax that begins in 2025 no longer reaches back to earlier pay.
+- **Two published figures** are given as their tables print them: $222.2B for ending the company minimum tax ($220.0B
+  before) and $1,349.9B for a 28% corporate rate ($1,347.0B). The tuned row is 2.0% off (3.0%) and the real-policy row
+  29.2% (29.1%). The averages are 10.6% over the 11 tuned rows (10.7%) and 26.3% over the 75 real-policy checks (26.3%).
+- **Today's deductions.** What the deduction for state and local taxes costs in the calculator over fiscal 2026 to 2030 is
+  $227.6B ($223B before), now with the timing that the scores use.
+- **Bill tracker.** Two laws signed on December 28 and 30, 2026, contain versions of five bills on the list, and the notes
+  on those bills say so.
+- **Smaller texts.** The largest credit in 2027 for a worker without children is $685, as the IRS has set it. The table of
+  who pays under the Keep Your Pay Act says which part is worked out on families and which on tax returns. Pages that add
+  up families one by one no longer show the same sum as a second estimate. Ask's notes on tariffs, multipliers, the 2017
+  law and the clean-energy credits agree with the pages.
+
+## 2027-01-01 — CBO's carbon taxes of 2018, 2020 and 2022, and when the money of a carbon tax arrives
+
+CBO priced a tax on greenhouse gases in its volumes of December 2018, 2020 and 2022, as in the one of 2024. The
+comparisons left those out, because the emissions and energy prices of their time were not on file.
+`scripts/build_energy_inputs.py` now writes two more sets, from the outlooks that the Energy Information Administration
+(EIA) published in February 2018 and March 2023. Each older set goes with CBO's inflation of its time and with the Joint
+Committee on Taxation's percentages of its time for what other taxes lose. The new comparisons also led to a source for
+an assumption on the two carbon tax pages. The plans, each with the ranges that were committed before the first score
+and with the outcome, are `REVIEW_carbon_tax_older_volumes.md` and `REVIEW_carbon_tax_arrival.md` in `planning/lanes/`.
+
+- **Four option checks join**, all for $25 a ton. The calculator is 6.7% below CBO for the option of 2018, 3.6% above for
+  the one of 2020, and 13.2% and 12.9% above for two designs of 2022. A third design of 2022 leaves gasoline out, which
+  the energy data here do not split from the rest of transportation, so it is not scored.
+- **When the money arrives.** Both pages counted three quarters of a calendar year's tax in the same fiscal year, which
+  was an assumption. CBO's carbon taxes bring in 64% to 67% of their second year in the first, and the calculator's more,
+  so it looked too high. The Joint Committee twice scored a larger tax on coal that ran for exactly one calendar year,
+  2020 and 2021. Of both together 78% arrives in the first of the two fiscal years, and the pages now use that share.
+  The plan had expected less. CBO's low first years stay unexplained.
+- **Scores.** Over ten years the $50 tax raises $1,689.5B ($1,684.1B before) and the one of $25 $904.5B ($901.6B). With
+  economic feedback and interest they lower the deficit by $2,227.4B ($2,219.0B) and $1,190.9B ($1,186.4B). No other page
+  and no package moved.
+- **CBO's three designs of December 2024** take the Joint Committee's percentages of March 2024. They had today's, which
+  count the law of July 2025. The calculator comes out 4.3% to 5.3% above CBO's figures (6.8% to 7.8% before).
+- **Averages.** The 54 option checks are 8.7% off on average (8.8% over 50 before), their median is 5.5% (6.0%), and 49 of
+  them are within 25% (45). The seven rows on carbon taxes are 7.2% off (7.2% over three). At least 48 option checks now
+  have to be within 25% (44 before).
+- **Two real-policy checks.** Tax Foundation's estimate of 2019 takes the Joint Committee's percentages of February 2020 as
+  well, and the calculator comes out 6.1% below it (7.9% before). CBO's tax of December 2026 is missed by 5.5% (5.1%).
+  The 75 real-policy checks are 26.3% off on average (26.4%).
+- **What the gaps say.** In 2018 CBO expected 11% less taxed CO2 after ten years, where CBO's newer equations give 16%.
+  That accounts for more than four fifths of the gap of that row. Since 2020 CBO's amounts are 26% to 34% below the tax on
+  the CO2 that is left, and the calculator takes off 23% to 26%. No document was found that names the rest.
+
 ## 2027-01-01 — The four temporary deductions are worked out family by family
 
 Four pages keep a deduction of the July 2025 law after 2028: for tips, for overtime, for people of 65 and over and for

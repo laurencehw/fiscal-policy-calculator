@@ -46,7 +46,7 @@ exercises:
         label: "Top rate change (decimal, e.g. 0.026)"
         min: 0.00
         max: 0.10
-        step: 0.01
+        step: 0.001
         default: 0.026
         unit: "decimal"
     hints:

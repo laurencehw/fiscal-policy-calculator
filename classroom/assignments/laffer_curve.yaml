@@ -39,7 +39,9 @@ exercises:
       10-year static revenue gain in billions.
 
       Enter the 10-year static effect in billions of dollars (negative =
-      revenue gain, deficit falls).
+      revenue gain, deficit falls). The check compares your answer with the
+      calculator's own static score, which does more than this formula, and
+      accepts anything within 10% of it.
     parameters:
       - name: rate_change
         label: "Rate change (decimal, e.g. 0.02 = 2pp)"
@@ -77,8 +79,8 @@ exercises:
       - level: 3
         text: >
           The model's 10-year static score for a +2pp increase above $400,000 is
-          −$487.8B (negative = revenue gain, deficit falls), so enter roughly
-          −487.8. Worked figures on this page are at the February 2026 baseline
+          −$487.8B (negative = revenue gain, deficit falls). The formula's −$465B
+          is within 10% of it. Worked figures on this page are at the February 2026 baseline
           and will move when the baseline is updated; the checker always uses the
           live model.
     validation:
@@ -90,7 +92,7 @@ exercises:
         rate_change: "{rate_change}"
         affected_income_threshold: "{affected_income_threshold}"
       target_field: total_static_cost
-      tolerance: 0.02
+      tolerance: 0.10
     expected_insight: >
       The static formula shows that revenue scales linearly with the rate change and
       the taxable income base. At the February 2026 baseline, a +1pp increase above
@@ -152,8 +154,9 @@ exercises:
       Worked figures on this page are at the February 2026 baseline and will move
       when the baseline is updated; the checker always uses the live model.
 
-      Given your static estimate from Exercise 1, calculate the behavioral offset
-      and the net 10-year revenue effect.
+      Start from the model's own static effect, −$487.8B at the default setting
+      (the result of Exercise 1's formula is a little smaller). Calculate the
+      behavioral offset and the net 10-year revenue effect.
 
       Enter the final (net) 10-year revenue change in billions of dollars
       (negative = revenue gain, deficit falls).

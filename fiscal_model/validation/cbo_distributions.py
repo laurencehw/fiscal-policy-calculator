@@ -208,6 +208,14 @@ DISTRIBUTIONAL_BENCHMARKS: tuple[DistributionalBenchmark, ...] = (
         laws="no deduction, against the one of 2026",
         rows=_by_income_class(jct_itemized_deduction("mortgage_interest")),
     ),
+    DistributionalBenchmark(
+        policy_id="jct_gifts_to_charity_2026",
+        policy_name="End the deduction for gifts to charity",
+        source=JCT_DEDUCTIONS_2026,
+        analysis_year=2026,
+        laws="no deduction, against those of 2026 for people who itemize and who do not",
+        rows=_by_income_class(jct_itemized_deduction("charitable")),
+    ),
 )
 
 

@@ -75,7 +75,6 @@ VALID_DERIVATIONS = {DERIVATION_STRUCTURAL, DERIVATION_BOTTOM_UP, DERIVATION_NON
 #: the average.
 ROWS_WITH_A_TYPED_IN_AMOUNT = {
     "biden_ctc_2021",
-    "cap_charitable",
     "cap_employer_health",
     "repeal_individual_amt",
 }
@@ -224,7 +223,7 @@ def test_leakage_guard_excludes_target_restating_constants(suite):
     """
     Cases whose 'base data' is the published target restated are excluded.
 
-    ``repeal_corporate_amt`` ($22B/yr vs $220B) and ``eliminate_step_up``
+    ``repeal_corporate_amt`` ($22B/yr vs $220B, its figure until 2027) and ``eliminate_step_up``
     ($50B/yr vs $500B) both fail this check by construction. ``expand_niit``
     is excluded by hand: it repeats the CBO estimate it is compared with.
     """
@@ -281,7 +280,8 @@ def test_only_a_row_with_a_typed_in_amount_has_something_held_out(suite):
 
     Lane REVIEW-older-figures took the amount off six rows that each had been set
     to reach a figure since replaced: the extension of the AMT relief, two
-    credits, the mortgage deduction and the two older SALT rows.
+    credits, the mortgage deduction and the two older SALT rows. The limit on gifts
+    to charity lost its amount in January 2027, when it was worked out on tax returns.
     """
     held_out = {c.case_id: c for c in suite.held_out_cases}
     assert set(held_out) == ROWS_WITH_A_TYPED_IN_AMOUNT
@@ -430,37 +430,15 @@ def test_loo_is_materially_worse_than_by_construction(suite):
     assert suite.mean_abs_percent_error > mean_by_construction
 
     # Where an amount was typed in to reach the figure its row is compared with,
-    # the scored gap is bookkeeping. Two kinds of row are left out here and stay
-    # in the average above: one whose target has moved since, and
-    # ``cap_charitable``, whose score moved when lane H7 sourced the size of the
-    # response to it.
+    # the scored gap is bookkeeping. A row whose target has moved since is left out
+    # here and stays in the average above.
     fitted = [
         abs((c.calibrated_10yr - c.official_10yr) / c.official_10yr) * 100
         for c in suite.held_out_cases
-        if not target_was_revised(c.case_id) and c.case_id != "cap_charitable"
+        if not target_was_revised(c.case_id)
     ]
     assert len(fitted) == 3, [c.case_id for c in suite.held_out_cases]
     assert sum(fitted) / len(fitted) < 1.0
-
-    # Undo two later changes and `cap_charitable`'s constant reproduces its target to
-    # bookkeeping precision: the magnitude H7 sourced, and the 40% of the first year's
-    # tax that arrives a year late. So the 15.6% is those two and nothing else. A
-    # later lane that retunes the constant to close it fails here.
-    from fiscal_model.scoring import FiscalPolicyScorer
-    from fiscal_model.tax_expenditures_factory import create_cap_charitable_deduction
-
-    cap = create_cap_charitable_deduction(start_year=2025)
-    share = cap.resolved_offset_magnitude()
-    result = FiscalPolicyScorer(start_year=2025).score_policy(cap, dynamic=False)
-    late = float((result.tax_years.response - result.tax_years.static).sum()) - float(
-        result.final_deficit_effect.sum()
-    )
-    charitable = [c for c in included if c.case_id == "cap_charitable"]
-    assert charitable, [c.case_id for c in included]
-    for case in charitable:
-        assert case.calibrated_10yr == pytest.approx(float(result.final_deficit_effect.sum()))
-        as_fitted = (case.calibrated_10yr + late) * (1.0 + 0.40) / (1.0 + share)
-        assert abs((as_fitted - case.official_10yr) / case.official_10yr) * 100 < 1.0
 
 
 # ---------------------------------------------------------------------------
@@ -500,14 +478,14 @@ def test_zero_derivation_is_reported_not_silently_dropped(monkeypatch):
     """
     monkeypatch.setitem(
         JCT_TAX_EXPENDITURES,
-        "charitable",
-        {**JCT_TAX_EXPENDITURES["charitable"], "annual_cost": 0.0},
+        "employer_health",
+        {**JCT_TAX_EXPENDITURES["employer_health"], "annual_cost": 0.0},
     )
-    derived = derive_expenditure_annual("cap_charitable")
+    derived = derive_expenditure_annual("cap_employer_health")
     assert derived == 0.0, "a rule that ran and produced 0.0 must not return None"
 
     report = loo.run_tax_expenditure_loo()
-    case = next(c for c in report.cases if c.case_id == "cap_charitable")
+    case = next(c for c in report.cases if c.case_id == "cap_employer_health")
     assert case.included is True
     assert case.abs_percent_error == pytest.approx(100.0)
 
@@ -516,13 +494,13 @@ def test_missing_base_table_entry_is_not_cross_validatable(monkeypatch):
     """No base-table entry at all is the only non-derivable expenditure case."""
     # Drop the type -> key mapping so get_expenditure_data() falls through to
     # its "charitable" default, then drop that too, leaving an empty base.
-    monkeypatch.delitem(TAX_EXPENDITURE_DATA_KEYS, TaxExpenditureType.CHARITABLE)
+    monkeypatch.delitem(TAX_EXPENDITURE_DATA_KEYS, TaxExpenditureType.EMPLOYER_HEALTH)
     monkeypatch.delitem(JCT_TAX_EXPENDITURES, "charitable")
 
-    assert derive_expenditure_annual("cap_charitable") is None
+    assert derive_expenditure_annual("cap_employer_health") is None
 
     report = loo.run_tax_expenditure_loo()
-    case = next(c for c in report.cases if c.case_id == "cap_charitable")
+    case = next(c for c in report.cases if c.case_id == "cap_employer_health")
     assert case.included is False
     assert case.derivation == DERIVATION_NONE
     assert "base-table" in case.exclusion_reason

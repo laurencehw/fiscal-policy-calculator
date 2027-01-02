@@ -27,11 +27,11 @@
       "full_credit": [
         "Distinguishes statutory from economic incidence and notes that a headline rate change alone does not show who pays without knowing the tax base and income threshold.",
         "Explains why corporate tax incidence depends on capital mobility and wage determination in general equilibrium, making the tax more progressive as a larger share of the burden is assigned to capital owners rather than workers.",
-        "Evaluates progressivity using average tax change relative to pre-tax income across quintiles, and explains why annual and lifetime incidence diverge when households have temporarily low income in a given year or receive progressive lifetime Social Security benefits."
+        "Evaluates progressivity using average tax change relative to after-tax income across quintiles, and explains why annual and lifetime incidence diverge when households have temporarily low income in a given year or receive progressive lifetime Social Security benefits."
       ],
       "misconceptions": [
         "Assuming corporations themselves bear the economic burden of corporate taxes, or treating a single capital-versus-labor split as settled rather than contested.",
-        "Judging whether a policy is regressive or progressive from dollar totals alone instead of comparing the average tax change as a share of pre-tax income across income groups.",
+        "Judging whether a policy is regressive or progressive from dollar totals alone instead of comparing the average tax change as a share of after-tax income across income groups.",
         "Treating annual low-income filers as permanently poor, which overstates the regressivity of consumption taxes and misses lifetime redistribution in Social Security benefit formulas."
       ],
       "debrief": [
@@ -68,8 +68,8 @@
     {
       "id": "olg_generational",
       "full_credit": [
-        "Defines the net lifetime tax rate as lifetime taxes paid minus lifetime Social Security benefits received relative to lifetime wages earned, and traces why younger cohorts face higher baseline rates.",
-        "Explains both channels of the generational transfer from deficit financing: capital crowding out lowers future wages while debt service raises future taxes.",
+        "Defines the net lifetime tax rate as lifetime taxes paid minus lifetime Social Security benefits received relative to lifetime wages earned, and traces why the rate falls a little for later cohorts in this model, where nobody pays the debt back.",
+        "Explains both channels of the generational transfer from deficit financing: capital crowding out lowers future wages, which the model shows, and the debt has to be paid for later, which the model leaves out.",
         "Contrasts the generational incidence of Social Security benefit cuts versus immediate payroll tax increases and notes that calling either option more equitable requires a value judgment about whose consumption to protect.",
         "Identifies the main limitations of generational accounting, including sensitivity to the discount rate and the treatment of government spending on education, defense, and infrastructure as a pure burden."
       ],
@@ -79,8 +79,8 @@
         "Reading a headline fiscal gap number as an absolute measure of generational unfairness instead of a relative comparison that shifts with the discount rate and ignores benefits of public investment."
       ],
       "debrief": [
-        "Through what two economic channels does higher borrowing today raise the net lifetime burden on cohorts who have not yet entered the workforce?",
-        "Why do benefit cuts and payroll tax increases divide the cost of Social Security solvency across different birth cohorts, and why has reform historically leaned toward tax increases?",
+        "Through what two economic channels does higher borrowing today burden the cohorts who have not yet entered the workforce, and which of them does the net lifetime tax rate in this model miss?",
+        "Why do benefit cuts and payroll tax increases divide the cost of Social Security solvency across different birth cohorts, and how did the last large reform combine the two?",
         "Why is generational accounting better suited to comparing policy options against one another than to quoting a single headline fiscal gap?"
       ],
       "drawn_from": [
@@ -202,17 +202,17 @@
       "full_credit": [
         "Traces a conventional budget score from static revenue holding behavior fixed minus the behavioral offset, keeping revenue signs distinct from deficit signs where negative reduces the deficit and positive adds to it.",
         "Uses the kind of check to judge whether a close match to a published score is a genuine test of the calculator or reflects either tuning to a target or the absence of a published score.",
-        "Distinguishes the first-year static distribution share, which omits behavioral response, from the budget-window conventional deficit total, and notes the scope and unchecked status of the dynamic score.",
+        "Distinguishes the share of one year's tax change, before any change in behavior, from the budget-window conventional deficit total, and notes that the comparisons with published scores leave the dynamic score out.",
         "Produces a takeaway and quote that follow the quote guardrails and name the score basis, budget window, baseline, and link."
       ],
       "misconceptions": [
         "Confusing revenue sign convention with deficit sign convention, where a revenue gain is negative in deficit terms because it reduces the deficit.",
         "Treating a close match on a tuned benchmark or an unbenchmarked proposal as an independent test of the calculator.",
-        "Reading the first-year static distribution share as a share of the budget-window deficit effect, or treating the optional dynamic score as benchmark-checked or including supply-side channels for non-corporate policies."
+        "Reading a share of one year's tax change as a share of the budget-window deficit effect, or treating the optional dynamic score as one that the comparisons with published scores cover."
       ],
       "debrief": [
         "Why does the kind of check a proposal had determine whether agreement with a published score counts as evidence about calculator accuracy?",
-        "Why should a student keep the first-year static distribution table separate from the budget-window conventional and dynamic deficit figures when writing a takeaway?",
+        "Why should a student keep the table of who pays in one year separate from the budget-window conventional and dynamic deficit figures when writing a takeaway?",
         "Which items in the quote guardrails prevent the most common misreadings when someone cites a score from this site?"
       ],
       "drawn_from": [

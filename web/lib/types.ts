@@ -29,7 +29,7 @@ export type MoneyKind =
   | "tariffs";
 
 /** Where the change in work comes from. */
-export type WorkKind = "households" | "same_pay" | "law_of_2017" | "tariffs" | "not_counted";
+export type WorkKind = "households" | "law_of_2017" | "tariffs" | "not_counted";
 
 /** What the view with economic feedback takes for spending and for work. */
 export type DynamicAssumptions = {
@@ -729,9 +729,10 @@ export type StateProfile = {
   flat_rate: number | null;
   top_rate: number;
   std_ded_single: number;
-  effective_salt_rate: number;
-  pct_itemizers: number;
-  avg_salt_deduction_itemizers: number;
+  /** Share of all returns with a deduction for state and local taxes, 2022 (IRS). */
+  salt_deduction_share_2022: number;
+  /** What each of those returns had paid on average, before the limit. */
+  salt_paid_per_deduction_2022: number;
   median_household_income: number;
   notes: string;
   rate_curve: { agi: number; federal_rate: number; state_rate: number; combined_rate: number }[];
@@ -745,7 +746,6 @@ export type SaltCapLift = {
   affected_filers_millions: number;
   avg_deduction_change: number;
   federal_revenue_change_billions: number;
-  effective_rate_change_ppts: number;
 };
 
 export type StatesData = {

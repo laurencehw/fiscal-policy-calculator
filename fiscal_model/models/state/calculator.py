@@ -1,8 +1,8 @@
 """
 Combined federal + state tax calculator.
 
-Extends MicroTaxCalculator to add state income tax on top of the federal
-calculation.  State taxable income generally starts from federal AGI (for
+Adds state income tax to the federal tax of the household calculator, which runs on
+today's federal law of the year (``microsim/year_law.py``).  State taxable income generally starts from federal AGI (for
 conforming states), so changes to federal deductions/credits can indirectly
 affect state taxes.
 """
@@ -12,7 +12,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from fiscal_model.microsim.engine import MicroTaxCalculator
+from fiscal_model.microsim.year_law import calculator_in
 
 from .database import StateTaxDatabase, StateTaxProfile
 
@@ -46,7 +46,7 @@ class FederalStateCalculator:
     def __init__(self, state: str, year: int = 2025):
         self.state = state.upper()
         self.year = year
-        self.federal_calc = MicroTaxCalculator(year)
+        self.federal_calc = calculator_in(year)
         db = StateTaxDatabase(year)
         self.state_profile: StateTaxProfile = db.get_state(self.state)
 
@@ -63,7 +63,7 @@ class FederalStateCalculator:
         Calculate combined federal + state tax for the population.
 
         Args:
-            pop: DataFrame with columns from MicroTaxCalculator.calculate()
+            pop: DataFrame with the columns that MicroTaxCalculator.calculate() reads
                  (agi, wages, married, children, weight, ...)
 
         Returns:
@@ -141,31 +141,8 @@ class FederalStateCalculator:
     # ------------------------------------------------------------------
 
     def _add_state_tax(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Vectorized state income tax calculation."""
-        profile = self.state_profile
-
-        if not profile.has_income_tax:
-            state_tax = np.zeros(len(df))
-        elif profile.flat_rate is not None:
-            # Flat-rate states: apply flat rate to (AGI - exemption/std_ded)
-            married_mask = df["married"].values == 1
-            exemption = np.where(
-                married_mask,
-                profile.personal_exemption_married,
-                profile.personal_exemption_single,
-            )
-            std_ded = np.where(
-                married_mask,
-                profile.std_ded_married,
-                profile.std_ded_single,
-            )
-            total_offset = np.maximum(exemption, std_ded)
-            taxable = np.maximum(0.0, df["agi"].values - total_offset)
-            state_tax = taxable * profile.flat_rate
-        else:
-            # Progressive brackets
-            state_tax = self._progressive_state_tax(df, profile)
-
+        """Add the state's income tax and the two taxes together."""
+        state_tax = self.state_profile.tax_on(df["agi"].values, df["married"].values)
         federal_tax = df["final_tax"].values.copy()
         combined_tax = federal_tax + state_tax
         agi = df["agi"].values
@@ -177,50 +154,3 @@ class FederalStateCalculator:
         result.loc[:, "effective_state_rate"] = np.where(agi > 0, state_tax / agi, 0.0)
         result.loc[:, "effective_combined_rate"] = np.where(agi > 0, combined_tax / agi, 0.0)
         return result
-
-    def _progressive_state_tax(
-        self, df: pd.DataFrame, profile: StateTaxProfile
-    ) -> np.ndarray:
-        """Vectorized progressive state income tax."""
-        married_mask = df["married"].values == 1
-        agi = df["agi"].values
-
-        # State taxable income = AGI - max(std_ded, personal_exemption)
-        std_ded = np.where(
-            married_mask, profile.std_ded_married, profile.std_ded_single
-        )
-        exemption = np.where(
-            married_mask,
-            profile.personal_exemption_married,
-            profile.personal_exemption_single,
-        )
-        total_offset = np.maximum(std_ded, exemption)
-        taxable = np.maximum(0.0, agi - total_offset)
-
-        tax = np.zeros(len(df))
-
-        # Loop over bracket segments for single and MFJ separately
-        for i_married in (0, 1):
-            mask = married_mask == bool(i_married)
-            if not mask.any():
-                continue
-
-            brackets = profile.brackets_mfj if i_married else profile.brackets_single
-            rates = profile.rates_mfj if i_married else profile.rates_single
-
-            if not brackets or not rates:
-                continue
-
-            t = taxable[mask]
-            tax_segment = np.zeros(len(t))
-
-            for i in range(len(brackets)):
-                lower = brackets[i]
-                upper = brackets[i + 1] if i + 1 < len(brackets) else np.inf
-                rate = rates[i]
-                income_in_bracket = np.clip(t - lower, 0.0, upper - lower)
-                tax_segment += income_in_bracket * rate
-
-            tax[mask] = tax_segment
-
-        return tax

@@ -1,5 +1,5 @@
 """
-The calculator's own split of a tax change, beside eight published tables.
+The calculator's own split of a tax change, beside nine published tables.
 
 The readings pinned here are the ones the site reports. They are records and not
 targets: nothing in the calculator is set to match a table. If one moves, then the
@@ -22,6 +22,7 @@ import pytest
 from fiscal_model.distribution_engine import tax_changes_by_record
 from fiscal_model.distribution_laws import expired_rate_schedule, policy_to_microsim_law
 from fiscal_model.distribution_table import (
+    GIFTS_TEST_NOTE,
     INCOMES_80TH_TO_95TH,
     MAXIMUM_TEST_NOTE,
     MORTGAGE_TEST_NOTE,
@@ -35,6 +36,7 @@ from fiscal_model.payroll import create_ss_eliminate_cap
 from fiscal_model.published_distributions import TREASURY_2025, read_table
 from fiscal_model.validation import benchmark_runners
 from fiscal_model.validation.benchmark_runners import (
+    BENCHMARK_DEDUCTIONS,
     BENCHMARK_PAYROLL_TAXES,
     BENCHMARK_POLICIES,
     default_model_runner,
@@ -136,6 +138,17 @@ class TestReadings:
         assert points - 1 < max(abs(row.gap_pp) for row in comparison.per_group) < points
         assert f"the two shares are within {points} points of each other" in note
 
+    def test_the_page_on_gifts_quotes_its_test_as_it_stands(self, comparisons):
+        comparison = comparisons["jct_gifts_to_charity_2026"]
+        highest = comparison.per_group[-2:]
+        assert highest[0].group == "$500,000 to $1,000,000"
+        calculated = round(100 * sum(row.model_share for row in highest))
+        published = round(100 * sum(row.published_share for row in highest))
+        assert f"{calculated}%" in GIFTS_TEST_NOTE
+        assert f"{published}%" in GIFTS_TEST_NOTE
+        assert 2 < max(abs(row.gap_pp) for row in comparison.per_group) < 3
+        assert "within 3 points" in GIFTS_TEST_NOTE
+
     def test_the_payroll_pages_quote_their_tests_as_they_stand(self, comparisons):
         maximum = {row.group: row for row in comparisons["pwbm_social_security_maximum_2021"].per_group}
         between = [maximum["80th to 90th percentile"], maximum["90th to 95th percentile"]]
@@ -161,7 +174,9 @@ class TestReadings:
 
     def test_every_table_is_compared(self, comparisons):
         assert list(comparisons) == [b.policy_id for b in DISTRIBUTIONAL_BENCHMARKS]
-        assert {*BENCHMARK_POLICIES, *BENCHMARK_PAYROLL_TAXES} == set(comparisons)
+        assert {*BENCHMARK_POLICIES, *BENCHMARK_PAYROLL_TAXES, *BENCHMARK_DEDUCTIONS} == set(
+            comparisons
+        )
 
 
 class TestTheTwoLaws:

@@ -322,7 +322,7 @@
             "to": 28.0
           },
           "scope": "rate_plus_gilti",
-          "scope_notes": "The repository's `biden_corporate_28` target, carried as -$1,347B (the printed figure rounded, 0.2%). Scope is NOT rate-only: \"The effective global intangible low-taxed income (GILTI) rate would increase to 14 percent under the proposal. The proposal Revise the Global Minimum Tax Regime ... would further increase the effective GILTI rate to 21 percent.\" The model factory scoring against this row sets gilti_rate_change=0.0 and says \"No international changes - just rate\". Annual path ($M) 122474/125105/128114/128624/128353/129396/137888/144919/150028/155040; a further $74,646M falls in FY2024, outside the window.",
+          "scope_notes": "The repository's `biden_corporate_28` target. Scope is NOT rate-only: \"The effective global intangible low-taxed income (GILTI) rate would increase to 14 percent under the proposal. The proposal Revise the Global Minimum Tax Regime ... would further increase the effective GILTI rate to 21 percent.\" The model factory scoring against this row sets gilti_rate_change=0.0 and says \"No international changes - just rate\". Annual path ($M) 122474/125105/128114/128624/128353/129396/137888/144919/150028/155040; a further $74,646M falls in FY2024, outside the window.",
           "is_scorecard_target": false,
           "divergence_reasons": [
             {

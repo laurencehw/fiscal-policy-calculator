@@ -682,7 +682,7 @@ def test_credibility_for_a_fitted_preset_prints_the_row_beside_the_absent_band()
 
     credibility = get_credibility_for_result(
         point_estimate=220.0,
-        policy_name="⚖️ Repeal Corporate AMT (+$220B)",
+        policy_name="⚖️ Repeal Corporate AMT (+$222B)",
         policy=create_repeal_corporate_amt(),
     )
     assert credibility is not None

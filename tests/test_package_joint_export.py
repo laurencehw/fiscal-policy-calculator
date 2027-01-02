@@ -135,11 +135,12 @@ def test_pairwise_overlaps_stand_in_for_the_joint_run():
 #: planning/lanes/REVIEW_who_pays_year.md and REVIEW_income_mix.md beside it gave new ones for
 #: those of the household file. The three of the mortgage deduction with the deduction for state
 #: and local taxes moved again with planning/lanes/REVIEW_incomes_of_each_year.md, whose plan had
-#: no range for them. REVIEW_families_of_each_year.md there gave the last ranges for those of the
-#: household file.
+#: no range for them. REVIEW_families_of_each_year.md there gave new ranges for those of the
+#: household file, and REVIEW_gift_limit.md the last ones for the five of the limit on gifts. Its
+#: section 11 moved three of those from the household file to the tax returns.
 NEW_SHARES = {
-    ("charitable-deduction-cap", "top-rate-39-6"): 0.0406,
-    ("charitable-deduction-cap", "salt-cap-repeal"): -0.0104,
+    ("charitable-deduction-cap", "top-rate-39-6"): 0.0470,
+    ("charitable-deduction-cap", "salt-cap-repeal"): -0.1137,
     ("corporate-28pct", "fdii-repeal"): 0.244,
     ("corporate-15pct", "fdii-repeal"): -0.245,
     ("corporate-28pct", "gilti-reform"): 0.394,
@@ -149,10 +150,10 @@ NEW_SHARES = {
     ("mortgage-deduction-eliminate", "salt-cap-40k-permanent"): 0.2519,
     ("mortgage-deduction-eliminate", "top-rate-39-6"): 0.0096,
     ("salt-deduction-eliminate", "top-rate-39-6"): 0.0043,
-    ("charitable-deduction-cap", "mortgage-deduction-eliminate"): -0.0149,
-    ("charitable-deduction-cap", "salt-deduction-eliminate"): -0.0062,
+    ("charitable-deduction-cap", "mortgage-deduction-eliminate"): -0.0172,
+    ("charitable-deduction-cap", "salt-deduction-eliminate"): -0.0267,
     ("salt-cap-40k-permanent", "top-rate-39-6"): -0.0001,
-    ("charitable-deduction-cap", "salt-cap-40k-permanent"): 0.0005,
+    ("charitable-deduction-cap", "salt-cap-40k-permanent"): 0.0006,
 }
 
 
@@ -197,7 +198,7 @@ def test_deductions_that_end_below_the_top_rate_do_not_overlap_it():
 
 
 def test_the_gift_reform_leaves_every_other_run_alone():
-    """It exists only for overlaps: no distribution table may pick it up."""
+    """Its table of who pays takes the law from ``distribution_laws``, not from this list."""
     from fiscal_model.distribution_effects import policy_to_microsim_reforms
     from fiscal_model.tax_expenditures import create_cap_charitable_deduction
 

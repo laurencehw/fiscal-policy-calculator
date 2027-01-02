@@ -60,11 +60,11 @@ The Joint Committee on Taxation's estimate for the July 2025 law, over 2025-2034
 | Hydrogen | \$5.9 |
 | New efficient homes | \$5.4 |
 | Charging and refueling equipment | \$2.0 |
-| All the terminations together | \$542.7 |
+| All the terminations together, with two small ones that are not listed | \$542.7 |
 
-The same chapter extended the clean fuel credit, at a cost of \$25.7 billion, and
-raised the carbon capture credit for reused carbon, at \$14.2 billion. The whole
-chapter raises \$499.1 billion.
+The same chapter extended the clean fuel credit, at a cost of \$25.7 billion, raised
+the carbon capture credit for reused carbon, at \$14.2 billion, and has smaller
+provisions that cost \$3.7 billion. The whole chapter raises \$499.1 billion.
 
 ## What the remaining credits cost
 
@@ -142,7 +142,7 @@ of them.
   dioxide that the Energy Information Administration expects from energy under
   today's rules, and how far that falls comes from CBO's own carbon tax model. What
   the money is used for, such as payments to households, is left out.
-- From 2020, on what was projected then, the \$50 tax comes out about 8% below Tax
+- From 2020, on what was projected then, the \$50 tax comes out about 6% below Tax
   Foundation's 2019 estimate of the same design, \$1,877 billion over 2020-2029
   ([Tax Foundation](https://taxfoundation.org/carbon-tax/)).
 - CBO's own option starts at \$25 in January 2027 and rises 5% a year on top of

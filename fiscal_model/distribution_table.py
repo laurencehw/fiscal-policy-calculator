@@ -25,8 +25,6 @@ from .edition import current_edition
 from .pay_by_income import rates_changed
 from .payroll import PayrollTaxPolicy
 from .salt_itemizers import growth_since_2023
-from .tax_expenditure_distributions import SOI_BASE_YEAR, statutory_marginal_rate
-from .tax_expenditures import TaxExpenditurePolicy
 from .temporary_deductions import TemporaryDeductionPolicy
 
 #: A year whose effect is at least this share of the next year's counts as a
@@ -37,10 +35,6 @@ _NO_EFFECT_BILLIONS = 0.05
 #: One factor cannot fit a table whose groups move opposite ways. Movements
 #: smaller than this share of the total are noise.
 _OPPOSITE_WAYS_SHARE = 0.005
-
-#: Policies whose bracket method shares out a given total. Its own total says
-#: nothing new, so the page does not quote it as a second estimate.
-_SHARES_OUT_A_TOTAL = (TaxExpenditurePolicy,)
 
 #: The two figures are from the test in ``validation/benchmark_runners.py``, and
 #: ``tests/test_benchmark_runners.py`` checks that they still match it.
@@ -60,6 +54,15 @@ DEDUCTION_TEST_NOTE = (
 )
 SALT_DEDUCTION_TEST_NOTE = DEDUCTION_TEST_NOTE.format(calculated=20, published=20, points=3)
 MORTGAGE_TEST_NOTE = DEDUCTION_TEST_NOTE.format(calculated=31, published=27, points=4)
+#: The Joint Committee has no table for a limit on gifts. Its table of what the deduction for
+#: gifts saves is a check on the gifts of these families.
+GIFTS_TEST_NOTE = (
+    "I checked the gifts of these families against the Joint Committee on Taxation's table for "
+    "2026. The 4 million families with the highest incomes, from about $460,000, have 62% of what "
+    "the deduction for gifts saves. The Joint Committee gives them 67%. In every class of income "
+    "the two shares are within 3 points of each other. I found no published table for the limit "
+    "itself."
+)
 
 
 #: The same for two published tables that split a payroll tax. The incomes are those of the
@@ -87,6 +90,10 @@ SCORED_FAMILIES_NOTE = (
     "people who do not file a tax return today, because a credit that is paid out can reach them "
     "too. About 12 million of the families have no income that counts for tax, many of them "
     "living on Social Security, and they make up about a third of the lowest fifth."
+)
+#: The opening for a table that is the score itself.
+SCORED_BY_FAMILY_NOTE = (
+    "The score adds up families one by one, so this table is the score itself, split by income."
 )
 #: Who gets one of the deductions that end after 2028. The split inside a class is an assumption.
 CLAIMS_NOTE = (
@@ -200,8 +207,6 @@ def own_total(policy: Any, analysis: DistributionalAnalysis) -> float | None:
     """The method's own total, or ``None`` when it has none apart from the score's."""
     if analysis.engine == "score":
         return None
-    if analysis.engine != "microsim" and isinstance(policy, _SHARES_OUT_A_TOTAL):
-        return None
     return float(analysis.total_tax_change)
 
 
@@ -209,6 +214,8 @@ def _deduction_test_note(law: MicrosimLaw) -> str:
     """The published table that a proposal about an itemized deduction was compared with."""
     if "mortgage_interest_limit" in law.reform:
         return MORTGAGE_TEST_NOTE
+    if "charitable_value_cap" in law.reform:
+        return GIFTS_TEST_NOTE
     if law.reform.get("salt_cap") == 0.0:
         return SALT_DEDUCTION_TEST_NOTE
     return SALT_TEST_NOTE if "salt_cap" in law.baseline or "salt_cap" in law.reform else ""
@@ -227,23 +234,6 @@ def counts_measured(policy: Any, analysis: DistributionalAnalysis) -> bool:
     )
 
 
-def _deduction_limit_note(policy: TaxExpenditurePolicy) -> str:
-    """How a limit on the tax rate a deduction is worth is split, and where it falls short."""
-    deduction = policy.rate_limited_deduction()
-    if deduction is None or policy.cap_rate is None:
-        return ""
-    limit = policy.cap_rate
-    floors = [bracket.agi_lower for bracket in deduction.brackets]
-    first = next(i for i, floor in enumerate(floors) if statutory_marginal_rate(floor) > limit)
-    return (
-        f"The split comes from how much of this deduction each IRS income class claimed in "
-        f"{SOI_BASE_YEAR}, times how far its tax rate is above {limit:.0%}. The score is worked "
-        "out the same way. Each class takes the rate at the bottom of its income range, so "
-        f"nobody below ${floors[first]:,.0f} is shown paying, although some people between "
-        f"${floors[first - 1]:,.0f} and ${floors[first]:,.0f} face a higher rate than {limit:.0%}."
-    )
-
-
 def _temporary_deduction_notes(policy: TemporaryDeductionPolicy, year: int) -> list[str]:
     """Who gets one of the four deductions that end after 2028, and the check on it."""
     families = FAMILIES_NOTE.format(year=year)
@@ -256,13 +246,6 @@ def _temporary_deduction_notes(policy: TemporaryDeductionPolicy, year: int) -> l
         published, calculated = HIGHEST_FIFTH_SHARES[policy.deduction]
         notes.append(HIGHEST_FIFTH_NOTE.format(published=published, calculated=calculated))
     return notes
-
-
-def _bracket_split_note(policy: Any) -> str:
-    """Where the bracket method's split across incomes comes from."""
-    if isinstance(policy, TaxExpenditurePolicy):
-        return _deduction_limit_note(policy)
-    return ""
 
 
 def _payroll_notes(policy: PayrollTaxPolicy, year: int) -> list[str]:
@@ -297,7 +280,7 @@ def table_notes(policy: Any, analysis: DistributionalAnalysis) -> list[str]:
     if isinstance(policy, PayrollTaxPolicy):
         return _payroll_notes(policy, analysis.year)
     if isinstance(policy, TemporaryDeductionPolicy):
-        return _temporary_deduction_notes(policy, analysis.year)
+        return [SCORED_BY_FAMILY_NOTE, *_temporary_deduction_notes(policy, analysis.year)]
     notes: list[str] = []
     if analysis.engine in ("microsim", "score"):
         year = analysis.year
@@ -306,17 +289,17 @@ def table_notes(policy: Any, analysis: DistributionalAnalysis) -> list[str]:
             if analysis.engine == "score":
                 # A bill whose families are not all counted on the survey says how they were made.
                 own = getattr(policy, "families_note", "").format(year=year)
-                notes += [own or law.note, SCORED_FAMILIES_NOTE.format(year=year)]
+                notes += [own] if own else [SCORED_BY_FAMILY_NOTE, law.note]
+                notes.append(SCORED_FAMILIES_NOTE.format(year=year))
             else:
                 notes.append(law.note)
             notes.append(_deduction_test_note(law))
-    else:
-        notes.append(_bracket_split_note(policy))
     return [note for note in notes if note]
 
 
 __all__ = [
     "FULL_YEAR_SHARE",
+    "GIFTS_TEST_NOTE",
     "MAXIMUM_TEST_NOTE",
     "MORTGAGE_TEST_NOTE",
     "PAYROLL_TEST_NOTE",

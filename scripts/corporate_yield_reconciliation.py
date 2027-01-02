@@ -631,7 +631,7 @@ def print_counterfactual() -> None:
         new_rate = 0.21 + step_pp / 100.0
         offset = 1.0 - 0.8 * new_rate
         total = gross * step_pp * offset
-        target = -135.7 if step_pp == 1.0 else -1347.0
+        target = -135.7 if step_pp == 1.0 else -1349.9
         print(
             f"  +{step_pp:.0f}pp with beta=0.8 offset ({offset:.3f})       : "
             f"{-total:9.2f}   vs {target:9.1f}   "

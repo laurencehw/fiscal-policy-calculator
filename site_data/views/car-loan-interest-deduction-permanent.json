@@ -4,6 +4,7 @@
     "available": true,
     "reason": null,
     "notes": [
+      "The score adds up families one by one, so this table is the score itself, split by income.",
       "The survey does not say who claims this deduction. The Treasury counted the claims for 2025 below $100,000 of income, from $100,000 to $200,000, and above. Inside each of these classes I assume that a family's income changes neither its chance of claiming nor the amount.",
       "The families come from the Census Bureau's survey of 2023 incomes. For 2029 they have the number of people and the incomes that the Congressional Budget Office projects.",
       "Dependents who file their own return, such as students with a job, are not families here. They get about 1% of this tax cut, and the table spreads it over all groups in proportion."

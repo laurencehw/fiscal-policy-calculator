@@ -29,7 +29,7 @@
       "title": "Spending Multiplier: $100B Infrastructure Package",
       "type": "parameter_exploration",
       "level": "undergraduate",
-      "prompt": "The government proposes a $100 billion per year infrastructure investment package, deficit-financed (no offsetting tax increases).\nThe spending multiplier is the extra GDP from each dollar of spending:\n  ΔGDP = Multiplier × ΔSpending\n\nCBO's published estimates (working paper 2026-01, table 1):\n\n  - A dollar of extra demand adds about 97 cents to output in the quarter\n    it is spent. The range is 50 cents to $1.43.\n  - Over two years the sum is only about 50 cents, because the Federal\n    Reserve raises interest rates in response.\n\nIn this exercise the multiplier applies to the year the money is spent. A year later 70% of an effect is left, and the total shrinks by another 35% with every year that passes. Each extra dollar of GDP brings in 17 cents of revenue.\nUsing the spending and multiplier sliders below, estimate how much of the cost that extra revenue covers.\nEnter the package's 10-year cost after the extra revenue (conventional spending cost minus revenue from the larger economy, without interest on the debt), in billions of dollars (a positive number, since the deficit rises).",
+      "prompt": "The government proposes a $100 billion per year infrastructure investment package, deficit-financed (no offsetting tax increases). The amount grows by 2% a year.\nThe spending multiplier is the extra GDP from each dollar of spending:\n  ΔGDP = Multiplier × ΔSpending\n\nCBO's published estimates (working paper 2026-01, table 1):\n\n  - A dollar of extra demand adds about 97 cents to output in the quarter\n    it is spent. The range is 50 cents to $1.43.\n  - Over two years the sum is only about 50 cents, because the Federal\n    Reserve raises interest rates in response.\n\nIn this exercise the multiplier applies to the year the money is spent. A year later 70% of an effect is left, and the total shrinks by another 35% with every year that passes. Each extra dollar of GDP brings in 17 cents of revenue.\nUsing the spending and multiplier sliders below, estimate how much of the cost that extra revenue covers.\nEnter the package's 10-year cost after the extra revenue (conventional spending cost minus revenue from the larger economy, without interest on the debt), in billions of dollars (a positive number, since the deficit rises).",
       "parameters": [
         {
           "name": "annual_change_billions",
@@ -89,7 +89,7 @@
           "label": "Crowding-out coefficient ($ capital per $ debt)",
           "min": 0.0,
           "max": 1.0,
-          "step": 0.05,
+          "step": 0.01,
           "default": 0.33,
           "unit": "$ per $",
           "description": ""

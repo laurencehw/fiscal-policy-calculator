@@ -180,9 +180,9 @@ def test_every_who_pays_table_and_blind_test_is_there(tables) -> None:
 
 def test_the_sentence_on_what_the_option_checks_are_adds_up(entries, text) -> None:
     rows = in_tier(entries, "out_of_sample")
-    # December 2018, December 2020, the two volumes of December 2022, December 2024 and its
-    # option 73, and option 40 of December 2026.
-    volumes = ("54667", "56783", "58163", "58164", "60557", "60962", "62987")
+    # December 2018, December 2020, the two volumes of December 2022, December 2024, the
+    # carbon tax of each of the four, and option 40 of December 2026.
+    volumes = ("54667", "56783", "58163", "58164", "60557", "54821", "56873", "58638", "60962", "62987")
     options = [row for row in rows if row.benchmark_url.rpartition("/")[2] in volumes]
     treasury = [row for row in rows if "treasury.gov" in row.benchmark_url]
     surcharge = [row for row in rows if row.policy_id == "jct2021_bbba_high_income_surcharge"]

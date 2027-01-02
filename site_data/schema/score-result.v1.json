@@ -25,7 +25,7 @@
       "type": "object"
     },
     "DynamicAssumptionsModel": {
-      "description": "What the view with economic feedback takes for spending and for work.\n\n``whose_money`` is ``households`` where the calculator works out each household's tax, or\nthe kind of money: ``top_third``, ``middle_third``, ``broad``, ``benefits``, ``premiums``,\n``providers``, ``purchases``, ``staff_and_top_third`` or ``tariffs``. ``work_from`` is\n``households``, ``law_of_2017``, ``same_pay``, ``tariffs`` or ``not_counted``.",
+      "description": "What the view with economic feedback takes for spending and for work.\n\n``whose_money`` is ``households`` where the calculator works out each household's tax, or\nthe kind of money: ``top_third``, ``middle_third``, ``broad``, ``benefits``, ``premiums``,\n``providers``, ``purchases``, ``staff_and_top_third`` or ``tariffs``. ``work_from`` is\n``households``, ``law_of_2017``, ``tariffs`` or ``not_counted``.",
       "properties": {
         "whose_money": {
           "title": "Whose Money",

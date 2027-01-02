@@ -86,22 +86,22 @@ def test_the_2025_law_beside_cbos_change_in_work():
 PAGES = {
     ("households", "households"): """
         american-family-act-child-credit ctc-expansion-2021 ctc-extension eitc-childless-expansion
-        salt-cap-40k-permanent salt-cap-repeal salt-deduction-eliminate
+        salt-cap-40k-permanent salt-cap-repeal salt-deduction-eliminate charitable-deduction-cap
         mortgage-deduction-eliminate tcja-rates-only top-rate-39-6 top-rate-45
         middle-class-rate-cut-2pp across-the-board-rate-cut-5pp medicare-surcharge-2pp
         millionaire-surtax-5pp millionaires-surtax-act ultra-millionaire-surtax-3pp
         working-americans-tax-cut working-americans-surtax keep-your-pay-act
         ss-cap-90pct ss-cap-eliminate ss-donut-250k ss-payroll-rate-13-4""",
     ("broad", "law_of_2017"): "tcja-full-extension tcja-extension-no-salt-cap",
-    ("broad", "same_pay"): "ss-cover-state-local",
-    ("broad", "not_counted"): "cap-employer-health-exclusion carbon-tax-25 carbon-tax-50",
+    ("broad", "not_counted"): """
+        ss-cover-state-local cap-employer-health-exclusion carbon-tax-25 carbon-tax-50""",
     ("middle_third", "not_counted"): """
         tips-deduction-permanent overtime-deduction-permanent senior-deduction-permanent
         car-loan-interest-deduction-permanent""",
     ("top_third", "not_counted"): """
         corporate-15pct corporate-28pct bonus-depreciation-repeal stock-buyback-tax-4pct
         estate-extend-tcja estate-exemption-3-5m estate-repeal step-up-basis-eliminate niit-expand
-        amt-extend-tcja-relief amt-repeal-individual amt-repeal-corporate charitable-deduction-cap
+        amt-extend-tcja-relief amt-repeal-individual amt-repeal-corporate
         gilti-reform fdii-repeal pillar-two-adoption international-package""",
     ("benefits", "not_counted"): """
         ss-chained-cpi-cola ss-retirement-age-68 ev-credit-repeal ira-clean-energy-repeal
@@ -139,7 +139,7 @@ def test_what_a_page_assumes(preset_id):
         assert low - 1e-9 <= found.share_spent <= high + 1e-9
     else:
         assert found.share_spent is None
-    if found.work in ("same_pay", "not_counted", "tariffs"):
+    if found.work in ("not_counted", "tariffs"):
         assert np.all(found.hours == 0)
     else:
         assert np.any(found.hours != 0)
@@ -148,11 +148,11 @@ def test_what_a_page_assumes(preset_id):
 def test_the_methods_document_counts_the_pages():
     counted = [preset for preset, (_, work) in KINDS.items() if work == "households"]
     payroll = [preset for preset in counted if isinstance(_page(preset), PayrollTaxPolicy)]
-    assert (len(counted) - len(payroll), len(payroll)) == (20, 4)
+    assert (len(counted) - len(payroll), len(payroll)) == (21, 4)
     assert len(PAGES["broad", "law_of_2017"].split()) == 2
     assert len(PAGES["tariffs", "tariffs"].split()) == 10
     text = " ".join((Path(__file__).parents[1] / "docs/METHODOLOGY.md").read_text(encoding="utf-8").split())
-    assert "Twenty pages have a law that the calculator can run" in text
+    assert "Twenty-one pages have a law that the calculator can run" in text
     assert "for four pages on Social Security taxes" in text
     assert "The two pages that extend the whole 2017 law" in text
     assert "The ten tariff pages take both in proportion" in text

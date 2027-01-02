@@ -1,5 +1,5 @@
 """
-The eight published tables that test the "Who pays" calculation, and the arithmetic.
+The nine published tables that test the "Who pays" calculation, and the arithmetic.
 
 The figures come from the documents. ``test_benchmark_runners.py`` holds what the
 calculator gets on each of them.
@@ -37,7 +37,7 @@ def _moved(benchmark, points: float) -> list[float]:
 
 
 class TestTables:
-    def test_eight_tables_from_four_publishers(self):
+    def test_nine_tables_from_four_publishers(self):
         assert list(BY_ID) == [
             "jct_salt_cap_2019",
             "jct_2017_rates_2019",
@@ -47,6 +47,7 @@ class TestTables:
             "treasury_payroll_taxes_2025",
             "jct_salt_deduction_2026",
             "jct_mortgage_interest_2026",
+            "jct_gifts_to_charity_2026",
         ]
         publishers = {b.source.publisher for b in DISTRIBUTIONAL_BENCHMARKS}
         assert publishers == {
@@ -76,6 +77,7 @@ class TestTables:
             ("treasury_payroll_taxes_2025", 10, 6.0 / 1606.8, 545.7 / 1606.8),
             ("jct_salt_deduction_2026", 12, 0.0, 1_334 / 58_636),
             ("jct_mortgage_interest_2026", 12, 0.0, 4_949 / 52_991),
+            ("jct_gifts_to_charity_2026", 12, 0.0, 42_801 / 77_028),
         ],
     )
     def test_shares_are_the_printed_dollars(self, policy_id, groups, lowest, highest):

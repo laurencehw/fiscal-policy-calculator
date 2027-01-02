@@ -26,10 +26,11 @@ export default function StatesPage() {
       <HowToRead bullets={READING_AIDS.states({ stateCount: data.states.length })} />
       <StateExplorer data={data} />
       <p className="note">
-        These figures are approximations, built from state tax parameters (Tax Foundation, 2025) and Census ACS 2023 incomes.
-        The income-tax curves leave out local income, property and sales taxes. The SALT figures use the state and local tax
-        deductions that each state&apos;s filers claimed, by income class (IRS Statistics of Income, tax year 2022), at
-        tax-year-2022 amounts.
+        These figures are approximations. The states&apos; tax rates, brackets and deductions are those of tax year{" "}
+        {data.year}, from Tax Foundation&apos;s tables, the Ohio Revised Code and California&apos;s Franchise Tax Board.
+        Median household incomes are the Census Bureau&apos;s. The income-tax curves leave out local income, property and
+        sales taxes. The SALT figures use the state and local tax deductions that each state&apos;s filers claimed, by
+        income class (IRS Statistics of Income, tax year 2022), at tax-year-2022 amounts.
       </p>
     </>
   );

@@ -113,11 +113,13 @@ test("the method text gives the calculation's own total beside the scaled one", 
   // A page that begins later has the incomes and the law of its own first year.
   const kept = table("salt-cap-40k-permanent");
   assert.match(methodText(kept.g, kept.notes), /I raise their incomes to 2030 .* and use the tax law of 2030\./);
-  // A method that only shares out a given total has no total of its own to report.
   const limit = table("charitable-deduction-cap");
-  const text = methodText(limit.g, limit.notes);
+  assert.match(methodText(limit.g, limit.notes), /On its own, that calculation gives \+\$8\.6B\. .* saves today above 28 cents\./);
+  // A method that only shares out a given total has no total of its own to report. No page has one
+  // since January 2027, and the package can still give one.
+  const shared = { ...limit.g, engine: "synthetic" as const, income_year: 2022, own_total_billions: null, counts_measured: false };
+  const text = methodText(shared, []);
   assert.match(text, /^This table is approximate\. It splits the total across IRS income classes for 2022/);
-  assert.match(text, /how much of this deduction each IRS income class claimed in 2023/);
   assert.doesNotMatch(text, /On its own/);
   assert.match(text, /does not count how many returns pay more, so I do not show that column\.$/);
 });
@@ -168,6 +170,15 @@ test("a score that adds up families is its own table", () => {
       "A plus sign means the group pays more tax.",
   );
   assert.match(cutoffs(g), /^\$\d+K, \$\d+K, \$\d+K and \$\d+K$/);
+});
+
+test("a bill that is scored on families and on tax returns says which part is which", () => {
+  const { g, notes } = table("keep-your-pay-act");
+  assert.equal(g.engine, "score");
+  const method = methodText(g, notes);
+  assert.match(method, /^The score works out the two credits family by family, and the larger deduction and the higher rates on tax returns\. /);
+  assert.match(method, / This table adds up to it\. /);
+  assert.doesNotMatch(method, /adds up families one by one|this table is the score itself/);
 });
 
 test("the full extension's top tenth gets the Treasury's share of the tax cut", () => {

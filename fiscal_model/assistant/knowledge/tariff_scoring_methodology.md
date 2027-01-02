@@ -26,7 +26,7 @@ or 12.5% on goods from 60 economies. (Checked December 27, 2026.)
   rates for the United Kingdom, the European Union, Japan and South Korea; up to
   50% on steel, aluminum, copper and goods made of them; 10% to 25% on lumber,
   furniture and cabinets, with an increase set for January 1, 2027; and tariffs on
-  patented drugs, certain chips, polysilicon and drones.
+  patented drugs, certain chips, polysilicon, drones and quartz.
 - **In force, Section 301:** 10% or 12.5% on goods from 60 economies, with
   exemptions; 25% on goods from Brazil, with exemptions; and the tariffs on
   Chinese goods first imposed in 2018.
@@ -112,9 +112,11 @@ https://taxfoundation.org/research/all/federal/trump-tariffs-trade-war/.
   trillion over ten years if nobody changed what they buy. The calculator takes
   off \$0.6 trillion because they do and \$0.8 trillion for lower income and
   payroll taxes, which leaves \$2.4 trillion.
-- **Left out:** the tariffs on patented drugs, certain chips, polysilicon and
-  drones, the end of the exemption for small parcels, and foreign retaliation. The
-  dynamic score adds effects on demand and interest on the debt.
+- **Left out:** the tariffs on patented drugs, certain chips, polysilicon, drones
+  and quartz, the end of the exemption for small parcels, and foreign retaliation.
+- **With economic feedback:** the score takes CBO's own estimate of what tariffs do
+  to the economy (June 2025), in proportion to the money raised, and adds interest
+  on the added debt.
 - No tariff input is set to reach a published score, so the gaps are real misses.
   Ending every tariff comes out about 9% above Tax Foundation's figure on the same
   years, and ending the metals tariffs about 67% above it. Tax Foundation's total

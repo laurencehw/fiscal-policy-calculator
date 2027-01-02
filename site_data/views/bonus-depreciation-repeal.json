@@ -180,7 +180,7 @@
       {
         "model": "TPC-Microsim Pilot",
         "kind": "not_representable",
-        "reason": "Corporations pay this tax, and the pilot works out only the income tax that households pay."
+        "reason": "The household data does not record the equipment and software that businesses buy."
       }
     ],
     "blockers": [],

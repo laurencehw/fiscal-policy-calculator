@@ -282,7 +282,8 @@ def create_restore_2021_childless_credit(
     took the credit back at the same rate from $11,610 of income ($17,560 for a
     couple). It covered ages 19 and up. These are those amounts after six years
     of indexing, as Tax Foundation states them for 2027 in its December 2026
-    estimate. In that year today's credit is at most $681.
+    estimate. In that year today's credit is at most $681 in CBO's projection of
+    February 2026. The IRS has since set $685 (Rev. Proc. 2026-35).
     """
     return TaxCreditPolicy(
         name="Expand the Childless EITC",

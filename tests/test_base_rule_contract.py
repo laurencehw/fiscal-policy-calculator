@@ -466,7 +466,7 @@ def test_repeal_corporate_amt_score_carries_the_sign_its_source_does():
     """
     from fiscal_model.validation.scenarios import AMT_VALIDATION_SCENARIOS_COMPARE
 
-    label = "⚖️ Repeal Corporate AMT (+$220B)"
+    label = "⚖️ Repeal Corporate AMT (+$222B)"
     assert CBO_SCORE_MAP[label]["official_score"] > 0
     assert AMT_VALIDATION_SCENARIOS_COMPARE["repeal_corporate_amt"]["expected_10yr"] > 0
 
@@ -481,11 +481,11 @@ def test_the_repeal_corporate_amt_label_now_agrees_with_its_own_score():
     rather than deleted: a label that drifts back from its own score should
     still break the build.
     """
-    label = "⚖️ Repeal Corporate AMT (+$220B)"
+    label = "⚖️ Repeal Corporate AMT (+$222B)"
     assert label in PRESET_POLICIES
     assert label in PRESET_ID_BY_LABEL
-    assert CBO_SCORE_MAP[label]["official_score"] == 220.0
-    assert "+$220B" in label
+    assert CBO_SCORE_MAP[label]["official_score"] == 222.2
+    assert "+$222B" in label
     assert "⚖️ Repeal Corporate AMT (-$220B)" not in PRESET_POLICIES
     # The id is frozen and the old spelling still resolves, so no pasted share
     # link broke; ``test_every_retired_label_still_resolves`` covers the alias.
@@ -553,7 +553,7 @@ def test_a_label_figure_never_contradicts_its_own_official_score():
 def test_repeal_corporate_amt_is_scored_as_a_cost():
     """Whatever the label says, the number Build totals must be the cost."""
     label = next(k for k in CBO_SCORE_MAP if "Repeal Corporate AMT" in k)
-    assert CBO_SCORE_MAP[label]["official_score"] == 220.0
+    assert CBO_SCORE_MAP[label]["official_score"] == 222.2
 
 
 # ----------------------------------------------------------- ids and old links

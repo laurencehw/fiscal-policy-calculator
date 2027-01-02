@@ -17,13 +17,13 @@ import type { DivergenceReasonCode, PresetEstimates } from "@/lib/types";
 
 const REASON_ORDER = Object.keys(REASONS) as DivergenceReasonCode[];
 
-/** Full table of published estimates on file for one proposal. Shared by HouseStrip and /estimates. */
+/** The published estimates of one proposal that the owner has checked. Shared by HouseStrip and /estimates. */
 export function EstimatesTable({
   estimates,
   budgetWindow,
   tierKey,
   lawVintage = "current_law_pl119_21",
-  caption = "Every published figure on file for this proposal",
+  caption = "Published figures for this proposal that have had a second check",
 }: {
   estimates: PresetEstimates;
   budgetWindow: string;

@@ -1354,3 +1354,112 @@ def test_distributional_assignment_uses_site_table_labels():
     assert "Share of Total" not in text
     assert "Share of Total Change" not in text
 
+
+@pytest.mark.parametrize("assignment_id", AssignmentLoader().list_assignments())
+def test_every_slider_can_return_to_its_default(assignment_id):
+    """A student who has moved a slider has to be able to get back to the number in the text."""
+    for exercise in AssignmentLoader().load(assignment_id).exercises:
+        for slider in exercise.parameters:
+            if not slider.step:
+                continue
+            steps = (slider.default - slider.min) / slider.step
+            assert steps == pytest.approx(round(steps), abs=1e-6), (exercise.id, slider.name)
+
+
+@pytest.mark.parametrize(
+    "assignment_id,exercise_id,by_hand",
+    [
+        # ΔRate × (average income - threshold) × returns × 10 years, as printed in the prompt and
+        # with the more exact figures of the hint.
+        ("laffer_curve", "laffer_ug_ex1", -0.02 * (1.0 - 0.4) * 3_800 * 10),
+        ("laffer_curve", "laffer_ug_ex1", -0.02 * (1.009 - 0.4) * 3_820 * 10),
+        # Rate × imports × coverage × (1 - elasticity × price rise), times 10 years: with the price
+        # rise of the pass-through, and with all of the tariff passed on.
+        ("trade_tariff", "tariff_ug_ex1", -0.10 * 3_200 * 0.70 * (1 - 0.50 * 0.06) * 10),
+        ("trade_tariff", "tariff_ug_ex1", -0.10 * 3_200 * 0.70 * (1 - 0.50 * 0.10) * 10),
+    ],
+)
+def test_the_formula_in_the_prompt_gives_an_accepted_answer(assignment_id, exercise_id, by_hand):
+    """Until January 2027 a student who followed the printed formula was marked wrong."""
+    from classroom.engine import RelativeValidator
+
+    exercise = next(e for e in AssignmentLoader().load(assignment_id).exercises if e.id == exercise_id)
+    defaults = {slider.name: slider.default for slider in exercise.parameters}
+    checked = RelativeValidator().validate(by_hand, exercise.validation, defaults)
+    assert checked.correct, (by_hand, checked.model_answer)
+
+
+def _cohorts(result, first: int, last: int):
+    return (result.birth_years >= first) & (result.birth_years <= last)
+
+
+def test_a_tax_that_begins_in_the_base_year_does_not_reach_back():
+    from fiscal_model.models.olg import SimpleOLGModel
+
+    model = SimpleOLGModel()
+    baseline = model.run()
+    for change in ({"labor_tax_change": 0.03}, {"capital_tax_change": 0.10}):
+        burden = model.run(**change).burden_vs_baseline(baseline)
+        oldest, middle, youngest = (burden[_cohorts(baseline, year, year)][0] for year in (1985, 2005, 2045))
+        assert 0 <= oldest < middle < youngest, change
+    # The cohort of 1985 has worked its 40 years when the payroll tax goes up.
+    raised = model.run(labor_tax_change=0.03).burden_vs_baseline(baseline)
+    assert raised[_cohorts(baseline, 1985, 1985)][0] == pytest.approx(0.0, abs=1e-9)
+    assert raised[_cohorts(baseline, 2025, 2025)][0] == pytest.approx(3.0, abs=1e-9)
+
+
+def test_the_generational_exercises_say_what_their_model_does():
+    """Until January 2027 the text said that the rate rises for younger cohorts. It falls."""
+    from classroom.engine import RelativeValidator
+    from fiscal_model.models.olg import OLGParams, SimpleOLGModel
+
+    exercises = {e.id: e for e in AssignmentLoader().load("olg_generational").exercises}
+
+    def text(exercise_id: str) -> str:
+        e = exercises[exercise_id]
+        return " ".join(" ".join([e.prompt, *(h.text for h in e.hints), e.expected_insight]).split())
+
+    p = OLGParams()
+    assert (p.baseline_labor_tax_rate, p.baseline_capital_tax_rate, p.baseline_ss_replacement) == (0.25, 0.20, 0.40)
+    assert (p.working_years, p.retirement_years, p.discount_rate, p.baseline_deficit_gdp) == (40, 20, 0.03, 0.06)
+    model = SimpleOLGModel()
+    base = model.run()
+    assert base.birth_years[0] == 1985
+
+    def rate(result, first: int, last: int) -> float:
+        return float(np.nanmean(result.net_tax_rate[_cohorts(result, first, last)]))
+
+    # Exercise 1: the rate falls, because benefits rise by more than taxes.
+    first = text("olg_ug_ex1")
+    assert f"from {rate(base, 1985, 1985):.1f}% for the cohort of 1985 to {rate(base, 2060, 2060):.1f}%" in first
+    taxes, benefits = base.pv_taxes / base.pv_wages * 100, base.pv_transfers / base.pv_wages * 100
+    early, late = _cohorts(base, 1985, 2010), _cohorts(base, 2060, 2060)
+    assert round(float(taxes[early].mean())) == 29 and "about 29% of lifetime wages" in first
+    assert 11 <= float(benefits[early].mean()) <= 12 and "only 11% to 12% of lifetime wages" in first
+    assert 0 < float(taxes[late][0] - taxes[0]) < float(benefits[late][0] - benefits[0])
+    growth = base.wage_path[1:] / base.wage_path[:-1] - 1
+    assert growth.min() > p.tfp_growth
+
+    # Exercise 2: both scenarios, and the check tells them apart.
+    second = text("olg_ug_ex2")
+    more = model.run(debt_shock_pct_gdp=0.02)
+    low, high = rate(base, 2025, 2060), rate(more, 2025, 2060)
+    assert f"from {low:.2f}% to {high:.2f}%" in second and f"by only {high - low:.1f} points" in second
+    assert f"after 30 years wages are {100 * (1 - more.wage_path[30] / base.wage_path[30]):.1f}% lower" in second
+    spec = exercises["olg_ug_ex2"].validation
+    answers = {guess: RelativeValidator().validate(guess, spec, {"debt_shock_pct_gdp": 2.0}) for guess in (low, high)}
+    assert answers[high].correct and not answers[low].correct
+    # The slider is in percent of GDP over its whole range, half a percent included.
+    half = RelativeValidator().validate(high, spec, {"debt_shock_pct_gdp": 0.5}).model_answer
+    assert low < half < high
+
+    # Graduate exercise: a cut of 20% is 8 points of a 40% rate.
+    third = text("olg_grad_ex1")
+    cut = model.run(ss_replacement_change=-0.2 * p.baseline_ss_replacement).burden_vs_baseline(base)
+    tax = model.run(labor_tax_change=0.03).burden_vs_baseline(base)
+    shown = _cohorts(base, 1985, 2060)
+    assert f"by {cut[shown].min():.1f} to {cut[shown].max():.1f} points" in third
+    assert f"the cohort of 1990 {tax[_cohorts(base, 1990, 1990)][0]:.1f} points" in third
+    assert int(base.birth_years[np.argmax(tax > cut)]) == 2020
+    assert "the cohorts that began to work before 2020" in third
+

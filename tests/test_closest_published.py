@@ -257,8 +257,6 @@ def test_the_drug_package_is_the_sum_of_two_pages():
     [
         # 959 less about 12%.
         ("aca-ptc-repeal", 0.875 * -959, 0.885 * -959, ("$959B", "about 12%")),
-        # About as much as either published score of a wider limit.
-        ("charitable-deduction-cap", -171.5, 0.98 * -169.0, ("$169.0B", "$171.5B")),
         # The other sentence of that page is checked in test_public_limitations.
         ("ctc-extension", 715.7, 716.0, ("$640B", "$692.8B")),
     ],

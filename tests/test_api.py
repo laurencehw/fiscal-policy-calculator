@@ -133,6 +133,7 @@ def test_benchmarks_endpoint_lists_distributional_accuracy():
         "treasury_payroll_taxes_2025",
         "jct_salt_deduction_2026",
         "jct_mortgage_interest_2026",
+        "jct_gifts_to_charity_2026",
     ]
 
     for entry in payload["benchmarks"]:

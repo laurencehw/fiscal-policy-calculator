@@ -79,7 +79,7 @@ expansion.
 - One dollar that the government spends once, in the first year, adds \$1.13 to
   output in that year, and takes away \$0.33 in the second and \$0.27 in the third.
 - One extra dollar spent every year adds \$1.13, \$0.81 and \$0.34 in the first
-  three years, and nothing from the seventh year on.
+  three fiscal years. The effect gets smaller after two years and ends after five.
 - Borrowing lowers output through interest rates and investment, slowly and for
   as long as the debt is there.
 - Each extra dollar of output brings in 17 cents for the federal budget.

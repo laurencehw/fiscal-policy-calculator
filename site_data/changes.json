@@ -5,6 +5,18 @@
       "date": "2027-01-01",
       "category": "score",
       "kind": "preset",
+      "id": "charitable-deduction-cap",
+      "title": "📋 Cap Charitable Deduction",
+      "old": -168.8,
+      "new": -122.6,
+      "old_dynamic": -220.2,
+      "new_dynamic": -158.3,
+      "href": "/explore/charitable-deduction-cap"
+    },
+    {
+      "date": "2027-01-01",
+      "category": "score",
+      "kind": "preset",
       "id": "car-loan-interest-deduction-permanent",
       "title": "📋 Keep the Car-Loan Interest Deduction After 2028 ($66B)",
       "old": 15.1,

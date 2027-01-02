@@ -429,7 +429,7 @@ def test_tpc_runs_a_credit_from_the_law_its_score_starts_from():
 
 
 def test_a_credit_page_says_which_families_are_in_the_survey():
-    """The headline and this model read the same families, so only S. 4042 needs more words."""
+    """Two credits are scored on the survey's families already. S. 4042 is only in part."""
     import api
     from fiscal_model import preset_ids
 
@@ -439,10 +439,12 @@ def test_a_credit_page_says_which_families_are_in_the_survey():
         policy, _ = api._build_preset_policy(preset_ids.resolve_preset(preset_id))
         return " ".join(pilot.score(policy).metadata["notes"])
 
-    for preset_id in ("eitc-childless-expansion", "ctc-expansion-2021", "ctc-extension"):
-        said = notes(preset_id)
-        assert "Families that file no return are in it too." in said
-        assert "The headline uses" not in said
+    for preset_id in ("eitc-childless-expansion", "ctc-expansion-2021"):
+        with pytest.raises(UnsupportedModelPolicyError, match="this would be the score again"):
+            notes(preset_id)
+    for preset_id in ("ctc-extension", "keep-your-pay-act"):
+        assert "Families that file no return are in it too." in notes(preset_id)
+    assert "The headline uses" not in notes("ctc-extension")
     bill = notes("keep-your-pay-act")
     assert "The headline uses this survey only for the two credits." in bill
     # Only the "Who pays" table is scaled to tax returns. This model is not.

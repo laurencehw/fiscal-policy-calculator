@@ -321,7 +321,7 @@ CORPORATE_VALIDATION_SCENARIOS = {
         "policy_factory": functools.partial(
             create_biden_corporate_rate_only, receipts_vintage="cbo_feb_2024"
         ),
-        "expected_10yr": -1347.0,
+        "expected_10yr": -1349.9,
         # ``BASELINE_TAXABLE_PROFITS_BILLIONS`` is still fitted so *reported*
         # hits this target. The scorecard and the app score ``derived``. A
         # constant fitted to a quantity the scorecard no longer computes is
@@ -690,7 +690,8 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "notes": (
             "The 2021 earned income credit for workers without children, with its "
             "amounts raised for prices since 2021. In 2027 the most a worker can "
-            "get is $1,883, against $681 today. Worked out family by family and "
+            "get is $1,883, against $681 today on CBO's projection of February "
+            "2026 (the IRS has since set $685). Worked out family by family and "
             "year by year; nothing fitted."
         ),
         "limitations": [
@@ -1076,7 +1077,7 @@ AMT_VALIDATION_SCENARIOS_COMPARE = {
         # The extension starts in 2026, and the published figure opens in 2025.
         "window_start": 2025,
         "source": "CRS R48286 Table 1 (transcribing CBO 60114/60271)",
-        "benchmark_date": "2024-11",
+        "benchmark_date": "2025-01",
         "benchmark_url": (
             "https://www.congress.gov/crs_external_products/R/HTML/"
             "R48286.web.html"
@@ -1115,7 +1116,9 @@ AMT_VALIDATION_SCENARIOS_COMPARE = {
     "repeal_corporate_amt": {
         "description": "Repeal corporate AMT (CAMT)",
         "policy_factory": functools.partial(create_repeal_corporate_amt, start_year=2022),
-        "expected_10yr": 220.0,
+        # $222,248 million in the table. It was carried as $220.0B until 2027-01-01
+        # (repeal_corporate_amt.v2).
+        "expected_10yr": 222.2,
         "source": "Joint Committee on Taxation (JCX-18-22)",
         "notes": "Repeal 15% book minimum tax from IRA 2022",
     },
@@ -1481,9 +1484,9 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "scored against pre-P.L. 119-21 current law, where TCJA's larger "
             "standard deduction lapses and the itemizing population roughly "
             "doubles.",
-            "The calculator's yearly cost of the deduction is 22% to 27% under JCT's "
+            "The calculator's yearly cost of the deduction is 23% to 27% under JCT's "
             "(JCX-56-26) for fiscal 2026 to 2029, while the cap on state and local "
-            "taxes is above $40,000, and 10% under it for fiscal 2030, when the cap is "
+            "taxes is above $40,000, and 5% under it for fiscal 2030, when the cap is "
             "$10,000 again. Treasury's FY2027 edition has costs of half of JCT's and "
             "less on the same law.",
         ],
@@ -1562,35 +1565,25 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         "policy_factory": create_cap_charitable_deduction,
         "expected_10yr": -200.0,
         "source": UNPUBLISHED_FIGURE_SOURCE,
-        # Set by hand (``planning/lanes/REVIEW_older_figures.md``):
-        # ``create_cap_charitable_deduction``'s 12.5 a year was chosen so that
-        # adding the 40% response the module used then lands on -$200.0B. Lane H7
-        # (2026-09-11) replaced that response, which had no source, with the
-        # 0.220780 that CRS R40518's central price elasticity of giving (0.5,
-        # Appendix A report p. 27) implies on the module's own SOI charitable
-        # distribution. The 12.5 stayed, so the row moved 0.3% -> 12.5%.
-        #
-        # Since 2026-12-27 the money of the last tax year that arrives after the
-        # window is out of the score, which takes it from -174.9 to -168.8.
-        # ``tests/test_loo.py`` undoes both, the timing and the response --
-        # -174.9 x 1.40 / 1.220780 = -200.6 -- and requires that within 1% of
-        # the target.
-        "calibrated_to_target": True,
-        "notes": "Pease-style limitation",
+        # Until January 2027 the amount was a typed-in $12.5B a year, chosen so
+        # that the score landed on -$200.0B with a response of 40%. The limit is
+        # worked out on tax returns now (``charitable_gifts.py``), and nothing in
+        # it was set from this figure (``planning/lanes/REVIEW_gift_limit.md``).
+        "calibrated_to_target": False,
+        "notes": "A deducted dollar of gifts may save 28 cents at most",
         "limitations": [
-            "The calculator does not work this out. Its $12.5B a year was set "
-            "by hand so that, with the 40% response the calculator used then, "
-            "the score landed on $200B. The response is now 22%, from the "
-            "Congressional Research Service's review of studies of giving "
-            "(R40518), and 40% of each year's tax arrives in the next fiscal year. "
-            "Those two changes opened the gap.",
-            "The -$200B target is itself `secondhand` and sits in "
-            "EXAMINED_NOT_REVISED: the 28% limitation it points at is a real "
-            "Green Book proposal with a real score, but that proposal limits "
-            "the value of ALL itemized deductions plus several exclusions, so "
-            "its $645,538M is not a charitable-only cap. The residual is "
-            "therefore a distance from an unsourced figure rather than a "
-            "measurement against a document.",
+            "No document was found that prints $200B for this limit. CBO expected $171.5B over "
+            "FY2017-2026 from the same limit on every itemized deduction, so $200B is probably "
+            "not a score of gifts alone. The gap is a distance from a figure of unknown origin.",
+            "Within a class of income, gifts are the same part of everybody's list of deductions. "
+            "No table was found of how unequal they are. If gifts had nothing to do with the rest "
+            "of a list, the limit would raise about 6% more.",
+            "Everybody in a class of income has the same share of capital gains. Somebody who "
+            "lives on gains alone saves 20 cents on a dollar of gifts and would pay nothing more, "
+            "so the calculator may have too much at the top.",
+            "People give less when it costs them more, by 0.5% for each percent. That is the "
+            "middle value of the Congressional Research Service's report R40518. With its low and "
+            "high values, 0.1 and 0.79, the calculator would have $106.5B and $134.6B.",
         ],
     },
     "eliminate_step_up": {
@@ -1719,7 +1712,7 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "The Joint Committee on Taxation's list of tax expenditures (JCX-56-26) "
             "puts the cost of this deduction at $221.7B for fiscal 2027 to 2030 alone, "
             "more than Tax Foundation has for ending it over calendar 2027 to 2036. The "
-            "calculator is 21% under that list for fiscal 2026 to 2030. The Committee "
+            "calculator is 19% under that list for fiscal 2026 to 2030. The Committee "
             "for a Responsible Federal Budget prints savings of $350B over ten years "
             "and links to the same list.",
             "In many states the owners of a partnership can have the business pay their "
@@ -2472,9 +2465,10 @@ SURTAX_VALIDATION_SCENARIOS_COMPARE = {
         "limitations": [
             "How much people respond accounts for all of the gap and more, as for the surtax "
             "of the Budget Lab at Yale. With the response of gains that the Budget Lab "
-            "publishes and none of other income, the calculator gives -$1,692B.",
-            "Penn Wharton Budget Model has -$1,630.4B for the same years, with thresholds "
-            "that do not rise with prices.",
+            "publishes and none of other income, the calculator gives -$1,692B for calendar "
+            "2026 to 2035.",
+            "Penn Wharton Budget Model has -$1,630.4B for fiscal 2026 to 2035, with "
+            "thresholds that do not rise with prices.",
         ],
     },
 }
@@ -2826,8 +2820,8 @@ CLIMATE_VALIDATION_SCENARIOS_COMPARE = {
             "Tax Foundation has 80% of the emissions left in the first five years and 75% in "
             "the next five. The calculator works the response out from CBO's sensitivities.",
             "Tax Foundation takes 26% to 30% off for lower income and payroll taxes. The "
-            "calculator takes off 24% to 25%, the shares that the Joint Committee on Taxation has "
-            "for 2025 to 2029. The years before 2025 get the one of 2025.",
+            "calculator takes off 21.6% to 24.5%, the shares for these years that the Joint "
+            "Committee on Taxation published in February 2020.",
             "The page does not say whether its years are calendar or fiscal years. Its first "
             "year has a full year of the tax, so this row counts full calendar years.",
         ],

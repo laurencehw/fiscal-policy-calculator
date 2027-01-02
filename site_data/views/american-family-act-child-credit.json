@@ -4,6 +4,7 @@
     "available": true,
     "reason": null,
     "notes": [
+      "The score adds up families one by one, so this table is the score itself, split by income.",
       "This compares the proposal with today's child credit, which is $2,200 a child in 2026.",
       "The families come from the Census Bureau's survey of 2023 incomes. For 2026 they have the number of people and the incomes that the Congressional Budget Office projects. They include people who do not file a tax return today, because a credit that is paid out can reach them too. About 12 million of the families have no income that counts for tax, many of them living on Social Security, and they make up about a third of the lowest fifth."
     ],
@@ -567,31 +568,15 @@
         "methodology": "The calculator's own method for this kind of policy, with a behavioral response where that method has one.",
         "confidence": null,
         "notes": []
-      },
-      {
-        "model": "TPC-Microsim Pilot",
-        "ten_year_billions": 1455.057735,
-        "annual_billions": [
-          145.5057735,
-          145.5057735,
-          145.5057735,
-          145.5057735,
-          145.5057735,
-          145.5057735,
-          145.5057735,
-          145.5057735,
-          145.5057735,
-          145.5057735
-        ],
-        "methodology": "Works out one year's income tax for each household in the Census Bureau's survey under both laws, assumes that nobody changes what they do, and counts that year's difference for every year of the window.",
-        "confidence": "pilot",
-        "notes": [
-          "The survey is adjusted to match the IRS's counts of returns and income for 2023, and then raised to 2026 with the Congressional Budget Office's projection. Families that file no return are in it too.",
-          "This compares the proposal with today's child credit, which is $2,200 a child in 2026."
-        ]
       }
     ],
-    "skipped": [],
+    "skipped": [
+      {
+        "model": "TPC-Microsim Pilot",
+        "kind": "not_representable",
+        "reason": "The score already adds up these families, so this would be the score again."
+      }
+    ],
     "blockers": [],
     "warnings": []
   }

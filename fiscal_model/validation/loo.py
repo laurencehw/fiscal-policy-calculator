@@ -65,7 +65,8 @@ Leakage guard
 -------------
 :data:`LEAKAGE_TOLERANCE` — if a derived annual matches ``official / 10`` to
 within 0.5%, the base constant is the target restated and the case is
-downgraded to ``not_cross_validatable`` automatically. That single mechanical
+downgraded to ``not_cross_validatable`` automatically. The figures that the row had
+before count too (``target_revisions.py``). That single mechanical
 rule catches ``repeal_corporate_amt`` (AMT) and ``eliminate_step_up`` (tax
 expenditures) without any hand-maintained list.
 
@@ -116,7 +117,7 @@ from .specialized_household import (
     validate_estate_policy,
     validate_payroll_policy,
 )
-from .target_revisions import target_was_retired
+from .target_revisions import superseded_targets_for, target_was_retired
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -520,13 +521,17 @@ def _build_case(
         case.exclusion_reason = exclusion_reason or "no structural derivation available"
         return case
 
-    if _restates_target(derived_annual, official):
+    # An amount that was set from a figure the row had before is no independent one either.
+    earlier = (row.official_10yr_billions for row in superseded_targets_for(case_id))
+    for target in (official, *(figure for figure in earlier if figure is not None)):
+        if not _restates_target(derived_annual, target):
+            continue
         case.derivation = DERIVATION_NONE
         case.included = False
         case.exclusion_reason = (
             f"leakage guard: derived annual ${abs(derived_annual):,.1f}B equals the "
-            f"published target / {HORIZON_YEARS} "
-            f"(${abs(official) / HORIZON_YEARS:,.1f}B), so the base constant is the "
+            f"{'published' if target == official else 'former'} target / {HORIZON_YEARS} "
+            f"(${abs(target) / HORIZON_YEARS:,.1f}B), so the base constant is the "
             "answer key restated"
         )
         return case
@@ -689,7 +694,7 @@ def derive_amt_annual(case_id: str) -> float | None:
     leakage guard has to inspect.
 
     Corporate AMT returns ``None``: its only base constant,
-    ``CORPORATE_AMT["revenue_per_year"] = 22.0``, is the published $220B target
+    ``CORPORATE_AMT["revenue_per_year"] = 22.0``, is the row's former $220B target
     restated, and no published year path exists for CAMT to replace it.
     """
     if case_id not in ("extend_tcja_amt", "repeal_individual_amt"):
@@ -960,7 +965,7 @@ def derive_expenditure_annual(case_id: str) -> float | None:
     Rebuild a tax-expenditure benchmark from the module's yearly costs.
 
     The typed-in annuals are independent free parameters — there is no shared
-    mechanism linking, say, the employer health cap to the charitable one — so
+    mechanism linking, say, the employer health cap to the tax at death — so
     LOO can only mean: drop the calibrated constant and let the module's own
     reform-action rules run against ``JCT_TAX_EXPENDITURES``, the module's table
     of yearly costs. The amounts were typed in and credited to JCT's 2024 list,
@@ -995,11 +1000,12 @@ def run_tax_expenditure_loo() -> LOOReport:
     """
     Leave-one-out over the tax-expenditure benchmarks.
 
-    Three still carry a typed-in annual. Two are rebuilt from the yearly costs, and
-    the leakage guard leaves out the third, the older row on gains at death.
-    The mortgage row and the two older SALT rows have none since theirs went, so
-    their held-out score is the scored one, worked out on tax returns
-    (``mortgage_interest`` and ``salt_itemizers``). The employer health limit
+    Two still carry a typed-in annual. One is rebuilt from the yearly costs, and
+    the leakage guard leaves out the other, the older row on gains at death.
+    The mortgage row, the two older SALT rows and the limit on gifts have none
+    since theirs went, so their held-out score is the scored one, worked out on tax
+    returns (``mortgage_interest``, ``salt_itemizers`` and ``charitable_gifts``).
+    The employer health limit
     and the tax on gains at death that CBO scored in December 2026 never had one,
     and are listed with that reason.
     """
@@ -1008,9 +1014,9 @@ def run_tax_expenditure_loo() -> LOOReport:
         mechanism=(
             "Bottom-up from JCT_TAX_EXPENDITURES, the module's yearly costs (typed in, "
             "credited to JCT's 2024 list), through its own eliminate/cap/expand action "
-            "rules, and for the mortgage and SALT rows from who would itemize on 2023 tax "
-            "returns (mortgage_interest and salt_itemizers). The annuals that are still typed in "
-            "are independent constants, so "
+            "rules, and for the mortgage, SALT and gifts rows from who would itemize on 2023 tax "
+            "returns (mortgage_interest, salt_itemizers and charitable_gifts). The annuals that "
+            "are still typed in are independent constants, so "
             "nothing is 'held out' from a shared fit — the test is whether the yearly "
             "cost plus the reform rule reaches the score."
         ),

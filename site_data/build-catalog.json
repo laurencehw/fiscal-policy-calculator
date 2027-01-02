@@ -96,7 +96,7 @@
     "score": 2158.7,
     "area": "TCJA / Individual",
     "source": "Congressional Research Service",
-    "source_date": "2024-11",
+    "source_date": "2025-01",
     "source_url": "https://www.congress.gov/crs_external_products/R/HTML/R48286.web.html",
     "exclusive_groups": [
       "tcja-extension"
@@ -673,7 +673,7 @@
     "score": 1357.1,
     "area": "AMT",
     "source": "Congressional Research Service",
-    "source_date": "November 2024",
+    "source_date": "2025-01",
     "source_url": "https://www.congress.gov/crs_external_products/R/HTML/R48286.web.html",
     "exclusive_groups": [
       "individual-amt"
@@ -743,8 +743,8 @@
   },
   {
     "build_id": "amt-repeal-corporate",
-    "label": "⚖️ Repeal Corporate AMT (+$220B)",
-    "score": 220.0,
+    "label": "⚖️ Repeal Corporate AMT (+$222B)",
+    "score": 222.2,
     "area": "AMT",
     "source": "JCT (JCX-18-22)",
     "source_date": "August 2022",
@@ -1093,7 +1093,7 @@
   {
     "build_id": "charitable-deduction-cap",
     "label": "📋 Cap Charitable Deduction",
-    "score": -168.8,
+    "score": -122.6,
     "area": "Tax expenditures",
     "source": "This calculator (no published score)",
     "source_date": "",
@@ -1113,7 +1113,7 @@
     "status": {
       "status": "partially",
       "label": "Partly overtaken since proposed",
-      "note": "President Obama's budgets, the last of them for fiscal 2017, proposed a 28% limit on all itemized deductions. From 2026 the July 2025 law (P.L. 119-21) limits what those deductions save people in the top bracket to 35 cents on the dollar, and this score does not count that.",
+      "note": "President Obama's budgets, the last of them for fiscal 2017, proposed a 28% limit on all itemized deductions. From 2026 the July 2025 law (P.L. 119-21) limits what those deductions save people in the top bracket to 35 cents on the dollar, and this score starts from that.",
       "pre_2025_law": false,
       "scored_against": null,
       "starts_from": null,
@@ -2099,7 +2099,7 @@
     "status": {
       "status": "superseded",
       "label": "Superseded by later law",
-      "note": "The July 2025 law (P.L. 119-21) ended the credits for new and commercial clean vehicles acquired after September 30, 2025. The figure in this proposal's name is what the Joint Committee on Taxation estimated for that (JCX-35-25). This score measures the repeal against the law before July 2025, under which the credits continue.",
+      "note": "The July 2025 law (P.L. 119-21) ended the credits for new and commercial clean vehicles acquired after September 30, 2025. The Joint Committee on Taxation estimated that this saves $182 billion over FY2025-2034 (JCX-35-25). This score measures the repeal against the law before July 2025, under which the credits continue.",
       "pre_2025_law": true,
       "scored_against": null,
       "starts_from": null,

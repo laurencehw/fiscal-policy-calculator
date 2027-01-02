@@ -83,7 +83,8 @@ rates, standard deduction and AMT they face, because every published score was
 measured on its own.
 
 Ending the deduction for mortgage interest, and capping the interest a return may
-deduct, are worked out on the same returns by ``mortgage_interest``. The cap on state
+deduct, are worked out on the same returns by ``mortgage_interest``, and a limit on
+what a dollar of gifts to charity may save by ``charitable_gifts``. The cap on state
 and local taxes in ``salt_baseline`` matters there too, because it decides who
 itemizes.
 
@@ -116,8 +117,8 @@ off the same sentence. Lane H7 asked the same question of the five magnitudes
 one at a time, and **two of the five have a document**. Those two are in
 :data:`OFFSET_MAGNITUDES`, keyed on the reform exactly as the directions are:
 mortgage repeal on Poterba & Sinai's own pair of published figures, and the
-charitable benefit-rate ceiling on an identity whose only input is a published
-price elasticity of giving. SALT's is zero, because CBO names a response and
+limit on gifts to charity on a published price elasticity of giving, which
+``charitable_gifts`` applies return by return. SALT's is zero, because CBO names a response and
 gives no size for it. The other two -- employer health and retirement -- are
 still unsourced, stay in :data:`BEHAVIORAL_ELASTICITIES`, and carry the searches
 that failed in ``planning/lanes/HSD_h7_expenditure_magnitudes.md`` section 1.
@@ -130,6 +131,7 @@ from typing import Any, Literal
 
 import numpy as np
 
+from .charitable_gifts import GIVING_FALLS_BY, GiftYear, gift_deduction_in
 from .edition import current_edition
 from .mortgage_interest import interest_deduction_in
 from .policies import PolicyType, TaxPolicy
@@ -137,7 +139,6 @@ from .receipts_timing import GAINS_AT_DEATH, ITEMIZED_DEDUCTIONS, TimedPart
 from .salt_itemizers import RestOfLaw, deduction_in
 from .tax_expenditure_distributions import (
     CAP_INDEXATION_SERIES_NOTE,
-    DeductionDistribution,
     load_deduction_distribution,
     load_premium_distribution,
     price_index_factor,
@@ -204,21 +205,20 @@ EXPENDITURE_MODE_DERIVED = "derived"
 EXPENDITURE_MODES = (EXPENDITURE_MODE_REPORTED, EXPENDITURE_MODE_DERIVED)
 
 #: The default (Decision 1). It matters only for a reform with a typed-in
-#: amount, and three of those are compared with an outside figure:
+#: amount, and two of those are compared with an outside figure:
 #:
 #: ===========================  ===========  ==========  =========
 #: Benchmark                    Target       Reported    Derived
 #: ===========================  ===========  ==========  =========
 #: ``cap_employer_health``      -$450B       +0.1%       +88.0%
-#: ``cap_charitable``           -$200B       +12.5%      +24.2%
 #: ``eliminate_step_up``        -$500B       -4.7%       -20.1%
 #: ===========================  ===========  ==========  =========
 #:
-#: No document prints any of the three targets, and each amount was set to reach
-#: its target, so the reported column says nothing about accuracy. (The
-#: charitable amount missed its target once lane H7 found a source for the
-#: response.) The SALT and mortgage reforms carry no amount and are worked out in
-#: either mode.
+#: No document prints either target, and each amount was set to reach its target,
+#: so the reported column says nothing about accuracy. No amount is typed in for a
+#: reform of SALT, for the end of the deductions for mortgage interest and for gifts
+#: to charity, for a cap on interest, or for a limit on what a dollar of gifts may
+#: save. Those are worked out on tax returns in either mode.
 EXPENDITURE_APP_MODE = EXPENDITURE_MODE_REPORTED
 
 #: What the *held-out* validation path scores. ``validation/loo.py``'s
@@ -598,7 +598,7 @@ TAX_EXPENDITURE_DATA_KEYS = {
 #: Lane W7 left all five of these alone while settling the direction question,
 #: and lane H7 asked each of them for a document. **Two found one and left this
 #: table's reach**: ``MORTGAGE_INTEREST`` under ``eliminate`` and ``CHARITABLE``
-#: under a benefit-rate ``cap`` now resolve through :data:`OFFSET_MAGNITUDES`,
+#: under a limit on its worth now resolve through :data:`OFFSET_MAGNITUDES`,
 #: so the 0.10 and 0.40 below are no longer read by any reform this module
 #: ships. They stay because deleting them would send a *different* charitable
 #: or mortgage reform -- a floor, a dollar cap -- through to the factories'
@@ -786,9 +786,8 @@ OFFSET_DIRECTIONS: dict[tuple[TaxExpenditureType, str], OffsetDirectionRule] = {
 #:     quantity this module multiplies by and nothing has to be converted.
 #: ``PRICE_ELASTICITY_ON_BENEFIT_RATE_CEILING``
 #:     The source prints a *price elasticity of the deducted item*, which is a
-#:     different quantity, and the identity in
-#:     :meth:`~fiscal_model.tax_expenditure_distributions.DeductionDistribution.benefit_rate_ceiling_offset_share`
-#:     converts it on the reform's own base distribution.
+#:     different quantity. :func:`~fiscal_model.charitable_gifts.price_gifts` applies
+#:     it to each return, and the share is what that adds to the year's effect.
 class OffsetMagnitudeKind(Enum):
     PUBLISHED_SHARE = "published_share"
     PRICE_ELASTICITY_ON_BENEFIT_RATE_CEILING = "price_elasticity_on_benefit_rate_ceiling"
@@ -866,10 +865,10 @@ OFFSET_MAGNITUDES: dict[tuple[TaxExpenditureType, str], OffsetMagnitudeRule] = {
     ),
     (TaxExpenditureType.CHARITABLE, "cap"): OffsetMagnitudeRule(
         kind=OffsetMagnitudeKind.PRICE_ELASTICITY_ON_BENEFIT_RATE_CEILING,
-        price_elasticity=0.5,
+        price_elasticity=GIVING_FALLS_BY,
         cap_unit=CapUnit.BENEFIT_RATE,
         source=(
-            "Congressional Research Service, R40518, Charitable Contributions: "
+            "Congressional Research Service (CRS), R40518, Charitable Contributions: "
             "The Itemized Deduction Cap and Other FY2011 Budget Options -- a "
             "whole report on this reform, a 28 percent ceiling on the value of "
             "itemized deductions. Appendix A reviews the panel literature study "
@@ -877,11 +876,10 @@ OFFSET_MAGNITUDES: dict[tuple[TaxExpenditureType, str], OffsetMagnitudeRule] = {
             "elasticity of 0.5 is used.' Table 3 (report p. 9) carries the band "
             "it was chosen from -- low 0.1, central 0.5, high 0.79. This is a "
             "PRICE elasticity of giving, not a share of a revenue effect; "
-            "DeductionDistribution.benefit_rate_ceiling_offset_share converts "
-            "it on the reform's own SOI base. At a 28 percent ceiling that "
-            "gives 0.2208, against the 0.40 this module carried unsourced -- "
-            "which inverts to a price elasticity of about 0.91, above the whole "
-            "of CRS's band."
+            "charitable_gifts.price_gifts applies it to each return whose last "
+            "dollar of gifts saves more than the limit, and taxes what is no "
+            "longer given at the limit's rate. Until September 2026 this module "
+            "carried a share of 0.40 without a source."
         ),
     ),
 }
@@ -971,6 +969,8 @@ class TaxExpenditurePolicy(TaxPolicy):
             raise ValueError(f"cap_amount must not be negative, got {self.cap_amount}")
         if self.cap_rate is not None and not 0.0 <= self.cap_rate <= 1.0:
             raise ValueError(f"cap_rate must be a rate in [0, 1], got {self.cap_rate}")
+        if self.cap_rate is not None:
+            self.cap_unit = CapUnit.BENEFIT_RATE
         super().__post_init__()
 
     def get_expenditure_data(self) -> dict:
@@ -979,15 +979,6 @@ class TaxExpenditurePolicy(TaxPolicy):
         return JCT_TAX_EXPENDITURES.get(key, {})
 
     # -- distributions ----------------------------------------------------
-
-    def rate_limited_deduction(self) -> DeductionDistribution | None:
-        """IRS claims by income class, when the reform limits a deduction's tax rate."""
-        if self.action != "cap" or self.cap_rate is None:
-            return None
-        spec = self.get_expenditure_data().get("base_distribution")
-        if spec is None or spec["kind"] != "deduction":
-            return None
-        return load_deduction_distribution(spec["column"])
 
     def cap_index_factor(self, data: dict, year: int) -> float:
         """
@@ -1093,6 +1084,8 @@ class TaxExpenditurePolicy(TaxPolicy):
             return self._salt_static_revenue_effect(year)
         if self.takes_away_mortgage_interest():
             return self._mortgage_static_revenue_effect(year)
+        if self.limits_worth_of_gifts():
+            return self._gifts_in(year).taken
 
         data = self.get_expenditure_data()
         baseline_cost = data.get("annual_cost", 50.0)
@@ -1184,9 +1177,40 @@ class TaxExpenditurePolicy(TaxPolicy):
             law=self.salt_rest_of_law,
         ).cost
 
+    def most_a_gift_may_save(self) -> float | None:
+        """What a deducted dollar of gifts to charity may save, where this reform limits it.
+
+        Nothing, where the deduction ends. A cap in dollars of gifts is another reform and
+        reads the yearly amount on file.
+        """
+        if self.expenditure_type is not TaxExpenditureType.CHARITABLE:
+            return None
+        if self.action == "eliminate":
+            return 0.0
+        return self.cap_rate if self.action == "cap" else None
+
+    def limits_worth_of_gifts(self) -> bool:
+        """Whether this reform limits what a dollar of gifts to charity may save."""
+        return self.most_a_gift_may_save() is not None
+
+    def _gifts_in(self, year: int | None) -> GiftYear:
+        """What the limit on gifts raises in one tax year, and what giving less adds."""
+        tax_year = self.start_year if year is None else int(year)
+        return gift_deduction_in(
+            tax_year,
+            salt_cap_in_year(self.salt_baseline, tax_year),
+            worth_at_most=float(self.most_a_gift_may_save() or 0.0),
+            incomes=self.salt_incomes,
+            law=self.salt_rest_of_law,
+        )
+
     def worked_out_on_returns(self) -> bool:
         """Whether the score comes from the tax returns of ``salt_itemizers``."""
-        return self.uses_salt_cap_path() or self.takes_away_mortgage_interest()
+        return (
+            self.uses_salt_cap_path()
+            or self.takes_away_mortgage_interest()
+            or self.limits_worth_of_gifts()
+        )
 
     def own_edition(self) -> str | None:
         """The incomes such a reform is worked out on. Other reforms name none."""
@@ -1212,8 +1236,8 @@ class TaxExpenditurePolicy(TaxPolicy):
     ) -> tuple[TimedPart, ...] | None:
         """How a year's cost of a tax break reaches the budget.
 
-        The deductions for state and local taxes and for mortgage interest are worked out
-        for tax years. The other amounts are like those in the Joint Committee's yearly
+        The deductions for state and local taxes, for mortgage interest and for gifts to
+        charity are worked out for tax years. The other amounts are like those in the Joint Committee's yearly
         list, which is for fiscal years, so a change that begins in January only misses
         part of the first one.
         """
@@ -1284,37 +1308,29 @@ class TaxExpenditurePolicy(TaxPolicy):
         3. the policy's own ``behavioral_elasticity``, which every calibrated
            factory sets to ``0.0``.
 
-        A derived rule is evaluated against this policy's own base
-        distribution, so the answer moves with the cap rate rather than being
-        a constant that happens to have been computed at 28 percent. An
-        expenditure with no transcribed distribution cannot carry a derived
-        rule and falls back to (2) rather than raising -- the static path is
-        where a missing distribution is a hard error, because there it changes
-        the score rather than a haircut on it.
+        For the limit on gifts to charity the share is the start year's, because
+        the returns at the limit differ from year to year. A score takes each
+        year's own share (:meth:`estimate_behavioral_offset_for_year`).
         """
+        if self.limits_worth_of_gifts():
+            return self._response_share_of_gifts(None)
         rule = self.offset_magnitude_rule()
-        if rule is not None:
-            if rule.kind is OffsetMagnitudeKind.PUBLISHED_SHARE:
-                return float(rule.share or 0.0)
-            derived = self._derived_offset_magnitude(rule)
-            if derived is not None:
-                return derived
+        if rule is not None and rule.kind is OffsetMagnitudeKind.PUBLISHED_SHARE:
+            return float(rule.share or 0.0)
         return BEHAVIORAL_ELASTICITIES.get(
             self.expenditure_type,
             self.behavioral_elasticity,
         )
 
-    def _derived_offset_magnitude(self, rule: OffsetMagnitudeRule) -> float | None:
-        """Evaluate a derived magnitude rule, or ``None`` if it cannot be."""
-        if self.cap_rate is None:
-            return None
-        spec = self.get_expenditure_data().get("base_distribution")
-        if spec is None or spec.get("kind") != "deduction":
-            return None
-        return load_deduction_distribution(spec["column"]).benefit_rate_ceiling_offset_share(
-            float(self.cap_rate),
-            float(rule.price_elasticity or 0.0),
-        )
+    def _response_share_of_gifts(self, year: int | None) -> float:
+        """What giving less adds to the limit's effect in a year, as a share of it."""
+        gifts = self._gifts_in(year)
+        return gifts.response / gifts.taken if gifts.taken else 0.0
+
+    def estimate_behavioral_offset_for_year(self, static_effect: float, year: int) -> float:
+        if self.limits_worth_of_gifts() and self._typed_in_amount() is None:
+            return self._offset_of(static_effect, self._response_share_of_gifts(year))
+        return super().estimate_behavioral_offset_for_year(static_effect, year)
 
     def estimate_behavioral_offset(self, static_effect: float) -> float:
         """
@@ -1345,11 +1361,12 @@ class TaxExpenditurePolicy(TaxPolicy):
         each. See
         ``planning/lanes/HSD_h7_expenditure_magnitudes.md`` section 1.
         """
-        elasticity = self.resolved_offset_magnitude()
-        if elasticity == 0:
-            return 0.0
-        magnitude = abs(static_effect) * elasticity
+        return self._offset_of(static_effect, self.resolved_offset_magnitude())
 
+    def _offset_of(self, static_effect: float, share: float) -> float:
+        if share == 0:
+            return 0.0
+        magnitude = abs(static_effect) * share
         if self.resolved_offset_direction() is OffsetDirection.MAGNIFY:
             return math.copysign(magnitude, -static_effect)
         return math.copysign(magnitude, static_effect)
@@ -1375,21 +1392,19 @@ def estimate_expenditure_revenue(policy: TaxExpenditurePolicy) -> dict:
     finding 6.
     """
     annual_static = policy.estimate_static_revenue_effect(0)
+    years = range(policy.start_year, policy.start_year + 10)
     if policy.scores_by_year():
         annual_effects = np.array(
-            [
-                policy.estimate_static_revenue_effect_for_year(0, year=year)
-                for year in range(policy.start_year, policy.start_year + 10)
-            ]
+            [policy.estimate_static_revenue_effect_for_year(0, year=year) for year in years]
         )
     else:
         growth_rate = policy.get_expenditure_data().get("growth_rate", 0.03)
         annual_effects = annual_static * ((1 + growth_rate) ** np.arange(10))
 
     ten_year_static = np.sum(annual_effects)
-    # The response is a fixed share of each year's effect.
     ten_year_behavioral = sum(
-        policy.estimate_behavioral_offset(float(effect)) for effect in annual_effects
+        policy.estimate_behavioral_offset_for_year(float(effect), year)
+        for effect, year in zip(annual_effects, years, strict=True)
     )
 
     return {

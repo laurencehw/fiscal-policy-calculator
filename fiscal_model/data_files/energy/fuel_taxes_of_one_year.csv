@@ -1,0 +1,10 @@
+# Federal taxes on a fuel that ran from January 1 to December 31 of one year, as the staff of the
+# Joint Committee on Taxation scored them. Typed on January 1, 2027, in millions of dollars. Each
+# line adds up to the total that the table prints. They say how much of a calendar year's tax on
+# a fuel arrives in the fiscal year of the same number, after what other taxes lose.
+#   2020: https://www.jct.gov/getattachment/d4ba73c5-07f3-4353-b863-e3a32d7d7e03/x-54r-19-5237.pdf
+#   2021: https://www.jct.gov/getattachment/c0ae3ddb-47e8-471a-8db5-e29f5551061a/x-24-20.pdf
+# The plan, with the rule for which lines count: planning/lanes/REVIEW_carbon_tax_arrival.md
+year,fuel,law,document,page,same_fiscal_year,next_fiscal_year
+2020,coal,Public Law 116-94,JCX-54R-19,4,121,41
+2021,coal,Public Law 116-260,JCX-24-20,4,119,28

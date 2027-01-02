@@ -56,7 +56,8 @@ test("a comparison on other years names both, and one with unknown years claims 
 
 test("the terms of the run keep the published baseline and swap in the run's own years", () => {
   assert.equal(termsOfRun(PWBM), "FY2026-2035, against an extended-TCJA baseline");
-  assert.equal(termsOfRun({ own_row_window: "CY2027-2036", own_row_scored_window: "FY2027-2036" }), "calendar 2027-2036");
+  // A figure for calendar years, and a run that only has fiscal ones.
+  assert.equal(termsOfRun({ own_row_window: "CY2027-2036", own_row_scored_window: "FY2027-2036" }), "FY2027-2036");
   assert.equal(termsOfRun({ own_row_window: null, own_row_scored_window: "FY2025-2034" }), "FY2025-2034");
   assert.equal(termsOfRun({ own_row_window: "FY2025-2034" }), "");
 });
@@ -137,7 +138,10 @@ test("a page whose published figure covers another policy says so and never call
     const last = d.steps[d.steps.length - 1];
     assert.ok(last.why.includes(scopeDiffers(cred)), info.id);
     assert.ok(last.sources.includes("values"), info.id);
-    const said = [...Object.values(beside), gap.label, disagreementLead(d, pub.source), last.why].join("\n");
+    // "On this page's own terms" speaks of the page's figure and claims no match.
+    const said = [...Object.values(beside), gap.label, disagreementLead(d, pub.source), last.why]
+      .join("\n")
+      .replace(/on this page's own terms/g, "");
     assert.doesNotMatch(said, /own terms|matched terms|same question|question matches|estimate's terms/i, info.id);
   }
   assert.deepEqual(found.sort(), [

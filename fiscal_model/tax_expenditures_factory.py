@@ -1,9 +1,10 @@
 """
 Factory functions for tax expenditure reform policies.
 
-There are two kinds. The SALT and mortgage factories carry no typed-in amount,
-whichever ``mode`` is asked for. ``salt_itemizers`` and ``mortgage_interest`` work
-their scores out from who would itemize.
+There are two kinds. The factories for state and local taxes, mortgage interest and
+gifts to charity carry no typed-in amount, whichever ``mode`` is asked for.
+``salt_itemizers``, ``mortgage_interest`` and ``charitable_gifts`` work their scores
+out from who would itemize.
 
 The others carry an ``annual_revenue_change_billions`` that was set by hand to
 reach an outside figure. They default to
@@ -236,12 +237,11 @@ def create_cap_charitable_deduction(
     mode: str = EXPENDITURE_APP_MODE,
 ) -> TaxExpenditurePolicy:
     """
-    Create policy to cap charitable deduction value at a fixed rate.
+    Limit what a deducted dollar of gifts to charity may save to ``cap_rate``.
 
-    A Pease-style rate ceiling: the deduction still reduces taxable income but
-    its value is limited to ``cap_rate``, so filers above that rate lose the
-    difference. Scored against the charitable-deduction distribution by AGI
-    class rather than a flat share.
+    The deduction stays. A dollar of gifts that takes income out of a bracket
+    above ``cap_rate`` saves only that rate. What it raises, and how much less
+    people would give, is worked out on tax returns by ``charitable_gifts``.
     """
     return TaxExpenditurePolicy(
         name=f"Cap Charitable Deduction at {cap_rate*100:.0f}%",
@@ -252,7 +252,6 @@ def create_cap_charitable_deduction(
         cap_rate=cap_rate,
         cap_unit=CapUnit.BENEFIT_RATE,
         behavioral_elasticity=0.0,
-        annual_revenue_change_billions=12.5,
         start_year=start_year,
         duration_years=duration_years,
         mode=mode,

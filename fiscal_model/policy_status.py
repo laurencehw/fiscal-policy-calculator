@@ -649,8 +649,8 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     "🌱 Repeal EV Credits (-$182B)": PolicyStatus(
         "superseded",
         "The July 2025 law (P.L. 119-21) ended the credits for new and commercial "
-        "clean vehicles acquired after September 30, 2025. The figure in this proposal's "
-        "name is what the Joint Committee on Taxation estimated for that (JCX-35-25). "
+        "clean vehicles acquired after September 30, 2025. The Joint Committee on Taxation "
+        "estimated that this saves $182 billion over FY2025-2034 (JCX-35-25). "
         "This score measures the repeal against the law before July 2025, under which "
         "the credits continue.",
         pre_2025_law=True,
@@ -696,7 +696,7 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         f"{_TEMPORARY_DEDUCTION_NOTE} CBO estimated the cost of that in August 2025.",
     ),
     # ── Taxes that later law has partly overtaken, or left alone ─────────
-    "⚖️ Repeal Corporate AMT (+$220B)": _complete_list(
+    "⚖️ Repeal Corporate AMT (+$222B)": _complete_list(
         "proposed",
         f"A bill {_THE_119TH}, the Book Minimum Tax Repeal Act (S. 796), would end this "
         "tax, which the Inflation Reduction Act of 2022 created.",
@@ -706,7 +706,7 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "President Obama's budgets, the last of them for fiscal 2017, proposed a 28% "
         "limit on all itemized deductions. From 2026 the July 2025 law (P.L. 119-21) "
         "limits what those deductions save people in the top bracket to 35 cents on the "
-        "dollar, and this score does not count that.",
+        "dollar, and this score starts from that.",
     ),
     # ── Drug prices ──────────────────────────────────────────────────────
     "💊 Expand Drug Negotiation": _drug_prices(
