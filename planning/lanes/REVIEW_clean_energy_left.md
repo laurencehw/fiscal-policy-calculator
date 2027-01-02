@@ -62,3 +62,26 @@ package can pick it. If one does, its card and its total change, and I list that
 - Credits that companies earned before 2027 and could not use yet. They could still use them later.
 - Companies would build less and deduct less, and so pay more tax.
 - Prices of electricity and fuel.
+
+## 7. Changed before any score was run (07:05 UTC)
+
+Build lists only proposals with a published score, so the page in section 2 would not join it. Tax Foundation's smaller step has one. It
+gets a page of its own, next to the other one and with the same method:
+
+- **End the clean-energy credits that are left** (`clean-energy-credits-end`), as in section 2. It has no published score, and says so.
+- **Halve the credits for clean electricity and end two others** (`clean-energy-credits-halve`), from January 1, 2027, as in Tax Foundation's
+  Option 75. Half of what the list has for electricity by output and by investment and for nuclear plants, and all of clean fuel and stored
+  carbon. This page joins Build. The two exclude each other there.
+
+Tax Foundation also ends the extra amounts for certain places and the rules on wages. Half of the list's amount stands for both. In the real-policy
+check the first fiscal year counts three quarters of the companies' part, as on the page. I left that out of the $133 billion in
+the head of this plan, and it takes several billion off.
+
+| | Expected |
+|---|--:|
+| `clean-energy-credits-halve`, fiscal 2026 to 2035 | -$112B to -$124B |
+| With economic feedback | -$140B to -$170B |
+| `halve_clean_energy_credits`, 2027 to 2036 | -$118B to -$130B, from 5% under to 5% above Tax Foundation |
+| Real-policy checks | 25.9% to 26.1% over 78 |
+
+The rest of section 5 stands.
