@@ -7,12 +7,19 @@ import { listOf, money } from "./format";
 export const MAX_COMPARE = 3;
 
 /**
- * The pair the home page opens on. Both proposals carry a published score of
- * their own with no constant fitted to it: the first is the one preset whose
- * own published score is an option check, and the second is a real-policy check
- * against Tax Foundation's July 2026 score of the same rate on today's law.
+ * The default pair for the Compare page's first starting set. Both proposals carry
+ * a published score of their own with no constant fitted to it.
  */
 export const DEFAULT_PAIR = ["top-rate-39-6", "corporate-28pct"] as const;
+
+/**
+ * The pair the home page opens on. Picked by a rule enforced in home.test.ts:
+ * one proposal that adds to the deficit and one that reduces it, both live
+ * (not archived), both home candidates (homeCandidateFor), and each with an
+ * own-row gap strictly between the smallest and largest own-row gap among the
+ * candidates so neither is the best or worst match.
+ */
+export const HOME_PAIR = ["overtime-deduction-permanent", "ss-cap-eliminate"] as const;
 
 /**
  * What an empty Compare page offers. The page says that every proposal in these sets has a published score and that
