@@ -32,7 +32,7 @@ Four things, all on the exclusion for employer health coverage.
 | The same | [CBO 51298](https://www.cbo.gov/system/files/2024-06/51298-2024-06-healthinsurance.pdf), June 2024, Table 2, p. 3 | 2024 to 2034: 384, 414, 477, 518, 542, 567, 594, 623, 653, 683, 714 |
 | The same | [CBO 62539](https://www.cbo.gov/publication/62539), July 2026, Table A-1 | 2026 to 2036: 471, 508, 540, 572, 603, 636, 670, 705, 743, 784, 827 (on file) |
 | The two parts, by fiscal year. Without the medical deduction | The Treasury's lists for [fiscal 2026](https://home.treasury.gov/policy-issues/tax-policy/tax-expenditures) (November 2024, line 127, note 6) and fiscal 2028 (December 2026, line 128, note 5). Both spreadsheets are on file since pull request 495 | 2030: $404.7B and $207.5B on the older list, $370.6B and $226.3B on the newer one |
-| Spending per person in private insurance, which CBO uses for premiums, grows 5% a year | 57962, p. 6 (2022 to 2032); [59273](https://www.cbo.gov/publication/59613), September 2023, p. 11 (2023 to 2033); 62539, p. 15 (2026 to 2036) | 5% in all three |
+| Spending per person in private insurance, which CBO uses for premiums, grows 5% a year | 57962, p. 6 (2022 to 2032); [59273](https://www.cbo.gov/publication/59273), September 2023, p. 11 (2023 to 2033); 62539, p. 15 (2026 to 2036) | 5% in all three |
 | The limits and the 75th percentiles | CBO's options of [December 2022](https://www.cbo.gov/budget-options/58627), of December 2024 (publication 60557, p. 66) and of [December 2026](https://www.cbo.gov/budget-options/62988) | 2022: $8,900 and $21,600 in 2026, $11,200 and $27,600. 2024: $10,000 and $24,400 in 2028, $12,700 and $31,300. 2026: $12,000 and $29,100 in 2030, $15,200 and $37,500 |
 
 - **The Treasury's two parts add up to CBO's whole.** They come to 102% of it in 2026, 99% in 2030 and 96% in
@@ -160,3 +160,28 @@ or two, so it does not lie in the split.
 **What is left open.** The score leaves out contributions to health accounts and the payroll tax on wages that
 replace coverage. Both would make it larger. CBO's estimates on both taxes could join as comparisons. That needs a
 plan of its own, with the targets registered first.
+
+## 7. A second reader, January 2, 2027
+
+Gemini worked the three ten-year amounts out again from the data files, with code of its own, and got the same
+totals: −$604.3B for the page, −$701.8B for the option of December 2024 and −$556.6B for the one of December 2022. It
+also found one fault in the code and some texts that no longer fit. I checked each finding before changing anything.
+
+**The prices of the oldest option are a year off.** The tax law moves an amount with the chained CPI of the year before.
+CBO's tax parameters work that way, and the page and the option of 2024 take their prices from there. The option of
+2022 takes the growth of consumer prices in the same calendar years instead. It should take it one year earlier, as
+`projections_by_date.py` does for the tax brackets. This corrects the code and is not a new method. The result is known
+before the run, because the reader worked it out: the row `cbo2023_opt6_employer_health_income_only` goes from −556.6 to
+−556.0, and its gap from 14.5% to 14.6%. The page and the two other rows must stay as they are.
+
+**Corrected with it, without any effect on a score:**
+
+- Asking for the cost of the exclusion in fiscal 2022 or 2023 stopped with an unclear error, because the Treasury's list on
+  file begins with 2024. It now says which year is missing. No page and no comparison asks for those years.
+- The record of the row `employer_health_limit_median` still named the Joint Committee's cost and gave −$500.9B for
+  CBO's option of 2024. The record of that option still named the old module.
+- `docs/BASELINE_ROLLOVER.md` still named the Joint Committee's list as the source for employer health coverage.
+- The equation in the methods reference used one name for the share of a fiscal year and the share of a calendar year.
+- The Joint Committee's example is on page 11 of JCX-56-26 alone. CBO's publication of September 2023 is number 59273.
+- Found beside it: the methods reference still said that the amounts for the larger premium credits were set by
+  hand. Since pull request 497 they are CBO's.
