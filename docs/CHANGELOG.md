@@ -29,7 +29,7 @@ published figure.
   none (39 before). Build's overlaps of this page with five others are worked out on the same rule. Beside a top rate of 39.6%
   the two raise more together, by 4.7% of the rate's score (4.1% before). Without the cap on state and local taxes the limit
   raises 11% less, because more of the people it reaches then pay the minimum tax. Build took 7% of it off before.
-- **A second reader** listed ten faults, and nine led to a change. Gifts that save no tax no longer count in the response, which
+- **A second reader** listed ten faults. Eight are corrected, and two are described as simplifications. Gifts that save no tax no longer count in the response, which
   took $0.2B off the score. In the Python package, a limit written by hand got the response of another kind of limit, and an end to
   the deduction added up a typed $70B a year. Both are worked out on the returns now. The older app listed four pages on itemized
   deductions as scored by its second model, which then declined them.

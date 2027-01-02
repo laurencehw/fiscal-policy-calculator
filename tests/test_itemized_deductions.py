@@ -150,7 +150,8 @@ def test_what_other_limits_raise_is_what_the_record_says():
 
     # The same in words, in the methods document and on the page about gifts.
     document = (Path(__file__).parents[1] / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8")
-    assert f"Tax Foundation's estimate is {1 - 169.0 / raised:.0%} below the calculator's." in document
+    share = f"{1 - 169.0 / raised:.0%} below the calculator's ${raised:.1f}B."
+    assert f"Tax Foundation has $169.0B over calendar 2027 to 2036, {share}" in document
     assert "about a third above the calculator's" in " ".join(document.split())
     for limit, penn_wharton in ((0.32, 110.4), (0.24, 475.3)):
         assert penn_wharton / ten_years(limit) == pytest.approx(4 / 3, abs=0.05)

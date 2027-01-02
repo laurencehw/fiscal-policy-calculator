@@ -223,6 +223,9 @@ ends at 60% of income. Both make the top class a little too low or too high by c
 
 ## 10. Outcome (January 1, 2027, 22:55 UTC)
 
+Section 11 corrects the response. With that the page has −$122.6B, and −$158.3B with economic feedback. What follows is
+what stood before it.
+
 Every range of sections 5, 8 and 9 that still stood held. In billions of dollars:
 
 | | Before | Range | Result |
@@ -311,3 +314,27 @@ overlaps and no page. With the end of the SALT cap the limit should raise $10B t
 deduction for state and local taxes $5B to $20B less, and with the $40,000 cap kept up to $3B more. Ending the deduction for
 gifts should raise $690B to $730B over fiscal 2026 to 2035. The overlap with the end of the deduction for mortgage interest
 stays within 0.1 points of −1.7%.
+
+**What came of it (January 1, 2027, 23:54 UTC).**
+
+| | Expected | Result |
+|---|---|---|
+| The page, ten years | −$122.5B to −$122.7B | −$122.6B |
+| With economic feedback | −$158.1B to −$158.5B | −$158.3B |
+| What the response adds to the limit | 19.5% to 20.0% | 19.6% in 2026, 19.8% in 2035 |
+| The row `cap_charitable`, beside 200 | 38.5% to 38.9% under | 38.7% under |
+| Ending the deduction for gifts, which no page does | −$690B to −$730B | −$709.8B |
+| The limit beside the end of the SALT cap | $10B to $20B more than alone | **$13.9B less**, 11.4% of this page |
+| Beside the end of the deduction for state and local taxes | $5B to $20B less | **$3.3B less**, 2.7% |
+| Beside the $40,000 cap kept | up to $3B more | $0.1B more |
+| The overlap with the end of the deduction for mortgage interest | within 0.1 points of −1.7% | −1.7% |
+
+Two expectations failed. In the first I had the sign wrong. Without a cap more of the people with high incomes pay the minimum
+tax, where a dollar of gifts saves 26 or 28 cents, and the limit takes less from them or nothing. With the minimum tax left out
+of the itemized return, four fifths of the fall in 2026 are gone. The household file has the same sign, with $9.2B. In the
+second I had taken the fall for larger than it is.
+
+With the low and the high response of giving the score is −$106.4B and −$134.2B. The simulation that draws each return agrees
+with the corrected response within 1%. Finding 9 is about four pages and not five, because the page that keeps the $40,000 cap was
+declined already: it changes nothing before 2030. Findings 3 and 5 stay as simplifications that the code and the methods
+document name.
