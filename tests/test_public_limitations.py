@@ -275,13 +275,45 @@ def test_a_page_names_the_year_its_proposal_starts(preset_id, sentence):
     assert sentence.format(year=policy.start_year) in texts
 
 
-def test_the_clean_energy_page_names_its_set_amount():
-    """The page says where its amount came from, so the amount must be the module's."""
-    from fiscal_model.climate import CLIMATE_BASELINE
-
-    assert f"${CLIMATE_BASELINE['ira_total_10yr_billions']:.0f}B, evenly" in " ".join(
-        PUBLIC_LIMITATIONS["ira-clean-energy-repeal"]
+def test_the_clean_energy_pages_quote_the_treasurys_list():
+    """Every share and year that the three pages name is the list's."""
+    from fiscal_model.climate import (
+        BEFORE_JULY_2025,
+        CREDITS,
+        LAST_YEAR,
+        cost_in,
+        cost_of_keeping,
+        years_of,
     )
+
+    everything, vehicles, keeping = (
+        " ".join(PUBLIC_LIMITATIONS[preset_id])
+        for preset_id in ("ira-clean-energy-repeal", "ev-credit-repeal", "ira-clean-energy-extend")
+    )
+    _, last = years_of(BEFORE_JULY_2025)
+    assert LAST_YEAR == 2032
+    for text in (everything, vehicles, keeping):
+        assert f"The list ends with {last}, and I use its amounts for {last} again" in text
+
+    top = cost_in("vehicles", LAST_YEAR)
+    assert top.total == max(cost_in("vehicles", year).total for year in range(2024, last + 1))
+    assert f"rises to ${top.total:.1f} billion in 2032" in vehicles
+    assert f"They cost ${top.total:.1f} billion in 2032" in keeping
+    assert f"In 2034 they bring in ${-cost_in('vehicles', 2034).total:.1f} billion" in keeping
+
+    # Nine tenths of the unpaid tax in the vehicles line is companies' tax.
+    tax = [cost_in("vehicles", year)[:2] for year in range(2025, last + 1)]
+    companies = sum(one[0] for one in tax)
+    assert companies / (companies + sum(one[1] for one in tax)) == pytest.approx(0.9, abs=0.025)
+
+    # Two thirds of what it costs to keep the credits is the vehicles', on the page's years.
+    kept = {
+        credit: sum(cost_of_keeping(credit, year) for year in range(2026, 2036))
+        for credit in CREDITS
+    }
+    assert kept["vehicles"] / sum(kept.values()) == pytest.approx(2 / 3, abs=0.01)
+    for credit in ("electricity_by_output", "electricity_by_investment", "hydrogen", "stored_carbon"):
+        assert kept[credit] == 0.0, credit
 
 
 def test_the_salt_pages_quote_the_checks_of_their_method():

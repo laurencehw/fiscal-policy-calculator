@@ -871,10 +871,7 @@ CBO_SCORE_MAP = {
         # deficits by \\$851 billion over the next decade (2025-2034)".
         # Chosen over JCT's JCX-7-23 (\\$515.1B) on scope: that total is
         # revenue-only and excludes all three clean-vehicle credits, by the
-        # document's own footnotes. The label quoted \\$783B until 2026-09-11,
-        # and \\$783B was not the superseded target's sign either: it is
-        # `model_10yr_billions`, positive, so the label was showing a user the
-        # model's own output where a published score belongs.
+        # document's own footnotes.
         "official_score": -851.0,
         "source": "Tax Foundation (McBride, House Oversight testimony)",
         "source_date": "2025-05",
@@ -897,20 +894,16 @@ CBO_SCORE_MAP = {
             "figure for 2020-2029, after lower income and payroll taxes"
         ),
     },
-    "🌱 Repeal EV Credits (-$182B)": {
-        # Wave 4 target revision (repeal_ev_credits.v2): sec. 30D (\\$77,829M)
-        # + sec. 45W (\\$104,516M) = \\$182,345M, exactly the two sections the
-        # climate module's stated scope names. Phase E transcribed the sum as
-        # \\$182.4B; the rows add to \\$182.3B.
-        "official_score": -182.3,
-        # Re-attributed in the Phase E provenance pass: the only published
-        # score of terminating the clean-vehicle credits is JCT's, not CBO's.
-        # JCX-35-25 puts sec. 30D + sec. 45W at \\$182.3B over FY2025-2034
-        # (\\$189.8B including the used-vehicle credit, sec. 25E).
+    "🌱 Repeal EV Credits (-$190B)": {
+        # Target revised 2027-01-02 (validation/target_revisions.py,
+        # repeal_ev_credits.v2 -> .v3, lane REVIEW-clean-energy-credits): secs. 25E
+        # (\\$7,430M), 30D (\\$77,829M) and 45W (\\$104,516M) = \\$189,775M. The Treasury's
+        # list, on which the page rests, has one line for the vehicle credits.
+        "official_score": -189.8,
         "source": "JCT (JCX-35-25)",
         "source_date": "July 2025",
         "source_url": "https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf",
-        "notes": "Repeal \\$7,500 EV tax credit",
+        "notes": "End the tax credits for new, used and commercial clean vehicles",
     },
 }
 
@@ -1931,9 +1924,11 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "End all of the clean-energy tax credits in the Inflation Reduction Act of 2022. "
-            "Published estimate: raises about \\$851B over FY2025-2034 (Tax Foundation, House "
-            "Oversight testimony, May 2025)."
+            "End all of the clean-energy tax credits in the Inflation Reduction Act of 2022 from "
+            f"January {live_first_year()}, also for plants that already run. The amounts are what the Treasury's "
+            "list of tax breaks of November 2024 says the credits cost, before the law of July "
+            "2025 ended many of them. Published estimate: raises about \\$851B over FY2025-2034 "
+            "(Tax Foundation, House Oversight testimony, May 2025)."
         ),
         "is_tcja": False,
         "is_climate": True,
@@ -1967,10 +1962,16 @@ PRESET_POLICIES = {
         "is_climate": True,
         "climate_type": "carbon_25",
     },
-    "🌱 Repeal EV Credits (-$182B)": {
+    "🌱 Repeal EV Credits (-$190B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Repeal the \\$7,500 clean-vehicle credit (sec. 30D) and the commercial clean-vehicle credit (sec. 45W). Published estimate: JCT put ending these credits at about \\$182B over FY2025-2034 (JCX-35-25), in its score of the July 2025 law.",
+        "description": (
+            "End the tax credits for new, used and commercial clean vehicles (secs. 30D, 25E and "
+            f"45W) from January {live_first_year()}. The amounts are what the Treasury's list of tax breaks of "
+            "November 2024 says the credits cost. Published estimate: JCT put ending them after "
+            "September 2025 at about \\$190B over FY2025-2034 (JCX-35-25), in its score of the "
+            "July 2025 law."
+        ),
         "is_tcja": False,
         "is_climate": True,
         "climate_type": "repeal_ev",
@@ -1980,8 +1981,10 @@ PRESET_POLICIES = {
         "threshold": 0,
         "description": (
             "Keep the clean-energy tax credits in the Inflation Reduction Act of 2022 for five more "
-            "years after 2032. No official score was found: the published figures cover the credits "
-            "as enacted, or their repeal. The figure shown is this calculator's own estimate."
+            "years after 2032. That changes only the credits that run out after 2032: for "
+            "vehicles, charging stations, homes, running nuclear plants and factories. No official "
+            "score was found: the published figures cover the credits as enacted, or their repeal. "
+            "The figure shown is this calculator's own estimate."
         ),
         "is_tcja": False,
         "is_climate": True,

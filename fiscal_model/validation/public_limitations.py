@@ -21,6 +21,8 @@ Rules for an entry, checked by ``tests/test_public_limitations.py``:
 from __future__ import annotations
 
 from fiscal_model.behavioral_weight import OTHER_ELASTICITY, TOP_BRACKET_ELASTICITY
+from fiscal_model.climate import LAST_YEAR as LAST_YEAR_OF_THE_CREDITS
+from fiscal_model.climate import cost_in
 from fiscal_model.edition import (
     COMPARISON_EDITION,
     LIVE_EDITION,
@@ -143,6 +145,12 @@ _TOP_BRACKETS_IN_2026 = (
     "each other. CBO's page on the option does not say what changed. Estimates for the "
     "top brackets may be too high."
 )
+def _after_the_treasurys_list() -> str:
+    """The list on the old law ends with 2034."""
+    years = "2035" if _last_year() == 2035 else f"2035 to {_last_year()}"
+    return f"The list ends with 2034, and I use its amounts for 2034 again for {years}."
+
+
 _NO_ROW = (
     "No published score is on file for this exact policy, so the gap to a "
     "published figure cannot be measured. How the calculator does on other "
@@ -1125,27 +1133,41 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "emissions or the response to the tax are right.",
     ),
     "ira-clean-energy-repeal": (
-        "The calculator does not work this score out. It spreads one typed-in "
-        "total, $783B, evenly over the ten years. That is an older reference "
-        "figure that I could not find in any CBO or Joint Committee on Taxation "
-        "document. So the distance from Tax Foundation's $851B is not a test.",
-        "What the credits cost has been revised a great deal. The same Tax "
-        "Foundation testimony puts it at about $1.2 trillion over the same years, "
-        "on the Treasury's and the Joint Committee's newest estimates then.",
+        "I add up what each credit costs on the Treasury's list of tax breaks of November "
+        "2024. I count no change in behavior, because a credit that nobody can claim costs "
+        "nothing however much is built.",
+        "I end the credits for plants that already run as well. The July 2025 law let those "
+        "plants keep theirs, and in Tax Foundation's estimate the credit for the electricity "
+        "they make runs on for up to ten years. Ending the credits for new plants alone would "
+        "save much less in the first years.",
+        "Without the credits companies would build less, and so they would deduct less and pay "
+        "more tax. I leave that out.",
+        _after_the_treasurys_list(),
     ),
     "ira-clean-energy-extend": (
         _NO_ROW,
-        "The calculator spreads one rough figure, $400 billion, evenly over the "
-        "ten years, although an extension past 2032 would cost nothing before "
-        f"then and part of its cost would come after {_last_year()}.",
+        "On the Treasury's list of tax breaks of November 2024 I take what each credit that runs "
+        "out after 2032 costs less from then on. This is what keeping it would cost. So I "
+        "assume that the credits would go on costing what they did in 2032.",
+        "Two thirds of the cost is the credits for vehicles. They cost "
+        f"${cost_in('vehicles', LAST_YEAR_OF_THE_CREDITS).total:.1f} billion in 2032. In 2034 they bring in "
+        f"${-cost_in('vehicles', 2034).total:.1f} billion, because companies that took the credit deduct "
+        "less for the vehicles later.",
+        "The credits for electricity, hydrogen and stored carbon add nothing, because the 2022 "
+        "law does not end them with 2032.",
+        f"The extension runs through 2037, and this page ends with fiscal {_last_year()}. "
+        + _after_the_treasurys_list(),
     ),
     "ev-credit-repeal": (
-        "The calculator takes $7,500 for each of 1.5 million vehicles in the first "
-        "year, and 15% more vehicles in each later one. It spreads the total evenly "
-        "over the ten years.",
-        "It leaves out the limits on income and price, the credit for used vehicles, "
-        "the larger one for a company's heavy trucks, and the fall in purchases once "
-        "the credits end.",
+        "The amounts are one line of the Treasury's list of tax breaks of November 2024. Its text "
+        "names only the credit for new vehicles. I read the line as the credits for new, used "
+        "and commercial vehicles together. Nine tenths of the unpaid tax in it is companies' "
+        "tax, and no other line has the other two credits.",
+        "The list rests on the Treasury's own forecast of how many vehicles get a credit. The "
+        f"cost rises to ${cost_in('vehicles', LAST_YEAR_OF_THE_CREDITS).total:.1f} billion in 2032, the last year of "
+        "the credits. After that the line turns into a gain, because companies that took the "
+        "credit deduct less for the vehicles.",
+        _after_the_treasurys_list(),
     ),
     # --- Trade ----------------------------------------------------------------
     "tariffs-end-added-since-2025": (

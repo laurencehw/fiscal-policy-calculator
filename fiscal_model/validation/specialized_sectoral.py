@@ -88,8 +88,9 @@ SECTORAL_SCENARIO_REGISTRIES: dict[str, dict[str, dict]] = {
 #: The scorer's own window does not move most of these rows;
 #: ``test_sectoral_scores_do_not_depend_on_the_scorer_start_year`` shows a
 #: 2025 policy scores identically on a 2026 window, and names the groups that
-#: read a path by year instead (deductions, Social Security, the IRS and
-#: drugs). What moves the rest is the *gap* between the two: most of these
+#: read a path by year instead (deductions, Social Security, the IRS, drugs,
+#: tariffs and the clean-energy credits). What moves the rest is the *gap*
+#: between the two: most of these
 #: modules contribute a flat annual for each year the policy is active inside
 #: the window, so a policy that opens a year after the window is credited with
 #: nine of its ten years and the row loses ~10% for a reason that is nothing to

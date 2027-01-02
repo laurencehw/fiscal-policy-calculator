@@ -30,7 +30,8 @@ three kinds:
   law. The page says what changed, from a published source, and
   ``already_ended_billions`` gives the size of any part that is already law.
 
-No score is computed here and no model code is read. Line references are to
+No score is computed here. One amount is added up from the Treasury's newest list of tax
+breaks: what the clean-energy credits still cost. Line references are to
 JCT JCX-35-25, transcribed in
 ``data_files/validation/pl119_21_jct_line_items.csv``. The IRS funding figures
 are the Treasury Inspector General for Tax Administration's (TIGTA). The January
@@ -44,10 +45,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from fiscal_model.edition import LIVE_EDITION, edition_label
+from fiscal_model.climate import TODAYS_LAW, cost_of_all
+from fiscal_model.edition import LIVE_EDITION, edition_label, live_first_year
 from fiscal_model.policy_status import POLICY_STATUS_MAP
 
 CurrentLawKind = Literal["already_law", "same_as", "not_computed"]
+
+_FIRST = live_first_year()
+_CREDITS_LEFT = cost_of_all(range(_FIRST, _FIRST + 10), TODAYS_LAW)
 
 JCX_35_25 = "JCT JCX-35-25 (1 July 2025)"
 JCX_35_25_URL = "https://www.jct.gov/publications/2025/jcx-35-25/"
@@ -134,10 +139,10 @@ CURRENT_LAW_VIEW: dict[str, CurrentLawAnswer] = {
         "P.L. 119-21 made the higher AMT exemptions permanent, with new "
         "phase-out thresholds (JCX-35-25 chapter 1, item 7)."
     ),
-    "🌱 Repeal EV Credits (-$182B)": _already(
-        "P.L. 119-21 ended the clean-vehicle credits (secs. 30D and 45W) for "
+    "🌱 Repeal EV Credits (-$190B)": _already(
+        "P.L. 119-21 ended the clean-vehicle credits (secs. 30D, 25E and 45W) for "
         "vehicles acquired after September 30, 2025 (JCX-35-25 chapter 5, "
-        "items A.2 and A.3). There is nothing left to repeal."
+        "items A.1 to A.3). There is nothing left to repeal."
     ),
     "🏛️ TCJA Extension (No SALT Cap)": CurrentLawAnswer(
         "same_as",
@@ -154,10 +159,10 @@ CURRENT_LAW_VIEW: dict[str, CurrentLawAnswer] = {
         "not_computed",
         "P.L. 119-21 already ended or cut back many of these credits. JCT "
         "puts those terminations at $542.7 billion of revenue over "
-        "FY2025-2034 (JCX-35-25 chapter 5, subchapter A). Repealing what is "
-        "left would save less than the full-repeal figure, but this model "
-        "has not scored the remainder. Subtracting JCT's number from Tax "
-        "Foundation's would mix two estimators, so it is not done here.",
+        "FY2025-2034 (JCX-35-25 chapter 5, subchapter A). The Treasury's newest "
+        "list of tax breaks, on the law of July 2026, says what the same credits "
+        f"still cost: ${_CREDITS_LEFT:.0f} billion over FY{_FIRST}-{_FIRST + 9}. "
+        "That is their cost and not a score of ending them.",
         JCX_35_25,
         JCX_35_25_URL,
         already_ended_billions=-542.653,

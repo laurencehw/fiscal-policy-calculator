@@ -178,7 +178,7 @@ def test_pre_2025_law_scores_are_flagged():
     """Presets whose score answers the pre-2025 question carry the flag the site reads."""
     flagged = {name for name, status in POLICY_STATUS_MAP.items() if status.pre_2025_law}
     assert "🏛️ TCJA Full Extension (CBO: $3.42T)" in flagged
-    assert "🌱 Repeal EV Credits (-$182B)" in flagged
+    assert "🌱 Repeal EV Credits (-$190B)" in flagged
     assert "🌱 Repeal IRA Clean Energy Credits (-$851B)" in flagged
     assert "🌱 Extend IRA Credits Beyond 2032" in flagged
     assert "🔍 IRS Funding in the 2022 Law (-$101B)" in flagged
@@ -288,6 +288,6 @@ def test_the_pages_that_end_tariffs_name_the_closest_bill():
 
 
 def test_ev_credit_repeal_is_superseded():
-    status = get_policy_status("🌱 Repeal EV Credits (-$182B)")
+    status = get_policy_status("🌱 Repeal EV Credits (-$190B)")
     assert status is not None and status.status == "superseded"
     assert "September 30, 2025" in status.note

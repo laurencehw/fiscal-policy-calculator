@@ -178,7 +178,6 @@ SET_BY_HAND_AND_ONCE_REPORTED_AS_TESTS = {
     "biden_full_international",
     "biden_gilti_reform",
     "extend_enhanced_ptc",
-    "repeal_ira_credits",
 }
 
 
@@ -186,9 +185,9 @@ def test_every_row_that_stopped_being_a_test_keeps_its_last_gap_on_record(rows: 
     """The real-policy average is also printed with these rows put back.
 
     Seven rows of the 2017 and 2025 laws left this list in December 2026, when their amounts
-    began to come from tax returns and they became tests again, and the limit on gifts to
-    charity did in January 2027. The row that repeats a published amount had been tuned
-    before, so it never was a test.
+    began to come from tax returns and they became tests again. The limit on gifts to
+    charity and the end of the clean-energy credits did in January 2027. The row that
+    repeats a published amount had been tuned before, so it never was a test.
     """
     assert set(ERROR_WHEN_LAST_TESTED) == SET_BY_HAND_AND_ONCE_REPORTED_AS_TESTS
     for policy_id, gap in ERROR_WHEN_LAST_TESTED.items():

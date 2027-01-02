@@ -16,7 +16,7 @@ from ..amt import (
 )
 from ..buyback_tax import create_buyback_tax_of_the_2025_budget
 from ..carbon_tax import CarbonTaxPolicy, create_carbon_tax_50
-from ..climate import create_repeal_ev_credits, create_repeal_ira_credits
+from ..climate import ClimateEnergyPolicy, create_repeal_ev_credits, create_repeal_ira_credits
 from ..constants import UNPUBLISHED_FIGURE_SOURCE
 from ..corporate import (
     create_biden_corporate_rate_only,
@@ -2780,6 +2780,13 @@ def _carbon_tax_of_cbos_option_61() -> CarbonTaxPolicy:
     )
 
 
+def _vehicle_credits_ended_in_2025() -> ClimateEnergyPolicy:
+    """The law of July 2025: no credit for a vehicle bought after September 30, 2025."""
+    policy = create_repeal_ev_credits()
+    policy.ended_from = 2026
+    return policy
+
+
 CLIMATE_VALIDATION_SCENARIOS_COMPARE = {
     "repeal_ira_credits": {
         "description": "Repeal IRA clean-energy tax credits",
@@ -2791,16 +2798,19 @@ CLIMATE_VALIDATION_SCENARIOS_COMPARE = {
             "https://taxfoundation.org/testimony/"
             "inflation-reduction-act-ira-green-energy-tax-credits/"
         ),
-        "calibrated_to_target": True,
-        "notes": "Full repeal of the IRA clean-energy credit suite.",
+        "calibrated_to_target": False,
+        "notes": (
+            "Every credit of the 2022 law, at what the Treasury's list of November 2024 says it "
+            "costs each year. Nobody earns one from January 2025."
+        ),
         "limitations": [
-            "The calculator does not work this out. It has $783B typed in, the "
-            "figure this row was first compared with, which no CBO or JCT "
-            "document prints. So the 8.0% gap is the distance between two "
-            "outside figures.",
-            "What the credits cost has been revised a great deal. The same "
-            "testimony puts it at about $1.2 trillion over FY2025-2034, on "
-            "Treasury's and JCT's newest estimates then.",
+            "The calculator also ends the credits for plants that already run. In Tax Foundation's "
+            "estimate some costs go on for up to ten years, because those plants keep the credit "
+            "for the electricity they make.",
+            "Tax Foundation starts from the same list, so the two share their base. The gap shows "
+            "what its model and the plants that keep their credit take off.",
+            "Tax Foundation names no date from which the credits end. Its first year, 2025, "
+            "already saves $53B, so this row ends them with January 2025.",
         ],
     },
     "carbon_tax_50": {
@@ -2848,9 +2858,9 @@ CLIMATE_VALIDATION_SCENARIOS_COMPARE = {
         ],
     },
     "repeal_ev_credits": {
-        "description": "Repeal the EV purchase tax credits",
-        "preset": "\U0001f331 Repeal EV Credits (-$182B)",
-        "policy_factory": create_repeal_ev_credits,
+        "description": "End the credits for new, used and commercial clean vehicles",
+        "preset": "\U0001f331 Repeal EV Credits (-$190B)",
+        "policy_factory": _vehicle_credits_ended_in_2025,
         # Re-attributed in Phase E: the published score of terminating the
         # clean-vehicle credits is JCT's (JCX-35-25), not CBO's.
         "official_source": "Joint Committee on Taxation (JCX-35-25)",
@@ -2860,16 +2870,18 @@ CLIMATE_VALIDATION_SCENARIOS_COMPARE = {
             "eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf"
         ),
         "calibrated_to_target": False,
-        "notes": "Repeal of Sections 30D and 45W while other IRA credits stand.",
+        "notes": (
+            "The three credits for vehicles end (secs. 30D, 25E and 45W), and the other credits of "
+            "the 2022 law stay. The amounts are the Treasury's, from its list of November 2024."
+        ),
         "limitations": [
-            "Scored as a $7,500 credit on a 1.5M-vehicle base growing 15%/yr; the "
-            "income and vehicle-price caps, the separate used (25E) and commercial "
-            "(45W) credits, and the demand response to withdrawing the subsidy are "
-            "not modeled.",
-            "The target is the sum of two JCT rows, sec. 30D ($77,829M) and sec. 45W "
-            "($104,516M), or $182,345M over FY2025-2034. The credit for used vehicles "
-            "(sec. 25E, $7.4B) is in neither figure. When the credits were enacted, "
-            "JCT scored them at $14.2B over FY2022-2031 (JCX-18-22).",
+            "The Treasury's list has one line for vehicles, and its text names only the credit for "
+            "new ones. The calculator reads the line as all three credits, which is an assumption.",
+            "The law ended the credits for vehicles bought after September 30, 2025. So fiscal "
+            "2026 is the first year without them, with three quarters of the list's amount.",
+            "The published figure is the sum of three JCT rows over FY2025-2034: sec. 25E "
+            "($7,430M), sec. 30D ($77,829M) and sec. 45W ($104,516M). When the credits were "
+            "enacted, JCT scored the three at $12.5B over FY2022-2031 (JCX-18-22).",
         ],
     },
 }

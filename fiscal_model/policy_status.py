@@ -646,11 +646,11 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "measured against the law before July 2025.",
         pre_2025_law=True,
     ),
-    "🌱 Repeal EV Credits (-$182B)": PolicyStatus(
+    "🌱 Repeal EV Credits (-$190B)": PolicyStatus(
         "superseded",
-        "The July 2025 law (P.L. 119-21) ended the credits for new and commercial "
+        "The July 2025 law (P.L. 119-21) ended the credits for new, used and commercial "
         "clean vehicles acquired after September 30, 2025. The Joint Committee on Taxation "
-        "estimated that this saves $182 billion over FY2025-2034 (JCX-35-25). "
+        "estimated that this saves $190 billion over FY2025-2034 (JCX-35-25). "
         "This score measures the repeal against the law before July 2025, under which "
         "the credits continue.",
         pre_2025_law=True,

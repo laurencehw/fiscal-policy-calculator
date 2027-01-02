@@ -140,7 +140,7 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "🌱 Repeal IRA Clean Energy Credits (-$851B)": "ira-clean-energy-repeal",
     "🌱 Carbon Tax \\$50/ton (-$1.88T)": "carbon-tax-50",
     "🌱 Carbon Tax \\$25/ton": "carbon-tax-25",
-    "🌱 Repeal EV Credits (-$182B)": "ev-credit-repeal",
+    "🌱 Repeal EV Credits (-$190B)": "ev-credit-repeal",
     "🌱 Extend IRA Credits Beyond 2032": "ira-clean-energy-extend",
 }
 
@@ -247,7 +247,9 @@ LEGACY_LABEL_ALIASES: dict[str, str] = {
     "🌱 Repeal IRA Clean Energy Credits ($783B)": (
         "🌱 Repeal IRA Clean Energy Credits (-$851B)"
     ),
-    "🌱 Repeal EV Credits ($182B)": "🌱 Repeal EV Credits (-$182B)",
+    "🌱 Repeal EV Credits ($182B)": "🌱 Repeal EV Credits (-$190B)",
+    # All three vehicle credits instead of two of them, 2027-01-02.
+    "🌱 Repeal EV Credits (-$182B)": "🌱 Repeal EV Credits (-$190B)",
     # 2026-11-17, second external site review: "Biden 2025 Proposal" made a
     # first-time reader ask why the whole FY2025 budget moved the deficit by
     # only ~$310B. The preset is one provision of it, the top rate back to 39.6%.

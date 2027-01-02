@@ -1510,7 +1510,8 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
             "joins. The Treasury's text does not say that its line has all three credits. In "
             "fiscal 2032, the last full year of the credits, the Joint Committee's three "
             "rows add to $41.9 billion and the Treasury's line, with its payments, has "
-            "$41.6 billion."
+            "$41.6 billion. The $14.2B of JCX-18-22 in the note on v2 also counts the credit "
+            "for charging stations. The three vehicle credits alone were $12.5B."
         ),
     ),
     # ------------------------------------------------------------------
