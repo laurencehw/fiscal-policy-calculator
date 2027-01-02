@@ -173,7 +173,7 @@ CURRENT_LAW_VIEW: dict[str, CurrentLawAnswer] = {
         "list of tax breaks, on the law of July 2026, says what the same credits "
         f"still cost: ${_CREDITS_LEFT:.0f} billion over FY{_FIRST}-{_FIRST + 9}. "
         "That is their cost. Another page, End the Clean-Energy Credits That Are Left, "
-        "scores ending them from January 2027.",
+        "scores ending the eight that can still be earned, from January 2027.",
         JCX_35_25,
         JCX_35_25_URL,
         already_ended_billions=-542.653,

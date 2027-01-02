@@ -2239,12 +2239,13 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         published_10yr_billions=-123.7,
         scope_differs=(
             "Tax Foundation also ends the extra credit for plants in certain places and the rules on "
-            "wages. The calculator has no amount for either and halves the whole cost."
+            "wages. The calculator has no amount for either and halves the whole cost, the older "
+            "credits for plants begun before 2025 included."
         ),
         note=(
             "Read 2027-01-02. The page has no yearly amounts. It does not say from when the change "
-            "counts, or whether plants that already run are in. With economic feedback its primary "
-            "figure is the same, and with interest it is -$153.7B."
+            "counts, or whether plants that already run and the older credits for electricity are in. "
+            "With economic feedback its primary figure is the same, and with interest it is -$153.7B."
         ),
     ),
     BenchmarkSource(

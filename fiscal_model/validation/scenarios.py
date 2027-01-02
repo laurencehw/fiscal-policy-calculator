@@ -2819,8 +2819,8 @@ CLIMATE_VALIDATION_SCENARIOS_COMPARE = {
             "Tax Foundation also ends the extra credit for plants in certain places and the rules on "
             "wages. The Treasury's list has no amount for either, so half of the whole cost stands "
             "for all of it.",
-            "Its page does not say whether plants that already run lose a part of their credit. "
-            "The calculator counts them.",
+            "Its page does not say whether plants that already run lose a part of their credit, or "
+            "whether the older credits for electricity are in. The calculator counts both.",
             "Tax Foundation's ten years are calendar years. This row counts the credits of the tax "
             "years 2027 to 2036, whenever the money moves.",
         ],

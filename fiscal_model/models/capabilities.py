@@ -96,8 +96,8 @@ _REASON_BY_FAMILY = {
         "and the pilot assumes that nobody changes what they do."
     ),
     "climate": (
-        "These credits depend on energy projects, equipment and vehicles, which the "
-        "household data does not record."
+        "These credits depend on what is built, made and sold, which the household data "
+        "does not record."
     ),
     "corporate": f"Corporations pay this tax, and {_INCOME_TAX_ONLY}.",
     "credit": "The pilot has not been set up for this credit.",
@@ -194,8 +194,8 @@ def tpc_support(
     """
     score_year = int(year if year is not None else getattr(policy, "start_year", 2025) or 2025)
     first_year = first_year_in_force(policy)
-    # A payroll tax is out of the pilot's reach in every year, so its first one is no reason.
-    if first_year > score_year and policy_family(policy) != "payroll":
+    # These two are out of the pilot's reach in every year, so their first one is no reason.
+    if first_year > score_year and policy_family(policy) not in ("payroll", "climate"):
         return EngineSupport(
             engine=TPC_ENGINE,
             supported=False,

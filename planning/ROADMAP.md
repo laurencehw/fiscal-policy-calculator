@@ -113,12 +113,12 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   benefits, of which 70 cents on the dollar are spent. Companies get most of this money, and on the two live pages the
   view uses 29 cents ([plan](lanes/REVIEW_clean_energy_left.md), section 7).
 - **What the credits cost by official list.** For stored carbon the Joint Committee has $11.5 billion over fiscal 2027
-  to 2030 and the Treasury $1.6 billion. For electricity by output the two have $31.9 billion and $55.0 billion. No
-  document found says why. Neither list splits off the plants that already run, or the credits that companies carry
-  forward (the same plan).
+  to 2030 and the Treasury $0.9 billion, or $1.6 billion with the payments to owners who owe no tax. For electricity by
+  output the two have $31.9 billion and $55.0 billion, and payments are almost nothing there. No document found says why.
+  Neither list splits off the plants that already run, or the credits that companies carry forward (the same plan).
 - **The credits for homes.** For solar panels and the like the Treasury's list has $38 billion over fiscal 2027 to
-  2034, and the Joint Committee's score of ending that credit $78 billion. No document found says why (the
-  same plan).
+  2034, and the Joint Committee's score of ending that credit $78 billion. No document found says why
+  ([plan](lanes/REVIEW_clean_energy_credits.md)).
 - **How many people have a kind of income.** The household file has the IRS's amount of each kind in every
   class of income. But 12 million of its returns have a profit from the owner's own business, where the IRS
   counts 21 million, and 91 million have interest, where the IRS counts 55 million
@@ -193,7 +193,7 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **Interest in the view with economic feedback.** For the 2017 law and the spending caps of 2023 the
   calculation makes interest about twice as large as CBO did, and nothing found so far explains it. For
   the 2025 law it is close ([plan](lanes/REVIEW_economic_feedback.md)).
-- **Work on 38 pages.** The view with economic feedback counts a change in work only where the household
+- **Work on half of the pages.** The view with economic feedback counts a change in work only where the household
   file can run both laws, or where CBO has studied the whole law. The other pages say that they count
   none. CBO has published responses for some benefits as well (working paper 2026-06, table 3), and no
   page uses them yet.

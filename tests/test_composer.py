@@ -95,6 +95,9 @@ def test_incidence_family_classification():
     assert incidence_family({"is_trade": True}) == "consumption"
     assert incidence_family({"is_climate": True, "climate_type": "carbon_50"}) == "consumption"
     assert incidence_family({"is_climate": True, "climate_type": "repeal_ira"}) == "credit_repeal"
+    # Only the owners of plants and factories claim the credits that are left.
+    for left in ("end_credits_left", "halve_credits_left"):
+        assert incidence_family({"is_climate": True, "climate_type": left}) == "corporate"
     assert incidence_family({"rate_change": 2.0}) == "unclassified"
 
 

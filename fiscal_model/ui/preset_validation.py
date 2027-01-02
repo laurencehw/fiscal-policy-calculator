@@ -265,7 +265,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "clean-energy-credits-halve": (
         "runner_shape",
-        "app -118.4 vs row -123.6 (4.2%), measured 2027-01-02: the row counts the credits of "
+        "app -119.4 vs row -124.4 (4.1%), measured 2027-01-02: the row counts the credits of "
         "the tax years 2027 to 2036, as Tax Foundation's guide does. The page counts fiscal "
         "2026 to 2035, and the first of those years saves nothing.",
     ),

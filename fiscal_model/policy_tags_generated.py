@@ -534,14 +534,14 @@ POLICY_TAGS: dict[str, dict[str, str]] = {
     },
     'clean-energy-credits-end': {
         'direction': 'raise_revenue',
-        'progressivity': 'neutral',
+        'progressivity': 'progressive',
         'govt_size': 'shrink',
         'base': 'corporate',
         'generational': 'future',
     },
     'clean-energy-credits-halve': {
         'direction': 'raise_revenue',
-        'progressivity': 'neutral',
+        'progressivity': 'progressive',
         'govt_size': 'shrink',
         'base': 'corporate',
         'generational': 'future',
@@ -1076,14 +1076,14 @@ TAG_SOURCES: dict[str, dict[str, str]] = {
     },
     'clean-energy-credits-end': {
         'direction': 'derived:deficit_sign',
-        'progressivity': 'fallback:credit_repeal',
+        'progressivity': 'fallback:corporate',
         'govt_size': 'override',
         'base': 'override',
         'generational': 'override',
     },
     'clean-energy-credits-halve': {
         'direction': 'derived:deficit_sign',
-        'progressivity': 'fallback:credit_repeal',
+        'progressivity': 'fallback:corporate',
         'govt_size': 'override',
         'base': 'override',
         'generational': 'override',

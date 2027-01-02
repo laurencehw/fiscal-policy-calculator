@@ -258,11 +258,29 @@ _PAGES: dict[str, NoPublishedScore] = {
             ),
         ),
     ),
+    "clean-energy-credits-end": NoPublishedScore(
+        reason="I found no published score of ending all of the credits that are left.",
+        closest=(
+            ClosestFigure(
+                source="Tax Foundation, July 2026",
+                url=(
+                    "https://taxfoundation.org/tax-reform-guide/option/"
+                    "reform-green-energy-tax-credits/"
+                ),
+                text=(
+                    "Halving the credits for clean electricity and nuclear plants and ending the "
+                    "ones for clean fuel and stored carbon would save $123.7B over 2027-2036. "
+                    "Another page here scores that step and compares the two."
+                ),
+            ),
+        ),
+    ),
 }
 
 _ROW_WITH_THE_AMOUNTS: dict[str, str] = {
     "bonus-depreciation-repeal": "pl119_21_full_expensing",
     "carbon-tax-25": "carbon_tax_25_cbo_2026",
+    "clean-energy-credits-end": "halve_clean_energy_credits",
 }
 
 

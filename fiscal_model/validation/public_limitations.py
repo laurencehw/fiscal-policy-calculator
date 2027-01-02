@@ -23,6 +23,7 @@ from __future__ import annotations
 from fiscal_model.behavioral_weight import OTHER_ELASTICITY, TOP_BRACKET_ELASTICITY
 from fiscal_model.climate import (
     JOINT_COMMITTEE_2027_TO_2030,
+    OLDER_ELECTRICITY_CREDITS_2027_TO_2030,
     SMALLER_STEP,
     STILL_OPEN,
     TODAYS_LAW,
@@ -170,6 +171,15 @@ def _with_nothing_after_the_list() -> str:
     return (
         f"With nothing in {' and '.join(map(str, years))}, ending the credits would save "
         f"${gain:.1f} billion more."
+    )
+
+
+def _older_electricity_credits() -> str:
+    both = sum(JOINT_COMMITTEE_2027_TO_2030[f"electricity_by_{kind}"] for kind in ("output", "investment"))
+    return (
+        "The Treasury's amounts for electricity also hold the older credits, for plants whose building "
+        "began before 2025. On the Joint Committee on Taxation's list those are "
+        f"${OLDER_ELECTRICITY_CREDITS_2027_TO_2030:.0f} billion of ${both:.0f} billion over fiscal 2027 to 2030."
     )
 
 
@@ -1214,9 +1224,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "costs nothing however much is built.",
         "Plants and factories that already run lose their credit as well. The list has one amount "
         "for each credit and does not say how much of it goes to them. Ending the credits for new "
-        "projects alone would save far less.",
-        "The July 2025 law lets most of these credits run out. So what ending them saves falls from "
-        f"{_credits_left_in(2028)} to {_credits_left_in(_last_year())}.",
+        "projects alone would save far less. " + _older_electricity_credits(),
+        "Under today's law most of these credits run out by themselves. So what ending them saves falls "
+        f"from {_credits_left_in(2028)} to {_credits_left_in(_last_year())}.",
         _on_the_other_list(dict.fromkeys(STILL_OPEN, 1.0)) + " The credit for what factories "
         "invest is left out here, because the Joint Committee's list is without it.",
         _CREDITS_FROM_BEFORE,
@@ -1229,8 +1239,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "Tax Foundation also ends the extra credit for plants in certain places and the rules on "
         "wages. The list has no amount for either, so one half of the whole cost stands for all of "
         "it.",
-        "Plants that already run get half as well. Tax Foundation does not say whether its figure "
-        "has them. Halving the credits for new projects alone would save far less.",
+        "Plants that already run are included. Tax Foundation does not say whether its figure has "
+        "them. For new projects alone this step would save far less. " + _older_electricity_credits(),
         _on_the_other_list(SMALLER_STEP),
         _CREDITS_FROM_BEFORE,
         _COMPANIES_BUILD_LESS,

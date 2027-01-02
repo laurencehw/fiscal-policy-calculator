@@ -18,15 +18,17 @@ July 2025 law (Public Law 119-21) ended many of them early and kept some.
 - Home solar and other residential clean energy, and home improvements: gone after
   December 31, 2025. The wording on home improvements is ambiguous.
 - Charging and refueling equipment, new efficient homes, and the deduction for
-  efficient commercial buildings: gone after June 30, 2026. For buildings the date
-  is when construction starts.
-- Clean hydrogen: construction has to start before January 1, 2028.
+  efficient commercial buildings: gone after June 30, 2026. For commercial
+  buildings the date is when construction starts, so some can still get it later.
 
 Source: Congressional Research Service,
 [December 2025](https://www.everycrsreport.com/reports/IN12625.html) and
 [December 2026](https://www.everycrsreport.com/reports/R49533.html).
 
 ## Which clean-energy credits still exist
+
+Eight credits are left. Clean electricity has two, one by output and one by
+investment, and both follow the dates below.
 
 - Clean electricity, wind and solar: only projects that began construction by
   July 4, 2026, or that are in service by the end of 2027.
@@ -39,6 +41,9 @@ Source: Congressional Research Service,
   is stored.
 - Advanced manufacturing: wind parts lose it after 2027, and critical minerals
   between 2031 and 2034.
+- Clean hydrogen: only plants whose construction starts before January 1, 2028.
+- Investment in clean-energy factories (section 48C): projects that were awarded the
+  credit. Awards that are taken back can no longer go to somebody else.
 
 Source: [Congressional Research Service, December 2026](https://www.everycrsreport.com/reports/R49533.html).
 
@@ -139,16 +144,17 @@ of them.
 
 ## What this calculator covers
 
-- Two live pages are on the credits that are left. Ending the eight credits that are left
-  from January 2027 saves about \$272 billion, and halving most of them about \$118 billion,
-  over fiscal years 2026-2035. Plants that already run lose their credit too. Both add up what
+- Two live pages are on the credits that are left, over fiscal years 2026-2035. Ending all
+  eight from January 2027 saves about \$274 billion. A smaller step, which halves the credits
+  for clean electricity and nuclear plants and ends the ones for clean fuel and stored carbon,
+  saves about \$119 billion. Plants that already run lose their credit too. Both add up what
   the Treasury's list of December 2026 says each credit costs. On Tax Foundation's ten years
-  the smaller step comes out at \$123.6 billion, beside its \$123.7 billion. No published score
+  the smaller step comes out at \$124.4 billion, beside its \$123.7 billion. No published score
   of ending all of them was found.
 - Repealing the clean-energy credits, repealing the electric-vehicle credits and
   extending the credits are archived pages. They are scored on the law before July
   2025, so they don't say what those changes would do now.
-- On that older law and over fiscal years 2026-2035, ending all of them saves about \$1,126 billion, ending
+- On that older law and over fiscal years 2026-2035, ending all of them saves about \$1,128 billion, ending
   the ones for vehicles about \$166 billion, and keeping them after 2032 costs about
   \$232 billion. All three add up what the Treasury's list of November 2024 says each
   credit costs. The first is about a third above Tax Foundation's \$851 billion, in part

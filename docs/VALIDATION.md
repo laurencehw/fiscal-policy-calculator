@@ -25,7 +25,7 @@ calculator has 84.3% of the published amount.
 
 - **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.0% over 81. Another 3 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.1% over 81.
 - **Gaps above 100%.** 3 of the 78 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 20.8%.
-- **Published figures.** Of the 141 comparisons that count, 135 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.8% (75 of them) and the tuned ones 14.1% (6).
+- **Published figures.** Of the 141 comparisons that count, 135 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.9% (75 of them) and the tuned ones 14.1% (6).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 43.0% off on average. Only 3 of them had a typed-in amount to take away, and those average 68.2%.
 - **"Who pays".** Against nine published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.9 for ending the one for gifts, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
@@ -209,7 +209,7 @@ Published for a slightly different policy:
 | Tariffs | 10 | 17.8% | 67.4% | 8 | 2 |
 | Drug prices | 3 | 43.5% | 80.1% | 0 | 3 |
 | Money for the IRS | 3 | 13.5% | 30.1% | 2 | 1 |
-| Energy and climate | 5 | 9.4% | 31.4% | 2 | 3 |
+| Energy and climate | 5 | 9.6% | 31.7% | 3 | 2 |
 
 All 78 have the published sign, and 70 of the 78 are within a factor of two of the published figure.
 <!-- end of real-policy checks by area -->
@@ -402,15 +402,15 @@ Published for a slightly different policy:
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
-| Halve the clean-electricity credits, end the ones for clean fuel and stored carbon | [Tax Foundation, Options 3.0, Option 75](https://taxfoundation.org/tax-reform-guide/option/reform-green-energy-tax-credits/) | CY2027-2036 (February 2026) | -123.7 | -123.6 | 0.1% smaller |
-| Repeal IRA clean-energy tax credits | [Tax Foundation (May 2025 testimony)](https://taxfoundation.org/testimony/inflation-reduction-act-ira-green-energy-tax-credits/) | FY2025-2034 (February 2026) | -851.0 | -1,118.6 | 31.4% larger |
+| Halve the clean-electricity credits, end the ones for clean fuel and stored carbon | [Tax Foundation, Options 3.0, Option 75](https://taxfoundation.org/tax-reform-guide/option/reform-green-energy-tax-credits/) | CY2027-2036 (February 2026) | -123.7 | -124.4 | 0.6% larger |
+| Repeal IRA clean-energy tax credits | [Tax Foundation (May 2025 testimony)](https://taxfoundation.org/testimony/inflation-reduction-act-ira-green-energy-tax-credits/) | FY2025-2034 (February 2026) | -851.0 | -1,120.6 | 31.7% larger |
 | Carbon tax at $50/ton with a 5% escalator | [Tax Foundation (November 2019)](https://taxfoundation.org/carbon-tax/) | CY2020-2029 (February 2026) | -1,877.0 | -1,763.2 | 6.1% smaller |
 | Carbon tax of $25 a ton from 2027, rising 5% a year above inflation | [CBO, Options for Reducing the Deficit: 2027 to 2036, Option 61](https://www.cbo.gov/budget-options/63008) | FY2027-2036 (February 2026) | -980.6 | -1,034.2 | 5.5% larger |
 | End the credits for new, used and commercial clean vehicles | [Joint Committee on Taxation (JCX-35-25)](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (February 2026) | -189.8 | -182.0 | 4.1% smaller |
 
 Published for a slightly different policy:
 
-- **Halve the clean-electricity credits, end the ones for clean fuel and stored carbon.** Tax Foundation also ends the extra credit for plants in certain places and the rules on wages. The calculator has no amount for either and halves the whole cost.
+- **Halve the clean-electricity credits, end the ones for clean fuel and stored carbon.** Tax Foundation also ends the extra credit for plants in certain places and the rules on wages. The calculator has no amount for either and halves the whole cost, the older credits for plants begun before 2025 included.
 - **Repeal IRA clean-energy tax credits.** In Tax Foundation's estimate some costs go on for up to ten years, because plants that already run keep the credit for the electricity they make. The calculator ends the credits for them too.
 - **Carbon tax at $50/ton with a 5% escalator.** Tax Foundation's tax also applies at the border: imported goods pay for the carbon in them, and exported goods get a credit. Its page does not say how much of the money comes from that. The calculator leaves it out.
 <!-- end of real-policy checks -->

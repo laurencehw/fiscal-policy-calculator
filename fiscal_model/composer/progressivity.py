@@ -219,9 +219,12 @@ def incidence_family(preset_data: dict[str, Any]) -> str:
     if preset_data.get("is_trade"):
         return "consumption"
     if preset_data.get("is_climate"):
-        # A carbon tax is paid at the pump; repealing a credit is not.
-        carbon = str(preset_data.get("climate_type", "")).startswith("carbon")
-        return "consumption" if carbon else "credit_repeal"
+        # A carbon tax is paid at the pump; repealing a credit is not. Only owners of plants
+        # and factories claim the credits that are left on today's law.
+        climate_type = str(preset_data.get("climate_type", ""))
+        if climate_type.startswith("carbon"):
+            return "consumption"
+        return "corporate" if climate_type.endswith("credits_left") else "credit_repeal"
     if preset_data.get("is_enforcement"):
         return "compliance"
     if preset_data.get("is_pharma"):

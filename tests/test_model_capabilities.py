@@ -192,6 +192,14 @@ def test_the_list_declines_what_the_pilot_itself_would_refuse(create, what):
     assert tpc_support(policy).reason == f"The household data does not record {what}."
 
 
+def test_credits_that_end_in_2027_are_declined_because_of_the_data():
+    """The start in 2027 is no reason, because no year is one the pilot could run."""
+    for preset_id in ("clean-energy-credits-end", "clean-energy-credits-halve"):
+        policy, _ = api._build_preset_policy(preset_ids.label_for_preset_id(preset_id), start_year=2026)
+        assert first_year_in_force(policy) == 2027
+        assert tpc_support(policy, year=2026).reason.startswith("These credits depend on what is built")
+
+
 def test_a_payroll_tax_that_starts_later_is_declined_because_it_is_a_payroll_tax():
     """The rate of 13.4% starts to rise in 2028, and no year is one the pilot could run."""
     policy, _ = api._build_preset_policy(
