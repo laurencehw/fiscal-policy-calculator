@@ -1,0 +1,64 @@
+# Ending the clean-energy credits that are left
+
+Written on January 2, 2027, 07:05 UTC, before any code. I knew three things when I wrote it. The Treasury's amounts for each
+credit were on file, so I had their sums. I had added up half and whole lines for the smaller step that Tax Foundation scored, which
+gives about $133 billion for its $123.7 billion. And I had read the Joint Committee's list for the same credits.
+
+## 1. What is missing
+
+Three archived pages on these credits answer for the law before July 2025. That law ended many of them, and the ones that are left
+still cost $303 billion over fiscal 2027 to 2036 on the Treasury's list. No page says what ending them would save today, and a reader
+cannot put that step into a package on Build.
+
+## 2. The proposal
+
+From January 1, 2027, nobody earns one of the eight credits that are still open: for electricity by output (sections 45 and 45Y) and by
+investment (48 and 48E), for nuclear plants that run (45U), clean fuel (45Z), hydrogen (45V), what factories make (45X) and invest (48C),
+and stored carbon (45Q). Plants and factories that already run lose theirs as well.
+
+The second part is a choice, and the page says so. The list has one amount for each credit and does not split off what goes to plants that
+already run. Since the 2025 law closed the electricity credits to most new wind and solar plants, much of what is left goes to plants that
+run or are being built. Ending the credits for new projects alone would save far less, and I have no data to say how much.
+
+## 3. Method
+
+`climate.saved_by_ending` on the Treasury's list of December 2026, which has today's law (`july_2026` in
+`data_files/energy/clean_energy_credits.csv`). Nothing in fiscal 2026. In fiscal 2027 three quarters of the companies' part, because the
+last quarter of a tax year is paid after September. From fiscal 2028 the whole amount, with the payments to owners who owe no tax. The list
+goes to 2036, so nothing is extended.
+
+The six credits that have ended by themselves are left out. What the list still has for them is for cars, homes and buildings of before.
+
+No response is counted, as on the archived page: a credit that nobody can claim costs nothing however much is built.
+
+## 4. Two checks
+
+- **A published score of a smaller step on today's law.** Tax Foundation, July 2026, Option 75: $123.7 billion over 2027 to 2036 for ending
+  the credits for clean fuel and stored carbon and halving the ones for electricity, by output and by investment, and for nuclear plants. The
+  same method on that design becomes a real-policy check (`halve_clean_energy_credits`). Tax Foundation doesn't say from when its changes
+  count, or whether plants that already run are in. The list has the older electricity credits (45 and 48) in the same lines, so half of them goes
+  too.
+- **The other official list.** For the same credits without section 48C, which it leaves out as small, the Joint Committee has $146 billion over
+  fiscal 2027 to 2030 (JCX-56-26, December 2026, pp. 23 and 24), and the Treasury $198 billion. By credit the two are up to seven times apart.
+  This enters no average. The page names it, because it says how uncertain the amounts are.
+
+No published score of ending all that is left was found, in two searches.
+
+## 5. What I expect
+
+| | Today | Expected |
+|---|--:|--:|
+| New page, fiscal 2026 to 2035 | | -$265B to -$285B |
+| With economic feedback | | -$330B to -$390B |
+| Fiscal 2026 and 2027 | | $0 and -$38B to -$48B |
+| `halve_clean_energy_credits` | | -$125B to -$138B, 1% to 12% above Tax Foundation |
+| Real-policy checks | 26.3% over 77 | 25.9% to 26.2% over 78 |
+
+No page that exists moves. The archived page on ending all of the credits points to the new one. The new page joins Build, so a starting
+package can pick it. If one does, its card and its total change, and I list that in the outcome.
+
+## 6. Not counted, and named on the page
+
+- Credits that companies earned before 2027 and could not use yet. They could still use them later.
+- Companies would build less and deduct less, and so pay more tax.
+- Prices of electricity and fuel.
