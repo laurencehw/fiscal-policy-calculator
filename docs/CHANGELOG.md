@@ -3,6 +3,24 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2027-01-02: Home page lower sections
+
+No score moves. The lower half of the home page (`web/components/HomeView.tsx`, `web/lib/home.ts`,
+`web/app/globals.css`, `web/lib/home.test.ts`) now replaces "Or start from a question" with a three-tool
+row driven by the static export, updates the audience doors, and adds an author and nightly-run line beside
+the trust strip.
+
+- **Three tools row.** Added link cards for Budget anatomy (FY2026 outlays read from `site_data/budget-anatomy.json`),
+  Build (starting package count and names from `site_data/values.json`), and Social Security (depletion year and
+  scheduled benefit cut from `site_data/social-security.json`).
+- **Audience doors and removed question band.** Removed "Or start from a question", merged the Student and
+  Instructor doors into Classroom (keeping `/classroom`, `/explore/top-rate-39-6#working` and `/tailor?classroom=1`),
+  and added a General reader door linking to `/budget`, `/build` and `/explore?show=reduces&sort=size` so no link
+  from the removed section is lost. Kept Journalist, Economist and "How to read a figure" as they were.
+- **Author and nightly-run line.** Added a one-line byline below the trust strip linking Laurence Wilse-Samson to
+  `AUTHOR_URL`, describing the site as a personal, non-commercial project (matching `/about`), and reading the last
+  nightly run date from `site_data/manifest.json`.
+
 ## 2027-01-02: Home page first screen
 
 No score moves. The opening screen of the home page (`web/components/HomeView.tsx`, `web/components/Compare.tsx`,
