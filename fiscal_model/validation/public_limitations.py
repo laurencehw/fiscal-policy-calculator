@@ -21,7 +21,6 @@ Rules for an entry, checked by ``tests/test_public_limitations.py``:
 from __future__ import annotations
 
 from fiscal_model.behavioral_weight import OTHER_ELASTICITY, TOP_BRACKET_ELASTICITY
-from fiscal_model.climate import LAST_YEAR as LAST_YEAR_OF_THE_CREDITS
 from fiscal_model.climate import (
     JOINT_COMMITTEE_2027_TO_2030,
     SMALLER_STEP,
@@ -30,6 +29,7 @@ from fiscal_model.climate import (
     beside_the_joint_committee,
     cost_in,
 )
+from fiscal_model.climate import LAST_YEAR as LAST_YEAR_OF_THE_CREDITS
 from fiscal_model.edition import (
     COMPARISON_EDITION,
     LIVE_EDITION,

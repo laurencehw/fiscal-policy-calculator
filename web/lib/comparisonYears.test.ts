@@ -166,6 +166,7 @@ test("the Audit table and the pages have the same record of a difference in poli
       "biden_estate_reform",
       "carbon_tax_50",
       "extend_tcja_amt",
+      "halve_clean_energy_credits",
       "insulin_private_2022",
       "jct2021_bbba_high_income_surcharge",
       "jct2024_buyback_tax_4pct",
@@ -184,7 +185,7 @@ test("the Audit table and the pages have the same record of a difference in poli
 test("every benchmark row records the calculator's years", () => {
   // The tariff method works by calendar year, and seven of its ten checks count them as their documents do.
   // Tax Foundation's ten years are calendar years too, so an income tax is set beside its figures on whole tax years,
-  // and so is the carbon tax.
+  // and so are the carbon tax and the clean-energy credits.
   const calendar = (row: { scored_window?: string | null }) => /^CY\d{4}-\d{4}$/.test(row.scored_window ?? "");
   assert.deepEqual(
     scorecardEntries().filter(calendar).map((row) => row.policy_id).sort(),
@@ -195,6 +196,7 @@ test("every benchmark row records the calculator's years", () => {
       "ctc_2021_current_law",
       "eitc_childless_2021_indexed",
       "eliminate_mortgage",
+      "halve_clean_energy_credits",
       "salt_cap_repeal_current_law",
       "salt_deduction_repeal_current_law",
       "steel_tariff_25",

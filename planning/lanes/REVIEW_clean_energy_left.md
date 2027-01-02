@@ -105,3 +105,32 @@ the fiscal years 2027 to 2036 plus what follows in fiscal 2037: a quarter of the
 The list ends with fiscal 2036, so 2037 takes the payments of 2036.
 
 Both pages keep fiscal years. I expect the row between -$123B and -$126B, from 1% under to 2% above Tax Foundation.
+
+## 9. The outcome
+
+| | Expected | Came out |
+|---|--:|--:|
+| `clean-energy-credits-end`, fiscal 2026 to 2035 | -$265B to -$285B | -$271.7B |
+| With economic feedback | -$330B to -$390B | -$376.3B |
+| Fiscal 2027 | -$38B to -$48B | **-$36.8B** |
+| `clean-energy-credits-halve` | -$112B to -$124B | -$118.4B |
+| With economic feedback | -$140B to -$170B | -$165.5B |
+| `halve_clean_energy_credits`, calendar 2027 to 2036 | -$123B to -$126B | -$123.6B, 0.1% under Tax Foundation |
+| Real-policy checks | 25.9% to 26.1% over 78 | 26.0% over 78 |
+
+- **One miss.** Fiscal 2027 saves less than I expected, because I had not taken the payments out of that year by hand. They come with the
+  returns, a fiscal year later.
+- **The close comparison is partly luck.** Half of the list's amount is my stand-in for what Tax Foundation does to the electricity credits, and the two
+  official lists disagree by credit. On the Joint Committee's list the same step is worth $85 billion over fiscal 2027 to 2030, and on the
+  Treasury's $88 billion without payments.
+- **A correction to section 4.** I had set the Joint Committee's $146 billion beside the Treasury's $198 billion. The Treasury's amount has $31 billion of
+  payments to owners who owe no tax. The Joint Committee says only for hydrogen and clean fuel that it counts such payments. Without them
+  the Treasury has $168 billion. The pages give both. For stored carbon the Joint Committee has twelve times the Treasury's amount without payments,
+  and seven times with them.
+- **No page that existed moved.** The two archived pages on ending credits have a new line on what companies carry forward from
+  before the end, like the two new ones.
+- **Build.** The smaller step is a new row there. It excludes the two archived pages on ending and on keeping the credits. No starting package picks it, so no
+  card and no total changed.
+
+Left open: how much of each credit goes to plants that already run, how much companies carry forward, and why the two lists differ. All three are in
+the roadmap.
