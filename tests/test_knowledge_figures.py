@@ -449,6 +449,14 @@ def test_the_clean_energy_note_describes_the_pages(scorer: FiscalPolicyScorer):
     assert everything == pytest.approx(-_live_score("ira-clean-energy-repeal", scorer), abs=0.5)
     assert vehicles == pytest.approx(-_live_score("ev-credit-repeal", scorer), abs=0.5)
     assert keeping == pytest.approx(_live_score("ira-clean-energy-extend", scorer), abs=0.5)
+    ended, halved = _figures(
+        note,
+        r"Ending all eight from January 2027 saves about \$(\d+) billion\. A smaller step, which halves the "
+        r"credits for clean electricity and nuclear plants and ends the ones for clean fuel and stored "
+        r"carbon, saves about \$(\d+) billion",
+    )
+    assert ended == pytest.approx(-_live_score("clean-energy-credits-end", scorer), abs=0.5)
+    assert halved == pytest.approx(-_live_score("clean-energy-credits-halve", scorer), abs=0.5)
     left, first, last = _figures(
         note,
         r"changed at \$(\d+) billion over fiscal years 2026-2035, with what owners without tax are "
@@ -474,6 +482,12 @@ def test_the_clean_energy_note_describes_the_pages(scorer: FiscalPolicyScorer):
     row = rows["carbon_tax_50"]
     assert published == pytest.approx(-row.official_10yr_billions, abs=0.5)
     assert below == pytest.approx(row.percent_difference, abs=0.5)
+    here, published = _figures(
+        note, r"the smaller step comes out at \$([\d.]+) billion, beside its \$([\d.]+) billion"
+    )
+    row = rows["halve_clean_energy_credits"]
+    assert published == pytest.approx(-row.official_10yr_billions, abs=0.05)
+    assert here == pytest.approx(-row.model_10yr_billions, abs=0.05)
     published, above = _figures(
         note, r"CBO has \$([\d.]+) billion over 2027-2036 .*? comes out about (\d+)% above it"
     )

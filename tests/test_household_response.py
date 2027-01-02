@@ -102,7 +102,8 @@ PAGES = {
         corporate-15pct corporate-28pct bonus-depreciation-repeal stock-buyback-tax-4pct
         estate-extend-tcja estate-exemption-3-5m estate-repeal step-up-basis-eliminate niit-expand
         amt-extend-tcja-relief amt-repeal-individual amt-repeal-corporate
-        gilti-reform fdii-repeal pillar-two-adoption international-package""",
+        gilti-reform fdii-repeal pillar-two-adoption international-package
+        clean-energy-credits-end clean-energy-credits-halve""",
     ("benefits", "not_counted"): """
         ss-chained-cpi-cola ss-retirement-age-68 ev-credit-repeal ira-clean-energy-repeal
         ira-clean-energy-extend""",

@@ -3,6 +3,32 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2027-01-02 — Two pages on the clean-energy credits that are left
+
+The three pages on these credits answer for the law before July 2025. Two new ones rest on today's law and on the
+Treasury's list of December 2026 of what each credit still costs. The plan is in
+`planning/lanes/REVIEW_clean_energy_left.md`.
+
+- **End the clean-energy credits that are left** (`clean-energy-credits-end`): from January 1, 2027 nobody earns one of the
+  eight credits that the July 2025 law left open, plants that already run included. It saves $273.9B over fiscal 2026
+  to 2035, and $379.7B with economic feedback. No published score of it was found.
+- **Halve the clean-electricity credits, end two others** (`clean-energy-credits-halve`): the step in Tax Foundation's
+  Option 75 of July 2026. It saves $119.4B, and $167.0B with economic feedback. This page is on Build, where it excludes
+  the archived page on ending all of the credits.
+- **A starting package on Build changed.** "Deficit hawk, protect the vulnerable" now takes the smaller step in place of ending
+  the deduction for state and local taxes. Its list prices add up to $10,217.8B, and to $10,301.3B before. Build ranks the
+  new option like a tax on companies, because nobody else claims these credits.
+- **One more comparison** (`halve_clean_energy_credits`, a real-policy check): $124.4B beside Tax Foundation's $123.7B over
+  the calendar years 2027 to 2036. The average of these checks falls because a row joined.
+- **The first year of people who own a business.** They pay tax four times a year like companies, so the first fiscal year now
+  has three quarters of their part as well. The archived page on ending all of the credits (`ira-clean-energy-repeal`) saves
+  $1,128.4B by this, where it said $1,126.4B, and $1,520.8B with economic feedback ($1,517.5B before). Its comparison is 31.7%
+  above Tax Foundation (31.4% before).
+- **The Joint Committee on Taxation's own list** has other amounts for the same credits. The pages say by how much. It sets
+  no score.
+- **One more limit on four pages.** Credits that companies earned before the end and carry forward count as saved.
+- **Build** calls the choice among these pages a "clean-energy credit option" (it was "IRA credit option").
+
 ## 2027-01-02 — The larger premium credits, on the amount published for each year
 
 Bringing the larger premium tax credits back (`aca-ptc-extend-enhanced`) carried one amount typed for fiscal 2026 and set to come

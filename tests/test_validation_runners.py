@@ -777,6 +777,7 @@ def test_confirmed_line_items_agree_with_their_source(scorecard):
 #: Rows that have had the printed figure as their target since they were added, although
 #: the document covers something else too. No older figure was moved for them.
 ADDED_ON_THE_PRINTED_FIGURE = {
+    "halve_clean_energy_credits",
     "jct2021_bbba_high_income_surcharge",
     "jct2024_buyback_tax_4pct",
     "pl119_21_qbi_199a",

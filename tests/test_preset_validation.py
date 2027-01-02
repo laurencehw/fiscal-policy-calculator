@@ -93,8 +93,9 @@ def test_the_legacy_map_keeps_the_members_the_old_package_code_reads():
     # with them. The legacy map is untouched at 24, which is the invariant this
     # test is really guarding: the id map may shrink or grow, the membership
     # read as "calibrated" may not drift with it.
-    # 59 until the two pages on ending a deduction joined, each with a comparison.
-    assert len(PRESET_ID_TO_SCORECARD_ID) == 61
+    # 59 until the two pages on ending a deduction joined, each with a comparison, and 61
+    # until the one on halving the clean-electricity credits did.
+    assert len(PRESET_ID_TO_SCORECARD_ID) == 62
     assert LEGACY_CALIBRATED_PRESET_IDS <= set(PRESET_ID_TO_SCORECARD_ID)
 
 

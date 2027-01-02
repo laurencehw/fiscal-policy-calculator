@@ -16,7 +16,7 @@
       ],
       "off_the_table": "The largest option off the table is Limit the Employer Health Exclusion, because you ruled out tax increases on the middle class.",
       "gap_billions": 11666.692,
-      "total_billions": -10301.3,
+      "total_billions": -10217.8,
       "picks": [
         {
           "policy_id": "ss-cap-eliminate",
@@ -136,6 +136,19 @@
           }
         },
         {
+          "policy_id": "clean-energy-credits-halve",
+          "label": "Halve the Clean-Electricity Credits, End Two Others",
+          "score": -123.7,
+          "why": "This closes 1% of the gap. It was picked because most of its cost falls on higher-income households.",
+          "tags": {
+            "direction": "raise_revenue",
+            "progressivity": "progressive",
+            "govt_size": "shrink",
+            "base": "corporate",
+            "generational": "future"
+          }
+        },
+        {
           "policy_id": "mortgage-deduction-eliminate",
           "label": "Eliminate Mortgage Deduction",
           "score": -367.9,
@@ -159,19 +172,6 @@
             "govt_size": "grow",
             "base": "corporate",
             "generational": "mixed"
-          }
-        },
-        {
-          "policy_id": "salt-deduction-eliminate",
-          "label": "Eliminate SALT Deduction",
-          "score": -207.2,
-          "why": "This closes 2% of the gap. It was picked because most of its cost falls on higher-income households.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "progressive",
-            "govt_size": "grow",
-            "base": "individual",
-            "generational": "current"
           }
         }
       ]

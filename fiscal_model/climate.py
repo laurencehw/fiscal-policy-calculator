@@ -3,8 +3,9 @@ The clean-energy tax credits of the 2022 law, on the Treasury's list of what eac
 
 Three archived proposals are scored here against the law before July 2025: ending all of the
 credits in the Inflation Reduction Act of 2022, ending the ones for vehicles, and keeping the
-credits for five more years after 2032. The carbon tax has a module of its own,
-``carbon_tax.py``.
+credits for five more years after 2032. Two live ones are scored on today's law: ending the
+credits that are left from January 2027, and a smaller step that halves the ones for clean
+electricity and ends two others. The carbon tax has a module of its own, ``carbon_tax.py``.
 
 The Treasury prints what every tax break costs in each fiscal year. Its list of November 2024 is
 the last one on the law before July 2025, and it covers 2024 to 2034. A credit that nobody can
@@ -17,6 +18,7 @@ list has one line for vehicles whose text names only the credit for new ones. It
 the credits for new, used and commercial vehicles together.
 
 Method, sources and the evidence for that reading: ``planning/lanes/REVIEW_clean_energy_credits.md``.
+The two live ones: ``planning/lanes/REVIEW_clean_energy_left.md``.
 """
 
 from __future__ import annotations
@@ -57,6 +59,48 @@ CREDITS: dict[str, str] = {
     "stored_carbon": "45Q",
 }
 
+#: The credits that somebody can still earn in this year on today's law. The deduction for commercial
+#: buildings is not a credit and stays out, although buildings begun by June 2026 can still get it. On
+#: the list it costs $0.4 billion in fiscal 2027 and $0.2 billion in 2028, and from 2030 it brings money in.
+OPEN_IN = 2027
+STILL_OPEN = (
+    "electricity_by_output",
+    "electricity_by_investment",
+    "running_nuclear_plants",
+    "clean_fuel",
+    "hydrogen",
+    "factories_by_output",
+    "factories_by_investment",
+    "stored_carbon",
+)
+
+#: The part of each credit that a smaller step ends: Tax Foundation's Option 75 of July 2026. It also
+#: ends the extra amounts for certain places and the rules on wages, and one half stands for all of it.
+SMALLER_STEP: dict[str, float] = {
+    "electricity_by_output": 0.5,
+    "electricity_by_investment": 0.5,
+    "running_nuclear_plants": 0.5,
+    "clean_fuel": 1.0,
+    "stored_carbon": 1.0,
+}
+
+#: What the Joint Committee on Taxation says seven of these credits cost over fiscal 2027 to 2030, in
+#: billions (JCX-56-26, December 2026, pp. 23-24). The eighth, for what factories invest, is one of
+#: those it leaves out as too small. A check that the pages quote. It sets no score.
+JOINT_COMMITTEE_2027_TO_2030: dict[str, float] = {
+    "electricity_by_output": 31.9,
+    "electricity_by_investment": 35.6,
+    "running_nuclear_plants": 11.9,
+    "clean_fuel": 33.5,
+    "hydrogen": 0.5,
+    "factories_by_output": 20.9,
+    "stored_carbon": 11.5,
+}
+
+#: The part of its two lines for electricity that is the older credits, sections 45 and 48, for plants
+#: whose building began before 2025 (the same pages). The Treasury's lines hold them too.
+OLDER_ELECTRICITY_CREDITS_2027_TO_2030 = 49.7
+
 #: The last calendar year in which the 2022 law pays a credit, for the credits that it ends. The one
 #: for what factories make shrinks before that, to 75% of its full size in 2030, 50% in 2031 and 25%
 #: in 2032. The one for solar panels and the like on homes falls from 30% of the cost to 26% in 2033
@@ -81,6 +125,10 @@ END_AFTER_THE_LAST_YEAR = tuple(credit for credit, last in LAST_YEAR_PAID.items(
 
 #: Credits that people claim on the return they file the year after.
 ON_PEOPLES_RETURNS = ("existing_homes", "home_power")
+
+#: Credits whose amounts for people come a fiscal year after the companies'. For clean fuel the
+#: Treasury's lists show it. Where another credit ends, both parts fall together.
+PEOPLE_A_YEAR_LATER = (*ON_PEOPLES_RETURNS, "clean_fuel")
 
 
 class Cost(NamedTuple):
@@ -128,20 +176,63 @@ def cost_of_all(years: Iterable[int], law_of: str = BEFORE_JULY_2025) -> float:
     return sum(cost_in(credit, year, law_of).total for year in years for credit in CREDITS)
 
 
-def saved_by_ending(credit: str, year: int, first: int) -> float:
+def beside_the_joint_committee(parts: dict[str, float]) -> tuple[float, float, float]:
+    """A step that ends a part of each credit, over fiscal 2027 to 2030, in billions of dollars.
+
+    On the Joint Committee's list, on the Treasury's without the payments to owners who owe no tax,
+    and on the Treasury's with them. The Joint Committee says for two credits, hydrogen and clean
+    fuel, that it counts such payments.
+    """
+    both = {credit: part for credit, part in parts.items() if credit in JOINT_COMMITTEE_2027_TO_2030}
+    theirs = sum(part * JOINT_COMMITTEE_2027_TO_2030[credit] for credit, part in both.items())
+    costs = [(part, cost_in(credit, year, TODAYS_LAW)) for credit, part in both.items() for year in range(2027, 2031)]
+    unpaid = sum(part * (cost.companies + cost.people) for part, cost in costs)
+    return theirs, unpaid, unpaid + sum(part * cost.payments for part, cost in costs)
+
+
+def _paid_in_quarters(credit: str, cost: Cost) -> float:
+    """The part of a year's cost of which three quarters move in the fiscal year of the same number.
+
+    Companies pay their tax in quarters, and so do people who own a business. Nine months of
+    vehicle sales fall in the fiscal year. The credits for homes and the payments to owners
+    without tax come with the return, a fiscal year later.
+    """
+    if credit == "vehicles":
+        return cost.total
+    return cost.companies + (0.0 if credit in PEOPLE_A_YEAR_LATER else cost.people)
+
+
+def _had_ended(credit: str, first: int, law_of: str) -> bool:
+    """Whether nobody could earn a credit from January 1 of ``first`` in any case."""
+    if law_of == BEFORE_JULY_2025:
+        return first > LAST_YEAR_PAID.get(credit, first)
+    if first != OPEN_IN:
+        raise ValueError(f"The credits that are left on today's law are known for {OPEN_IN}, not for {first}.")
+    return credit not in STILL_OPEN
+
+
+def saved_by_ending(credit: str, year: int, first: int, law_of: str = BEFORE_JULY_2025) -> float:
     """What ending a credit saves in a fiscal year, if nobody earns it from January 1 of ``first``.
 
-    Companies pay three quarters of a year's tax in the fiscal year of the same number, and nine
-    months of vehicle sales fall in it. The credits on people's own returns and the payments to
-    owners without tax come with the return, a fiscal year later. A credit that has already run
-    out saves nothing.
+    A credit that has already run out saves nothing.
     """
-    if year < first or first > LAST_YEAR_PAID.get(credit, first):
+    if _had_ended(credit, first, law_of) or year < first:
         return 0.0
-    cost = cost_in(credit, year)
-    if year > first:
-        return cost.total
-    return ESTIMATED_PAYMENT_SAME_FY_SHARE * (cost.total if credit == "vehicles" else cost.companies)
+    cost = cost_in(credit, year, law_of)
+    return cost.total if year > first else ESTIMATED_PAYMENT_SAME_FY_SHARE * _paid_in_quarters(credit, cost)
+
+
+def still_to_come(credit: str, last: int, first: int, law_of: str = BEFORE_JULY_2025) -> float:
+    """What ending a credit from ``first`` saves for tax year ``last`` in the fiscal year after it.
+
+    A figure in calendar years has it, because it counts the credits of ten tax years whenever the
+    money moves. :func:`saved_by_ending` says what arrives when.
+    """
+    if _had_ended(credit, first, law_of) or last < first:
+        return 0.0
+    this, after = cost_in(credit, last, law_of), cost_in(credit, last + 1, law_of)
+    last_quarter = (1 - ESTIMATED_PAYMENT_SAME_FY_SHARE) * _paid_in_quarters(credit, this)
+    return last_quarter + after.total - _paid_in_quarters(credit, after)
 
 
 def cost_of_keeping(credit: str, year: int) -> float:
@@ -162,28 +253,46 @@ class ClimatePolicyType(Enum):
     IRA_REPEAL = "ira_repeal"
     IRA_EXTENSION = "ira_extension"
     EV_CREDIT_CHANGE = "ev_credit_change"
+    END_WHAT_IS_LEFT = "end_what_is_left"
+    HALVE_WHAT_IS_LEFT = "halve_what_is_left"
 
 
 @dataclass
 class ClimateEnergyPolicy(Policy):
-    """Ending the clean-energy credits of the 2022 law, or keeping them after 2032."""
+    """Ending the clean-energy credits of the 2022 law or a part of them, or keeping them after 2032."""
 
     reform_type: ClimatePolicyType = ClimatePolicyType.IRA_REPEAL
 
     #: Nobody earns the credits from January 1 of this year. ``None`` is the first year scored.
     ended_from: int | None = None
+    #: Count the credits of calendar years, as some published scores do.
+    calendar_years: bool = False
 
-    def credits_concerned(self) -> tuple[str, ...]:
+    @property
+    def on_todays_law(self) -> bool:
+        return self.reform_type in (ClimatePolicyType.END_WHAT_IS_LEFT, ClimatePolicyType.HALVE_WHAT_IS_LEFT)
+
+    def credits_concerned(self) -> dict[str, float]:
+        """The credits that the proposal changes, each with the part of it that ends or is kept."""
         if self.reform_type is ClimatePolicyType.EV_CREDIT_CHANGE:
-            return ("vehicles",)
-        return tuple(CREDITS)
+            return {"vehicles": 1.0}
+        if self.reform_type is ClimatePolicyType.END_WHAT_IS_LEFT:
+            return dict.fromkeys(STILL_OPEN, 1.0)
+        if self.reform_type is ClimatePolicyType.HALVE_WHAT_IS_LEFT:
+            return dict(SMALLER_STEP)
+        return dict.fromkeys(CREDITS, 1.0)
 
     def estimate_cost_effect_for_year(self, year: int) -> float:
         """Billions of dollars in a fiscal year. Plus adds to the deficit and minus reduces it."""
         if self.reform_type is ClimatePolicyType.IRA_EXTENSION:
             return sum(cost_of_keeping(credit, year) for credit in self.credits_concerned())
         first = self.start_year if self.ended_from is None else self.ended_from
-        return -sum(saved_by_ending(credit, year, first) for credit in self.credits_concerned())
+        law_of = TODAYS_LAW if self.on_todays_law else BEFORE_JULY_2025
+        parts = self.credits_concerned().items()
+        saved = sum(part * saved_by_ending(credit, year, first, law_of) for credit, part in parts)
+        if self.calendar_years and year == self.start_year + self.duration_years - 1:
+            saved += sum(part * still_to_come(credit, year, first, law_of) for credit, part in parts)
+        return -saved
 
     def estimate_cost_effect(self, baseline_cost: float = 0.0) -> float:
         """The average over the policy's years, for a caller that wants one yearly amount."""
@@ -208,6 +317,31 @@ def create_repeal_ev_credits() -> ClimateEnergyPolicy:
         description="End the tax credits for new, used and commercial clean vehicles.",
         policy_type=PolicyType.MANDATORY_SPENDING,
         reform_type=ClimatePolicyType.EV_CREDIT_CHANGE,
+    )
+
+
+def create_end_credits_left() -> ClimateEnergyPolicy:
+    """End the credits that are still open on today's law, for plants that already run as well."""
+    return ClimateEnergyPolicy(
+        name="End the Clean-Energy Credits That Are Left",
+        description="End the eight clean-energy tax credits that are still open, from January 1, 2027.",
+        policy_type=PolicyType.MANDATORY_SPENDING,
+        reform_type=ClimatePolicyType.END_WHAT_IS_LEFT,
+        ended_from=2027,
+    )
+
+
+def create_halve_credits_left() -> ClimateEnergyPolicy:
+    """Halve the credits for clean electricity and end the ones for clean fuel and stored carbon."""
+    return ClimateEnergyPolicy(
+        name="Halve Clean-Electricity Credits",
+        description=(
+            "Halve the tax credits for clean electricity and nuclear plants, and end the ones for clean fuel "
+            "and stored carbon, from January 1, 2027."
+        ),
+        policy_type=PolicyType.MANDATORY_SPENDING,
+        reform_type=ClimatePolicyType.HALVE_WHAT_IS_LEFT,
+        ended_from=2027,
     )
 
 

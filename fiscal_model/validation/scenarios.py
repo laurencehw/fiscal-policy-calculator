@@ -16,7 +16,12 @@ from ..amt import (
 )
 from ..buyback_tax import create_buyback_tax_of_the_2025_budget
 from ..carbon_tax import CarbonTaxPolicy, create_carbon_tax_50
-from ..climate import ClimateEnergyPolicy, create_repeal_ev_credits, create_repeal_ira_credits
+from ..climate import (
+    ClimateEnergyPolicy,
+    create_halve_credits_left,
+    create_repeal_ev_credits,
+    create_repeal_ira_credits,
+)
 from ..constants import UNPUBLISHED_FIGURE_SOURCE
 from ..corporate import (
     create_biden_corporate_rate_only,
@@ -2787,7 +2792,39 @@ def _vehicle_credits_ended_in_2025() -> ClimateEnergyPolicy:
     return policy
 
 
+def _smaller_step_from_2027() -> ClimateEnergyPolicy:
+    """Tax Foundation's Option 75 over its own ten years, which begin with 2027."""
+    policy = create_halve_credits_left()
+    policy.start_year = 2027
+    return policy
+
+
 CLIMATE_VALIDATION_SCENARIOS_COMPARE = {
+    "halve_clean_energy_credits": {
+        "description": "Halve the clean-electricity credits, end the ones for clean fuel and stored carbon",
+        "preset": "\U0001f331 Halve the Clean-Electricity Credits, End Two Others (-$124B)",
+        "policy_factory": on_calendar_years(_smaller_step_from_2027),
+        "window_first_year": 2027,
+        "official_source": "Tax Foundation, Options 3.0, Option 75",
+        "benchmark_date": "2026-07",
+        "benchmark_url": (
+            "https://taxfoundation.org/tax-reform-guide/option/reform-green-energy-tax-credits/"
+        ),
+        "calibrated_to_target": False,
+        "notes": (
+            "From January 2027, half of what the Treasury's list of December 2026 has for clean "
+            "electricity and running nuclear plants, and all of it for clean fuel and stored carbon."
+        ),
+        "limitations": [
+            "Tax Foundation also ends the extra credit for plants in certain places and the rules on "
+            "wages. The Treasury's list has no amount for either, so half of the whole cost stands "
+            "for all of it.",
+            "Its page does not say whether plants that already run lose a part of their credit, or "
+            "whether the older credits for electricity are in. The calculator counts both.",
+            "Tax Foundation's ten years are calendar years. This row counts the credits of the tax "
+            "years 2027 to 2036, whenever the money moves.",
+        ],
+    },
     "repeal_ira_credits": {
         "description": "Repeal IRA clean-energy tax credits",
         "preset": "\U0001f331 Repeal IRA Clean Energy Credits (-$851B)",

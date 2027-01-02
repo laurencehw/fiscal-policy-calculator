@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Any
 
+from .climate import ClimateEnergyPolicy
 from .edition import current_edition
 from .keep_your_pay import KeepYourPayPolicy
 from .pay_by_income import rates_changed
@@ -371,9 +372,11 @@ def first_year_in_force(policy: Any) -> int:
     the raised SALT cap runs through 2029 and the four temporary deductions
     through 2028 whatever year the scoring window opens. A surtax may name a
     first tax year after the first one scored, and a payroll tax rate may rise in
-    steps that begin later.
+    steps that begin later. Clean-energy credits may end in a later year.
     """
     start = int(getattr(policy, "start_year", 2025) or 2025)
+    if isinstance(policy, ClimateEnergyPolicy):
+        return policy.ended_from or start
     if isinstance(policy, IncomeSurtaxPolicy):
         return policy.first_taxed_year()
     if isinstance(policy, PayrollTaxPolicy):

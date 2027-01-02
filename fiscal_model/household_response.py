@@ -393,7 +393,8 @@ def kind_of_money(policy: Any) -> str:
     if isinstance(policy, TransferPolicy):
         return "benefits"
     if isinstance(policy, ClimateEnergyPolicy):
-        return "benefits"
+        # The credits that are left go to companies. The archived pages also have cars and homes.
+        return "top_third" if policy.on_todays_law else "benefits"
     if isinstance(policy, TemporaryDeductionPolicy):
         return "middle_third"
     if isinstance(policy, TaxExpenditurePolicy):

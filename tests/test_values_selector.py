@@ -324,7 +324,10 @@ def test_protected_mapping_covers_every_advertised_key():
         ("future_retirees", ("social-security-retirement-age", "social-security-uniform-benefit")),
         ("medicare", ("aca-ptc-repeal", "drug-negotiation-expand")),
         ("safety_net", ("aca-ptc-repeal",)),
-        ("clean_energy_credits", ("ira-clean-energy-repeal", "ev-credit-repeal")),
+        (
+            "clean_energy_credits",
+            ("ira-clean-energy-repeal", "ev-credit-repeal", "clean-energy-credits-halve"),
+        ),
         ("corporate_investment", ("corporate-28pct", "gilti-reform", "fdii-repeal")),
     ],
 )
@@ -392,6 +395,7 @@ def test_every_live_rate_increase_is_named_in_the_tax_rates_commitment(catalog):
         "salt-deduction-eliminate",
         "charitable-deduction-cap",
         "step-up-basis-eliminate",
+        "clean-energy-credits-halve",
     }
     raisers = {
         policy_id

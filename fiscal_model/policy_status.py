@@ -155,6 +155,9 @@ DRUG_STATUS_AS_OF = "2026-12-26"
 #: The day the bills that the new Congress may take up again were read.
 NEW_CONGRESS_STATUS_AS_OF = "2026-12-27"
 
+#: The two live pages on the clean-energy credits.
+CREDITS_LEFT_STATUS_AS_OF = "2027-01-02"
+
 #: When the entries for ending two itemized deductions were written.
 DEDUCTION_STATUS_AS_OF = "2026-12-29"
 
@@ -478,6 +481,18 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "CBO has included a \\$25 carbon tax in its options for reducing the "
         "deficit, most recently in December 2026.",
         as_of=TODAYS_LAW_STATUS_AS_OF,
+    ),
+    "🌱 End the Clean-Energy Credits That Are Left": PolicyStatus(
+        "hypothetical",
+        f"{_MADE_FOR_THE_CALCULATOR} The July 2025 law (P.L. 119-21) ended the tax breaks for "
+        "clean vehicles, charging stations, homes and commercial buildings. It left these eight "
+        "credits open, some of them only for plants whose building starts by a certain date.",
+        as_of=CREDITS_LEFT_STATUS_AS_OF,
+    ),
+    "🌱 Halve the Clean-Electricity Credits, End Two Others (-$124B)": PolicyStatus(
+        "proposed",
+        "An option in Tax Foundation's guide to tax reform of July 2026 (Option 75).",
+        as_of=CREDITS_LEFT_STATUS_AS_OF,
     ),
     # ── Campaign / legislative proposals ─────────────────────────────────
     "4% Tax on Stock Buybacks": PolicyStatus(

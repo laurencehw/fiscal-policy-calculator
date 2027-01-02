@@ -478,9 +478,10 @@ def test_no_other_row_left_the_fitted_tier():
     # REVIEW-congress-buyback-tax one. Lane REVIEW-law-of-2017-from-returns brought ten
     # over from the fitted rows, lanes REVIEW-gift-rules and
     # REVIEW-end-two-deductions added one each, lane REVIEW-carbon-tax brought
-    # one over and added one, and lanes REVIEW-gift-limit and
-    # REVIEW-clean-energy-credits brought one over each.
-    assert len(reconstructions) == 80, len(reconstructions)
+    # one over and added one, lanes REVIEW-gift-limit and
+    # REVIEW-clean-energy-credits brought one over each, and lane
+    # REVIEW-clean-energy-left added one.
+    assert len(reconstructions) == 81, len(reconstructions)
     # And every row that left is named, so "the tier shrank" can never be a diff
     # nobody had to explain.
     moved_by_h9 = {

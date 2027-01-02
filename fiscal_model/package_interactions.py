@@ -215,6 +215,8 @@ INTERACTION_CHANNELS: dict[str, frozenset[str]] = {
     "ira-clean-energy-repeal": frozenset({"climate_credits"}),
     "carbon-tax-50": frozenset({"carbon_tax"}),
     "ev-credit-repeal": frozenset({"climate_credits"}),
+    "clean-energy-credits-end": frozenset({"climate_credits"}),
+    "clean-energy-credits-halve": frozenset({"climate_credits"}),
     # CBO's spending options. Two options on the same program are interacting and
     # unmeasured: CBO prices each alone. No microsim path.
     **{option.build_id: option.channels for option in _SPENDING_OPTIONS},

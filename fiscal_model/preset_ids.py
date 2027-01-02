@@ -140,6 +140,8 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "🌱 Repeal IRA Clean Energy Credits (-$851B)": "ira-clean-energy-repeal",
     "🌱 Carbon Tax \\$50/ton (-$1.88T)": "carbon-tax-50",
     "🌱 Carbon Tax \\$25/ton": "carbon-tax-25",
+    "🌱 End the Clean-Energy Credits That Are Left": "clean-energy-credits-end",
+    "🌱 Halve the Clean-Electricity Credits, End Two Others (-$124B)": "clean-energy-credits-halve",
     "🌱 Repeal EV Credits (-$190B)": "ev-credit-repeal",
     "🌱 Extend IRA Credits Beyond 2032": "ira-clean-energy-extend",
 }
@@ -459,7 +461,12 @@ EXCLUSIVE_GROUPS: dict[str, tuple[str, ...]] = {
         "drug-reform-comprehensive",
     ),
     "carbon-tax": ("carbon-tax-50", "carbon-tax-25"),
-    "ira-clean-energy": ("ira-clean-energy-repeal", "ira-clean-energy-extend"),
+    "ira-clean-energy": (
+        "ira-clean-energy-repeal",
+        "ira-clean-energy-extend",
+        "clean-energy-credits-end",
+        "clean-energy-credits-halve",
+    ),
     # Two alternative across-the-board tariff regimes. Sectoral tariffs
     # (China/auto/steel) stack on top and stay additive, matching the curated
     # "Trump Trade Agenda" package.

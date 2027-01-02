@@ -121,10 +121,12 @@ def test_the_two_sets_are_the_same_58_presets():
     the 4% tax on stock buybacks, with the Joint Committee's figure and a row: 59 of 73.
     Lane REVIEW-end-two-deductions gave a page to ending the deductions for mortgage
     interest and for state and local taxes, each with Tax Foundation's figure: 61 of 75.
+    Lane REVIEW-clean-energy-left added two pages on the clean-energy credits that are left,
+    one of them with Tax Foundation's figure and a row: 62 of 77.
     """
-    assert len(_presets_with_an_official_score()) == 61
-    assert len(PRESET_ID_TO_SCORECARD_ID) == 61
-    assert len(_catalog_ids()) == 75
+    assert len(_presets_with_an_official_score()) == 62
+    assert len(PRESET_ID_TO_SCORECARD_ID) == 62
+    assert len(_catalog_ids()) == 77
 
 
 def test_every_badge_names_its_tier():
@@ -140,7 +142,7 @@ def test_every_badge_names_its_tier():
 
 
 def test_the_tier_composition_is_what_the_lane_registered():
-    """4 fitted / 56 unfitted reconstructions / 1 out-of-sample. If this moves,
+    """4 fitted / 57 unfitted reconstructions / 1 out-of-sample. If this moves,
     a benchmark changed tier and the docs quoting it are stale.
 
     H6 registered 20 / 21 / 3; H9's provenance pass then moved five fitted
@@ -210,7 +212,7 @@ def test_the_tier_composition_is_what_the_lane_registered():
     for preset_id in PRESET_ID_TO_SCORECARD_ID:
         tier = get_validation_badge(preset_id)["tier"]
         counts[tier] = counts.get(tier, 0) + 1
-    assert counts == {"fitted": 4, "reconstruction": 56, "out_of_sample": 1}
+    assert counts == {"fitted": 4, "reconstruction": 57, "out_of_sample": 1}
 
 
 def test_the_three_tiers_are_never_collapsed_into_one_claim():
@@ -262,6 +264,8 @@ def test_the_no_row_set_is_the_ten_the_lanes_enumerated():
         "drug-reform-comprehensive",
         "carbon-tax-25",
         "ira-clean-energy-extend",
+        # Lane REVIEW-clean-energy-left: no published score of ending all that is left was found.
+        "clean-energy-credits-end",
         # Lane R2: TPC prices no 3pp AGI surtax and Treasury's surcharge is
         # 1.2pp, so neither carried a traceable official score.
         "ultra-millionaire-surtax-3pp",

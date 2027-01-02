@@ -269,6 +269,7 @@ export const AREA_WITHOUT_BUILD_ROW: Record<string, string> = {
   "drug-reform-comprehensive": ILLUSTRATIVE_AREA,
   "carbon-tax-25": "Climate / energy",
   "ira-clean-energy-extend": "Climate / energy",
+  "clean-energy-credits-end": "Climate / energy",
 };
 
 /** Presets grouped by the Build catalog's area, in catalog order; anything unmapped under "Other". */

@@ -122,6 +122,7 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "ira-clean-energy-repeal": "repeal_ira_credits",
     "carbon-tax-50": "carbon_tax_50",
     "ev-credit-repeal": "repeal_ev_credits",
+    "clean-energy-credits-halve": "halve_clean_energy_credits",
 }
 
 #: The 24 presets :data:`PRESET_TO_SCORECARD_ID` carried before H6, kept as its
@@ -261,6 +262,12 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
         "FY2025-2034, as the Joint Committee's score does, and ends the credits from "
         "FY2026, when the 2025 law did. The page counts FY2026-2035, so it has one more of "
         "the years in which companies deduct less for vehicles bought with the credit.",
+    ),
+    "clean-energy-credits-halve": (
+        "runner_shape",
+        "app -119.4 vs row -124.4 (4.1%), measured 2027-01-02: the row counts the credits of "
+        "the tax years 2027 to 2036, as Tax Foundation's guide does. The page counts fiscal "
+        "2026 to 2035, and the first of those years saves nothing.",
     ),
     "stock-buyback-tax-4pct": (
         "runner_shape",
