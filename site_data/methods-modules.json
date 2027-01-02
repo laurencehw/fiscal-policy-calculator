@@ -567,8 +567,8 @@
           "source_symbol": "saved_by_ending"
         },
         {
-          "text": "cost_of_keeping(year) = cost(last_full_year) - cost(year)",
-          "where": "cost is the sum of the same three parts. This counts from the year after the last full year, which is fiscal 2032, or 2033 for the two credits that people claim on their own returns. It is never less than zero.",
+          "text": "cost_of_keeping(year) = cost(last_year) - cost(year)",
+          "where": "cost is the sum of the same three parts, and last_year is fiscal 2032, or 2033 for the two credits that people claim on their own returns. This counts from the year after it, and it is never less than zero.",
           "source_symbol": "cost_of_keeping"
         }
       ],
@@ -579,6 +579,7 @@
       "shortcuts": [
         "Plants that already run lose their credit too. Ending the credits for new plants alone would save much less in the first years.",
         "The list has one line for vehicles and names only the credit for new ones. I read it as the credits for new, used and commercial vehicles together.",
+        "The credit for what factories make shrinks in steps before it ends. I keep it at what it costs in its last year, about a third less than at its full size.",
         "The list ends a year before the pages do, and the last year repeats the one before.",
         "Without the credits companies would build less, deduct less and pay more tax. I leave that out.",
         "The view with economic feedback counts the credits like benefits, which people mostly spend, although companies get most of this money."

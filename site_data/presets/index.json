@@ -1610,7 +1610,9 @@
           "already_ended_billions": -542.653,
           "reason": "P.L. 119-21 already ended or cut back many of these credits. JCT puts those terminations at $542.7 billion of revenue over FY2025-2034 (JCX-35-25 chapter 5, subchapter A). The Treasury's newest list of tax breaks, on the law of July 2026, says what the same credits still cost: $364 billion over FY2026-2035. That is their cost and not a score of ending them.",
           "source": "JCT JCX-35-25 (1 July 2025)",
-          "url": "https://www.jct.gov/publications/2025/jcx-35-25/"
+          "url": "https://www.jct.gov/publications/2025/jcx-35-25/",
+          "second_source": "Treasury, Tax Expenditures, fiscal year 2028 (December 11, 2026)",
+          "second_url": "https://home.treasury.gov/system/files/131/Tax-Expenditures-FY2028.pdf"
         }
       }
     },

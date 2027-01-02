@@ -150,8 +150,9 @@
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.",
         "On the Treasury's list of tax breaks of November 2024 I take what each credit that runs out after 2032 costs less from then on. This is what keeping it would cost. So I assume that the credits would go on costing what they did in 2032.",
-        "Two thirds of the cost is the credits for vehicles. They cost $41.6 billion in 2032. In 2034 they bring in $15.7 billion, because companies that took the credit deduct less for the vehicles later.",
-        "The credits for electricity, hydrogen and stored carbon add nothing, because the 2022 law does not end them with 2032.",
+        "The credit for what factories make shrinks in steps from 2030, to a quarter of its full size in 2032. I keep it at what it costs in 2032. At its size of 2029 it would cost about $31 billion more by 2035.",
+        "Two thirds of the cost is the credits for vehicles. They cost $41.6 billion in 2032. In 2034 they bring in $15.7 billion, because a company takes the credit off the price that it writes off, and so deducts less later.",
+        "Electricity, hydrogen and stored carbon add nothing by 2035. The 2022 law pays the credits for electricity until power plants emit a quarter of what they did in 2022. The other two go to plants whose building starts before 2033, and are then paid for 10 or 12 years.",
         "The extension runs through 2037, and this page ends with fiscal 2035. The list ends with 2034, and I use its amounts for 2034 again for 2035."
       ],
       "caption": "No error range: none of the option checks is on an energy credit. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
@@ -322,8 +323,9 @@
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.",
         "On the Treasury's list of tax breaks of November 2024 I take what each credit that runs out after 2032 costs less from then on. This is what keeping it would cost. So I assume that the credits would go on costing what they did in 2032.",
-        "Two thirds of the cost is the credits for vehicles. They cost $41.6 billion in 2032. In 2034 they bring in $15.7 billion, because companies that took the credit deduct less for the vehicles later.",
-        "The credits for electricity, hydrogen and stored carbon add nothing, because the 2022 law does not end them with 2032.",
+        "The credit for what factories make shrinks in steps from 2030, to a quarter of its full size in 2032. I keep it at what it costs in 2032. At its size of 2029 it would cost about $31 billion more by 2035.",
+        "Two thirds of the cost is the credits for vehicles. They cost $41.6 billion in 2032. In 2034 they bring in $15.7 billion, because a company takes the credit off the price that it writes off, and so deducts less later.",
+        "Electricity, hydrogen and stored carbon add nothing by 2035. The 2022 law pays the credits for electricity until power plants emit a quarter of what they did in 2022. The other two go to plants whose building starts before 2033, and are then paid for 10 or 12 years.",
         "The extension runs through 2037, and this page ends with fiscal 2035. The list ends with 2034, and I use its amounts for 2034 again for 2035."
       ],
       "caption": "No error range: none of the option checks is on an energy credit. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",

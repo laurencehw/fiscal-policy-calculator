@@ -149,8 +149,8 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The amounts are one line of the Treasury's list of tax breaks of November 2024. Its text names only the credit for new vehicles. I read the line as the credits for new, used and commercial vehicles together. Nine tenths of the unpaid tax in it is companies' tax, and no other line has the other two credits.",
-        "The list rests on the Treasury's own forecast of how many vehicles get a credit. The cost rises to $41.6 billion in 2032, the last year of the credits. After that the line turns into a gain, because companies that took the credit deduct less for the vehicles.",
-        "The list ends with 2034, and I use its amounts for 2034 again for 2035."
+        "The list rests on the Treasury's own forecast of how many vehicles get a credit. The cost rises to $41.6 billion in 2032, the last year of the credits. In 2034 the line is a gain of $15.7 billion, because a company takes the credit off the price that it writes off, and so deducts less later.",
+        "The list ends with 2034, and I use its amounts for 2034 again for 2035. With nothing in 2035, ending the credits would save $15.7 billion more."
       ],
       "caption": "No error range: none of the option checks is on an energy credit. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
@@ -319,8 +319,8 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The amounts are one line of the Treasury's list of tax breaks of November 2024. Its text names only the credit for new vehicles. I read the line as the credits for new, used and commercial vehicles together. Nine tenths of the unpaid tax in it is companies' tax, and no other line has the other two credits.",
-        "The list rests on the Treasury's own forecast of how many vehicles get a credit. The cost rises to $41.6 billion in 2032, the last year of the credits. After that the line turns into a gain, because companies that took the credit deduct less for the vehicles.",
-        "The list ends with 2034, and I use its amounts for 2034 again for 2035."
+        "The list rests on the Treasury's own forecast of how many vehicles get a credit. The cost rises to $41.6 billion in 2032, the last year of the credits. In 2034 the line is a gain of $15.7 billion, because a company takes the credit off the price that it writes off, and so deducts less later.",
+        "The list ends with 2034, and I use its amounts for 2034 again for 2035. With nothing in 2035, ending the credits would save $15.7 billion more."
       ],
       "caption": "No error range: none of the option checks is on an energy credit. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
