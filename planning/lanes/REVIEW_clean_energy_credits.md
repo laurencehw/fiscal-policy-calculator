@@ -110,3 +110,33 @@ Ten-year amounts in billions of dollars. Minus lowers the deficit.
 - Tax Foundation: its article on repealing or reforming the credits
   (taxfoundation.org/blog/inflation-reduction-act-ira-credits-repeal-reform/) and the testimony of May 20, 2025,
   both read on January 1, 2027.
+
+## 7. What the lists look like (January 2, 2027, 04:00 UTC, before any score)
+
+The owner allowed the two spreadsheets on January 2. I have now read both lists, and nothing has been scored with them.
+
+**Which lines.** Fourteen lines of the fiscal 2026 list: 22 (electricity by output), 23 (electricity by investment), 25
+(running nuclear plants), 29 (clean fuel), 30 (hydrogen), 31 (vehicles), 32 (charging stations), 33 (commercial
+buildings), 34 (new homes), 35 (existing homes), 36 (solar panels and the like on homes), 37 (factories by investment),
+38 (factories by output) and 45 (stored carbon). Their sum for 2025 to 2034 is the $1.16 trillion that Tax Foundation
+quotes, with its $330 billion of payments, so both of us read the same lines. Line 24 (new nuclear plants, section 45J)
+is older than the 2022 law and stays out. So do the fuel credits that ended with 2024, which have nothing after 2025.
+
+**Vehicles are one line.** So the page covers all three credits, as section 2 says, and the target becomes the Joint
+Committee's three lines together, $189.8 billion. The Treasury's text beside the line describes only the credit for new
+vehicles. I read the line as all three, because its amounts make no sense otherwise: nine tenths of the tax that is not
+paid is companies' tax, and for companies the line turns negative once the credits end, which is what smaller write-offs
+on business vehicles do. No other line has the other two credits. That is my reading and not the Treasury's words, so the
+page calls it an assumption.
+
+**What I did not expect.** The vehicles line rises to $41.6 billion in 2032 and is -$15.7 billion in 2034, because companies
+that took the credit deduct less later. So keeping the credits after 2032 will cost more than the $70 billion to $170
+billion of section 5, and that range will be missed. I change neither the range nor the method. Keeping 2034's amount
+for 2035 also keeps that -$15.7 billion. The newest list shows how such a tail runs: after the credits ended in
+September 2025 the line has -$0.69 billion in the first full year and -$0.65 billion in the second.
+
+**A slip in the source.** For existing homes in 2028 the table for people has $2.56 billion and the table of totals $2.54
+billion, between $2.49 billion and $2.59 billion. I take the totals, and people's part is the total less the companies'.
+
+**The counts.** The limit on gifts to charity has joined since section 5 was written. So the real-policy checks go from 76
+to 77 and the tuned ones from 10 to 9, and the averages there start from 26.5% and 10.1%.
