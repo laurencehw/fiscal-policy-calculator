@@ -30,10 +30,6 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
   second suit is in Washington. The four pages on these credits name the rule and leave it out. Once the
   courts have ruled, its effect on today's credits needs a plan of its own
   ([plan](lanes/REVIEW_who_can_claim.md)).
-- **About September 2027.** The IRS posts its counts of companies' returns for tax year 2024 (Table 11 and
-  Publication 5108). The page on ending the minimum tax on large companies starts from 2023, the only year
-  counted so far, so it gets a second one. Companies may also show the first credits for tax paid before, which
-  the page leaves out ([plan](lanes/REVIEW_last_typed_amounts.md)).
 - **About March 2027.** The IRS posts its tables of returns for tax year 2024. Those of 2023 came in March
   2026. On that day the year goes into `IRS_TABLES_POSTED` in `fiscal_model/data/freshness.py`, and a check
   then says that the tables on file are out of date. The scores and the household file start from 2023, so
@@ -41,6 +37,10 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 - **Early in 2027.** CBO publishes its projections for 2027 to 2037. The steps are in
   [`docs/BASELINE_ROLLOVER.md`](../docs/BASELINE_ROLLOVER.md). The last rehearsal was on January 2. Run
   `scripts/rehearse_new_edition.py` again if a method changes before that day.
+- **About September 2027.** The IRS posts its counts of companies' returns for tax year 2024 (Table 11 and
+  Publication 5108). The page on ending the minimum tax on large companies starts from 2023, the only year
+  counted so far, so it gets a second one. Companies may also show the first credits for tax paid before, which
+  the page leaves out ([plan](lanes/REVIEW_last_typed_amounts.md)).
 
 ## Waiting for the owner
 
