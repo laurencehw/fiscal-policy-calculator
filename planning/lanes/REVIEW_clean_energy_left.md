@@ -85,3 +85,11 @@ the head of this plan, and it takes several billion off.
 | Real-policy checks | 25.9% to 26.1% over 78 |
 
 The rest of section 5 stands.
+
+Two more choices, made at 07:10 UTC and also before any score was run:
+
+- **The view with economic feedback** counts the money on both pages as companies' money, of which 29 cents on the dollar are spent, as on the
+  pages about taxes on companies. All eight credits go to the owners of plants and factories. The archived pages stay with the 70 cents for
+  benefits, because they also cover cars and homes. The ranges above stand.
+- **The archived page on ending all of the credits** keeps what it says today, that no score on today's law stands for it, and points to
+  the new page. Its own policy starts a year earlier and covers fourteen credits, so the two are not the same proposal.
