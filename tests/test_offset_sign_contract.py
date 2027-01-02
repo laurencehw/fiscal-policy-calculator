@@ -449,6 +449,9 @@ def test_no_other_row_left_the_fitted_tier():
 
     Lane REVIEW-clean-energy-credits works ``repeal_ira_credits`` out from the Treasury's
     list of what each credit costs, in place of an amount set by hand. Counts 9/80.
+
+    Lane REVIEW-last-typed-amounts works ``repeal_corporate_amt`` out from what companies
+    reported for 2023, in place of an amount set to reach its figure. Counts 8/82.
     """
     from fiscal_model.validation import GENERIC_CATEGORY, cached_default_scorecard
 
@@ -458,7 +461,7 @@ def test_no_other_row_left_the_fitted_tier():
     specialized = [e for e in summary.entries if e.category != GENERIC_CATEGORY]
     fitted = [e for e in specialized if e.calibrated_to_target]
     reconstructions = [e for e in specialized if not e.calibrated_to_target]
-    assert len(fitted) == 9, [e.policy_id for e in fitted]
+    assert len(fitted) == 8, [e.policy_id for e in fitted]
     # 41 since the credit-factor lane. It was 40 from 2026-09-11 (H7
     # ``cap_charitable``), 34 from 2026-09-05 when the corporate/PTC
     # provenance lane registered the FY2022 Green Book's rate-only row as a
@@ -479,9 +482,10 @@ def test_no_other_row_left_the_fitted_tier():
     # over from the fitted rows, lanes REVIEW-gift-rules and
     # REVIEW-end-two-deductions added one each, lane REVIEW-carbon-tax brought
     # one over and added one, lanes REVIEW-gift-limit and
-    # REVIEW-clean-energy-credits brought one over each, and lane
-    # REVIEW-clean-energy-left added one.
-    assert len(reconstructions) == 81, len(reconstructions)
+    # REVIEW-clean-energy-credits brought one over each, lane
+    # REVIEW-clean-energy-left added one and lane REVIEW-last-typed-amounts
+    # brought one over.
+    assert len(reconstructions) == 82, len(reconstructions)
     # And every row that left is named, so "the tier shrank" can never be a diff
     # nobody had to explain.
     moved_by_h9 = {

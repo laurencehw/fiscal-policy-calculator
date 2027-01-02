@@ -887,6 +887,18 @@ entries:
           - known_limitations
           - source_note
           - target_note
+  repeal_corporate_amt:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: baseline_vintage
+        summary: "The Joint Committee made its estimate in August 2022, before anybody had paid the tax, and expected $34.7 billion in the first fiscal year. I start from the $5.4 billion that companies reported for 2023, so every year is smaller."
+        share_note: null
+        drawn_from:
+          - known_limitations
+
   repeal_ira_credits:
     tier: reconstruction
     status: draft

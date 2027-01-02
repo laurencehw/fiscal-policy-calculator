@@ -64,10 +64,10 @@ def test_years_cbo_does_not_project_are_refused():
         _repeal().current_law_effect(2040)
 
 
-def test_only_a_full_individual_repeal_is_priced():
-    with pytest.raises(ValueError, match="full individual AMT repeal only"):
+def test_only_a_full_repeal_is_priced():
+    with pytest.raises(ValueError, match="prices a full repeal only"):
         create_extend_tcja_amt_relief(mode=AMT_MODE_CURRENT_LAW)
-    with pytest.raises(ValueError, match="full individual AMT repeal only"):
+    with pytest.raises(ValueError, match="prices a full repeal only"):
         AMTPolicy(
             name="probe",
             description="probe",
@@ -82,4 +82,7 @@ def test_the_default_mode_is_unchanged():
     repeal = create_repeal_individual_amt(start_year=2026)
     assert not repeal.scores_by_year()
     assert _score(repeal).total_10_year_cost == pytest.approx(450.9, abs=0.1)
-    assert not create_repeal_corporate_amt().scores_by_year()
+
+
+def test_the_corporate_repeal_has_no_other_mode():
+    assert create_repeal_corporate_amt().mode == AMT_MODE_CURRENT_LAW

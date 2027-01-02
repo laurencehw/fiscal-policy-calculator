@@ -149,7 +149,6 @@ def test_an_amount_that_gives_its_figure_back_says_that_it_does_so_by_constructi
 @pytest.mark.parametrize(
     ("preset_id", "gap"),
     [
-        ("amt-repeal-corporate", "2.0%"),
         ("international-package", "44.1%"),
     ],
 )

@@ -677,6 +677,13 @@ CHANGE_REASONS[`${EMPLOYER_HEALTH_DAY}:cap-employer-health-exclusion`] = {
   href: `${REPO}/499`,
 };
 
+/** Ending the company minimum tax, from what companies reported for 2023 in place of an amount typed in. */
+const COMPANY_MINIMUM_TAX_DAY = "2027-01-02";
+CHANGE_REASONS[`${COMPANY_MINIMUM_TAX_DAY}:amt-repeal-corporate`] = {
+  text: "The old score was set to what the Joint Committee on Taxation expected in 2022, before anybody had paid the tax. The IRS has now counted the first year, and companies reported less than a sixth of what had been expected. The score starts from that and keeps the tax at the same share of the profits that CBO projects. That comes to much less",
+  href: `${REPO}/501`,
+};
+
 /**
  * The view with economic feedback, worked out anew. It moved the second figure of all 73 pages and no
  * score. A page whose score had moved earlier that day keeps the reason and the link for that, with a

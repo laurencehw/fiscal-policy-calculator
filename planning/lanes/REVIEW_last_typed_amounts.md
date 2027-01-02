@@ -116,3 +116,27 @@ The owner allowed five IRS files for tax year 2023, and I read them. Nothing is 
   what this tax is expected to bring in.
 
 The ranges in section 5 stay as they are.
+
+## 8. Outcome for the minimum tax (January 2, 2027)
+
+| | Expected | Came out |
+|---|--:|--:|
+| `amt-repeal-corporate` | +$60B to +$75B | +$66.3B |
+| With economic feedback | +$80B to +$100B | +$86.9B |
+| Comparison `repeal_corporate_amt` | 70% to 80% under the Joint Committee | 75.7% under, a real-policy check |
+| Real-policy checks | 26.7% to 27.1% over 78 | 26.4% over 79 |
+| Tuned to match | 10.5% to 11.5% over 8 | 10.9% over 8 |
+
+- **The real-policy average is below the range** because it started lower. Two rows had moved and one had joined since I wrote the
+  range, and it stood at 25.8% over 78 before this change. This row adds 0.6 points, as expected.
+- **Section 7 says that there is no official projection, and that is wrong.** The Treasury printed one on September 12, 2024: about
+  $250 billion over 2025 to 2034 and $20 billion in 2025, from about 100 companies (press release JY2574). A plan of September 2026
+  had already named it (`R5_h3b_corporate.md`). I found it after the first run. It is a score of the tax, made before these returns had
+  been counted, so it sets nothing. The page and the methods name it. What section 7 says of the four reports it lists holds.
+- **"Owed" became "reported".** I opened the IRS's page on small companies. It says that some of them reported the tax for 2023 although
+  they may not owe it, and that the amount stands on the line that Table 11 adds up. So part of the $5.4 billion may be refunded. No
+  document found says how much.
+- **The typed amount was the last one on a page.** No page rests on a single typed-in yearly amount any more. Four older comparisons
+  still do: `repeal_individual_amt`, `biden_ctc_2021`, `cap_employer_health` and `eliminate_step_up`.
+- Companies' profits joined the table of CBO's forecast (`scripts/fetch_cbo_baseline.py`), from the same file as before. No other
+  line of the table moved.

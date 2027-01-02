@@ -2,6 +2,31 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2027-010",
+      "date_logged": "2027-01-02",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/build",
+        "/audit",
+        "/data",
+        "/ask"
+      ],
+      "affected_presets": [
+        "amt-repeal-corporate"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Ending the minimum tax on large companies cost $217.0 billion over ten years on this site, an amount set to what the Joint Committee on Taxation expected in 2022, before anybody had paid the tax. The IRS has since counted the first year. For 2023 companies reported $5.4 billion of it, where the Joint Committee had $34.7 billion for the first fiscal year. The score now keeps the tax at the same share of companies' profits, which CBO projects, and comes to $66.3 billion ($86.9 billion and not $284.7 billion with economic feedback). The comparison with the Joint Committee's $222.2 billion was 2.0% over, because the amount had been set to come near it. It is a test now, 75.7% under, and it counts in the average of the real-policy checks.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_last_typed_amounts.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_last_typed_amounts.md",
+        "quote": "set so that ten years come to what the Joint Committee on Taxation expected"
+      }
+    },
+    {
       "id": "ERR-2027-009",
       "date_logged": "2027-01-02",
       "severity": "substantive",

@@ -110,7 +110,6 @@ _SET_FROM_AN_OLDER_FIGURE = frozenset(
     {
         "biden_full_international",
         "biden_gilti_reform",
-        "repeal_corporate_amt",
     }
 )
 

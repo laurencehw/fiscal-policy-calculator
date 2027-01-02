@@ -86,7 +86,7 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: set, so a change here needs the owner's word, not a reviewer's.
 #: A new qualifying row arrives as a draft and must be added here until the owner
 #: approves it.
-STILL_DRAFT: frozenset[str] = frozenset({"repeal_ira_credits"})
+STILL_DRAFT: frozenset[str] = frozenset({"repeal_corporate_amt", "repeal_ira_credits"})
 
 #: Everything else was approved on 2026-12-07. The first four are three of lane BL1's four
 #: rows and one of lane BL2's two. The next passed 15% when the income-class fix

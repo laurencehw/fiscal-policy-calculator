@@ -2359,7 +2359,19 @@ the law before July 2025. No proposal on the site makes that change.
 
 The Inflation Reduction Act of 2022 set a 15% minimum tax on the book income of corporations that report more than $1 billion of it.
 
-The site's proposal to repeal it repeats what the Joint Committee on Taxation expected the tax to raise, $222.2B over FY2022–2031 ([JCX-18-22](https://www.jct.gov/getattachment/efcca154-9fc1-4e72-83c0-d78b9e7372eb/x-18-22.pdf)). That is carried as one yearly amount that grows with the economy, and no company accounts are used, so a close match on that row says little. Tax Foundation's July 2026 estimate of repeal is +$360.9B over 2027–2036 ([Option 74](https://taxfoundation.org/tax-reform-guide/option/repeal-the-corporate-alternative-minimum-tax/)).
+Ending the tax costs what it would have brought in, which `fiscal_model/company_minimum_tax.py` works out ([lane record](../planning/lanes/REVIEW_last_typed_amounts.md)).
+
+- **What is known.** The IRS has counted one year. For 2023 companies reported \$5.4B of this tax (Corporation Income Tax Returns Complete Report, [Table 11](https://www.irs.gov/pub/irs-soi/23co11ccr.xlsx), row 39, on file in `data_files/corporate/minimum_tax_2023.csv`). Some small companies reported it by mistake ([IRS](https://www.irs.gov/forms-pubs/small-corporate-taxpayers-who-reported-corporate-alternative-minimum-tax-for-tax-year-2023)), and neither table says how much of the amount that is. The attached forms in [Publication 5108](https://www.irs.gov/pub/irs-pdf/p5108.pdf) add up to 2% less.
+- **Every other year.** The tax stays at the same share of companies' profits, 0.15%, and CBO projects the profits. That the share stays is an assumption. Companies that print an amount in their annual reports paid \$1.09B for 2023, \$1.14B for 2024 and \$0.97B for 2025 ([Ethington, Hoopes and Thornock](https://taxpolicynetwork.org/the-camt-is-still-raising-very-little-revenue/), July 2026). Only seven to nine companies are in these sums, and they show no rise.
+- **When it arrives.** Three quarters of a year's tax arrive in the fiscal year with the same number, as for the corporate rate.
+
+The score is **+\$66.3B** over fiscal 2026 to 2035. It leaves out:
+
+- The credit that a company gets later. What it pays can be taken off its regular tax in other years. The IRS has not counted a year with such a credit, and ending the tax costs less for that reason.
+- The July 2025 law, which lets companies write off research at once. That lowers their regular tax and can bring more of them under this one.
+- Treasury notices of 2025 and 2026, which eased the tax after the year that the IRS counted.
+
+Published estimates are several times as large. The Joint Committee on Taxation expected \$222.2B over FY2022–2031 when the tax was enacted ([JCX-18-22](https://www.jct.gov/getattachment/efcca154-9fc1-4e72-83c0-d78b9e7372eb/x-18-22.pdf)), with \$34.7B in the first year. On the same years the calculator has \$53.9B, 76% less. The Treasury expected about \$250B over 2025–2034 in [September 2024](https://home.treasury.gov/news/press-releases/jy2574). Both were made before these returns had been counted. Tax Foundation puts repeal at +\$360.9B over 2027–2036 ([Option 74](https://taxfoundation.org/tax-reform-guide/option/repeal-the-corporate-alternative-minimum-tax/), July 2026), and its page does not explain the amount.
 
 ---
 

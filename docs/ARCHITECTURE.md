@@ -150,6 +150,7 @@ fiscal_model/
 ├── keep_your_pay.py      # The Keep Your Pay Act, which adds up four parts
 ├── bonus_depreciation.py  # The write-off of new equipment, from what businesses buy
 ├── buyback_tax.py         # The tax on stock buybacks, from CBO's projection of its receipts
+├── company_minimum_tax.py  # The 15% minimum tax on large companies, from the IRS's count of 2023
 ├── carbon_tax.py          # A tax on CO2 from energy, with the method of CBO's Carbon Price Model
 ├── climate.py             # The clean-energy credits of 2022, on the Treasury's lists of what each costs
 ├── credits_current_law.py  # Credits for families against today's, family by family
