@@ -36,14 +36,12 @@ from fiscal_model.tax_expenditures_factory import (
     create_repeal_salt_cap,
 )
 
-#: The two magnitudes lane H7 searched for and did not find that are still used,
-#: with the value each is left at. A lane that sources one of these moves it into
-#: ``OFFSET_MAGNITUDES`` and deletes its row here; a lane that *changes* one
-#: without sourcing it fails this file. SALT's was the third, 0.05, until lane
-#: REVIEW-salt-method took it out.
+#: The magnitude lane H7 searched for and did not find that is still used, with the
+#: value it is left at. A lane that sources it moves it into ``OFFSET_MAGNITUDES`` and
+#: deletes its row here; a lane that *changes* it without sourcing it fails this file.
+#: SALT's (0.05) and the one for retirement contributions (0.30) were taken out.
 STILL_UNSOURCED = {
     TaxExpenditureType.EMPLOYER_HEALTH: 0.20,
-    TaxExpenditureType.RETIREMENT_CONTRIBUTIONS: 0.30,
 }
 
 
@@ -234,7 +232,7 @@ def test_the_two_movers_are_the_only_reforms_whose_offset_changed(february_2026)
         "create_cap_employer_health_exclusion": -20.0,
         "create_repeal_salt_cap": 0.0,
         "create_eliminate_salt_deduction": 0.0,
-        "create_cap_retirement_contributions": 30.0,
+        "create_cap_retirement_contributions": 0.0,
         "create_eliminate_step_up_basis": 0.0,
         "create_cap_charitable_deduction": -19.620543,
         "create_eliminate_mortgage_deduction": 14.502762,

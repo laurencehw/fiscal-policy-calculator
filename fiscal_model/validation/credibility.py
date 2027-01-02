@@ -69,7 +69,6 @@ from fiscal_model.validation.closest_published import (
 from fiscal_model.validation.policy_classes import (
     POLICY_CLASS_LABELS,
     POLICY_CLASS_WORDS,
-    ROWS_BY_OLDER_METHOD,
     classify_policy,
     classify_policy_object,
     no_tier1_class_reason,
@@ -498,21 +497,6 @@ def band_decision(
     policy: Any, point_estimate: float | None = None
 ) -> BandDecision:
     """Single gate deciding whether ``policy`` may show a class error band."""
-    older = ROWS_BY_OLDER_METHOD.get(type(policy).__name__)
-    if older is not None:
-        return BandDecision(
-            band=None,
-            reason_code="too_few_designs",
-            reason=(
-                f"the {len(older.policy_ids)} option checks {older.words} use an older "
-                "method than this score"
-            ),
-            policy_class=older.policy_class,
-            class_label=POLICY_CLASS_LABELS[older.policy_class],
-            class_rows=len(older.policy_ids),
-            class_designs=0,
-        )
-
     slug = classify_policy_object(policy)
     band = band_for_policy_class(slug)
     if slug is None or band is None:

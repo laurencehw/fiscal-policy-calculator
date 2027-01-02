@@ -3,6 +3,24 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2027-01-02 — What employer health coverage costs the income tax
+
+The page on limiting the tax exclusion for employer health coverage started from an amount that is too small for a limit.
+The plan is in `planning/lanes/REVIEW_employer_health_cost.md`.
+
+- **The page** (`cap-employer-health-exclusion`) goes from $524.8B to **$604.3B** saved over fiscal 2026 to 2035, and from
+  $632.8B to $728.5B with economic feedback. It took the Joint Committee on Taxation's cost of the whole exclusion, which
+  counts that people without it could deduct their premiums as medical expenses. Under a limit most of the exclusion
+  stays. The cost is now CBO's projection of the whole exclusion, and the Treasury's list of tax breaks says how much of it is income tax.
+- **Beside CBO's estimate of the same limit** (`employer_health_limit_median`) it is 8.4% under, where it was 20.6%.
+- **Two option checks run on the page's method**, each on what CBO projected at the time. They had a cost without a year and a
+  response of 20% without a source. The option of December 2024 goes from 12.8% under CBO to 0.7% over. The one of
+  December 2022 goes from 1.3% over to 14.5% under: two errors had offset each other there.
+- **The page now shows a range.** Both options are scored the way the page is, so their class of option checks speaks for it.
+- **A check on the curves of premiums.** CBO wrote in 2022 that 29% of premiums would be below its limits by 2032. The
+  curves have 26%.
+- **Retirement saving.** The assumed response of 30% is gone. No page and no comparison used it.
+
 ## 2027-01-02 — Two pages on the clean-energy credits that are left
 
 The three pages on these credits answer for the law before July 2025. Two new ones rest on today's law and on the

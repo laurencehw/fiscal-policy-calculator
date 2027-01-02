@@ -57,13 +57,12 @@ ordinary-rate band.
 
 from __future__ import annotations
 
-from typing import Any, NamedTuple
+from typing import Any
 
 __all__ = [
     "NO_TIER1_CLASS",
     "POLICY_CLASS_LABELS",
     "POLICY_CLASS_WORDS",
-    "ROWS_BY_OLDER_METHOD",
     "UNCLASSIFIED_CLASS",
     "classify_policy",
     "classify_policy_object",
@@ -170,6 +169,7 @@ _CLASS_ROUTE: dict[str, str] = {
     "CapitalGainsPolicy": "capital_gains",
     "TaxExpenditurePolicy": "tax_expenditure",
     "ItemizedDeductionsPolicy": "tax_expenditure",
+    "EmployerHealthLimitPolicy": "tax_expenditure",
     "IncomeSurtaxPolicy": "agi_inclusive_surtax",
     "CarbonTaxPolicy": "carbon_tax",
 }
@@ -200,9 +200,6 @@ NO_TIER1_CLASS: dict[str, str] = {
     "BonusDepreciationPolicy": "none of the option checks is on the depreciation of equipment",
     "BuybackTaxPolicy": "none of the option checks is on a tax on stock buybacks",
     "DrugPricingPolicy": "none of the option checks is on drug prices",
-    "EmployerHealthLimitPolicy": (
-        "the option checks on this exclusion are worked out with an older method"
-    ),
     # The three below price lines of the July 2025 law for the comparisons, and no page.
     "EnactedEstateExemption": "none of the option checks is on the estate tax",
     "EnactedGiftFloor": "none of the option checks is on a floor under one deduction",
@@ -234,26 +231,6 @@ NO_TIER1_CLASS: dict[str, str] = {
     "TransferPolicy": (
         "the one option check on transfer payments starts from CBO's own yearly "
         "cost, so it does not test how this score is worked out"
-    ),
-}
-
-
-class RowsByOlderMethod(NamedTuple):
-    """The option checks that score one kind of reform by an older method."""
-
-    policy_class: str
-    policy_ids: tuple[str, ...]
-    #: What these rows do. It follows "the 2 option checks".
-    words: str
-
-
-#: Classes above whose kind of reform some rows do score, by an older method. A
-#: page sends its reader to the rows and draws no range from them.
-ROWS_BY_OLDER_METHOD: dict[str, RowsByOlderMethod] = {
-    "EmployerHealthLimitPolicy": RowsByOlderMethod(
-        "tax_expenditure",
-        ("cbo_opt56_employer_health_income_only", "cbo2023_opt6_employer_health_income_only"),
-        "that limit tax-free health insurance",
     ),
 }
 

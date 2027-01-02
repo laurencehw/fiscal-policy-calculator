@@ -670,6 +670,13 @@ CHANGE_REASONS[`${PREMIUM_CREDITS_DAY}:aca-ptc-extend-enhanced`] = {
   href: `${REPO}/497`,
 };
 
+/** The limit on employer health benefits, on CBO's projection of what the exclusion costs. */
+const EMPLOYER_HEALTH_DAY = "2027-01-02";
+CHANGE_REASONS[`${EMPLOYER_HEALTH_DAY}:cap-employer-health-exclusion`] = {
+  text: "The old score started from the Joint Committee on Taxation's cost of the whole exclusion. That amount counts that people without the exclusion could deduct their premiums as medical expenses, and under a limit most of the exclusion stays. The score now starts from CBO's projection of what the exclusion costs, and the Treasury's list of tax breaks says how much of it is income tax. That comes to more",
+  href: `${REPO}/499`,
+};
+
 /**
  * The view with economic feedback, worked out anew. It moved the second figure of all 73 pages and no
  * score. A page whose score had moved earlier that day keeps the reason and the link for that, with a

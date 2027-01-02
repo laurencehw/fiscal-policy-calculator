@@ -489,8 +489,9 @@ response (JCX-48-24, p. 12), so what is added here is all of it.
 | Ending the deduction for mortgage interest | 14.5%, shrinks the score | Poterba and Sinai (NBER working paper 14253, section 6.1 and Table 8): $72.4B if nobody responds and $61.9B once people use savings to pay down the loan |
 | A 28% limit on the benefit from gifts to charity | 20%, enlarges it | the price elasticity of 0.5 in CRS R40518 (p. 27), applied to every tax return at [the limit](#the-limit-on-gifts-to-charity) in each year. Under a 15% limit the share would be 11% |
 | The state and local tax (SALT) deduction | none | CBO and Yale's Budget Lab describe the direction, and neither gives a size |
-| A limit on the exclusion for employer health coverage, in three comparisons | 20%, enlarges it | CBO describes the direction (publication 60557, pp. 66–67: fewer people would take that coverage). The size is an assumption. The page has a module of its own and adds no response |
-| Any other change to a tax break in this class | gifts 40%, mortgage interest 10%, retirement saving 30% | assumptions (`BEHAVIORAL_ELASTICITIES`). No page and no comparison uses them |
+| A limit on the exclusion for employer health coverage | none | CBO describes the direction (publication 60557, pp. 66–67) and gives no size. One tuned comparison of an old cap still adds 20%, an assumption |
+| Retirement saving | none | CBO gives a size for one part of the response only ([December 2018](https://www.cbo.gov/budget-options/2018/54799)). No page uses it |
+| Any other change to a tax break in this class | gifts 40%, mortgage interest 10% | assumptions (`BEHAVIORAL_ELASTICITIES`). No page and no comparison uses them |
 
 Six kinds of policy add no response of their own: money for the IRS, the write-off of equipment, the limit
 on the employer health exclusion, the monthly child credit, the limit on what people owe and the SALT cap.
@@ -2630,24 +2631,48 @@ revenue in a fiscal year = income tax cost of the exclusion
                               + 1/4 × share above it last year)
 ```
 
-- **The cost** is JCT's, $255.1B in FY2026 rising to $327.3B in FY2030
-  ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/), Table 1). After 2030 it
-  grows with [CBO's path for the whole exclusion](https://www.cbo.gov/publication/62539).
+- **The cost** is [CBO's projection](https://www.cbo.gov/publication/62539) of the whole exclusion, income
+  and payroll tax together (July 2026, Table A-1), times the part that is income tax on the
+  [Treasury's list](https://home.treasury.gov/policy-issues/tax-policy/tax-expenditures) of December 2026
+  (line 128 and note 5). That part is 61% in FY2026 and 63% in FY2035, and the cost goes from $289.5B to
+  $492.5B. The Treasury's two amounts together are within 4% of CBO's in every year.
+- **Why not the Joint Committee's list.** It has $255.1B for FY2026 and $327.3B for FY2030, which is 12% to
+  14% less. It measures a tax break against the next best treatment that a taxpayer could claim, and its
+  example is this exclusion: without it, people could deduct the premiums as medical expenses
+  ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/), pp. 11 and 13). Under a limit most of the
+  exclusion stays. That few people could deduct the part above the limit, because only costs above 7.5% of
+  income count, is an assumption.
 - **The share** comes from a lognormal curve for each kind of plan, fixed by the median and
   the 75th percentile that CBO states ($15,200 and $37,500 for the second). Premiums grow
   5% a year, faster than the limits, so the share goes from 20.4% in 2030 to 28.0% in 2035.
+  CBO's volume of 2022 gives a check: by 2032, 29% of premiums were to be below its limits at the median
+  and 50% below those at the 75th percentile. The curves have 26% and 52%.
 - **Left out**: contributions to health savings and flexible spending accounts, which CBO
   counts toward the limits, and the payroll tax on wages that replace coverage. Both make the
   score too small. Workers who would lose job-based coverage and get subsidized insurance are
   left out too, which works the other way.
 
-It scores **−$524.8B** over FY2026–2035, all of it from FY2030 on. Over CBO's ten years the
-calculator has −$656.0B and CBO −$825.7B, so it reads **20.6% under**. The same method on the
-December 2024 version of the option gives −$500.9B against −$697.0B, 28.1% under.
+It scores **−$604.3B** over FY2026–2035, all of it from FY2030 on. Beside CBO's three volumes, each
+on the projection and the premiums of its time:
 
-`TaxExpenditurePolicy` still prices a limit at a premium percentile, which is what the CBO
-option check runs. It also keeps the old proposal, a $50,000 cap with a typed amount of
-$31.2B a year. Its own premium data gives $54.1B over ten years for that cap. No page uses it.
+| CBO's option | Limits for one person and a family | Years | CBO | Here |
+|---|---|---|--:|--:|
+| [December 2026](https://www.cbo.gov/budget-options/62988), Option 41 | $12,000 and $29,100 from 2030 | FY2027–2036 | −$825.7B | −$756.6B, 8.4% under |
+| [December 2024](https://www.cbo.gov/publication/60557), Option 56 | $10,000 and $24,400 from 2028 | FY2025–2034 | −$697.0B | −$701.8B, 0.7% over |
+| [December 2022](https://www.cbo.gov/budget-options/58627), Option 6 | $8,900 and $21,600 from 2026 | FY2023–2032 | −$651.4B | −$556.6B, 14.5% under |
+
+The first is a real-policy check, because CBO's figure had been read before the method was built. The other
+two are option checks. Both take the split between the two taxes from the Treasury's list of November 2024,
+which rests on the law of that time.
+
+CBO also priced limits on both taxes. CBO's whole exclusion times the same shares gives 1% less than CBO's
+revenue for the limits at the median in the volume of 2026, 8% more in the one of 2024 and 7% less in the one
+of 2022. For the limits at the 75th percentile it gives 7% less, 6% more and 13% less. This side check
+counts in no average.
+
+`TaxExpenditurePolicy` keeps the old proposal, a $50,000 cap with a typed amount of $31.2B a year and an
+assumed response of 20%, for one tuned comparison. Its own premium data gives $54.1B over ten years for
+that cap. No page uses it.
 
 ### Mortgage Interest Deduction
 
@@ -2895,10 +2920,8 @@ Table 1, fiscal 2024), most do not match it:
 | State and local taxes, with the $10,000 cap | $25B | $21.7B |
 | Like-kind exchanges | $7B | $10.9B |
 
-Two compared rows read one of these amounts. They are the option checks on the employer health
-exclusion, which apply the $250B in the option's own first year, where JCT's list has $256.3B
-for 2028 and $237.7B for 2026. No other amount in the table moves a compared row. The site's employer health page starts from a newer list ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/):
-$255.1B in 2026, rising to $327.3B in 2030).
+No page and no option check reads one of these amounts. The old cap on employer health insurance, worked
+out again without its own typed amount, still starts from the one for that exclusion.
 
 ---
 

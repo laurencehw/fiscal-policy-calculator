@@ -496,10 +496,10 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "cap-employer-health-exclusion": (
         "runner_shape",
-        "app -524.8 vs row -656.0 (20.0%), measured 2026-12-23: the limit starts "
+        "app -604.3 vs row -756.6 (20.1%), measured 2027-01-02: the limit starts "
         "in 2030, so the page's FY2026-2035 holds six years of it and the row's "
         "FY2027-2036 seven, as CBO's estimate does. See "
-        "planning/lanes/REVIEW_typed_in_pages.md.",
+        "planning/lanes/REVIEW_employer_health_cost.md.",
     ),
     "step-up-basis-eliminate": (
         "runner_shape",

@@ -406,7 +406,7 @@ NOT_WAGES_OR_INCOMES = {
     "cbo2019_opt24_corporate_rate_1pp": "corporate receipts, on that projection since September",
     "cbo2021_opt19_corporate_rate_1pp": "corporate receipts, on that projection since September",
     "cbo2023_opt50_corporate_rate_1pp": "corporate receipts, on that projection since September",
-    "cbo2023_opt6_employer_health_income_only": "health insurance premiums",
+    "cbo2023_opt6_employer_health_income_only": "premiums and the exclusion's cost of June 2022",
     "cbo2019_opt35_carbon_tax_25_rising_2pct": "emissions, and consumer prices of that projection",
     "cbo2021_opt28_carbon_tax_25_rising_5pct": "emissions, and consumer prices of that projection",
     "cbo2023_opt17_carbon_tax_25_rising_5pct": "emissions, and consumer prices of that projection",

@@ -1,39 +1,121 @@
 # What it costs to leave employer health coverage out of taxable income,
-# $ billions by fiscal year.
+# $ billions by fiscal year, as each document printed it.
 #
-# Sources, transcribed by hand on 2026-12-23:
+# CBO's projections of the whole exclusion, income and payroll tax together, with
+# employers' penalty payments. The Joint Committee's staff made them for CBO.
+#   cbo_2022_06       CBO, publication 57962, June 2022, Table A-2, p. 17
+#                     https://www.cbo.gov/publication/57962
+#   cbo_2024_06       CBO, publication 51298, June 2024, Table 2, p. 3
+#                     https://www.cbo.gov/system/files/2024-06/51298-2024-06-healthinsurance.pdf
+#   cbo_2026_07       CBO, publication 62539, July 2026, Table A-1
+#                     https://www.cbo.gov/publication/62539
 #
-# income_tax              Joint Committee on Taxation, "Estimates of Federal Tax
-#                         Expenditures for Fiscal Years 2026-2030" (JCX-56-26),
-#                         8 December 2026, Table 1, Health, p. 31, individuals,
-#                         "Exclusion of employer contributions for health care,
-#                         health insurance premiums, and long-term care insurance
-#                         premiums". Baseline: CBO, February 2026. Behavior is
-#                         held fixed. Footnote 13: includes coverage bought
-#                         through cafeteria plans.
-#                         https://www.jct.gov/publications/2026/jcx-56-26/
-# income_and_payroll_tax  Congressional Budget Office, publication 62539, July
-#                         2026, Table A-1, p. 20, "Tax exclusion for
-#                         employment-based coverage", CBO and JCT's February 2026
-#                         projections. Includes employers' penalty payments.
-#                         https://www.cbo.gov/publication/62539
+# The Treasury's lists of tax breaks, "Exclusion of employer contributions for medical
+# insurance premiums and medical care". The payroll tax is in a note under Table 1.
+#   treasury_2024_11  Tax Expenditures, fiscal 2026, line 127 and note 6, on the law before
+#                     July 2025. Its years 2025 to 2034 add up to $3,908.9 billion and the
+#                     total printed beside them says $3,436.4 billion. The years are used.
+#   treasury_2026_12  Tax Expenditures, fiscal 2028, line 128 and note 5, on today's law.
+#                     https://home.treasury.gov/policy-issues/tax-policy/tax-expenditures
 #
-# fiscal_model/employer_health_limit.py starts from the first and uses only the
-# growth of the second, after JCT's last year.
-tax,fiscal_year,billions
-income_tax,2026,255.1
-income_tax,2027,272.0
-income_tax,2028,287.0
-income_tax,2029,302.9
-income_tax,2030,327.3
-income_and_payroll_tax,2026,471
-income_and_payroll_tax,2027,508
-income_and_payroll_tax,2028,540
-income_and_payroll_tax,2029,572
-income_and_payroll_tax,2030,603
-income_and_payroll_tax,2031,636
-income_and_payroll_tax,2032,670
-income_and_payroll_tax,2033,705
-income_and_payroll_tax,2034,743
-income_and_payroll_tax,2035,784
-income_and_payroll_tax,2036,827
+# The Joint Committee's lists, individuals. They count that people without the exclusion
+# could deduct the premiums as medical expenses (JCX-56-26, pp. 11 and 13). A check only:
+# they set nothing.
+#   jct_2022_12       JCX-22-22, p. 41    https://www.jct.gov/publications/2022/jcx-22-22/
+#   jct_2024_12       JCX-48-24, p. 29    https://www.jct.gov/publications/2024/jcx-48-24/
+#   jct_2026_12       JCX-56-26, p. 31    https://www.jct.gov/publications/2026/jcx-56-26/
+#
+# Read on 2026-12-23 and 2027-01-02. Used by fiscal_model/employer_health_limit.py.
+list,tax,fiscal_year,billions
+cbo_2022_06,income_and_payroll_tax,2022,312
+cbo_2022_06,income_and_payroll_tax,2023,326
+cbo_2022_06,income_and_payroll_tax,2024,346
+cbo_2022_06,income_and_payroll_tax,2025,368
+cbo_2022_06,income_and_payroll_tax,2026,420
+cbo_2022_06,income_and_payroll_tax,2027,457
+cbo_2022_06,income_and_payroll_tax,2028,483
+cbo_2022_06,income_and_payroll_tax,2029,510
+cbo_2022_06,income_and_payroll_tax,2030,539
+cbo_2022_06,income_and_payroll_tax,2031,569
+cbo_2022_06,income_and_payroll_tax,2032,601
+cbo_2024_06,income_and_payroll_tax,2024,384
+cbo_2024_06,income_and_payroll_tax,2025,414
+cbo_2024_06,income_and_payroll_tax,2026,477
+cbo_2024_06,income_and_payroll_tax,2027,518
+cbo_2024_06,income_and_payroll_tax,2028,542
+cbo_2024_06,income_and_payroll_tax,2029,567
+cbo_2024_06,income_and_payroll_tax,2030,594
+cbo_2024_06,income_and_payroll_tax,2031,623
+cbo_2024_06,income_and_payroll_tax,2032,653
+cbo_2024_06,income_and_payroll_tax,2033,683
+cbo_2024_06,income_and_payroll_tax,2034,714
+cbo_2026_07,income_and_payroll_tax,2026,471
+cbo_2026_07,income_and_payroll_tax,2027,508
+cbo_2026_07,income_and_payroll_tax,2028,540
+cbo_2026_07,income_and_payroll_tax,2029,572
+cbo_2026_07,income_and_payroll_tax,2030,603
+cbo_2026_07,income_and_payroll_tax,2031,636
+cbo_2026_07,income_and_payroll_tax,2032,670
+cbo_2026_07,income_and_payroll_tax,2033,705
+cbo_2026_07,income_and_payroll_tax,2034,743
+cbo_2026_07,income_and_payroll_tax,2035,784
+cbo_2026_07,income_and_payroll_tax,2036,827
+treasury_2024_11,income_tax,2024,247.300
+treasury_2024_11,income_tax,2025,262.310
+treasury_2024_11,income_tax,2026,309.410
+treasury_2024_11,income_tax,2027,344.460
+treasury_2024_11,income_tax,2028,363.860
+treasury_2024_11,income_tax,2029,383.870
+treasury_2024_11,income_tax,2030,404.680
+treasury_2024_11,income_tax,2031,425.790
+treasury_2024_11,income_tax,2032,447.860
+treasury_2024_11,income_tax,2033,471.130
+treasury_2024_11,income_tax,2034,495.540
+treasury_2024_11,payroll_tax,2024,151.840
+treasury_2024_11,payroll_tax,2025,159.830
+treasury_2024_11,payroll_tax,2026,169.750
+treasury_2024_11,payroll_tax,2027,179.040
+treasury_2024_11,payroll_tax,2028,187.980
+treasury_2024_11,payroll_tax,2029,197.460
+treasury_2024_11,payroll_tax,2030,207.510
+treasury_2024_11,payroll_tax,2031,217.500
+treasury_2024_11,payroll_tax,2032,227.660
+treasury_2024_11,payroll_tax,2033,238.320
+treasury_2024_11,payroll_tax,2034,249.610
+treasury_2026_12,income_tax,2026,296.510
+treasury_2026_12,income_tax,2027,314.420
+treasury_2026_12,income_tax,2028,332.280
+treasury_2026_12,income_tax,2029,351.920
+treasury_2026_12,income_tax,2030,370.560
+treasury_2026_12,income_tax,2031,388.880
+treasury_2026_12,income_tax,2032,408.900
+treasury_2026_12,income_tax,2033,430.830
+treasury_2026_12,income_tax,2034,453.580
+treasury_2026_12,income_tax,2035,477.130
+treasury_2026_12,income_tax,2036,501.950
+treasury_2026_12,payroll_tax,2026,185.820
+treasury_2026_12,payroll_tax,2027,196.760
+treasury_2026_12,payroll_tax,2028,207.200
+treasury_2026_12,payroll_tax,2029,216.760
+treasury_2026_12,payroll_tax,2030,226.310
+treasury_2026_12,payroll_tax,2031,236.110
+treasury_2026_12,payroll_tax,2032,246.690
+treasury_2026_12,payroll_tax,2033,258.370
+treasury_2026_12,payroll_tax,2034,270.210
+treasury_2026_12,payroll_tax,2035,282.340
+treasury_2026_12,payroll_tax,2036,294.850
+jct_2022_12,income_tax,2022,187.4
+jct_2022_12,income_tax,2023,190.4
+jct_2022_12,income_tax,2024,199.8
+jct_2022_12,income_tax,2025,210.8
+jct_2022_12,income_tax,2026,217.5
+jct_2024_12,income_tax,2024,218.1
+jct_2024_12,income_tax,2025,233.4
+jct_2024_12,income_tax,2026,237.7
+jct_2024_12,income_tax,2027,246.0
+jct_2024_12,income_tax,2028,256.3
+jct_2026_12,income_tax,2026,255.1
+jct_2026_12,income_tax,2027,272.0
+jct_2026_12,income_tax,2028,287.0
+jct_2026_12,income_tax,2029,302.9
+jct_2026_12,income_tax,2030,327.3

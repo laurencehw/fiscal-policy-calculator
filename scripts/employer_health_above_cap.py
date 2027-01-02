@@ -50,7 +50,9 @@ EDITIONS = (
 
 def _score(row_id: str):
     if row_id in KNOWN_SCORES:
-        return KNOWN_SCORES[row_id]
+        # The comparisons left this method in January 2027 (REVIEW_employer_health_cost.md).
+        # Without the option's name a row still runs on it.
+        return dataclasses.replace(KNOWN_SCORES[row_id], employer_health_option=None)
     return next(c.score for c in blind_cases() if c.case_id == row_id)
 
 

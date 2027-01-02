@@ -1364,9 +1364,11 @@ modules:
     title: Limit on the employer health exclusion
     summary: >-
       Employers' payments for workers' health coverage are left out of taxable
-      income. I score a dollar limit on that by starting from the income tax the
-      Joint Committee on Taxation says the whole exclusion costs in each year.
-      I then multiply it by the share of all premium dollars above the limit.
+      income. I score a dollar limit on that by starting from CBO's projection of
+      what the whole exclusion costs in each year. The Treasury's list of tax
+      breaks shows how much of it is income tax and how much is payroll tax. I
+      multiply the income tax part by the share of all premium dollars above the
+      limit.
       CBO publishes the middle premium and a higher one for each kind of plan,
       and a curve through the two gives that share. Premiums are projected to
       grow faster than the limit, so the share rises every year.
@@ -1377,11 +1379,11 @@ modules:
           share_above_limit is the share of premium dollars above the limit in
           the months the fiscal year covers.
         source_symbol: fiscal_year_effect
-      - text: "exclusion_cost(year) = jct_cost(last_year) * cbo_cost(year) / cbo_cost(last_year)"
+      - text: "exclusion_cost(year) = cbo_cost(year) * income_tax(year) / (income_tax(year) + payroll_tax(year))"
         where: >-
-          This applies after last_year, the final year of the Joint Committee's
-          estimate, jct_cost. cbo_cost is CBO's projection of what the exclusion
-          costs in income and payroll tax together, and only its growth is used.
+          cbo_cost is CBO's projection of what the exclusion costs in income and
+          payroll tax together. income_tax and payroll_tax are the Treasury's
+          amounts for the same exclusion in the same year.
         source_symbol: exclusion_cost
       - text: "share_above_limit = sum(max(0, premium - limit(year))) / sum(premium)"
         where: >-

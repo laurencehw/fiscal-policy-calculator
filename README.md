@@ -32,7 +32,7 @@ The calculator scores fiscal policy proposals through a three-stage pipeline:
 | Payroll / SS | Donut hole, eliminate cap, 13.4% rate, chained-CPI COLA, retirement age 68, state and local coverage, NIIT on active owners (-\$300B) | 8 |
 | AMT | Extend TCJA relief, repeal individual/corporate | 3 |
 | ACA / Healthcare | Extend enhanced PTCs, repeal all PTCs | 2 |
-| Tax Expenditures | SALT cap, an end to the SALT deduction (-\$301B) and to the one for mortgage interest (-\$301B), employer health limit (-\$525B), gains taxed at death (-\$320B), charitable, tips, overtime, senior and car-loan deductions after 2028 | 11 |
+| Tax Expenditures | SALT cap, an end to the SALT deduction (-\$301B) and to the one for mortgage interest (-\$301B), employer health limit (-\$604B), gains taxed at death (-\$320B), charitable, tips, overtime, senior and car-loan deductions after 2028 | 11 |
 | IRS Enforcement | \$5B a year more for audits (-\$85B after its cost), the 2022 law's IRS money (archived) | 2 |
 | Trade / Tariffs | End the tariffs added since January 2025 (+\$1.54T), only the July 2026 ones on 60 economies, only those on metals or on cars, two more points on all imports; five older tariffs (archived) | 10 |
 | Climate / Energy | Carbon tax of \$50 a ton (-\$1.69T) or \$25 (-\$904B), an end to the clean-energy credits that are left (-\$274B), a smaller step for them (-\$119B); IRA clean-energy credit repeal, EV credit repeal and IRA credit extension (all archived) | 7 |
@@ -143,19 +143,19 @@ A score is set beside a published one wherever a document prints one for the pol
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 54 | 8.7% | 5.8% | 47 | 49 |
-| Real-policy checks (`reconstruction`) | 78 | 26.0% | 16.2% | 36 | 49 |
+| Real-policy checks (`reconstruction`) | 78 | 25.8% | 15.6% | 37 | 49 |
 | Tuned to match (`fitted`) | 9 | 9.9% | 0.2% | 7 | 7 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.0% over 81. Another 3 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.1% over 81.
-- **Gaps above 100%.** 3 of the 78 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 20.8%.
-- **Published figures.** Of the 141 comparisons that count, 135 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.9% (75 of them) and the tuned ones 14.1% (6).
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 34.9% over 81. Another 3 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 25.9% over 81.
+- **Gaps above 100%.** 3 of the 78 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 20.6%.
+- **Published figures.** Of the 141 comparisons that count, 135 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.7% (75 of them) and the tuned ones 14.1% (6).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 43.0% off on average. Only 3 of them had a typed-in amount to take away, and those average 68.2%.
 - **"Who pays".** Against nine published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.9 for ending the one for gifts, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
 | Capital gains changes | 7 | 18.6% | 43.9% |
-| Changes to deductions and exclusions | 4 | 14.4% | 33.8% |
+| Changes to deductions and exclusions | 4 | 14.7% | 33.8% |
 | Income surtaxes | 5 | 11.5% | 42.5% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
 | Carbon taxes | 7 | 7.2% | 13.2% |

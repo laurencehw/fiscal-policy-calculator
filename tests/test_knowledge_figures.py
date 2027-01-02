@@ -228,15 +228,20 @@ def test_the_capital_gains_note_states_the_calculators_own_response():
 def test_the_tax_expenditure_note_quotes_the_live_health_score(scorer: FiscalPolicyScorer):
     note = _note("jct_tax_expenditures.md")
     window = f"FY{APP_DEFAULT_START_YEAR}-{APP_DEFAULT_START_YEAR + 9}"
-    (raises,) = _figures(note, rf"This calculator \({window}\): \$([\d,]+) billion, starting from JCT")
+    (raises,) = _figures(note, rf"This calculator \({window}\): \$([\d,]+) billion")
     score = _live_score("cap-employer-health-exclusion", scorer)
     assert raises == pytest.approx(-score, abs=0.5)
 
-    # The five-year cost in the table is the sum of the yearly costs the score starts from.
+    # The one beside CBO's figure for the same limit is the comparison's.
+    (beside,) = _figures(note, r"where the calculator has \$([\d,]+) billion")
+    rows = {row.policy_id: row for row in cached_default_scorecard().entries}
+    assert beside == pytest.approx(-rows["employer_health_limit_median"].model_10yr_billions, abs=0.5)
+
+    # The five-year cost in the table is the sum of JCT's yearly costs, which only check the score.
     (five_years,) = _figures(
         note, r"Employer health coverage left out of taxable income \| \$([\d,]+) billion"
     )
-    costs = published_costs()[INCOME_TAX]
+    costs = published_costs()["jct_2026_12", INCOME_TAX]
     assert five_years == pytest.approx(sum(costs.values()), abs=0.5)
 
 

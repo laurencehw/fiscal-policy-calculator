@@ -70,7 +70,7 @@ EXPECTED_ELEVEN_PRESETS: dict[str, tuple[bool, str | None]] = {
     "ss-cap-90pct": (False, "too_few_designs"),
     "ss-cap-eliminate": (False, "too_few_designs"),
     "ss-donut-250k": (False, "too_few_designs"),
-    "cap-employer-health-exclusion": (False, "too_few_designs"),
+    "cap-employer-health-exclusion": (True, None),
     "charitable-deduction-cap": (True, None),
     "salt-cap-40k-permanent": (False, "untested_sign"),
     "salt-cap-repeal": (False, "untested_sign"),
@@ -241,8 +241,8 @@ def test_eleven_presets_match_registered_band_gate_predictions():
             assert cred.no_band_reason, preset_id
 
 
-def test_seven_exported_presets_carry_a_band_and_ineligible_presets_have_null_ranges():
-    """One change of rates, three surtaxes and three changes to deductions pass the gate."""
+def test_eight_exported_presets_carry_a_band_and_ineligible_presets_have_null_ranges():
+    """One change of rates, three surtaxes and four changes to deductions and exclusions pass the gate."""
     presets = api_module.list_presets().presets
     assert len(presets) >= 53  # 53 when the lane was registered
 
@@ -273,6 +273,7 @@ def test_seven_exported_presets_carry_a_band_and_ineligible_presets_have_null_ra
             assert cred.n_tier1_rows == 0, info.id
 
     assert sorted(eligible_ids) == [
+        "cap-employer-health-exclusion",
         "charitable-deduction-cap",
         "medicare-surcharge-2pp",
         "millionaire-surtax-5pp",
@@ -317,20 +318,15 @@ def test_the_rule_reads_the_same_for_a_class_with_no_such_row():
     )
 
 
-def test_rows_by_an_older_method_are_named_and_give_no_range():
-    """The two rows on the employer health exclusion are scored by another module."""
-    decision = band_decision(create_employer_health_limit(), -524.9)
-    assert decision.band is None
-    assert decision.reason_code == "too_few_designs"
-    assert decision.reason == (
-        "the 2 option checks that limit tax-free health insurance use an older method "
-        "than this score"
-    )
-    assert (decision.policy_class, decision.class_rows, decision.class_designs) == (
-        "tax_expenditure",
-        2,
-        0,
-    )
+def test_the_limit_on_employer_health_benefits_has_the_range_of_its_class():
+    """Two of its class's option checks score the same limit by the same method."""
+    decision = band_decision(create_employer_health_limit(), -604.3)
+    assert decision.policy_class == "tax_expenditure"
+    assert decision.band is not None
+    assert {
+        "cbo_opt56_employer_health_income_only",
+        "cbo2023_opt6_employer_health_income_only",
+    } <= set(decision.band.policy_ids)
 
 
 def test_no_eligible_class_mixes_fiscal_signs():
