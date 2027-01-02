@@ -72,3 +72,24 @@ either page, and their cards stay unless the smaller cost brings one in.
 
 The comparison with the Joint Committee gets worse, and it stays in the average. It sets what companies have paid beside what was
 expected in 2022. Tax Foundation's figure is named on the page and joins no average, because I knew it before this plan.
+
+## 6. Outcome for the larger premium credits (January 2, 2027)
+
+The two pages get a pull request each, because the second one waits for the IRS's tables. This is the first.
+
+| | Expected | Came out |
+|---|--:|--:|
+| `aca-ptc-extend-enhanced` | +$349.8B | +$349.8B |
+| With economic feedback | +$465B to +$480B | +$467.4B |
+| Comparison `extend_enhanced_ptc` | 0.1% off, a repeated published figure | 0.05% off, a repeated published figure |
+
+- The first year is $23.4 billion and was $30.5 billion. Fiscal 2026 begins in October 2025, when the larger credits were still the law,
+  so it holds nine months of the change.
+- The tuned rows average 9.9% over 9 (10.4% before). Only this row moved, and it is a copy now, so the lower average says nothing about the
+  calculator.
+- The row still counts among the ones that left the real-policy checks, with the 4.5% it had on that day.
+- No other page, comparison or label moved in the export. Build's starting packages and their cards are the same.
+- I opened publication 60437 again for the share of the cost that goes to people who would sign up: $368.5 billion of $415 billion (Table 3,
+  p. 10).
+- `estimate_ptc_cost` had raised the first year of every change by 4% a year, also for ending the credits, which has an amount for each year.
+  It adds up the years now. Nothing on the site uses it.

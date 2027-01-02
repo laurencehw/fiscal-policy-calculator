@@ -69,6 +69,7 @@ def test_validate_ptc_policy_verbose(monkeypatch, capsys):
                     scenario=SimpleNamespace(value="extend"),
                     extend_enhanced=True,
                     repeal_ptc=False,
+                    repeats_published_extension=lambda: True,
                 ),
                 "expected_10yr": 350.0,
                 "source": "CBO",
