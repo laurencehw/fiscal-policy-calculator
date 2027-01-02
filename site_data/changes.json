@@ -5,6 +5,18 @@
       "date": "2027-01-02",
       "category": "score",
       "kind": "preset",
+      "id": "aca-ptc-extend-enhanced",
+      "title": "🏥 Restore ACA Enhanced PTCs ($350B)",
+      "old": 365.7,
+      "new": 349.8,
+      "old_dynamic": 493.3,
+      "new_dynamic": 467.4,
+      "href": "/explore/aca-ptc-extend-enhanced"
+    },
+    {
+      "date": "2027-01-02",
+      "category": "score",
+      "kind": "preset",
       "id": "ev-credit-repeal",
       "title": "🌱 Repeal EV Credits (-$190B)",
       "old": -228.4,
