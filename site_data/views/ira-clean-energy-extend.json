@@ -180,7 +180,7 @@
       {
         "model": "TPC-Microsim Pilot",
         "kind": "not_representable",
-        "reason": "These credits depend on energy projects, equipment and vehicles, which the household data does not record."
+        "reason": "These credits depend on what is built, made and sold, which the household data does not record."
       }
     ],
     "blockers": [],

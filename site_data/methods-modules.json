@@ -563,7 +563,7 @@
       "equations": [
         {
           "text": "saved(year) = companies(year) + people(year) + payments(year)",
-          "where": "companies and people are the taxes that they do not pay because of the credit, and payments is the money for owners without tax. In the first fiscal year only three quarters of the companies' part count, and for vehicles three quarters of everything.",
+          "where": "companies and people are the taxes that they do not pay because of the credit, and payments is the money for owners without tax. The first fiscal year has three quarters of what companies and owners of businesses save, and three quarters of everything for vehicles. The payments, and what people claim for their homes or for clean fuel, come a year later.",
           "source_symbol": "saved_by_ending"
         },
         {
@@ -582,7 +582,7 @@
         "The credit for what factories make shrinks in steps before it ends. I keep it at what it costs in its last year, about a third less than at its full size.",
         "On the archived pages the list ends a year before the page does, and the last year repeats the one before.",
         "A company that earned credits before they end can still use them later. The list does not say how much that is, and I count it as saved.",
-        "One live page halves most of the credits, as in a step that Tax Foundation scored. That step also ends the extra credit for certain places and the rules on wages. One half of the whole cost stands for all of it.",
+        "One live page takes a smaller step that Tax Foundation scored. It halves the credits for clean electricity and running nuclear plants and ends two others. Tax Foundation also ends the extra credit for certain places and the rules on wages. One half of the whole cost stands for that.",
         "The Joint Committee on Taxation has a list of its own. For the credits that are left it has a lower total than the Treasury, and much more for stored carbon.",
         "Without the credits companies would build less, deduct less and pay more tax. I leave that out.",
         "On the archived pages the view with economic feedback counts the credits like benefits, which people mostly spend, although companies get most of this money. On the live pages it counts them as money of companies."

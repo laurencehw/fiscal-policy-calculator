@@ -21,7 +21,7 @@
     },
     "reconstruction": {
       "n": 78,
-      "mean_abs_percent_difference": 25.95186994,
+      "mean_abs_percent_difference": 25.9610176,
       "median_abs_percent_difference": 16.21825668,
       "within_15pct": 36
     },
@@ -191,7 +191,7 @@
     },
     "Climate": {
       "n": 5,
-      "mean_abs_percent_difference": 9.437861531,
+      "mean_abs_percent_difference": 9.58056506,
       "within_15pct": 4,
       "ratings": {
         "Excellent": 2,
@@ -3312,15 +3312,15 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-07",
       "benchmark_url": "https://taxfoundation.org/tax-reform-guide/option/reform-green-energy-tax-credits/",
-      "model_10yr_billions": -123.5875,
-      "difference_billions": 0.1125,
-      "percent_difference": 0.0909458367,
-      "abs_percent_difference": 0.0909458367,
+      "model_10yr_billions": -124.3975,
+      "difference_billions": -0.6975,
+      "percent_difference": -0.5638641876,
+      "abs_percent_difference": 0.5638641876,
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
         "Tax Foundation also ends the extra credit for plants in certain places and the rules on wages. The Treasury's list has no amount for either, so half of the whole cost stands for all of it.",
-        "Its page does not say whether plants that already run lose a part of their credit. The calculator counts them.",
+        "Its page does not say whether plants that already run lose a part of their credit, or whether the older credits for electricity are in. The calculator counts both.",
         "Tax Foundation's ten years are calendar years. This row counts the credits of the tax years 2027 to 2036, whenever the money moves."
       ],
       "notes": "From January 2027, half of what the Treasury's list of December 2026 has for clean electricity and running nuclear plants, and all of it for clean fuel and stored carbon.",
@@ -3342,8 +3342,8 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": "Option 75, 'Topline Estimates' — Conventional Primary Deficit Change (10-Yr) (the option's topline table)",
       "official_10yr_billions_line_item": -123.7,
-      "sourcing_note": "Read 2027-01-02. The page has no yearly amounts. It does not say from when the change counts, or whether plants that already run are in. With economic feedback its primary figure is the same, and with interest it is -$153.7B.",
-      "scope_differs": "Tax Foundation also ends the extra credit for plants in certain places and the rules on wages. The calculator has no amount for either and halves the whole cost.",
+      "sourcing_note": "Read 2027-01-02. The page has no yearly amounts. It does not say from when the change counts, or whether plants that already run and the older credits for electricity are in. With economic feedback its primary figure is the same, and with interest it is -$153.7B.",
+      "scope_differs": "Tax Foundation also ends the extra credit for plants in certain places and the rules on wages. The calculator has no amount for either and halves the whole cost, the older credits for plants begun before 2025 included.",
       "offsetting_gaps": "",
       "budget_window": "CY2027-2036",
       "transcribed": true,
@@ -3359,10 +3359,10 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2025-05",
       "benchmark_url": "https://taxfoundation.org/testimony/inflation-reduction-act-ira-green-energy-tax-credits/",
-      "model_10yr_billions": -1118.6,
-      "difference_billions": -267.6,
-      "percent_difference": -31.4453584,
-      "abs_percent_difference": 31.4453584,
+      "model_10yr_billions": -1120.6475,
+      "difference_billions": -269.6475,
+      "percent_difference": -31.6859577,
+      "abs_percent_difference": 31.6859577,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
@@ -7645,7 +7645,7 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 31.4453584,
+        "abs_percent_difference": 31.6859577,
         "known_limitations": [
           "The calculator also ends the credits for plants that already run. In Tax Foundation's estimate some costs go on for up to ten years, because those plants keep the credit for the electricity they make.",
           "Tax Foundation starts from the same list, so the two share their base. The gap shows what its model and the plants that keep their credit take off.",

@@ -59,7 +59,7 @@
       }
     },
     "reconstruction_published_targets": {
-      "mean_abs_error": 25.8,
+      "mean_abs_error": 25.9,
       "median_abs_error": 15.6,
       "n": 75,
       "within_15pct": 36,

@@ -5,10 +5,10 @@
     "policy_description": "From January 2027 the tax credits for clean electricity, by output and by investment, and for running nuclear plants are cut in half, and the ones for clean fuel and stored carbon end. Plants that already run are included. The amounts are what the Treasury's list of tax breaks of December 2026 says the credits cost. Published estimate: raises \\$123.7B over 2027-2036 (Tax Foundation, Options 3.0, Option 75, July 2026).",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
-    "ten_year_deficit_impact": -118.425,
+    "ten_year_deficit_impact": -119.355,
     "static_revenue_effect": 0.0,
     "behavioral_offset": 0.0,
-    "final_static_effect": 118.425,
+    "final_static_effect": 119.355,
     "gdp_effect": null,
     "employment_effect": null,
     "revenue_feedback": 0.0,
@@ -33,7 +33,7 @@
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": -19.665,
+        "final_effect": -20.595,
         "interest_on_existing_debt": null,
         "debt_service": null,
         "dynamic_effect": null
@@ -138,19 +138,19 @@
       "own_row_policy_id": "halve_clean_energy_credits",
       "own_row_tier": "reconstruction",
       "own_row_tier_label": "Real-policy check",
-      "own_row_abs_pct_error": 0.0909458367,
+      "own_row_abs_pct_error": 0.5638641876,
       "own_row_official_billions": -123.7,
-      "own_row_caption": "Real-policy check, 0.1% from -$124B (Tax Foundation) — no constant is fitted to this figure.",
-      "own_row_model_billions": -123.5875,
+      "own_row_caption": "Real-policy check, 0.6% from -$124B (Tax Foundation) — no constant is fitted to this figure.",
+      "own_row_model_billions": -124.3975,
       "own_row_window": "CY2027-2036",
       "own_row_scored_window": "CY2027-2036",
       "own_row_scored_baseline": "February 2026",
-      "own_row_scope_differs": "Tax Foundation also ends the extra credit for plants in certain places and the rules on wages. The calculator has no amount for either and halves the whole cost.",
+      "own_row_scope_differs": "Tax Foundation also ends the extra credit for plants in certain places and the rules on wages. The calculator has no amount for either and halves the whole cost, the older credits for plants begun before 2025 included.",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "I take what the Treasury's list of tax breaks of December 2026 says these credits cost: all of it for clean fuel and stored carbon, and half of it for clean electricity and running nuclear plants. I count no change in behavior.",
         "Tax Foundation also ends the extra credit for plants in certain places and the rules on wages. The list has no amount for either, so one half of the whole cost stands for all of it.",
-        "Plants that already run get half as well. Tax Foundation does not say whether its figure has them. Halving the credits for new projects alone would save far less.",
+        "Plants that already run are included. Tax Foundation does not say whether its figure has them. For new projects alone this step would save far less. The Treasury's amounts for electricity also hold the older credits, for plants whose building began before 2025. On the Joint Committee on Taxation's list those are $50 billion of $68 billion over fiscal 2027 to 2030.",
         "The Joint Committee on Taxation has a list of its own. Over fiscal 2027 to 2030 what this page ends comes to $85 billion on it. On the Treasury's it comes to $88 billion, and to $94 billion with the payments to owners who owe no tax. By credit the two are further apart. For stored carbon the Joint Committee has $11.5 billion, and the Treasury has $0.9 billion, or $1.6 billion with the payments.",
         "A company that earned credits before they end and could not use them yet can still use them later. The list does not say how much that is, so I count it as saved, and the first years are too high by that amount.",
         "Without the credits companies would build less, and so they would deduct less and pay more tax. Electricity and fuel could cost more. I leave both out."
@@ -173,16 +173,16 @@
     "policy_description": "From January 2027 the tax credits for clean electricity, by output and by investment, and for running nuclear plants are cut in half, and the ones for clean fuel and stored carbon end. Plants that already run are included. The amounts are what the Treasury's list of tax breaks of December 2026 says the credits cost. Published estimate: raises \\$123.7B over 2027-2036 (Tax Foundation, Options 3.0, Option 75, July 2026).",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
-    "ten_year_deficit_impact": -118.425,
+    "ten_year_deficit_impact": -119.355,
     "static_revenue_effect": 0.0,
     "behavioral_offset": 0.0,
-    "final_static_effect": 118.425,
-    "gdp_effect": -0.01404298286,
-    "employment_effect": -5.202660358,
-    "revenue_feedback": -0.5015928929,
-    "interest_on_existing_debt": -16.18403182,
-    "debt_service": -31.41758232,
-    "dynamic_adjusted_impact": -165.5250213,
+    "final_static_effect": 119.355,
+    "gdp_effect": -0.01420215423,
+    "employment_effect": -5.255044123,
+    "revenue_feedback": -0.5055817423,
+    "interest_on_existing_debt": -16.35337034,
+    "debt_service": -31.78543192,
+    "dynamic_adjusted_impact": -166.9882205,
     "dynamic_model": "CBO's published responses",
     "dynamic_assumptions": {
       "whose_money": "top_third",
@@ -195,101 +195,101 @@
         "year": 2026,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 0.01887104212,
+        "dynamic_feedback": 0.0190824169,
         "final_effect": 0.0,
-        "interest_on_existing_debt": -0.1629110329,
-        "debt_service": -0.003482686709,
-        "dynamic_effect": -0.1852647617
+        "interest_on_existing_debt": -0.1647358015,
+        "debt_service": -0.003521696327,
+        "dynamic_effect": -0.1873399147
       },
       {
         "year": 2027,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -1.067284267,
-        "final_effect": -19.665,
-        "interest_on_existing_debt": -0.499123756,
-        "debt_service": -0.2842377077,
-        "dynamic_effect": -19.3810772
+        "dynamic_feedback": -1.119916,
+        "final_effect": -20.595,
+        "interest_on_existing_debt": -0.5093413468,
+        "debt_service": -0.2971243779,
+        "dynamic_effect": -20.28154972
       },
       {
         "year": 2028,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -1.020185784,
+        "dynamic_feedback": -1.003733163,
         "final_effect": -25.18,
-        "interest_on_existing_debt": -1.046343282,
-        "debt_service": -1.234394194,
-        "dynamic_effect": -26.44055169
+        "interest_on_existing_debt": -1.065565358,
+        "debt_service": -1.269696911,
+        "dynamic_effect": -26.51152911
       },
       {
         "year": 2029,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -0.3352390413,
+        "dynamic_feedback": -0.3211077525,
         "final_effect": -24.665,
-        "interest_on_existing_debt": -1.505306908,
-        "debt_service": -2.267825148,
-        "dynamic_effect": -28.10289301
+        "interest_on_existing_debt": -1.524239231,
+        "debt_service": -2.306098135,
+        "dynamic_effect": -28.17422961
       },
       {
         "year": 2030,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 0.1996095231,
+        "dynamic_feedback": 0.2014693135,
         "final_effect": -13.525,
-        "interest_on_existing_debt": -1.765973584,
-        "debt_service": -3.153105959,
-        "dynamic_effect": -18.64368907
+        "interest_on_existing_debt": -1.782346637,
+        "debt_service": -3.193729403,
+        "dynamic_effect": -18.70254535
       },
       {
         "year": 2031,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 0.2529911403,
+        "dynamic_feedback": 0.2552701869,
         "final_effect": -9.33,
-        "interest_on_existing_debt": -1.884839796,
-        "debt_service": -3.79522884,
-        "dynamic_effect": -15.26305978
+        "interest_on_existing_debt": -1.900989191,
+        "debt_service": -3.838124643,
+        "dynamic_effect": -15.32438402
       },
       {
         "year": 2032,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 0.2822230853,
+        "dynamic_feedback": 0.2849450502,
         "final_effect": -7.585,
-        "interest_on_existing_debt": -2.023617387,
-        "debt_service": -4.352939247,
-        "dynamic_effect": -14.24377972
+        "interest_on_existing_debt": -2.042372439,
+        "debt_service": -4.398257196,
+        "dynamic_effect": -14.31057469
       },
       {
         "year": 2033,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 0.3355631468,
+        "dynamic_feedback": 0.3387455541,
         "final_effect": -6.965,
-        "interest_on_existing_debt": -2.22210766,
-        "debt_service": -4.894957092,
-        "dynamic_effect": -14.4176279
+        "interest_on_existing_debt": -2.243257682,
+        "debt_service": -4.942904355,
+        "dynamic_effect": -14.48990759
       },
       {
         "year": 2034,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 0.3883210215,
+        "dynamic_feedback": 0.3919787037,
         "final_effect": -6.295,
-        "interest_on_existing_debt": -2.43509184,
-        "debt_service": -5.442938652,
-        "dynamic_effect": -14.56135151
+        "interest_on_existing_debt": -2.458099549,
+        "debt_service": -5.493716627,
+        "dynamic_effect": -14.63879488
       },
       {
         "year": 2035,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 0.4435372395,
+        "dynamic_feedback": 0.447683948,
         "final_effect": -5.215,
-        "interest_on_existing_debt": -2.638716577,
-        "debt_service": -5.988472795,
-        "dynamic_effect": -14.28572661
+        "interest_on_existing_debt": -2.662423109,
+        "debt_service": -6.042258577,
+        "dynamic_effect": -14.36736563
       }
     ],
     "dynamic_scoring_enabled": true,
@@ -311,19 +311,19 @@
       "own_row_policy_id": "halve_clean_energy_credits",
       "own_row_tier": "reconstruction",
       "own_row_tier_label": "Real-policy check",
-      "own_row_abs_pct_error": 0.0909458367,
+      "own_row_abs_pct_error": 0.5638641876,
       "own_row_official_billions": -123.7,
-      "own_row_caption": "Real-policy check, 0.1% from -$124B (Tax Foundation) — no constant is fitted to this figure.",
-      "own_row_model_billions": -123.5875,
+      "own_row_caption": "Real-policy check, 0.6% from -$124B (Tax Foundation) — no constant is fitted to this figure.",
+      "own_row_model_billions": -124.3975,
       "own_row_window": "CY2027-2036",
       "own_row_scored_window": "CY2027-2036",
       "own_row_scored_baseline": "February 2026",
-      "own_row_scope_differs": "Tax Foundation also ends the extra credit for plants in certain places and the rules on wages. The calculator has no amount for either and halves the whole cost.",
+      "own_row_scope_differs": "Tax Foundation also ends the extra credit for plants in certain places and the rules on wages. The calculator has no amount for either and halves the whole cost, the older credits for plants begun before 2025 included.",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "I take what the Treasury's list of tax breaks of December 2026 says these credits cost: all of it for clean fuel and stored carbon, and half of it for clean electricity and running nuclear plants. I count no change in behavior.",
         "Tax Foundation also ends the extra credit for plants in certain places and the rules on wages. The list has no amount for either, so one half of the whole cost stands for all of it.",
-        "Plants that already run get half as well. Tax Foundation does not say whether its figure has them. Halving the credits for new projects alone would save far less.",
+        "Plants that already run are included. Tax Foundation does not say whether its figure has them. For new projects alone this step would save far less. The Treasury's amounts for electricity also hold the older credits, for plants whose building began before 2025. On the Joint Committee on Taxation's list those are $50 billion of $68 billion over fiscal 2027 to 2030.",
         "The Joint Committee on Taxation has a list of its own. Over fiscal 2027 to 2030 what this page ends comes to $85 billion on it. On the Treasury's it comes to $88 billion, and to $94 billion with the payments to owners who owe no tax. By credit the two are further apart. For stored carbon the Joint Committee has $11.5 billion, and the Treasury has $0.9 billion, or $1.6 billion with the payments.",
         "A company that earned credits before they end and could not use them yet can still use them later. The list does not say how much that is, so I count it as saved, and the first years are too high by that amount.",
         "Without the credits companies would build less, and so they would deduct less and pay more tax. Electricity and fuel could cost more. I leave both out."
@@ -351,21 +351,21 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 0.0,
-        "revenue_feedback": 0.01887104212,
-        "interest_on_existing_debt": -0.1629110329,
-        "debt_service": -0.003482686709,
-        "dynamic_deficit": -0.1852647617
+        "revenue_feedback": 0.0190824169,
+        "interest_on_existing_debt": -0.1647358015,
+        "debt_service": -0.003521696327,
+        "dynamic_deficit": -0.1873399147
       },
       {
         "year": 2027,
         "static_revenue": 0.0,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": -19.665,
-        "revenue_feedback": -1.067284267,
-        "interest_on_existing_debt": -0.499123756,
-        "debt_service": -0.2842377077,
-        "dynamic_deficit": -19.3810772
+        "conventional_deficit": -20.595,
+        "revenue_feedback": -1.119916,
+        "interest_on_existing_debt": -0.5093413468,
+        "debt_service": -0.2971243779,
+        "dynamic_deficit": -20.28154972
       },
       {
         "year": 2028,
@@ -373,10 +373,10 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": -25.18,
-        "revenue_feedback": -1.020185784,
-        "interest_on_existing_debt": -1.046343282,
-        "debt_service": -1.234394194,
-        "dynamic_deficit": -26.44055169
+        "revenue_feedback": -1.003733163,
+        "interest_on_existing_debt": -1.065565358,
+        "debt_service": -1.269696911,
+        "dynamic_deficit": -26.51152911
       },
       {
         "year": 2029,
@@ -384,10 +384,10 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": -24.665,
-        "revenue_feedback": -0.3352390413,
-        "interest_on_existing_debt": -1.505306908,
-        "debt_service": -2.267825148,
-        "dynamic_deficit": -28.10289301
+        "revenue_feedback": -0.3211077525,
+        "interest_on_existing_debt": -1.524239231,
+        "debt_service": -2.306098135,
+        "dynamic_deficit": -28.17422961
       },
       {
         "year": 2030,
@@ -395,10 +395,10 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": -13.525,
-        "revenue_feedback": 0.1996095231,
-        "interest_on_existing_debt": -1.765973584,
-        "debt_service": -3.153105959,
-        "dynamic_deficit": -18.64368907
+        "revenue_feedback": 0.2014693135,
+        "interest_on_existing_debt": -1.782346637,
+        "debt_service": -3.193729403,
+        "dynamic_deficit": -18.70254535
       },
       {
         "year": 2031,
@@ -406,10 +406,10 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": -9.33,
-        "revenue_feedback": 0.2529911403,
-        "interest_on_existing_debt": -1.884839796,
-        "debt_service": -3.79522884,
-        "dynamic_deficit": -15.26305978
+        "revenue_feedback": 0.2552701869,
+        "interest_on_existing_debt": -1.900989191,
+        "debt_service": -3.838124643,
+        "dynamic_deficit": -15.32438402
       },
       {
         "year": 2032,
@@ -417,10 +417,10 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": -7.585,
-        "revenue_feedback": 0.2822230853,
-        "interest_on_existing_debt": -2.023617387,
-        "debt_service": -4.352939247,
-        "dynamic_deficit": -14.24377972
+        "revenue_feedback": 0.2849450502,
+        "interest_on_existing_debt": -2.042372439,
+        "debt_service": -4.398257196,
+        "dynamic_deficit": -14.31057469
       },
       {
         "year": 2033,
@@ -428,10 +428,10 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": -6.965,
-        "revenue_feedback": 0.3355631468,
-        "interest_on_existing_debt": -2.22210766,
-        "debt_service": -4.894957092,
-        "dynamic_deficit": -14.4176279
+        "revenue_feedback": 0.3387455541,
+        "interest_on_existing_debt": -2.243257682,
+        "debt_service": -4.942904355,
+        "dynamic_deficit": -14.48990759
       },
       {
         "year": 2034,
@@ -439,10 +439,10 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": -6.295,
-        "revenue_feedback": 0.3883210215,
-        "interest_on_existing_debt": -2.43509184,
-        "debt_service": -5.442938652,
-        "dynamic_deficit": -14.56135151
+        "revenue_feedback": 0.3919787037,
+        "interest_on_existing_debt": -2.458099549,
+        "debt_service": -5.493716627,
+        "dynamic_deficit": -14.63879488
       },
       {
         "year": 2035,
@@ -450,21 +450,21 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": -5.215,
-        "revenue_feedback": 0.4435372395,
-        "interest_on_existing_debt": -2.638716577,
-        "debt_service": -5.988472795,
-        "dynamic_deficit": -14.28572661
+        "revenue_feedback": 0.447683948,
+        "interest_on_existing_debt": -2.662423109,
+        "debt_service": -6.042258577,
+        "dynamic_deficit": -14.36736563
       }
     ],
     "totals": {
       "static_revenue": 0.0,
       "behavioral_offset": 0.0,
       "outlays": null,
-      "conventional_deficit": -118.425,
-      "revenue_feedback": -0.5015928929,
-      "interest_on_existing_debt": -16.18403182,
-      "debt_service": -31.41758232,
-      "dynamic_deficit": -165.5250213
+      "conventional_deficit": -119.355,
+      "revenue_feedback": -0.5055817423,
+      "interest_on_existing_debt": -16.35337034,
+      "debt_service": -31.78543192,
+      "dynamic_deficit": -166.9882205
     },
     "checks": {
       "conventional_identity": false,

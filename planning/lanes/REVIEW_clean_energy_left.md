@@ -209,3 +209,20 @@ of ending the deduction for state and local taxes, and its list prices add up to
 - **The deduction for commercial buildings (179D).** Buildings begun by June 30, 2026 can still get it in 2027. It is a deduction and not one of the eight
   credits. On the list it costs $0.4 billion in fiscal 2027 and $0.2 billion in 2028, and after that it brings money back. It stays out, and the methods say so.
 - **What factories invest (48C).** No new money is given out, and projects that got some can still claim the credit. It stays in.
+
+## 11. What came out of the second run
+
+| | Expected | Came out |
+|---|--:|--:|
+| `clean-energy-credits-end`, fiscal 2026 to 2035 | -$273.9B | -$273.9B |
+| With economic feedback | -$379B to -$381B | -$379.7B |
+| `clean-energy-credits-halve` | -$119.4B | -$119.4B |
+| With economic feedback | -$166B to -$168B | -$167.0B |
+| `halve_clean_energy_credits` | -$124.4B | -$124.4B, 0.6% above Tax Foundation |
+| `ira-clean-energy-repeal`, archived | -$1,128.4B | -$1,128.4B |
+| With economic feedback | -$1,520B to -$1,522B | -$1,520.8B |
+| `repeal_ira_credits` | 31.7% above Tax Foundation | 31.7% |
+| Real-policy checks | 26.0% over 78 | 26.0% over 78, and 25.9% over the 75 with a printed figure (25.8% before) |
+
+Fiscal 2027 saves $39.0B on the first page now, which is inside the range of section 5. Nothing else moved. On Build the one
+starting package changed as section 10 says, and the other four stayed. These amounts replace the ones in section 9.
