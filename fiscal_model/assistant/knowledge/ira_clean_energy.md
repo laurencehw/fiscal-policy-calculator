@@ -142,7 +142,7 @@ of them.
   dioxide that the Energy Information Administration expects from energy under
   today's rules, and how far that falls comes from CBO's own carbon tax model. What
   the money is used for, such as payments to households, is left out.
-- From 2020, on what was projected then, the \$50 tax comes out about 8% below Tax
+- From 2020, on what was projected then, the \$50 tax comes out about 6% below Tax
   Foundation's 2019 estimate of the same design, \$1,877 billion over 2020-2029
   ([Tax Foundation](https://taxfoundation.org/carbon-tax/)).
 - CBO's own option starts at \$25 in January 2027 and rises 5% a year on top of

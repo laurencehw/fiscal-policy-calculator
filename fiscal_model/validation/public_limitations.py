@@ -337,8 +337,9 @@ _CARBON = (
     "benefits and government purchases that cost more when prices rise.",
     "How far the tax lowers emissions comes from CBO's equations. They rest on a study of "
     "2018 with more than a dozen models of the energy system.",
-    "I assume that three quarters of a year's tax arrive in the same fiscal year. That "
-    "matters most in the first year.",
+    "Of a year's tax 78% counts in the same fiscal year, as in two scores that the Joint "
+    "Committee on Taxation made for a tax on coal. CBO's own carbon taxes bring in less in "
+    "their first year.",
 )
 
 PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {

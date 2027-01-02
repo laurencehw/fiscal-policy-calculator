@@ -10,16 +10,20 @@
 #             https://github.com/US-CBO/carbon-price-model
 #   cbo_2024  CBO, publication 60862, November 2024, Table 1, https://www.cbo.gov/publication/60862
 #             Prices: EIA, Annual Energy Outlook 2023, Reference case, https://www.eia.gov/outlooks/archive/aeo23/
+#   eia_2018  EIA, Annual Energy Outlook 2018, Reference case, https://www.eia.gov/outlooks/archive/aeo18/
 #   eia_2020  EIA, Annual Energy Outlook 2020, Reference case, https://www.eia.gov/outlooks/archive/aeo20/
-#             Level: EPA, Inventory of U.S. Greenhouse Gas Emissions and Sinks 1990-2022, Table 2-1
+#   eia_2023  EIA, Annual Energy Outlook 2023, Reference case, https://www.eia.gov/outlooks/archive/aeo23/
+#             Level of these three: EPA, Inventory of U.S. Greenhouse Gas Emissions and Sinks
+#             1990-2022, Table 2-1, for 2019, over EIA's 2019 in the outlook of 2020
 # The work of EIA, CBO and EPA is in the public domain.
 #
 # What one of CBO's carbon taxes reaches besides CO2 from energy, and the price indexes of a case.
 # co2_not_from_energy: the 78% of it, without farms, that CBO's model taxes, million metric tons
 # other_gases: methane and nitrous oxide from burning fuel, the parts that CBO's model taxes,
-#   million metric tons of CO2 with the same effect
+#   million metric tons of CO2 with the same effect. Both are held at CBO's amounts of 2024 in the
+#   sets of EIA's older outlooks, which is an assumption
 # price_index: GDP price index of the case, empty where CBO's projection of the economy gives it
-# consumer_prices: CPI-U, empty where it is not needed
+# consumer_prices: CPI-U, empty where it comes from a projection of CBO's that is on file
 case,year,co2_not_from_energy,other_gases,price_index,consumer_prices
 today,2025,260.092,18.758,,
 today,2026,261.860,18.715,,
@@ -55,15 +59,38 @@ cbo_2024,2031,289.349,18.498,,
 cbo_2024,2032,289.349,18.455,,
 cbo_2024,2033,290.857,18.412,,
 cbo_2024,2034,295.378,18.369,,
-eia_2020,2019,,,1.00000,
-eia_2020,2020,,,1.02439,
-eia_2020,2021,,,1.04961,
-eia_2020,2022,,,1.07593,
-eia_2020,2023,,,1.10211,
-eia_2020,2024,,,1.12726,
-eia_2020,2025,,,1.15284,
-eia_2020,2026,,,1.17986,
-eia_2020,2027,,,1.20808,
-eia_2020,2028,,,1.23708,
-eia_2020,2029,,,1.26661,
-eia_2020,2030,,,1.29614,
+eia_2018,2017,258.907,18.801,1.00000,
+eia_2018,2018,258.907,18.801,1.02226,
+eia_2018,2019,258.907,18.801,1.04613,
+eia_2018,2020,258.907,18.801,1.07349,
+eia_2018,2021,258.907,18.801,1.10003,
+eia_2018,2022,258.907,18.801,1.12656,
+eia_2018,2023,258.907,18.801,1.15437,
+eia_2018,2024,258.907,18.801,1.18240,
+eia_2018,2025,258.907,18.801,1.21063,
+eia_2018,2026,258.907,18.801,1.23838,
+eia_2018,2027,258.907,18.801,1.26626,
+eia_2018,2028,258.907,18.801,1.29358,
+eia_2020,2019,258.907,18.801,1.00000,
+eia_2020,2020,258.907,18.801,1.02439,
+eia_2020,2021,258.907,18.801,1.04961,
+eia_2020,2022,258.907,18.801,1.07593,
+eia_2020,2023,258.907,18.801,1.10211,
+eia_2020,2024,258.907,18.801,1.12726,
+eia_2020,2025,258.907,18.801,1.15284,
+eia_2020,2026,258.907,18.801,1.17986,
+eia_2020,2027,258.907,18.801,1.20808,
+eia_2020,2028,258.907,18.801,1.23708,
+eia_2020,2029,258.907,18.801,1.26661,
+eia_2020,2030,258.907,18.801,1.29614,
+eia_2023,2022,258.907,18.801,1.00000,
+eia_2023,2023,258.907,18.801,1.04134,
+eia_2023,2024,258.907,18.801,1.06676,
+eia_2023,2025,258.907,18.801,1.08995,
+eia_2023,2026,258.907,18.801,1.11319,
+eia_2023,2027,258.907,18.801,1.13724,
+eia_2023,2028,258.907,18.801,1.16181,
+eia_2023,2029,258.907,18.801,1.18729,
+eia_2023,2030,258.907,18.801,1.21379,
+eia_2023,2031,258.907,18.801,1.24156,
+eia_2023,2032,258.907,18.801,1.27002,

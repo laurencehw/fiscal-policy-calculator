@@ -2534,6 +2534,100 @@ KNOWN_SCORES: dict[str, CBOScore] = {
               "here do not split gasoline from the rest of transportation, so it is "
               "not scored.",
     ),
+
+    # -- CBO's carbon tax in the volumes of 2018, 2020 and 2022 ----------------
+    # Each on the emissions, energy prices and percentages of its time.
+    # planning/lanes/REVIEW_carbon_tax_older_volumes.md.
+    "cbo2019_opt35_carbon_tax_25_rising_2pct": CBOScore(
+        policy_id="cbo2019_opt35_carbon_tax_25_rising_2pct",
+        name="CBO 2018 Option 35: Carbon Tax of $25 a Ton, Rising 2% a Year",
+        description="Apply a $25 tax per metric ton of emissions and increase "
+                    "that tax annually by 2 percent",
+        ten_year_cost=-1099.0,
+        source=ScoreSource.CBO,
+        source_date="2018-12",
+        source_url="https://www.cbo.gov/budget-options/54821",
+        policy_type="carbon_tax",
+        baseline_year=2018,
+        budget_window="FY2019-2028",
+        effective_start_year=2019,
+        scoring_window_first_year=2019,
+        scoring_vintage="cbo_feb_2024",
+        carbon_tax_per_ton=25.0,
+        carbon_tax_real_growth=0.02,
+        carbon_tax_energy="eia_2018",
+        notes="CBO Options 2019-2028 (pub. 54667), option 35 (report p. 292). The increase "
+              "is adjusted for inflation. The tax starts in January 2019 and covers most CO2 "
+              "from energy and some other gases from large manufacturing facilities.",
+    ),
+
+    "cbo2021_opt28_carbon_tax_25_rising_5pct": CBOScore(
+        policy_id="cbo2021_opt28_carbon_tax_25_rising_5pct",
+        name="CBO 2020 Option 28: Carbon Tax of $25 a Ton, Rising 5% a Year",
+        description="Apply a $25 tax per metric ton of emissions and increase "
+                    "that tax annually by 5 percent",
+        ten_year_cost=-1032.5,
+        source=ScoreSource.CBO,
+        source_date="2020-12",
+        source_url="https://www.cbo.gov/budget-options/56873",
+        policy_type="carbon_tax",
+        baseline_year=2020,
+        budget_window="FY2021-2030",
+        effective_start_year=2021,
+        scoring_window_first_year=2021,
+        scoring_vintage="cbo_feb_2024",
+        carbon_tax_per_ton=25.0,
+        carbon_tax_real_growth=0.05,
+        carbon_tax_energy="eia_2020",
+        notes="CBO Options 2021-2030 (pub. 56783), option 28 (report p. 85). The increase "
+              "is adjusted for inflation. The tax starts in January 2021.",
+    ),
+
+    "cbo2023_opt17_carbon_tax_25_rising_5pct": CBOScore(
+        policy_id="cbo2023_opt17_carbon_tax_25_rising_5pct",
+        name="CBO 2022 Option 17: Carbon Tax of $25 a Ton, Rising 5% a Year",
+        description="Apply a $25 tax per metric ton of emissions and increase "
+                    "that tax annually by 5 percent",
+        ten_year_cost=-865.4,
+        source=ScoreSource.CBO,
+        source_date="2022-12",
+        source_url="https://www.cbo.gov/budget-options/58638",
+        policy_type="carbon_tax",
+        baseline_year=2022,
+        budget_window="FY2023-2032",
+        effective_start_year=2023,
+        scoring_window_first_year=2023,
+        scoring_vintage="cbo_feb_2024",
+        carbon_tax_per_ton=25.0,
+        carbon_tax_real_growth=0.05,
+        carbon_tax_energy="eia_2023",
+        notes="CBO Options 2023-2032 Volume I (pub. 58164), option 17, first alternative "
+              "(report p. 88). The increase is adjusted for inflation. The tax starts in "
+              "January 2023 and leaves out methane that the law of August 2022 charges.",
+    ),
+
+    "cbo2023_opt17_carbon_tax_25_rising_2pct": CBOScore(
+        policy_id="cbo2023_opt17_carbon_tax_25_rising_2pct",
+        name="CBO 2022 Option 17: Carbon Tax of $25 a Ton, Rising 2% a Year",
+        description="Apply a $25 tax per metric ton of emissions and increase "
+                    "that tax annually by 2 percent",
+        ten_year_cost=-768.9,
+        source=ScoreSource.CBO,
+        source_date="2022-12",
+        source_url="https://www.cbo.gov/budget-options/58638",
+        policy_type="carbon_tax",
+        baseline_year=2022,
+        budget_window="FY2023-2032",
+        effective_start_year=2023,
+        scoring_window_first_year=2023,
+        scoring_vintage="cbo_feb_2024",
+        carbon_tax_per_ton=25.0,
+        carbon_tax_real_growth=0.02,
+        carbon_tax_energy="eia_2023",
+        notes="CBO Options 2023-2032 Volume I (pub. 58164), option 17, second alternative "
+              "(report p. 88). The third one leaves gasoline out. The energy data here do not "
+              "split gasoline from the rest of transportation, so it is not scored.",
+    ),
 }
 
 

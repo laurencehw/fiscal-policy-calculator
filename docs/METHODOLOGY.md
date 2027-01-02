@@ -66,10 +66,10 @@ schedule and IRS data. Other kinds of policy have response rules of their own (s
 ### Key Principles
 
 1. **Current Law Baseline**: an estimate is a change from current law, as CBO's February 2026 projection has it. Two groups of proposals are exceptions, and each page names the law it starts from: the five older tariff proposals, which are archived, are a change from the tariffs of 2024, and the other archived proposals start from the law they were written against
-2. **Ten years**: the site scores **fiscal years 2026 to 2035**, the first ten years of CBO's February 2026 projection. One setting in `fiscal_model/edition.py` says which projection the site runs on, and so which ten years ([what happens when CBO publishes a new one](BASELINE_ROLLOVER.md)). A comparison runs on the ten years of its published figure instead, and its record names them and the projection it starts from (`ScorecardEntry.scored_window` and `scored_baseline`). The tax on carbon is the one exception ([the rules](VALIDATION.md#the-rules)). A policy made with the library and without a year starts in 2025. The IRS's figures are for calendar years and a score is for fiscal years ([When the Money Arrives](#when-the-money-arrives))
+2. **Ten years**: the site scores **fiscal years 2026 to 2035**, the first ten years of CBO's February 2026 projection. One setting in `fiscal_model/edition.py` says which projection the site runs on, and so which ten years ([what happens when CBO publishes a new one](BASELINE_ROLLOVER.md)). A comparison runs on the ten years of its published figure instead, and its record names them and the projection it starts from (`ScorecardEntry.scored_window` and `scored_baseline`). ([The rules](VALIDATION.md#the-rules).) A policy made with the library and without a year starts in 2025. The IRS's figures are for calendar years and a score is for fiscal years ([When the Money Arrives](#when-the-money-arrives))
 3. **Conventional Scoring**: Behavioral but not macroeconomic by default
 4. **Dynamic Scoring**: Optional economic feedback, worked out from responses that CBO has published
-5. **Three kinds of check, never averaged together**: comparisons where the calculator's amount was set from an existing figure for the policy, which test nothing; comparisons where it was worked out from data; and 50 option checks, each registered before it was first scored. The blind tests are reported apart from all three. See [Validation Results](#validation-results)
+5. **Three kinds of check, never averaged together**: comparisons where the calculator's amount was set from an existing figure for the policy, which test nothing; comparisons where it was worked out from data; and 54 option checks, each registered before it was first scored. The blind tests are reported apart from all three. See [Validation Results](#validation-results)
 
 The [README](../README.md) lists the proposals on the website by policy area.
 
@@ -3195,10 +3195,15 @@ about 6% too much after ten years. It is used as it is.
 
 ### The money
 
-The tax of a calendar year is its rate times the CO2 that is left. Three quarters of it count in the
-same fiscal year and the rest in the next. **That is an assumption**: companies would pay by the
-quarter, as they do for other taxes on goods. With 65% in the same year the $50 tax would raise
-$1,663.9B, and with all of it $1,734.6B.
+The tax of a calendar year is its rate times the CO2 that is left. Of it 78% counts in the same fiscal
+year and the rest in the next. The share is the Joint Committee on Taxation's for two taxes on coal. Each
+was an increase that ran for exactly one calendar year, 2020 ([JCX-54R-19](https://www.jct.gov/publications/2019/jcx-54r-19/),
+p. 4) and 2021 ([JCX-24-20](https://www.jct.gov/publications/2020/jcx-24-20/), p. 4). With a tax like that nothing
+but the calendar sets the two fiscal years apart. Together the two raise $309 million, and $240 million of
+it in the first fiscal year (`data_files/energy/fuel_taxes_of_one_year.csv`). Alone they give 75% and 81%. The
+committee's estimate for the tax on crude oil that began in January 2023 points to 75%
+([JCX-18-22](https://www.jct.gov/publications/2022/jcx-18-22/), p. 3). With 65% in the same year the $50 tax
+would raise $1,663.9B, and with all of it $1,734.6B.
 
 CBO and the Joint Committee on Taxation count a tax like this after what it takes from income and
 payroll taxes. The percentages are the ones under the tariff pages, 24.7% for the tax of 2026 and
@@ -3206,27 +3211,35 @@ payroll taxes. The percentages are the ones under the tariff pages, 24.7% for th
 
 | FY2026–2035, $ billions | $50 a ton | $25 a ton |
 |---|--:|--:|
-| The tax on the CO2 there would be without it | 2,586.5 | 1,293.3 |
-| Less CO2 | -359.4 | -101.1 |
-| Lower income and payroll taxes | -543.0 | -290.6 |
-| **What the tax raises** | **1,684.1** | **901.6** |
-| The same, with economic feedback | 2,219.0 | 1,186.4 |
+| The tax on the CO2 there would be without it | 2,594.9 | 1,297.5 |
+| Less CO2 | -360.8 | -101.4 |
+| Lower income and payroll taxes | -544.7 | -291.6 |
+| **What the tax raises** | **1,689.5** | **904.5** |
+| The same, with economic feedback | 2,227.4 | 1,190.9 |
 
 ### How far from the published figures
 
 - **CBO's option of December 2024**, $25 or $15 a ton from 2025. Its three designs that the calculator
-  can score come out 6.8% to 7.8% above CBO's figures. They run on the emissions that CBO projected in
-  November 2024 and on EIA's prices of March 2023, and count what CBO's tax reaches besides CO2 from
-  energy.
-- **CBO's option of December 2026**, $25 a ton from 2027: 5.1% above. The emissions, the prices and the
+  can score come out 4.3% to 5.3% above CBO's figures. They run on the emissions that CBO projected in
+  November 2024, on EIA's prices of March 2023 and on the Joint Committee's percentages of March 2024.
+- **CBO's options of December 2018, 2020 and 2022**, $25 a ton. They run on EIA's emissions and prices of
+  February 2018, January 2020 and March 2023, and on the inflation and the percentages for other
+  taxes that CBO and the Joint Committee had then. The one of 2018 comes out 6.7% below CBO's figure, the
+  one of 2020 3.6% above and the two of 2022 13% above.
+- **CBO's option of December 2026**, $25 a ton from 2027: 5.5% above. The emissions, the prices and the
   equations are CBO's own here, so this tests the timing and the share for other taxes and little else.
-- **Tax Foundation's estimate of 2019**, $50 a ton from 2020: 7.9% below. It starts from more CO2, lets
+- **Tax Foundation's estimate of 2019**, $50 a ton from 2020: 6.1% below. It starts from more CO2, lets
   it fall by a fixed share, and takes more off for other taxes. Its tax also applies at the border.
 
-Over ten years CBO's amounts are 28% to 30% under the tax on the CO2 that is left, and the calculator
-takes 24% off. CBO also counts what higher prices add to benefits and to the government's own
-purchases. No document was found that gives the parts. In the first fiscal year of its 2026 option CBO
-has about 65% of the calendar year's tax. No input is set because of these gaps.
+All of CBO's options count what its tax reaches besides CO2 from energy. For the older ones these amounts
+are those of 2024 in every year, which is an assumption.
+
+Over ten years CBO's amounts since 2020 are 26% to 34% under the tax on the CO2 that is left, and the
+calculator takes 23% to 26% off. CBO also counts what higher prices add to benefits and to the
+government's own purchases in its option of 2024. No document was found that gives the parts. In 2018 CBO
+expected a smaller response, 11% less CO2 after ten years where the calculator has 16%. CBO's first
+fiscal year brings in 64% to 67% of the second in the options of 2018 to 2024, and the calculator's 75% to
+79%. No document was found that says why. No input is set because of these gaps.
 
 ### What the score leaves out
 

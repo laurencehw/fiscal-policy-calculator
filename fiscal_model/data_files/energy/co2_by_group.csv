@@ -10,14 +10,17 @@
 #             https://github.com/US-CBO/carbon-price-model
 #   cbo_2024  CBO, publication 60862, November 2024, Table 1, https://www.cbo.gov/publication/60862
 #             Prices: EIA, Annual Energy Outlook 2023, Reference case, https://www.eia.gov/outlooks/archive/aeo23/
+#   eia_2018  EIA, Annual Energy Outlook 2018, Reference case, https://www.eia.gov/outlooks/archive/aeo18/
 #   eia_2020  EIA, Annual Energy Outlook 2020, Reference case, https://www.eia.gov/outlooks/archive/aeo20/
-#             Level: EPA, Inventory of U.S. Greenhouse Gas Emissions and Sinks 1990-2022, Table 2-1
+#   eia_2023  EIA, Annual Energy Outlook 2023, Reference case, https://www.eia.gov/outlooks/archive/aeo23/
+#             Level of these three: EPA, Inventory of U.S. Greenhouse Gas Emissions and Sinks
+#             1990-2022, Table 2-1, for 2019, over EIA's 2019 in the outlook of 2020
 # The work of EIA, CBO and EPA is in the public domain.
 #
 # group: power (electric power), transport, other (homes, offices, industry and the territories)
 # co2: CO2 from burning fuel without the tax, million metric tons
 # price: what buyers pay for the energy that a metric ton of CO2 comes from, in dollars of 2025
-#   (today, cbo_2026), 2022 (cbo_2024) or 2019 (eia_2020)
+#   (today, cbo_2026), 2022 (cbo_2024, eia_2023), 2019 (eia_2020) or 2017 (eia_2018)
 # income_tax_saved: the part of the tax that companies save in income tax when they deduct it
 case,year,group,co2,price,income_tax_saved
 today,2025,power,1429.981,224.546,0.19352
@@ -122,6 +125,42 @@ cbo_2024,2033,other,1437.000,144.699,0.18943
 cbo_2024,2034,power,737.000,157.615,0.19326
 cbo_2024,2034,transport,1566.000,385.342,0.18900
 cbo_2024,2034,other,1442.000,146.922,0.18942
+eia_2018,2017,power,1749.511,125.512,0.19538
+eia_2018,2017,transport,1798.031,282.846,0.18900
+eia_2018,2017,other,1343.806,124.101,0.18966
+eia_2018,2018,power,1765.054,127.259,0.19525
+eia_2018,2018,transport,1819.285,279.043,0.18900
+eia_2018,2018,other,1404.298,125.918,0.18960
+eia_2018,2019,power,1738.597,130.861,0.19505
+eia_2018,2019,transport,1815.141,287.009,0.18900
+eia_2018,2019,other,1407.634,129.003,0.18962
+eia_2018,2020,power,1705.245,133.608,0.19512
+eia_2018,2020,transport,1786.080,330.825,0.18900
+eia_2018,2020,other,1426.030,132.550,0.18965
+eia_2018,2021,power,1665.465,134.553,0.19508
+eia_2018,2021,transport,1772.982,348.115,0.18900
+eia_2018,2021,other,1428.712,133.470,0.18964
+eia_2018,2022,power,1639.238,136.409,0.19499
+eia_2018,2022,transport,1746.884,356.757,0.18900
+eia_2018,2022,other,1433.185,135.021,0.18962
+eia_2018,2023,power,1649.283,137.582,0.19498
+eia_2018,2023,transport,1719.087,363.183,0.18900
+eia_2018,2023,other,1440.691,137.328,0.18962
+eia_2018,2024,power,1678.382,137.137,0.19507
+eia_2018,2024,transport,1692.700,370.845,0.18900
+eia_2018,2024,other,1445.896,139.828,0.18963
+eia_2018,2025,power,1696.966,138.707,0.19509
+eia_2018,2025,transport,1664.064,371.535,0.18900
+eia_2018,2025,other,1449.897,141.386,0.18963
+eia_2018,2026,power,1713.272,139.074,0.19512
+eia_2018,2026,transport,1641.065,371.631,0.18900
+eia_2018,2026,other,1452.734,141.893,0.18963
+eia_2018,2027,power,1717.073,139.802,0.19510
+eia_2018,2027,transport,1621.735,374.243,0.18900
+eia_2018,2027,other,1460.278,142.537,0.18963
+eia_2018,2028,power,1719.977,140.650,0.19505
+eia_2018,2028,transport,1605.732,377.206,0.18900
+eia_2018,2028,other,1467.856,142.571,0.18963
 eia_2020,2019,power,1606.700,132.415,0.19442
 eia_2020,2019,transport,1816.600,311.707,0.18900
 eia_2020,2019,other,1429.200,121.328,0.18960
@@ -158,3 +197,36 @@ eia_2020,2029,other,1504.228,124.635,0.18952
 eia_2020,2030,power,1276.902,149.375,0.19400
 eia_2020,2030,transport,1619.275,336.941,0.18900
 eia_2020,2030,other,1506.207,126.324,0.18951
+eia_2023,2022,power,1498.030,164.380,0.19407
+eia_2023,2022,transport,1709.249,524.079,0.18900
+eia_2023,2022,other,1386.209,182.665,0.18948
+eia_2023,2023,power,1388.656,162.000,0.19408
+eia_2023,2023,transport,1697.174,461.783,0.18900
+eia_2023,2023,other,1372.134,174.881,0.18948
+eia_2023,2024,power,1387.322,153.180,0.19433
+eia_2023,2024,transport,1683.193,424.505,0.18900
+eia_2023,2024,other,1341.415,160.001,0.18948
+eia_2023,2025,power,1287.538,148.539,0.19423
+eia_2023,2025,transport,1662.430,395.965,0.18900
+eia_2023,2025,other,1351.379,151.328,0.18947
+eia_2023,2026,power,1154.674,148.619,0.19398
+eia_2023,2026,transport,1647.657,388.809,0.18900
+eia_2023,2026,other,1367.264,143.646,0.18947
+eia_2023,2027,power,1021.015,149.284,0.19376
+eia_2023,2027,transport,1632.546,383.055,0.18900
+eia_2023,2027,other,1375.919,138.974,0.18947
+eia_2023,2028,power,911.463,151.580,0.19343
+eia_2023,2028,transport,1623.684,377.833,0.18900
+eia_2023,2028,other,1386.192,136.573,0.18946
+eia_2023,2029,power,833.382,153.839,0.19315
+eia_2023,2029,transport,1605.959,378.779,0.18900
+eia_2023,2029,other,1390.949,137.185,0.18946
+eia_2023,2030,power,777.478,155.994,0.19301
+eia_2023,2030,transport,1585.724,379.764,0.18900
+eia_2023,2030,other,1395.263,138.253,0.18945
+eia_2023,2031,power,751.138,156.129,0.19307
+eia_2023,2031,transport,1567.321,380.664,0.18900
+eia_2023,2031,other,1397.601,140.137,0.18944
+eia_2023,2032,power,734.866,155.674,0.19312
+eia_2023,2032,transport,1551.769,382.766,0.18900
+eia_2023,2032,other,1403.164,141.991,0.18944

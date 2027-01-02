@@ -102,11 +102,21 @@ def _gdp(projection: str) -> dict[int, float]:
 
 
 @cache
-def _prices(projection: str) -> dict[int, float]:
+def consumer_prices(projection: str) -> dict[int, float]:
     """Consumer prices by calendar year. Only the growth between two years has a meaning."""
-    if (projection, "prices") in _table():
-        return _read(projection, "prices")
-    growth = _read(projection, "price_growth")
+    return _index(projection, "prices", "price_growth")
+
+
+def gdp_prices(projection: str) -> dict[int, float]:
+    """The GDP price index by calendar year. Only the growth between two years has a meaning."""
+    return _index(projection, "gdp_prices", "gdp_price_growth")
+
+
+def _index(projection: str, printed: str, its_growth: str) -> dict[int, float]:
+    """The index where CBO printed it, and otherwise one built from its yearly growth."""
+    if (projection, printed) in _table():
+        return _read(projection, printed)
+    growth = _read(projection, its_growth)
     level = {min(growth) - 1: 1.0}
     for year in sorted(growth):
         level[year] = level[year - 1] * (1 + growth[year] / 100)
@@ -132,8 +142,8 @@ def law_factor(projection: str, year: int, year_read: int) -> float:
     The law raises such an amount with the prices of the year before. ``year_read`` is the year
     whose amount was read, which is another one where ``year`` is not on file.
     """
-    then = _growth(_prices(projection), projection, year - 1)
-    return then / _growth(_prices(ON_FILE), projection, year_read - 1)
+    then = _growth(consumer_prices(projection), projection, year - 1)
+    return then / _growth(consumer_prices(ON_FILE), projection, year_read - 1)
 
 
 @cache
@@ -225,8 +235,10 @@ __all__ = [
     "LAST_COMPLETED_YEAR",
     "ProjectionError",
     "calendar_wages",
+    "consumer_prices",
     "gains_of",
     "gdp_history_ratio",
+    "gdp_prices",
     "has_gains",
     "income_factor",
     "law_factor",

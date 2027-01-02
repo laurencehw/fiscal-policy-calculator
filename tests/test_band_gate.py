@@ -55,9 +55,10 @@ EXPECTED_CLASSES: dict[str, tuple[int, int, int, bool, bool]] = {
     "corporate": (4, 1, 0, False, False),
     "tax_expenditure": (4, 3, 0, True, False),
     "enacted_law_spending": (3, 1, 2, False, False),
-    # Three rows of one option, in planning/lanes/REVIEW_carbon_tax.md. A tax that rises
-    # faster is the same design, so there is no band.
-    "carbon_tax": (3, 1, 0, False, False),
+    # Rows of one option in four of CBO's volumes, in planning/lanes/REVIEW_carbon_tax.md and
+    # REVIEW_carbon_tax_older_volumes.md. A tax that rises faster is the same design, so there
+    # is no band.
+    "carbon_tax": (7, 1, 0, False, False),
 }
 
 # Registered prediction from planning/lanes/NICHE_C_band_gate.md section 3.2.

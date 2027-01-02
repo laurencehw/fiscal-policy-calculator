@@ -307,9 +307,16 @@ jobs:
       #   ceiling  ceil(8.9 x 1.25) = 12 -> nearest 5 = 15. Kept at 10.
       #   floor    45 - 1 = 44. Raised 42 -> 44.
       # Forced by the same test.
+      #
+      # FLOOR RAISED, 44 -> 48. Lane REVIEW_carbon_tax_older_volumes added CBO's carbon
+      # tax of 2018, 2020 and 2022 in four designs, 3.8% to 13.0% off. The 50 rows at
+      # 8.8% became 54 at 8.8%, and 49 of them are within 25%.
+      #   ceiling  ceil(8.8 x 1.25) = 11 -> nearest 5 = 15. Kept at 10.
+      #   floor    49 - 1 = 48. Raised 44 -> 48.
+      # Forced by the same test.
       - name: Cold-holdout gate (out-of-sample tier)
         run: |
-          python scripts/cold_holdout.py --max-mean-error 10 --min-within-25pct 44 --max-design-mean-error 15
+          python scripts/cold_holdout.py --max-mean-error 10 --min-within-25pct 48 --max-design-mean-error 15
 
       # The sealed battery (fiscal_model/validation/sealed.py): published scores
       # the model had never been run against when they were entered, tax cuts

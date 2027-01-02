@@ -155,7 +155,7 @@
         "The score starts from CBO's February 2026 projection of what the IRS will spend, which counts laws passed by January 14, 2026. On February 3 Congress took back another $11.7B of the 2022 law's money. Counting that would put this score between about $103B and $130B, depending on which years lose the money.",
         "The money ends in FY2032, so the extra tax falls from $51.5B that year to $13.8B the next."
       ],
-      "caption": "No error range: none of the option checks is on money for the IRS. A range comes from how far the calculator has missed on 50 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on money for the IRS. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,
@@ -331,7 +331,7 @@
         "The score starts from CBO's February 2026 projection of what the IRS will spend, which counts laws passed by January 14, 2026. On February 3 Congress took back another $11.7B of the 2022 law's money. Counting that would put this score between about $103B and $130B, depending on which years lose the money.",
         "The money ends in FY2032, so the extra tax falls from $51.5B that year to $13.8B the next."
       ],
-      "caption": "No error range: none of the option checks is on money for the IRS. A range comes from how far the calculator has missed on 50 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on money for the IRS. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,

@@ -422,6 +422,6 @@ def test_the_chapter_on_the_carbon_tax_has_todays_figures(text, monkeypatch) -> 
         sign = "-" if field.startswith("lost") else ""
         assert f"| {name} | {sign}{raised(fifty, field):,.1f} | {sign}{raised(twenty_five, field):,.1f} |" in chapter
 
-    assert carbon_tax.IN_THE_SAME_FISCAL_YEAR == 0.75 and "Three quarters of it count in the same fiscal year" in chapter
+    assert f"Of it {carbon_tax.IN_THE_SAME_FISCAL_YEAR:.0%} counts in the same fiscal year" in chapter
     monkeypatch.setattr(carbon_tax, "IN_THE_SAME_FISCAL_YEAR", 0.65)
     assert f"With 65% in the same year the $50 tax would raise ${raised(fifty, 'revenue'):,.1f}B" in chapter

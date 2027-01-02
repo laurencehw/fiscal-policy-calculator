@@ -12,9 +12,6 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 
 1. **The clean-energy credits.** `climate.py` holds amounts for them without a source. Three pages on the
    law before July 2025 use them.
-2. **CBO's carbon tax in its older volumes.** The options of 2018, 2020 and 2022 can join the comparisons.
-   They need EIA's outlooks of 2018 and 2022 and the other gases of their time
-   ([plan](lanes/REVIEW_carbon_tax.md), section 9).
 
 ## On a date
 

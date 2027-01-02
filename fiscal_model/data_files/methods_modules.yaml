@@ -462,8 +462,9 @@ modules:
         Only carbon dioxide from burning fuel is taxed. CBO's own options also
         reach some other gases.
       - >-
-        Three quarters of a year's tax arrive in the same fiscal year, and the
-        rest in the next. That is an assumption of mine.
+        Most of a year's tax arrives in the same fiscal year and the rest in the
+        next, as in two scores that the Joint Committee on Taxation made for a tax
+        on coal. CBO's own carbon taxes bring in less in their first year.
       - >-
         Any use of the money, such as payments to households, is left out. So is
         a duty at the border on goods from countries without such a tax.
@@ -477,6 +478,8 @@ modules:
     drawn_from:
       - fiscal_model/carbon_tax.py
       - fiscal_model/data_files/energy/co2_by_group.csv
+      - fiscal_model/data_files/energy/older_offsets.csv
+      - fiscal_model/data_files/energy/fuel_taxes_of_one_year.csv
       - scripts/build_energy_inputs.py
       - fiscal_model/tariff_model.py
       - fiscal_model/data_files/trade/income_payroll_offset_path.csv
