@@ -179,6 +179,22 @@
         "economics"
       ]
     },
+    "cap_charitable": {
+      "tier": "reconstruction",
+      "approved_at": "2027-01-02",
+      "causes": [
+        {
+          "code": "scope_mismatch",
+          "label": "Different policy scope",
+          "gap_kind": "scoring_rules",
+          "summary": "I found no document that prints $200B for this limit, so I can't say what it counts. CBO expected $171.5B over FY2017-2026 from the same limit on every itemized deduction. So $200B is probably not a score of gifts alone.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "scoring_rules"
+      ]
+    },
     "cbo2021_opt2_ltcg_qdiv_2pp": {
       "tier": "out_of_sample",
       "approved_at": "2026-12-29",
@@ -623,6 +639,22 @@
       ],
       "gap_kinds": [
         "economics"
+      ]
+    },
+    "keep_senior_deduction": {
+      "tier": "reconstruction",
+      "approved_at": "2027-01-02",
+      "causes": [
+        {
+          "code": "baseline_vintage",
+          "label": "Older or newer baseline data",
+          "gap_kind": "data",
+          "summary": "CBO's estimate is from August 2025, before anyone had claimed this deduction. I raise the cost by 5%, so that it matches what the Treasury counted in claims for 2025.",
+          "share_note": "I found no document that says how many claims CBO expected, so I can't say how much of the gap this explains."
+        }
+      ],
+      "gap_kinds": [
+        "data"
       ]
     },
     "keep_tips_deduction": {

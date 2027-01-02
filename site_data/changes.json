@@ -5,6 +5,18 @@
       "date": "2027-01-02",
       "category": "score",
       "kind": "preset",
+      "id": "amt-repeal-corporate",
+      "title": "⚖️ Repeal Corporate AMT (+$222B)",
+      "old": 217.0,
+      "new": 66.3,
+      "old_dynamic": 284.7,
+      "new_dynamic": 86.9,
+      "href": "/explore/amt-repeal-corporate"
+    },
+    {
+      "date": "2027-01-02",
+      "category": "score",
+      "kind": "preset",
       "id": "cap-employer-health-exclusion",
       "title": "📋 Limit the Employer Health Exclusion (-$826B)",
       "old": -524.8,
