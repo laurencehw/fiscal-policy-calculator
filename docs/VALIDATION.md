@@ -21,11 +21,11 @@ calculator has 84.3% of the published amount.
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 54 | 8.7% | 5.8% | 47 | 49 |
 | Real-policy checks (`reconstruction`) | 77 | 26.3% | 16.8% | 35 | 48 |
-| Tuned to match (`fitted`) | 9 | 10.4% | 2.0% | 7 | 7 |
+| Tuned to match (`fitted`) | 9 | 9.9% | 0.2% | 7 | 7 |
 
 - **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.4% over 80. Another 3 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.4% over 80.
 - **Gaps above 100%.** 3 of the 77 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.0%.
-- **Published figures.** Of the 140 comparisons that count, 134 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.2% (74 of them) and the tuned ones 14.8% (6).
+- **Published figures.** Of the 140 comparisons that count, 134 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.2% (74 of them) and the tuned ones 14.1% (6).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 43.0% off on average. Only 3 of them had a typed-in amount to take away, and those average 68.2%.
 - **"Who pays".** Against nine published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.9 for ending the one for gifts, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
@@ -425,7 +425,7 @@ no document prints that figure, the table says so.
 | Expand NIIT to pass-through income | [CBO, Options 2027-2036, Option 56](https://www.cbo.gov/budget-options/63003) | FY2027-2036 (February 2026) | -342.2 | -342.2 | 0.0% |
 | Repeal individual AMT (post-2025) | Reference figure, no published score | FY2026-2035 (February 2026) | +450.0 | +450.9 | 0.2% larger |
 | Repeal corporate AMT (CAMT) | [Joint Committee on Taxation (JCX-18-22)](https://www.jct.gov/getattachment/efcca154-9fc1-4e72-83c0-d78b9e7372eb/x-18-22.pdf) | FY2022-2031 (February 2026) | +222.2 | +226.6 | 2.0% larger |
-| Extend enhanced PTCs (ARPA/IRA) | [CBO/JCT pub. 61734 (September 2025)](https://www.cbo.gov/system/files/2025-09/61734-Health.pdf) | FY2026-2035 (February 2026) | +350.0 | +365.7 | 4.5% larger |
+| Extend enhanced PTCs (ARPA/IRA) | [CBO/JCT pub. 61734 (September 2025)](https://www.cbo.gov/system/files/2025-09/61734-Health.pdf) | FY2026-2035 (February 2026) | +350.0 | +349.8 | 0.1% smaller |
 | Cap employer health exclusion at $50K | Reference figure, no published score | FY2026-2035 (February 2026) | -450.0 | -449.5 | 0.1% smaller |
 | Eliminate step-up in basis | Reference figure, no published score | FY2026-2035 (February 2026) | -500.0 | -479.9 | 4.0% smaller |
 | Biden GILTI reform (country-by-country, 21%) | [U.S. Treasury, General Explanations of the Administration's FY2025 Revenue Proposals (Green Book)](https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf) | FY2025-2034 (February 2026) | -373.9 | -230.3 | 38.4% smaller |

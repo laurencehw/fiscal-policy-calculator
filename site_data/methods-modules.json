@@ -1202,7 +1202,7 @@
     {
       "id": "health",
       "title": "Health and ACA premium credits",
-      "summary": "To score ending the Affordable Care Act's premium tax credits, I start from CBO's projection of what they cost in each year. I then take off what the government would spend, or lose in tax, on people who move to coverage through a job, to Medicaid or CHIP, or to other subsidized plans. The proposal to bring back the enhanced credits works differently. Its yearly cost was set so that the ten years come to about CBO's own estimate, so that score is not a test of the calculator.",
+      "summary": "To score ending the Affordable Care Act's premium tax credits, I start from CBO's projection of what they cost in each year. I then take off what the government would spend, or lose in tax, on people who move to coverage through a job, to Medicaid or CHIP, or to other subsidized plans. The proposal to bring back the enhanced credits works differently. It repeats the amounts that CBO and the Joint Committee on Taxation published for each year, so that score is not a test of the calculator.",
       "equations": [
         {
           "text": "score(year) = -credit_cost(year) * (1 - offset_share)",

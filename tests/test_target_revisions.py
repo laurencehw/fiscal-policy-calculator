@@ -98,10 +98,10 @@ def test_tier_1_is_untouched_by_this_pass(scorecard):
     assert all(not target_was_revised(e.policy_id) for e in generic)
 
 
-#: The revised row whose module repeats the published amount itself
-#: (``planning/lanes/REVIEW_typed_in_pages.md``). It reports with the fitted rows,
-#: because a gap against a figure you copied tests nothing.
-_CARRIED_REVISIONS = frozenset({"expand_niit"})
+#: The revised rows whose module repeats the published amount itself
+#: (``planning/lanes/REVIEW_typed_in_pages.md``, ``REVIEW_last_typed_amounts.md``). They
+#: report with the fitted rows, because a gap against a figure you copied tests nothing.
+_CARRIED_REVISIONS = frozenset({"expand_niit", "extend_enhanced_ptc"})
 
 
 #: Revised rows whose amount was set by hand to reach the figure that has since
@@ -110,7 +110,6 @@ _SET_FROM_AN_OLDER_FIGURE = frozenset(
     {
         "biden_full_international",
         "biden_gilti_reform",
-        "extend_enhanced_ptc",
         "repeal_corporate_amt",
     }
 )

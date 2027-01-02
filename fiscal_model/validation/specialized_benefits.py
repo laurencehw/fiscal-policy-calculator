@@ -181,6 +181,8 @@ def validate_ptc_policy(
             "calibrated_to_target": bool(
                 scenario.get("calibrated_to_target", True)
             ),
+            # A score that repeats the published one is no test of the module.
+            "carried_from_published": policy.repeats_published_extension(),
         },
         notes=scenario.get("notes", ""),
         benchmark_date=scenario.get("benchmark_date"),
@@ -248,7 +250,7 @@ def validate_all_ptc(verbose: bool = True) -> list[ValidationResult]:
         print("  - 13.4 million people with subsidized coverage in 2026 (CBO, February 2026)")
         print("")
         print("Published estimates:")
-        print("  - Extend the larger credits: ~$350B over 2026-2035, with 3.8 million")
+        print("  - Keep the larger credits for good: $350B over 2026-2035, with 3.8 million")
         print("    more people insured in 2035 (CBO and JCT, September 2025)")
         print("  - End all the credits: no published score found")
 

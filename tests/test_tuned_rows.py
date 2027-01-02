@@ -43,7 +43,7 @@ HAND_SET_ELSEWHERE = {
 }
 
 #: Rows that repeat amounts an agency published for the policy.
-REPEATS_PUBLISHED_AMOUNTS = {"expand_niit"}
+REPEATS_PUBLISHED_AMOUNTS = {"expand_niit", "extend_enhanced_ptc"}
 
 #: What may differ between a page's policy and its row's without a word: the ten
 #: years that are scored and the projections behind them, which are CBO's editions and,

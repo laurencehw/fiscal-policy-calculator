@@ -167,9 +167,9 @@ def test_each_row_is_where_the_plan_reports_it_and_is_a_test(rows: dict, policy_
     assert not entry.carried_from_published and not entry.calibrated_to_target
 
 
-def test_one_row_still_repeats_a_published_amount(rows: dict):
+def test_two_rows_repeat_published_amounts(rows: dict):
     carried = {policy_id for policy_id, entry in rows.items() if entry.carried_from_published}
-    assert carried == {"expand_niit"}
+    assert carried == {"expand_niit", "extend_enhanced_ptc"}
 
 
 #: Rows whose amount was set by hand to reach a figure for the policy and that
@@ -186,14 +186,15 @@ def test_every_row_that_stopped_being_a_test_keeps_its_last_gap_on_record(rows: 
 
     Seven rows of the 2017 and 2025 laws left this list in December 2026, when their amounts
     began to come from tax returns and they became tests again. The limit on gifts to
-    charity and the end of the clean-energy credits did in January 2027. The row that
-    repeats a published amount had been tuned before, so it never was a test.
+    charity and the end of the clean-energy credits did in January 2027. Of the two rows that
+    repeat published amounts, one had been tuned before, so it never was a test. The
+    larger premium credits were one until December and keep the gap they had.
     """
     assert set(ERROR_WHEN_LAST_TESTED) == SET_BY_HAND_AND_ONCE_REPORTED_AS_TESTS
     for policy_id, gap in ERROR_WHEN_LAST_TESTED.items():
         assert gap > 0 and rows[policy_id].calibrated_to_target, policy_id
-    # Their amounts did not move with the grouping, so neither did their gaps.
-    for policy_id in SET_BY_HAND_AND_ONCE_REPORTED_AS_TESTS:
+    # Two amounts have not moved since, so neither have their gaps.
+    for policy_id in SET_BY_HAND_AND_ONCE_REPORTED_AS_TESTS - {"extend_enhanced_ptc"}:
         assert rows[policy_id].abs_percent_difference == pytest.approx(
             ERROR_WHEN_LAST_TESTED[policy_id], abs=0.001
         ), policy_id

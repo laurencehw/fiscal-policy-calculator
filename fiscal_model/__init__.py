@@ -114,7 +114,6 @@ from .policies import (
 )
 from .ptc import (
     CBO_OFFSETTING_SHARE,
-    CBO_PTC_ESTIMATES,
     PTC_VALIDATION_SCENARIOS,
     CoverageChange,
     CoverageChannelRates,
@@ -171,7 +170,6 @@ __all__ = [
     "CBO_ESTATE_ESTIMATES",
     "CBO_OFFSETTING_SHARE",
     "CBO_PAYROLL_ESTIMATES",
-    "CBO_PTC_ESTIMATES",
     "CORPORATE_AMT",
     "CTC_CURRENT_LAW",
     "CURRENT_CORPORATE_RATE",

@@ -12,14 +12,13 @@ Reduction Act of 2022 extended that through 2025 (CBO and JCT, publication
 
 Where the amounts come from:
 
-- Bringing the larger credits back repeats a published total. Its $30.5 billion
-  for the first year was set to reach the $350 billion CBO and JCT put on it, so
-  its comparison row is tuned and says nothing about accuracy.
+- Bringing the larger credits back repeats CBO and JCT's own score, year by year
+  (publication 61734, Table 1). Its comparison row therefore tests nothing.
 - Ending the credits uses CBO and JCT's own yearly projection of what they cost
   (publication 51298, Table 2), less the share that comes back as people move to
   other coverage (publication 60437).
 
-Two more factories, for a higher income limit and a lower premium cap, add rough
+Two more factories, for a higher income limit and a lower premium cap, carry rough
 amounts typed in here. No page uses them.
 """
 
@@ -41,14 +40,6 @@ class PTCScenario(Enum):
     ORIGINAL_ACA = "original_aca"  # Let enhanced expire, return to original
     PERMANENT_ENHANCED = "permanent_enhanced"  # Make enhanced credits permanent
     REPEAL_PTC = "repeal_ptc"  # Eliminate PTCs entirely
-
-
-# Billions a year, typed in without a source. Only a hand-built extension that
-# carries no amount of its own reads them, and no page does.
-CBO_PTC_ESTIMATES = {
-    "baseline_enhanced_annual": 95.0,  # with the larger credits
-    "baseline_original_annual": 60.0,  # without them
-}
 
 
 # =============================================================================
@@ -74,8 +65,12 @@ PTC_BASELINE_PATH = (
 #: the one every app surface and the benchmark runner already score on.
 PTC_BASELINE_VINTAGE = "cbo_feb_2026"
 
-#: The fiscal year that the typed yearly amounts of this module are for. It is the first of
-#: the ten years in CBO and JCT's estimate of September 2025 (publication 61734).
+#: CBO and JCT's ten yearly amounts for keeping the larger credits for good
+#: (publication 61734, Table 1). The file's header says what they assume.
+LARGER_CREDITS_PATH = PTC_BASELINE_PATH.with_name("cbo_larger_credits_extension.csv")
+
+#: The fiscal year of the rough yearly amounts that two factories below carry. No page
+#: uses them.
 TYPED_AMOUNT_YEAR = 2026
 
 #: How each transcribed block is named in prose, for captions and lane docs.
@@ -118,8 +113,8 @@ PTC_BASELINE_VINTAGE_LABELS = {
 #:    population between 100% and 150% of the FPL that largely has no employer
 #:    offer. Recorded in the benchmark's ``known_limitations``, not modelled.
 #: 3. Not leakage today, and it must not become leakage. The numerator, $335B,
-#:    is ``extend_enhanced_ptc``'s own target. That row does not read this ratio
-#:    - it keeps its fitted annual - and ``repeal_ptc`` is scored against a
+#:    was ``extend_enhanced_ptc``'s own target. That row does not read this ratio
+#:    - it repeats CBO's yearly amounts - and ``repeal_ptc`` is scored against a
 #:    different figure entirely. A later lane that gave the extension a derived
 #:    path off this ratio would be scoring a benchmark against its own target.
 #:
@@ -648,6 +643,31 @@ def baseline_credit_cost(
     return last_total * ((1 + growth) ** (fiscal_year - last_year))
 
 
+@lru_cache(maxsize=1)
+def _larger_credits_by_fiscal_year() -> dict[int, float]:
+    """What the larger credits add to the deficit by fiscal year, in billions, as printed."""
+    with LARGER_CREDITS_PATH.open(encoding="utf-8") as handle:
+        rows = csv.DictReader(line for line in handle if not line.startswith("#"))
+        return {int(row["fiscal_year"]): float(row["deficit_millions"]) / 1000 for row in rows}
+
+
+def larger_credits_cost(fiscal_year: int, vintage: str = PTC_BASELINE_VINTAGE) -> float:
+    """What bringing the larger credits back adds to the deficit in one fiscal year, in billions.
+
+    From 2026 to 2035 this is the amount CBO and JCT print. After 2035 the last one grows as
+    their projection of today's credits does, which is an assumption. Before fiscal 2026 the
+    larger credits were the law, so the change is zero.
+    """
+    published = _larger_credits_by_fiscal_year()
+    if fiscal_year < min(published):
+        return 0.0
+    last = max(published)
+    if fiscal_year <= last:
+        return published[fiscal_year]
+    growth = baseline_credit_cost(fiscal_year, vintage) / baseline_credit_cost(last, vintage)
+    return published[last] * growth
+
+
 @dataclass
 class PremiumTaxCreditPolicy(TaxPolicy):
     """
@@ -778,10 +798,8 @@ class PremiumTaxCreditPolicy(TaxPolicy):
           the last year of the ARPA/IRA enhancement.
         * **An extension** returns publication 60437 p. 5's own five lines,
           which is the same composition read in the other direction. It moves
-          no dollar: ``create_extend_enhanced_ptc`` keeps its fitted annual and
-          a zero offset, because the only published quantity that would drive a
-          derived extension path is CBO's score of that same policy, which is
-          its own target.
+          no dollar: the score repeats CBO and JCT's yearly amounts, which
+          already hold what people do (:func:`larger_credits_cost`).
         """
         if self.repeal_ptc:
             years = range(
@@ -851,6 +869,21 @@ class PremiumTaxCreditPolicy(TaxPolicy):
         """
         return bool(self.repeal_ptc) and self.annual_revenue_change_billions is None
 
+    def repeats_published_extension(self) -> bool:
+        """True for bringing the larger credits back, where the score is CBO and JCT's own.
+
+        A comparison with their estimate then tests nothing.
+        """
+        return (
+            (self.extend_enhanced or self.make_permanent)
+            and not self.repeal_ptc
+            and self.annual_revenue_change_billions is None
+        )
+
+    def has_an_amount_for_each_year(self) -> bool:
+        """Whether the engine has to ask for each year instead of growing one amount."""
+        return self.uses_baseline_credit_path() or self.repeats_published_extension()
+
     def estimate_static_revenue_effect(
         self,
         baseline_revenue: float,
@@ -865,9 +898,9 @@ class PremiumTaxCreditPolicy(TaxPolicy):
         Args:
             baseline_revenue: Baseline revenue (not used)
             use_real_data: Whether to use detailed calculations
-            year: Fiscal year being scored. Required by the repeal branch,
-                which removes CBO's own projection of the credit for that year
-                rather than a level; ignored by every other branch.
+            year: Fiscal year being scored. Ending the credits and bringing the
+                larger ones back have an amount for each year. Without a year
+                they give the one of the first year.
 
         Returns:
             Revenue change in billions (negative = cost increase)
@@ -879,24 +912,17 @@ class PremiumTaxCreditPolicy(TaxPolicy):
             # Repealing section 36B removes the credit, and the credit's cost is
             # a published annual path: CBO/JCT publication 51298 Table 2's
             # outlays plus revenue reductions, for the vintage being scored.
-            #
-            # This branch used to return CBO_PTC_ESTIMATES's unsourced
-            # "~$95B/year", and was unreachable besides, because
-            # ``create_repeal_ptc`` pinned an annual of 83.0 - which is
-            # 1100 / (1.10 x sum of 1.04^t), the carried target run backwards
-            # through the engine's growth factor and the behavioural offset
-            # PR #119 corrected. See planning/lanes/W7_ptc_repeal_shape.md.
+            # See planning/lanes/W7_ptc_repeal_shape.md.
             return baseline_credit_cost(
                 year if year is not None else self.start_year,
                 self.baseline_vintage,
             )
 
         if self.extend_enhanced or self.make_permanent:
-            # Cost of extending enhanced PTCs
-            # Difference between enhanced and original ACA baseline
-            enhanced_cost = CBO_PTC_ESTIMATES["baseline_enhanced_annual"]
-            original_cost = CBO_PTC_ESTIMATES["baseline_original_annual"]
-            return -(enhanced_cost - original_cost)  # Additional cost
+            return -larger_credits_cost(
+                year if year is not None else self.start_year,
+                self.baseline_vintage,
+            )
 
         # Premium cap modifications
         if self.modify_premium_cap and self.premium_cap_change != 0:
@@ -975,9 +1001,10 @@ def create_extend_enhanced_ptc(
     """
     Create policy to bring the larger premium tax credits back.
 
-    They ended after 2025. CBO and JCT put a permanent extension at $350
-    billion over FY2026-2035 (publication 61734), and the amount below was set
-    to reach that total.
+    They ended after 2025. The score repeats CBO and JCT's yearly amounts for
+    keeping them for good, $349.8 billion over FY2026-2035 (publication 61734,
+    Table 1). A shorter extension takes the same amounts for its own years,
+    although the two offices have priced some of those on their own.
 
     Args:
         start_year: First year of the larger credits
@@ -995,11 +1022,9 @@ def create_extend_enhanced_ptc(
         extend_enhanced=True,
         make_permanent=make_permanent,
         extension_years=duration_years,
-        coverage_elasticity=0.0,  # Behavioral in calibration
+        # What people do is in CBO and JCT's amounts already.
+        coverage_elasticity=0.0,
         adverse_selection_factor=0.0,
-        # Set to reach CBO's $350B over ten years with 4% growth. The scoring
-        # engine grows it with CBO's path for the economy instead.
-        annual_revenue_change_billions=-30.5,
         start_year=start_year,
         duration_years=duration_years,
     )
@@ -1201,13 +1226,19 @@ def estimate_ptc_cost(policy: PremiumTaxCreditPolicy) -> dict:
         - behavioral_offset: Behavioral adjustment
     """
     annual_static = policy.estimate_static_revenue_effect(0)
-    behavioral = policy.estimate_behavioral_offset(annual_static)
     coverage = policy.estimate_coverage_effect()
 
-    # Apply healthcare growth (~4%/year)
-    years = np.arange(10)
-    annual_effects = annual_static * (1.04 ** years)
-    behavioral_effects = behavioral * (1.04 ** years)
+    if policy.has_an_amount_for_each_year():
+        first = int(policy.start_year)
+        annual_effects = np.array(
+            [policy.estimate_static_revenue_effect(0, year=year) for year in range(first, first + 10)]
+        )
+    else:
+        # One typed amount, raised by 4% a year.
+        annual_effects = annual_static * (1.04 ** np.arange(10))
+    behavioral_effects = np.array(
+        [policy.estimate_behavioral_offset(float(amount)) for amount in annual_effects]
+    )
 
     ten_year_static = np.sum(annual_effects)
     ten_year_behavioral = np.sum(behavioral_effects)

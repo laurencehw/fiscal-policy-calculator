@@ -15,8 +15,8 @@
     },
     "fitted": {
       "n": 9,
-      "mean_abs_percent_difference": 10.36620554,
-      "median_abs_percent_difference": 2.000243854,
+      "mean_abs_percent_difference": 9.872472873,
+      "median_abs_percent_difference": 0.1958715232,
       "within_15pct": 7
     },
     "reconstruction": {
@@ -125,7 +125,7 @@
     },
     "PTC": {
       "n": 2,
-      "mean_abs_percent_difference": 14.02877954,
+      "mean_abs_percent_difference": 11.80698255,
       "within_15pct": 1,
       "ratings": {
         "Excellent": 1,
@@ -1479,14 +1479,15 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2025-09",
       "benchmark_url": "https://www.cbo.gov/system/files/2025-09/61734-Health.pdf",
-      "model_10yr_billions": 365.7415789,
-      "difference_billions": 15.7415789,
-      "percent_difference": 4.497593971,
-      "abs_percent_difference": 4.497593971,
+      "model_10yr_billions": 349.811,
+      "difference_billions": -0.189,
+      "percent_difference": -0.054,
+      "abs_percent_difference": 0.054,
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
-        "The calculator does not work this out. Its $30.5B a year was set by hand in 2025 so that ten years of 4% growth reach about $350B, the figure the row was first compared with. CBO and JCT's September 2025 estimate is $350B too, so the small gap says nothing about the method."
+        "The calculator does not work this out. It repeats the amounts that CBO and JCT print for each year, so this row is not a test.",
+        "CBO and JCT assumed that the larger credits would not lapse. They ended on December 31, 2025, so a law passed later would cost less at first."
       ],
       "notes": "Restore the enhanced subsidies, which lapsed after 2025",
       "scored_window": "FY2026-2035",
@@ -1495,7 +1496,7 @@
       "target_is_published": true,
       "calibrated_to_target": true,
       "declared_calibrated_to_target": true,
-      "carried_from_published": false,
+      "carried_from_published": true,
       "target_revision_id": "extend_enhanced_ptc.v3",
       "superseded_10yr_billions": 335.0,
       "target_revision_reason": "The 2024 CBO/JCT estimate the record names, on the window the record declares, of the design the module scores: making permanent the ARP premium-tax-credit expansion later extended through 2025. The letter decomposes it as a $415B increase in the cost of the credit -- $250B of outlays and $164B of forgone revenue -- against $80B of offsetting effects.",
@@ -1507,7 +1508,7 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": "Letter text — increasing the deficit by $350 billion from 2026 to 2035 (letter p. 1)",
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "Read on the owner's machine on 2026-11-18 (cbo.gov is refused from the cloud); the letter also puts 3.8M more people insured in 2035. The enhanced credits lapsed at the end of 2025 and no law through P.L. 119-142 restored them, so on the app's FY2026-2035 window the proposal is a restoration, and the runner scores it from 2026. The Wave 4 lane had moved this row to CBO's June 2024 figure, $335B over FY2025-2034 (publication 60437), because the old record carried $350B under a FY2025-2034 label with no document; bet 3b (`extend_enhanced_ptc.v2` -> `.v3`) keeps that lane's rule, a figure on its own window from a named document, and applies it to the window the runner actually uses. The PTC module's annual amount was set in December 2025 to come to about $350B, this letter's figure, so the row is grouped with the tuned ones (planning/lanes/REVIEW_older_figures.md).",
+      "sourcing_note": "Read on the owner's machine on 2026-11-18 (cbo.gov is refused from the cloud); the letter also puts 3.8M more people insured in 2035. The enhanced credits lapsed at the end of 2025 and no law through P.L. 119-142 restored them, so on the app's FY2026-2035 window the proposal is a restoration, and the runner scores it from 2026. The Wave 4 lane had moved this row to CBO's June 2024 figure, $335B over FY2025-2034 (publication 60437), because the old record carried $350B under a FY2025-2034 label with no document; bet 3b (`extend_enhanced_ptc.v2` -> `.v3`) keeps that lane's rule, a figure on its own window from a named document, and applies it to the window the runner actually uses. Since January 2, 2027 the module repeats the amount that the letter's Table 1 (report p. 13) prints for each year, $349.8B in all, so the row is grouped with the tuned ones (planning/lanes/REVIEW_last_typed_amounts.md).",
       "scope_differs": "",
       "offsetting_gaps": "",
       "budget_window": "FY2026-2035",

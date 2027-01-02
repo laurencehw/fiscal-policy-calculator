@@ -123,15 +123,17 @@ def test_a_fitted_badge_says_tuned_rather_than_excellent():
     wage distribution, corporate AMT repeal until its row moved to its figure's
     own years, 3.0% from it, and the estate exemption until lane
     REVIEW-law-of-2017-from-returns worked it out. The larger tax on investment
-    income still repeats CBO's amounts."""
-    badge = get_validation_badge("niit-expand")
-    assert badge is not None
-    assert badge["tier"] == TIER_FITTED
-    assert badge["rating"] == "Excellent"  # the underlying figure is unchanged
-    assert badge["tier_label"] == "Tuned to match"
-    assert "Excellent" not in badge["caption"]
-    assert "is not a test of the calculator" in badge["caption"]
-    assert is_calibrated_reference("niit-expand")
+    income and the larger premium credits repeat CBO's amounts."""
+    for preset_id in ("niit-expand", "aca-ptc-extend-enhanced"):
+        badge = get_validation_badge(preset_id)
+        assert badge is not None
+        assert badge["tier"] == TIER_FITTED
+        assert badge["rating"] == "Excellent"  # the underlying figure is unchanged
+        assert badge["tier_label"] == "Tuned to match"
+        assert "Excellent" not in badge["caption"]
+        assert badge["caption"].startswith("Repeats published amounts")
+        assert "is not a test of the calculator" in badge["caption"]
+        assert is_calibrated_reference(preset_id)
 
 
 def test_an_amount_that_gives_its_figure_back_says_that_it_does_so_by_construction():
@@ -146,7 +148,6 @@ def test_an_amount_that_gives_its_figure_back_says_that_it_does_so_by_constructi
 @pytest.mark.parametrize(
     ("preset_id", "gap"),
     [
-        ("aca-ptc-extend-enhanced", "4.5%"),
         ("amt-repeal-corporate", "2.0%"),
         ("international-package", "44.1%"),
     ],
