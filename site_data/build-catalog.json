@@ -2037,7 +2037,7 @@
         "billions": null,
         "same_as": null,
         "already_ended_billions": -542.653,
-        "reason": "P.L. 119-21 already ended or cut back many of these credits. JCT puts those terminations at $542.7 billion of revenue over FY2025-2034 (JCX-35-25 chapter 5, subchapter A). The Treasury's newest list of tax breaks, on the law of July 2026, says what the same credits still cost: $364 billion over FY2026-2035. That is their cost and not a score of ending them.",
+        "reason": "P.L. 119-21 already ended or cut back many of these credits. JCT puts those terminations at $542.7 billion of revenue over FY2025-2034 (JCX-35-25 chapter 5, subchapter A). The Treasury's newest list of tax breaks, on the law of July 2026, says what the same credits still cost: $364 billion over FY2026-2035. That is their cost. Another page, End the Clean-Energy Credits That Are Left, scores ending them from January 2027.",
         "source": "JCT JCX-35-25 (1 July 2025)",
         "url": "https://www.jct.gov/publications/2025/jcx-35-25/",
         "second_source": "Treasury, Tax Expenditures, fiscal year 2028 (December 11, 2026)",
@@ -2075,6 +2075,39 @@
       "scored_against": null,
       "starts_from": null,
       "as_of": "2026-12-23",
+      "current_law": null
+    }
+  },
+  {
+    "build_id": "clean-energy-credits-halve",
+    "label": "🌱 Halve the Clean-Electricity Credits, End Two Others (-$124B)",
+    "score": -123.7,
+    "area": "Climate / energy",
+    "source": "Tax Foundation (Options 3.0, Option 75)",
+    "source_date": "2026-07",
+    "source_url": "https://taxfoundation.org/tax-reform-guide/option/reform-green-energy-tax-credits/",
+    "exclusive_groups": [
+      "ira-clean-energy"
+    ],
+    "subsumes": [],
+    "tags": {
+      "direction": "raise_revenue",
+      "progressivity": "neutral",
+      "govt_size": "shrink",
+      "base": "corporate",
+      "generational": "future"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "cbo_range": null,
+    "status": {
+      "status": "proposed",
+      "label": "Proposed — not enacted",
+      "note": "An option in Tax Foundation's guide to tax reform of July 2026 (Option 75).",
+      "pre_2025_law": false,
+      "scored_against": null,
+      "starts_from": null,
+      "as_of": "2027-01-02",
       "current_law": null
     }
   },

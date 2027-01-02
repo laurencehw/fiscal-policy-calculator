@@ -1,0 +1,189 @@
+{
+  "id": "clean-energy-credits-end",
+  "distribution": {
+    "available": false,
+    "reason": "not_a_tax_policy",
+    "notes": [],
+    "groupings": {}
+  },
+  "economic": {
+    "available": true,
+    "model": "CBO's published responses",
+    "conventional_billions": -271.73,
+    "revenue_feedback_billions": -1.026328293,
+    "interest_on_existing_debt_billions": -35.87344142,
+    "debt_service_billions": -69.68014628,
+    "dynamic_total_billions": -376.2572594,
+    "gdp_percent_years": -0.02901570349,
+    "years": [
+      2026,
+      2027,
+      2028,
+      2029,
+      2030,
+      2031,
+      2032,
+      2033,
+      2034,
+      2035
+    ],
+    "gdp_level_pct": [
+      0.0007450198868,
+      -0.03405898168,
+      -0.03574107573,
+      -0.01212826207,
+      0.002106296821,
+      0.006377036465,
+      0.008906737151,
+      0.01038454962,
+      0.01160445291,
+      0.01278852314
+    ],
+    "gdp_from_demand_pct": [
+      0.0,
+      -0.03631441504,
+      -0.03950883796,
+      -0.01734010848,
+      -0.004462437852,
+      -0.00149148509,
+      -0.0002309428265,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "gdp_from_work_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "gdp_from_capital_pct": [
+      0.0007450198868,
+      0.002255433359,
+      0.003767762235,
+      0.005211846411,
+      0.006568734673,
+      0.007868521555,
+      0.009137679978,
+      0.01038454962,
+      0.01160445291,
+      0.01278852314
+    ],
+    "employment_millions": [
+      0.0,
+      -0.04148584921,
+      -0.04535213188,
+      -0.0200037919,
+      -0.005174054784,
+      -0.001737736139,
+      -0.000270281258,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "unemployment_rate_ppts": [
+      0.0,
+      0.02396751393,
+      0.02607583305,
+      0.01144447159,
+      0.002945208982,
+      0.0009843801594,
+      0.0001524222655,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "long_rate_ppts": [
+      -0.01191647949,
+      -0.01305215793,
+      -0.01358886985,
+      -0.01360443008,
+      -0.01376384124,
+      -0.01416598074,
+      -0.01468675554,
+      -0.01518899514,
+      -0.01561072582,
+      -0.01594183277
+    ],
+    "revenue_feedback_by_year": [
+      0.04143873176,
+      -1.978311898,
+      -2.160177936,
+      -0.7614517217,
+      0.1373105312,
+      0.4315335378,
+      0.6254477559,
+      0.7567318728,
+      0.8775418064,
+      1.003609026
+    ],
+    "interest_on_existing_debt_by_year": [
+      -0.3577346991,
+      -1.055503493,
+      -2.187683295,
+      -3.17686527,
+      -3.818006132,
+      -4.185674846,
+      -4.559285385,
+      -5.026674446,
+      -5.514570452,
+      -5.991443405
+    ],
+    "debt_service_by_year": [
+      -0.007647596728,
+      -0.5370610168,
+      -2.413261383,
+      -4.559333658,
+      -6.588682927,
+      -8.317921196,
+      -9.861984997,
+      -11.24589222,
+      -12.49190862,
+      -13.65645266
+    ],
+    "assumptions": {
+      "whose_money": "top_third",
+      "share_spent": 0.29,
+      "work_from": "not_counted",
+      "hours_pct": 0.0
+    }
+  },
+  "models": {
+    "results": [
+      {
+        "model": "CBO-Style",
+        "ten_year_billions": -271.73,
+        "annual_billions": [
+          0.0,
+          -36.81,
+          -52.09,
+          -51.83,
+          -37.87,
+          -30.02,
+          -23.64,
+          -17.43,
+          -12.53,
+          -9.51
+        ],
+        "methodology": "The calculator's own method for this kind of policy, with a behavioral response where that method has one.",
+        "confidence": null,
+        "notes": []
+      }
+    ],
+    "skipped": [
+      {
+        "model": "TPC-Microsim Pilot",
+        "kind": "not_representable",
+        "reason": "These credits depend on energy projects, equipment and vehicles, which the household data does not record."
+      }
+    ],
+    "blockers": [],
+    "warnings": []
+  }
+}

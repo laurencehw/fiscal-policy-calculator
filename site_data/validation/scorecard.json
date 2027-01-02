@@ -1,10 +1,10 @@
 {
-  "total_entries": 143,
-  "within_5pct": 52,
-  "within_10pct": 79,
-  "within_15pct": 89,
-  "within_20pct": 96,
-  "direction_match": 143,
+  "total_entries": 144,
+  "within_5pct": 53,
+  "within_10pct": 80,
+  "within_15pct": 90,
+  "within_20pct": 97,
+  "direction_match": 144,
   "poor": 47,
   "by_tier": {
     "out_of_sample": {
@@ -20,10 +20,10 @@
       "within_15pct": 7
     },
     "reconstruction": {
-      "n": 77,
-      "mean_abs_percent_difference": 26.28772609,
-      "median_abs_percent_difference": 16.81259176,
-      "within_15pct": 35
+      "n": 78,
+      "mean_abs_percent_difference": 25.95186994,
+      "median_abs_percent_difference": 16.21825668,
+      "within_15pct": 36
     },
     "retired": {
       "n": 3,
@@ -32,7 +32,7 @@
       "within_15pct": 0
     }
   },
-  "calibrated_entries": 89,
+  "calibrated_entries": 90,
   "generic_entries": 54,
   "holdout_entries": 10,
   "validation_note": "Scorecard entries compare the calculator with a figure on file, published except where target_is_published is false. The post-lock holdout protocol revenue-scorecard-post-lock-2026-05-02 was locked on 2026-05-02; holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.",
@@ -40,29 +40,29 @@
     "Acceptable": 17,
     "Good": 27,
     "Poor": 47,
-    "Excellent": 52
+    "Excellent": 53
   },
   "provenance_breakdown": {
     "line_item": 121,
-    "line_item_differs": 15,
+    "line_item_differs": 16,
     "secondhand": 5,
     "model_estimate": 2,
     "unclassified": 0
   },
   "calibrated_provenance_breakdown": {
     "line_item": 68,
-    "line_item_differs": 14,
+    "line_item_differs": 15,
     "secondhand": 5,
     "model_estimate": 2,
     "unclassified": 0
   },
-  "calibrated_published_entries": 80,
+  "calibrated_published_entries": 81,
   "calibrated_model_estimate_entries": 2,
-  "published_entries": 134,
+  "published_entries": 135,
   "unpublished_entries": 9,
   "model_estimate_entries": 2,
-  "transcribed_entries": 90,
-  "line_item_differs_entries": 15,
+  "transcribed_entries": 91,
+  "line_item_differs_entries": 16,
   "revised_target_entries": 34,
   "retired_target_entries": 3,
   "by_category": {
@@ -190,13 +190,13 @@
       }
     },
     "Climate": {
-      "n": 4,
-      "mean_abs_percent_difference": 11.77459045,
-      "within_15pct": 3,
+      "n": 5,
+      "mean_abs_percent_difference": 9.437861531,
+      "within_15pct": 4,
       "ratings": {
+        "Excellent": 2,
         "Poor": 1,
-        "Good": 2,
-        "Excellent": 1
+        "Good": 2
       }
     },
     "Deductions": {
@@ -3299,6 +3299,53 @@
       "scope_differs": "",
       "offsetting_gaps": "",
       "budget_window": null,
+      "transcribed": true,
+      "evidence_type": "specialized_benchmark_comparison",
+      "holdout_status": "calibration_reference"
+    },
+    {
+      "category": "Climate",
+      "policy_id": "halve_clean_energy_credits",
+      "policy_name": "Halve the clean-electricity credits, end the ones for clean fuel and stored carbon",
+      "official_10yr_billions": -123.7,
+      "official_source": "Tax Foundation, Options 3.0, Option 75",
+      "benchmark_kind": "Published external estimate",
+      "benchmark_date": "2026-07",
+      "benchmark_url": "https://taxfoundation.org/tax-reform-guide/option/reform-green-energy-tax-credits/",
+      "model_10yr_billions": -123.5875,
+      "difference_billions": 0.1125,
+      "percent_difference": 0.0909458367,
+      "abs_percent_difference": 0.0909458367,
+      "rating": "Excellent",
+      "direction_match": true,
+      "known_limitations": [
+        "Tax Foundation also ends the extra credit for plants in certain places and the rules on wages. The Treasury's list has no amount for either, so half of the whole cost stands for all of it.",
+        "Its page does not say whether plants that already run lose a part of their credit. The calculator counts them.",
+        "Tax Foundation's ten years are calendar years. This row counts the credits of the tax years 2027 to 2036, whenever the money moves."
+      ],
+      "notes": "From January 2027, half of what the Treasury's list of December 2026 has for clean electricity and running nuclear plants, and all of it for clean fuel and stored carbon.",
+      "scored_window": "CY2027-2036",
+      "scored_baseline": "February 2026",
+      "provenance": "line_item_differs",
+      "target_is_published": true,
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
+      "carried_from_published": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "Option 75, 'Topline Estimates' — Conventional Primary Deficit Change (10-Yr) (the option's topline table)",
+      "official_10yr_billions_line_item": -123.7,
+      "sourcing_note": "Read 2027-01-02. The page has no yearly amounts. It does not say from when the change counts, or whether plants that already run are in. With economic feedback its primary figure is the same, and with interest it is -$153.7B.",
+      "scope_differs": "Tax Foundation also ends the extra credit for plants in certain places and the rules on wages. The calculator has no amount for either and halves the whole cost.",
+      "offsetting_gaps": "",
+      "budget_window": "CY2027-2036",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
       "holdout_status": "calibration_reference"

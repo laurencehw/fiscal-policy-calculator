@@ -33,6 +33,12 @@
     "charitable-deduction-cap": [
       "salt_itemization"
     ],
+    "clean-energy-credits-end": [
+      "climate_credits"
+    ],
+    "clean-energy-credits-halve": [
+      "climate_credits"
+    ],
     "corporate-15pct": [
       "corporate"
     ],

@@ -151,6 +151,7 @@
         "I add up what each credit costs on the Treasury's list of tax breaks of November 2024. I count no change in behavior, because a credit that nobody can claim costs nothing however much is built.",
         "I end the credits for plants that already run as well. The July 2025 law let those plants keep theirs, and in Tax Foundation's estimate the credit for the electricity they make runs on for up to ten years. Ending the credits for new plants alone would save much less in the first years.",
         "Without the credits companies would build less, and so they would deduct less and pay more tax. I leave that out.",
+        "A company that earned credits before they end and could not use them yet can still use them later. The list does not say how much that is, so I count it as saved, and the first years are too high by that amount.",
         "The list ends with 2034, and I use its amounts for 2034 again for 2035."
       ],
       "caption": "No error range: none of the option checks is on an energy credit. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
@@ -322,6 +323,7 @@
         "I add up what each credit costs on the Treasury's list of tax breaks of November 2024. I count no change in behavior, because a credit that nobody can claim costs nothing however much is built.",
         "I end the credits for plants that already run as well. The July 2025 law let those plants keep theirs, and in Tax Foundation's estimate the credit for the electricity they make runs on for up to ten years. Ending the credits for new plants alone would save much less in the first years.",
         "Without the credits companies would build less, and so they would deduct less and pay more tax. I leave that out.",
+        "A company that earned credits before they end and could not use them yet can still use them later. The list does not say how much that is, so I count it as saved, and the first years are too high by that amount.",
         "The list ends with 2034, and I use its amounts for 2034 again for 2035."
       ],
       "caption": "No error range: none of the option checks is on an energy credit. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
