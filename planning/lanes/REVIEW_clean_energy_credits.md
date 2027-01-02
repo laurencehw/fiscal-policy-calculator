@@ -213,3 +213,46 @@ the row on all credits joined with 31.4%.
 billion (JCX-18-22). And the view with economic feedback treats these credits like benefits, of which 70 cents on the
 dollar are spent, although companies get most of the money. That rule stays as section 5 said. The page on methods says
 so, and the roadmap has it as a gap.
+
+## 9. What a second reader found (January 2, 2027, 05:00 UTC)
+
+Gemini Neon High read the whole piece. It compared the 308 amounts in the file with the Treasury's two PDFs, worked
+out the four totals again without my code, and looked for texts that no longer hold. The amounts and the totals are
+right. I checked each of its points in the laws and the lists before I wrote this. No page's score and no comparison
+changes.
+
+**Wrong, and corrected**
+
+- *When the credits end.* Sections 2 and 8 count seven credits that end with 2032. Six do. Under the 2022 law the one
+  for solar panels and the like on homes (25D) falls from 30% to 26% in 2033 and 22% in 2034, and then it ends (the
+  Treasury's text on line 36, and the notes to 26 U.S.C. 25D). What the extension counts for it, $0.83 billion in each
+  of fiscal 2034 and 2035, is that step. The credits for hydrogen and stored carbon go to plants whose building starts
+  before 2033, and are then paid for 10 and 12 years (26 U.S.C. 45V and 45Q). The page said that the law does not end
+  them with 2032, which leaves that out.
+- *Factories.* My texts call 2032 the last full year. For what factories make it is the smallest step: 75% of the full
+  credit in 2030, 50% in 2031 and 25% in 2032 (26 U.S.C. 45X(b)(3)). Section 2 keeps what a line has lost since fiscal
+  2032, so it keeps this credit at $19.3 billion a year, and not at the $29.5 billion of fiscal 2029. I leave the rule as
+  it was written before the score. At the size of 2029, keeping the credit would cost $30.5 billion more by 2035. At the
+  size of 2030, and without the steps of 2031 and 2032, it would be $51.0 billion more. The page and the methods text
+  now say that the credit is kept at its small size.
+- *Years outside the lists.* No page asks for these, but a caller of the package can. A year before the list begins
+  ended in a bare `KeyError`. The extension went on costing money after its five years. And ending the vehicle credits
+  from 2035, when they have already run out, added $152.9 billion to the deficit, because the line is negative by then.
+  Now the module names the list's first year, counts nothing for the extension after 2037, and saves nothing by ending
+  a credit that has already ended.
+- *Smaller texts.* The vehicles line turns negative in fiscal 2034. In 2033 it still has $1.65 billion. The note
+  behind the label "individual" of the vehicles page spoke of a $7,500 credit for consumers alone. The introduction of
+  `specialized_sectoral.py` still called these credits and the carbon tax tuned. The archived page quoted the
+  Treasury's $364 billion and linked only the Joint Committee. And the Treasury's table for people differs from its table
+  of totals in eight places and not in one: in new homes too, by $5 million to $10 million in seven years.
+
+**Right, but it has to be said**
+
+- *2035 repeats 2034.* For vehicles that repeats -$15.7 billion. With nothing in 2035, ending the vehicle credits would
+  save $182.0 billion and not $166.3 billion, ending all of them $1,142.1 billion, and keeping them would cost $216.7
+  billion. Section 2 fixed the rule before I had seen the amounts, so it stays. The methods text now has these three
+  figures.
+- *The row for vehicles takes three quarters of fiscal 2026.* The law ended the credits on September 30, 2025, and that
+  fiscal year began the next day, so the whole year would fit the law better. The row would then have -$187.2 billion, 1.4%
+  from the Joint Committee's figure and not 4.1%. I keep what section 3 fixed before the score, because the change would
+  bring the row closer to its target. The row's note says what the other quarter is worth.
