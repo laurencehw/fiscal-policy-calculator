@@ -159,6 +159,9 @@ of them.
   \$232 billion. All three add up what the Treasury's list of November 2024 says each
   credit costs. The first is about a third above Tax Foundation's \$851 billion, in part
   because plants that already run lose their credit here.
+
+## The carbon taxes in this calculator
+
 - Its carbon taxes start at \$50 and \$25 a ton and rise 5% a year. The \$50 tax
   raises about \$1.7 trillion over ten years. It is worked out from the carbon
   dioxide that the Energy Information Administration expects from energy under
