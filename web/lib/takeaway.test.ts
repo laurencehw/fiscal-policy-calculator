@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { preset, presets, views } from "./data";
 import { againstTariffs, currentLawFigure } from "./lawStatus";
-import { checkClause, effectLine, incomeFloor, leadClause, roughMoney, sizeClause, takeaway, whoClause } from "./takeaway";
+import { checkClause, effectLine, incomeFloor, leadClause, proposalTitle, roughMoney, shareTakeaway, sizeClause, takeaway, whoClause } from "./takeaway";
 import { quoteGuide } from "./quoting";
 import { descriptionParts, parametersLine, scoreMathRows } from "./scoreMath";
 import { plainDescription } from "./format";
@@ -76,6 +76,74 @@ test("a search description opens with the ten-year effect in words", () => {
   assert.equal(effectLine(0, "FY2026-2035"), "Leaves the deficit about where it is over FY2026-2035.");
   // A dated export can lack its years.
   assert.equal(effectLine(-12, null), "Reduces the deficit by $12.0B.");
+});
+
+test("proposal titles state the sign word and ten-year figure", () => {
+  assert.equal(
+    proposalTitle("Keep No Tax on Tips After 2028", 42.16346902),
+    "Keep No Tax on Tips After 2028: adds $42.2B over ten years",
+  );
+  assert.equal(
+    proposalTitle("Raise the Corporate Rate to 28%", -899.6),
+    "Raise the Corporate Rate to 28%: cuts $899.6B over ten years",
+  );
+  assert.equal(
+    proposalTitle("Revenue-Neutral Change", 0),
+    "Revenue-Neutral Change: leaves the deficit unchanged over ten years",
+  );
+});
+
+test("share descriptions stand alone with no positional words like below or above", () => {
+  for (const info of presets()) {
+    const file = preset(info.id)!;
+    const lawNow = currentLawFigure(info.status, (other) => preset(other)?.conventional.ten_year_deficit_impact ?? null);
+    const args = {
+      c: file.conventional,
+      dist: views(info.id)?.distribution,
+      status: info.status,
+      currentLaw: lawNow,
+      isPublished: info.cbo_published !== false,
+      source: info.cbo_source,
+    };
+    const shared = shareTakeaway(args);
+    assert.ok(shared.length > 30, info.id);
+    assert.doesNotMatch(shared, /\b(below|above)\b/i, `${info.id}: ${shared}`);
+  }
+  const olderProj = checkClause(
+    cred({
+      own_row_tier: "reconstruction",
+      own_row_official_billions: -200,
+      own_row_abs_pct_error: 5,
+      own_row_window: "FY2026-2035",
+      own_row_scored_window: "FY2026-2035",
+      own_row_scored_baseline: "February 2024",
+    }),
+    true,
+    { point: -230, window: "FY2026-2035", baseline: "February 2026" },
+    "CBO",
+    true,
+  );
+  assert.match(olderProj, /the calculator's figure, on the February 2026 one, is 15% from it\.$/);
+  assert.doesNotMatch(olderProj, /\b(below|above)\b/i);
+
+  const otherWindow = checkClause(
+    cred({
+      own_row_tier: "out_of_sample",
+      own_row_official_billions: -245.9,
+      own_row_abs_pct_error: 1.3,
+      own_row_window: "FY2025-2034",
+      own_row_scored_window: "FY2025-2034",
+    }),
+    true,
+    { point: -231.4, window: "FY2026-2035" },
+    null,
+    true,
+  );
+  assert.equal(
+    otherWindow,
+    "The published score is -$245.9B. Run on its terms (FY2025-2034), the calculator is about 1% from it; the calculator's figure, on FY2026-2035, is 6% from it.",
+  );
+  assert.doesNotMatch(otherWindow, /\b(below|above)\b/i);
 });
 
 test("who pays names the fewest top bands, in the table's own year", () => {

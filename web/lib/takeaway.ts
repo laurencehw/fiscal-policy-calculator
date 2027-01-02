@@ -39,6 +39,16 @@ export function effectLine(billions: number, window: string | null, against = ""
   return `${billions < 0 ? `Reduces the deficit by ${size}` : `Adds ${size} to the deficit`}${when}.`;
 }
 
+/** "Keep No Tax on Tips After 2028: adds $42.2B over ten years". */
+export function proposalTitle(name: string, billions: number): string {
+  if (!Number.isFinite(billions) || Math.abs(billions) < 0.05) {
+    return `${name}: leaves the deficit unchanged over ten years`;
+  }
+  const size = money(billions).replace(/^[+-]/, "");
+  const verb = billions > 0 ? "adds" : "cuts";
+  return `${name}: ${verb} ${size} over ten years`;
+}
+
 /** A proposal page's search description: the effect, then as much of the policy's description as fits in 199 characters. */
 export function searchDescription(effect: string, description: string): string {
   return `${effect} ${wholeSentences(plainDescription(description), 198 - effect.length)}`;
@@ -139,6 +149,8 @@ export function checkClause(
   page?: { point: number; window: string; baseline?: string | null },
   /** Who published the score, as the index names them. */
   source?: string | null,
+  /** When true, avoids positional words like "below" so the text stands alone in link previews. */
+  standalone = false,
 ): string {
   if (!cred) return "There is no published score on file to check it against.";
   const whose = source ? possessive(spokenSource(source)) : "the";
@@ -172,9 +184,10 @@ export function checkClause(
         const lead = `${capitalized(whose)} published score is ${money(published)}.`;
         const own = off < 1 ? "within 1% of it" : `about ${off}% from it`;
         const below = pageOff < 1 ? "within 1% of it" : `${pageOff}% from it`;
+        const subject = standalone ? "the calculator's figure" : "the figure below";
         // The same ten years, so what differs is the projection each figure starts from.
         if (!elsewhere && older) {
-          return `${lead} Run on CBO's ${older} projection, the calculator is ${own}; the figure below, on the ${page.baseline} one, is ${below}.`;
+          return `${lead} Run on CBO's ${older} projection, the calculator is ${own}; ${subject}, on the ${page.baseline} one, is ${below}.`;
         }
         const ownTerms = !elsewhere || (years.same === false && sameYears(years.run, page.window));
         const here = ownTerms ? "on this page's own terms" : `on ${page.window}`;
@@ -182,7 +195,7 @@ export function checkClause(
           ? `Run for ${years.same ? `its years (${years.published})` : `${years.run} rather than its ${years.published}`}`
           : `Run on its terms${years.same ? ` (${years.published})` : `, but for ${years.run} rather than ${years.published}`}`;
         const check = `${years.same === null ? "In its check" : terms}, the calculator is ${own}`;
-        return `${lead} ${check}; the figure below, ${here}, is ${below}.${apart}`;
+        return `${lead} ${check}; ${subject}, ${here}, is ${below}.${apart}`;
       }
     }
     if (off < 1) return `This calculator's figure is within 1% of ${whose} published score of ${money(published)}.${apart}`;
@@ -238,7 +251,7 @@ export function currentLawClause(status: LawStatus | null | undefined, figure: n
   return `Against today's baseline, which includes P.L. 119-21, it ${figure < 0 ? `cuts the deficit by ${size}` : `adds ${size} to the deficit`} over ten years.`;
 }
 
-/** The sentence an Explore page opens with. */
+/** The sentence an Explore page opens with, or its standalone variant for social cards. */
 export function takeaway({
   c,
   dist,
@@ -246,6 +259,7 @@ export function takeaway({
   currentLaw,
   isPublished = true,
   source,
+  standalone = false,
 }: {
   c: ScoreResult;
   /** False when no document prints the preset's comparison figure (index cbo_published). */
@@ -255,9 +269,14 @@ export function takeaway({
   dist?: Distribution;
   status?: LawStatus | null;
   currentLaw?: number | null;
+  /** When true, says "the calculator's figure" instead of "the figure below" so previews stand alone. */
+  standalone?: boolean;
 }): string {
   const law = currentLawClause(status, currentLaw ?? null);
-  if (law) return `${law} The figures below measure it against ${scoredAgainst(status)}.`;
+  if (law) {
+    const figures = standalone ? "The calculator's figures" : "The figures below";
+    return `${law} ${figures} measure it against ${scoredAgainst(status)}.`;
+  }
   // The ten-year figure first, in the words and precision the copyable sentence uses;
   // the incidence illustration second, on its own denominator; the check last.
   const who = whoClause(dist);
@@ -266,6 +285,11 @@ export function takeaway({
     window: c.budget_window,
     baseline: scoredAgainst(status) ? null : c.baseline_vintage,
   };
-  const parts = [leadClause(c, status?.scored_against), who, checkClause(c.credibility, isPublished, page, source)];
+  const parts = [leadClause(c, status?.scored_against), who, checkClause(c.credibility, isPublished, page, source, standalone)];
   return parts.filter(Boolean).join(" ");
+}
+
+/** Standalone share description for Open Graph and Twitter previews, with no positional "below" or "above". */
+export function shareTakeaway(args: Omit<Parameters<typeof takeaway>[0], "standalone">): string {
+  return takeaway({ ...args, standalone: true });
 }

@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { preset, presets } from "./data";
-import { currentLawFigure } from "./lawStatus";
-import { ogCard } from "./ogcard";
+import { manifest, preset, presets } from "./data";
+import { currentLawFigure, isArchived } from "./lawStatus";
+import { HOME_OG_PROPOSAL_IDS, homeOgCard, ogCard } from "./ogcard";
 import { money } from "./format";
 
 const cardFor = (id: string) => {
@@ -53,4 +53,32 @@ test("a card says when the calculator's amount was set from an existing figure, 
     assert.doesNotMatch(card.aside, /\([^)]*\(/, info.id);
   }
   assert.ok(tuned > 0);
+});
+
+test("the home share card reads three live proposals and manifest fields from the export", () => {
+  const list = presets();
+  const byId = new Map(list.map((row) => [row.id, row]));
+  const rows = HOME_OG_PROPOSAL_IDS.map((id) => {
+    const info = byId.get(id);
+    const file = preset(id);
+    assert.ok(info, `missing preset info for ${id}`);
+    assert.ok(file, `missing preset file for ${id}`);
+    assert.equal(isArchived(info.status), false, `${id} should not be archived`);
+    return {
+      id,
+      name: info.name,
+      display_name: info.display_name,
+      billions: file.conventional.ten_year_deficit_impact,
+    };
+  });
+  const m = manifest();
+  const card = homeOgCard({ count: list.length, window: m.budget_windows[0], rows });
+  assert.equal(card.title, "Fiscal Policy Calculator");
+  assert.equal(card.subtitle, `${list.length} proposals · ${m.budget_windows[0]} · checked against published scores`);
+  assert.equal(card.bars.length, 3);
+  assert.deepEqual(card.bars.map((b) => b.tone), ["adds", "adds", "reduces"]);
+  for (const bar of card.bars) {
+    assert.equal(bar.figure, money(bar.billions), bar.id);
+    assert.ok(bar.name.length > 0, bar.id);
+  }
 });

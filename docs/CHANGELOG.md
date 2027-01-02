@@ -3,6 +3,16 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2027-01-02: Search metadata, structured data, sitemap dates, and home share card
+
+No score moves. Search and social metadata, structured data, sitemap timestamps, and the home share card now read live counts, figures, and export dates from `site_data/`.
+
+- **Home metadata.** `/` and `/?vs=<id>` set their title and description from the exported proposal count and ten-year span while keeping `POSITIONING_ONE_SENTENCE` intact for README and other references.
+- **Proposal titles and standalone share descriptions.** `/explore/[id]` titles now include the ten-year sign and figure (for example, `Keep No Tax on Tips After 2028: adds $42.2B over ten years`). Open Graph and Twitter descriptions use a standalone variant of `takeaway()` that says "the calculator's figure" instead of positional words like "below".
+- **JSON-LD structured data.** Added a single `application/ld+json` block per page on `/` (`WebSite` and `Person`), `/explore/[id]` (`Dataset`), and `/data` (`Dataset` pointing to the frozen snapshots and JSON API). `SearchAction` is omitted until `/explore` supports `?q=` on `main`.
+- **Sitemap dates.** Every entry in `web/app/sitemap.ts` now carries `lastModified` from `manifest.json`'s `scores_date`.
+- **Home share card.** Replaced the decorative bars in `web/app/opengraph-image.tsx` with horizontal bars in the sign colors for three live proposals (overtime deduction, tariffs added since January 2025, and eliminating the Social Security cap), alongside the live proposal count and ten-year span.
+
 ## 2027-01-02 — Who claims tips and overtime, by pay
 
 The pages on keeping the deductions for tips and overtime after 2028 gave every return in a class of income the same chance

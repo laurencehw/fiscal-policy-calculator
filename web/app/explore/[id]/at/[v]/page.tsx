@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FrozenPreset } from "@/components/FrozenPreset";
+import { JsonLd } from "@/components/JsonLd";
 import { manifest, preset, presets, snapshotFile, snapshotIndex, views } from "@/lib/data";
 import { presetDisplayName, shortLabel } from "@/lib/format";
 import { frozenEyebrow, frozenView } from "@/lib/frozenPreset";
+import { proposalJsonLd } from "@/lib/jsonld";
 import { againstPhrase, currentLawFigure } from "@/lib/lawStatus";
 import { pageMeta } from "@/lib/meta";
 import { latestEntry, resolveSnapshot } from "@/lib/research";
 import { longDate, versionRef } from "@/lib/share";
-import { effectLine, searchDescription, takeaway } from "@/lib/takeaway";
+import { siteUrl } from "@/lib/site";
+import { effectLine, proposalTitle, searchDescription, shareTakeaway } from "@/lib/takeaway";
 import { PresetBody } from "../../PresetBody";
 
 // "/explore/<id>?v=<ref>" lands here through a rewrite (next.config.ts), so the
@@ -40,11 +43,11 @@ export async function generateMetadata({
     const against = againstPhrase(info?.status);
     const name = info ? presetDisplayName(info) : shortLabel(c.policy_name);
     const meta = pageMeta({
-      title: name,
+      title: proposalTitle(name, c.ten_year_deficit_impact),
       description: searchDescription(effectLine(c.ten_year_deficit_impact, c.budget_window, against), c.policy_description),
       path: `/explore/${id}`,
     });
-    const opener = takeaway({
+    const opener = shareTakeaway({
       c,
       dist: views(id)?.distribution,
       status: info?.status,
@@ -94,7 +97,30 @@ export default async function FrozenPresetPage({
   // manifest's own reference (the two agree once the export has written its snapshot).
   const currentRef = versionRef(manifest().scores_date, manifest().scores_fingerprint);
   if (!entry || !latest || entry.id === latest.id || entry.id === currentRef) {
-    return <PresetBody id={id} />;
+    const file = preset(id);
+    const info = file ? presets().find((row) => row.id === id) : undefined;
+    const ld = file
+      ? proposalJsonLd({
+          site: siteUrl(),
+          id,
+          name: info ? presetDisplayName(info) : shortLabel(file.conventional.policy_name),
+          description: searchDescription(
+            effectLine(
+              file.conventional.ten_year_deficit_impact,
+              file.conventional.budget_window,
+              againstPhrase(info?.status),
+            ),
+            file.conventional.policy_description,
+          ),
+          dateModified: manifest().scores_date,
+        })
+      : null;
+    return (
+      <>
+        {ld ? <JsonLd data={ld} /> : null}
+        <PresetBody id={id} />
+      </>
+    );
   }
 
   const { data: snapshot } = snapshotFile(entry);
