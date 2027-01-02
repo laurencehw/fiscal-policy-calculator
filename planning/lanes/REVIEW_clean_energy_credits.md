@@ -111,7 +111,7 @@ Ten-year amounts in billions of dollars. Minus lowers the deficit.
   (taxfoundation.org/blog/inflation-reduction-act-ira-credits-repeal-reform/) and the testimony of May 20, 2025,
   both read on January 1, 2027.
 
-## 7. What the lists look like (January 2, 2027, 04:00 UTC, before any score)
+## 7. What the lists look like (January 2, 2027, 03:44 UTC, before any score)
 
 The owner allowed the two spreadsheets on January 2. I have now read both lists, and nothing has been scored with them.
 

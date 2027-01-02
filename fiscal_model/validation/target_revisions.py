@@ -263,6 +263,16 @@ SECOND_READING_CORPORATE_ENTERED_COMMIT = "b7ac6fe8b00adeb08943d137542d4f5857640
 #: Commit in which both rows were first actually scored.
 SECOND_READING_FIRST_SCORED_COMMIT = "b562d605613e329286c7c7102bd2045bffb80507"
 
+#: Commit that entered the figure for all three vehicle credits, in place of the one for two
+#: of them — lane ``planning/lanes/REVIEW_clean_energy_credits.md`` §2 and §7. The two-commit
+#: split applies: the ledger row lands here and a later commit writes the figure into
+#: ``scenarios.py`` and ``CBO_SCORE_MAP`` and scores the row.
+CLEAN_ENERGY_ENTERED_COMMIT = "pending (stamped in a following commit)"
+CLEAN_ENERGY_ENTERED_DATE = "2027-01-02"
+
+#: Commit in which the row was first actually scored.
+CLEAN_ENERGY_FIRST_SCORED_COMMIT = "pending (stamped in a following commit)"
+
 #: Commit of owner decision (4) — ``planning/HIGH_STAKES_ACCURACY.md`` §4 —
 #: which withdraws the two pharma targets H9 searched and recommended
 #: retiring. These are the ledger's **first two retirements**.
@@ -1452,6 +1462,7 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
         entered_commit=WAVE4_PROVENANCE_ENTERED_COMMIT,
         entered_date=WAVE4_PROVENANCE_ENTERED_DATE,
         first_scoring_run_commit=WAVE4_PROVENANCE_FIRST_SCORED_COMMIT,
+        superseded_by="repeal_ev_credits.v3",
         reason=(
             "$77,829M + $104,516M = $182,345M, the sum of exactly the two "
             "sections the climate module's stated scope names, from JCT's own "
@@ -1467,6 +1478,39 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
             "give $189.8B, and the module does not score it. For scale on how "
             "far this number has traveled, JCX-18-22 scored the same credits "
             "at $14.2B over FY2022-2031."
+        ),
+    ),
+    CalibratedTarget(
+        revision_id="repeal_ev_credits.v3",
+        policy_id="repeal_ev_credits",
+        official_10yr_billions=-189.8,
+        source_name="Joint Committee on Taxation",
+        source_document=_JCX_35_25,
+        source_url=_JCX_35_25_URL,
+        source_date="2025-07",
+        source_table="Chapter 5, Subchapter A, fiscal years 2025-2034",
+        source_row=(
+            "Termination of previously-owned clean vehicle credit (sec. 25E) 7,430 + "
+            "Termination of clean vehicle credit (sec. 30D) 77,829 + Termination of "
+            "qualified commercial clean vehicles credit (sec. 45W) 104,516"
+        ),
+        source_page="p. 3 (PDF p. 5)",
+        window="FY2025-2034",
+        entered_commit=CLEAN_ENERGY_ENTERED_COMMIT,
+        entered_date=CLEAN_ENERGY_ENTERED_DATE,
+        first_scoring_run_commit=CLEAN_ENERGY_FIRST_SCORED_COMMIT,
+        reason=(
+            "The page is going to rest on the Treasury's list of what each tax break costs, "
+            "which has one line for the vehicle credits and not one for each. So the "
+            "page covers the credit for used vehicles too, and the figure beside it has "
+            "to cover the same three credits: 7,430 + 77,829 + 104,516 = 189,775."
+        ),
+        note=(
+            "The document, the table and the page stay the same, and one of its rows "
+            "joins. The Treasury's text does not say that its line has all three credits. In "
+            "fiscal 2032, the last full year of the credits, the Joint Committee's three "
+            "rows add to $41.9 billion and the Treasury's line, with its payments, has "
+            "$41.6 billion."
         ),
     ),
     # ------------------------------------------------------------------
