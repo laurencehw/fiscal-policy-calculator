@@ -82,7 +82,9 @@ class Limits(NamedTuple):
         above = np.maximum(income - np.where(couple, *self.income), 0.0) / 1_000.0
         steps = np.ceil(above) if self.rounds_up else np.floor(above)
         allowed = np.minimum(amount, np.where(couple, *self.most))
-        return np.asarray(np.maximum(allowed - self.off_per_1000 * steps, 0.0))
+        left = allowed - self.off_per_1000 * steps
+        # Less than a cent is what rounding leaves where the income limit takes all of it.
+        return np.where(left >= 0.01, left, 0.0)
 
 
 #: 26 U.S.C. 224(b), 225(b) and 163(h)(4), read on January 1, 2027.

@@ -169,6 +169,15 @@ class TestTheLaw:
         assert loans.left_of(1_800.0, above, alone).tolist() == [1_800, 1_600, 1_600, 1_400, 0]
         assert loans.left_of(1_800.0, above, couple).tolist() == [1_800] * 4 + [1_600]
 
+    def test_rounding_leaves_nothing_of_a_deduction_that_is_gone(self):
+        """The average claim for car loans is nine steps of the income limit exactly. A trace of it
+        made the number of claims depend on the processor."""
+        gone = np.array([109_000.0])
+        alone = np.zeros(1, dtype=bool)
+        for trace in (-1e-11, 0.0, 1e-11):
+            assert LIMITS["car_loan"].left_of(1_800.0 + trace, gone, alone).tolist() == [0.0]
+        assert LIMITS["car_loan"].left_of(1_801.0, gone, alone).tolist() == [1.0]
+
     @pytest.mark.parametrize("deduction", DEDUCTIONS)
     def test_nobody_above_the_limits_claims(self, deduction):
         year = in_tax_year(deduction, FIRST)
