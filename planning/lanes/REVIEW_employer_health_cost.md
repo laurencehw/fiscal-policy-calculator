@@ -1,0 +1,111 @@
+# What employer health coverage costs the income tax
+
+Written January 2, 2027, before anything was computed. It is step 2 of the
+[roadmap](../ROADMAP.md), responses without a source, and its item on older projections of premiums.
+Branch `claude/employer-health-cost`, on top of pull request 498.
+
+## 1. What is wrong
+
+Four things, all on the exclusion for employer health coverage.
+
+1. **The live page starts from an amount that a limit would not save.** `employer_health_limit.py` takes the
+   Joint Committee's income tax cost of the exclusion ($255.1B in 2026, $327.3B in 2030). That committee
+   measures each tax break against the next best thing a taxpayer could claim, and its own example is this
+   exclusion: without it, people could deduct the premiums as medical expenses
+   ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/), p. 11 and p. 13, note 28). That makes the
+   amount smaller. Under a limit most of the exclusion stays. Only the part above the limit counts as income,
+   and it is seldom large enough to pass the floor of 7.5% of income for that deduction. So the page is
+   too low.
+2. **Two option checks use another method than the page.** They run on `tax_expenditures_core.py`, with
+   $250 billion a year typed in without a source or a year, and with a response of 0.20 for which no document
+   was found.
+3. **Their good match is known to be luck.** `BT2_employer_health_premium_path.md` and
+   `BT6_employer_health_level_dating.md` found that two errors offset each other there. The methods say that
+   the page's own method is 28.1% under the same option of December 2024, where the check shows 12.8%.
+4. **The response of 0.30 for retirement contributions** has no source either. Nothing that is scored reads it.
+
+## 2. What the documents say
+
+| What | Document | Amounts |
+|---|---|---|
+| The whole exclusion, income and payroll tax together, by fiscal year, $ billions. The Joint Committee's staff made it for CBO | [CBO 57962](https://www.cbo.gov/publication/57962), June 2022, Table A-2, p. 17 | 2022 to 2032: 312, 326, 346, 368, 420, 457, 483, 510, 539, 569, 601 |
+| The same | [CBO 51298](https://www.cbo.gov/system/files/2024-06/51298-2024-06-healthinsurance.pdf), June 2024, Table 2, p. 3 | 2024 to 2034: 384, 414, 477, 518, 542, 567, 594, 623, 653, 683, 714 |
+| The same | [CBO 62539](https://www.cbo.gov/publication/62539), July 2026, Table A-1 | 2026 to 2036: 471, 508, 540, 572, 603, 636, 670, 705, 743, 784, 827 (on file) |
+| The two parts, by fiscal year. Without the medical deduction | The Treasury's lists for [fiscal 2026](https://home.treasury.gov/policy-issues/tax-policy/tax-expenditures) (November 2024, line 127, note 6) and fiscal 2028 (December 2026, line 128, note 5). Both spreadsheets are on file since pull request 495 | 2030: $404.7B and $207.5B on the older list, $370.6B and $226.3B on the newer one |
+| Spending per person in private insurance, which CBO uses for premiums, grows 5% a year | 57962, p. 6 (2022 to 2032); [59273](https://www.cbo.gov/publication/59613), September 2023, p. 11 (2023 to 2033); 62539, p. 15 (2026 to 2036) | 5% in all three |
+| The limits and the 75th percentiles | CBO's options of [December 2022](https://www.cbo.gov/budget-options/58627), of December 2024 (publication 60557, p. 66) and of [December 2026](https://www.cbo.gov/budget-options/62988) | 2022: $8,900 and $21,600 in 2026, $11,200 and $27,600. 2024: $10,000 and $24,400 in 2028, $12,700 and $31,300. 2026: $12,000 and $29,100 in 2030, $15,200 and $37,500 |
+
+- **The Treasury's two parts add up to CBO's whole.** They come to 102% of it in 2026, 99% in 2030 and 96% in
+  2036 on the newer list, and to 100% in 2026, 103% in 2030 and 104% in 2034 on the older one. With the Joint
+  Committee's income tax amount in place of the Treasury's, 2026 comes to 94%.
+- **The Joint Committee's older lists miss a change in the law.** The rates of the 2017 law were to end after
+  2025. CBO's whole rises by 14% in fiscal 2026 in the projection of 2022 and by 15% in the one of 2024, and the
+  Treasury's income tax part by 18%. The Joint Committee's amounts rise by 3% (JCX-22-22, p. 41) and by 2%
+  (JCX-48-24, p. 29). It does not say why.
+- **One printed total does not fit.** On the Treasury's list for fiscal 2026 the years 2025 to 2034 of this
+  line add up to $3,908.9B, and its total says $3,436.4B. The years are used, because they fit CBO's
+  projection.
+
+## 3. The method
+
+The cost of the exclusion to the income tax in a fiscal year is
+
+```
+CBO's projection of the whole exclusion × the Treasury's income tax part / its income and payroll tax parts
+```
+
+Everything else on the page stays: the curves of premiums, their growth of 5%, the limits that rise with
+chained CPI, three quarters of a calendar year in its own fiscal year, no response.
+
+- **The two older options** run on the same code, each with the projection, the list and the percentiles of
+  its time. Both take the split from the Treasury's list of November 2024, the oldest on file, which rests on
+  the same law (the rates of 2017 end after 2025).
+- **Prices.** The option of 2024 takes chained CPI from CBO's projection of February 2024. For the one of
+  2022 only the CPI-U of May 2022 is on file. It is turned into chained CPI with the gap between the two in the
+  projection of February 2024.
+- **The split is the same for every dollar of premium.** People with costly plans probably have higher rates,
+  and more of them are above the Social Security maximum. That is not counted.
+- **No response** is taken off or added, as on the page today. CBO says that part of the pay moves into taxed
+  wages and gives no size. The payroll tax on those wages stays out, and so do contributions to health
+  accounts. Both make the score too small, and the page says so.
+- **Retirement contributions.** The 0.30 goes. A factory that no page uses then counts no response, as the
+  SALT scores do where CBO names one without a size.
+- **`cap_employer_health`** keeps its typed amount and the 0.20. It is a tuned row, shows nothing about
+  accuracy, and whether it stays is a question that waits for the owner (pull request 410).
+
+**Payroll taxes.** How strongly pay moves into untaxed benefits (0.25) stays an assumption. CBO's options
+describe the response and give no size for it ([December 2022](https://www.cbo.gov/budget-options/58636)).
+
+## 4. What I knew before I wrote this
+
+I had read CBO's figures for all three options long ago, and the results of BT2 and BT6. Today I also worked
+the new cost out by hand for all of them, before choosing it. It brings the page and the option of 2024 closer
+to CBO and takes the one of 2022 further away. The choice rests on the Joint Committee's own description of its
+amounts and on the sum in section 2, and I would make it if it took all three further away. Nothing else is
+changed after the first run, whatever it shows.
+
+## 5. What can move, and where I expect it
+
+Ten-year amounts in billions of dollars. A minus lowers the deficit.
+
+| | Now | Expected | Published |
+|---|--:|--:|--:|
+| The page `cap-employer-health-exclusion`, fiscal 2026 to 2035 | −524.8 | −590 to −625 | |
+| The same with economic feedback | −578.4 | −650 to −690 | |
+| Row `employer_health_limit_median`, 2027 to 2036 | −656.0 (20.6% under) | −740 to −775 (6% to 10% under) | −825.7 |
+| Row `cbo_opt56_employer_health_income_only`, 2025 to 2034 | −608.1 (12.8% under) | −680 to −730 (2% under to 5% over) | −697.0 |
+| Row `cbo2023_opt6_employer_health_income_only`, 2023 to 2032 | −659.9 (1.3% over) | −555 to −600 (8% to 15% under) | −651.4 |
+| Option checks on deductions and exclusions, 4 | 14.4% | 12% to 17% | |
+| All option checks, 54 | 8.7% | 8.5% to 8.9% | |
+| Real-policy checks, 78 | 26.0% | 25.7% to 25.9% | |
+
+- **No limit on accuracy has to change.** The one for deductions is 18%.
+- **Every other page and comparison stays.** Build's packages move only through this page's score.
+- **The page's range.** The two option checks will score by the page's method, so the sentence that they use an
+  older one goes. Whether the page then gets a range follows from the existing rule.
+
+**A side check that counts in no average.** CBO also priced limits on both taxes. With CBO's whole exclusion
+and no split, the same shares give, by hand: for the limits at the median $840B to $900B in the volume of 2022
+(CBO's revenue: $911.6B), $1,030B to $1,090B in the one of 2024 (not read yet), $1,180B to $1,240B in the
+one of 2026 ($1,220.2B). For the limits at the 75th percentile $430B to $470B ($513.7B), $525B to $565B (not read
+yet) and $600B to $640B ($688.5B).
