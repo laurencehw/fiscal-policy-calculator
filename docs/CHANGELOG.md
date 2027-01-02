@@ -25,7 +25,8 @@ opened and the outcome are in `planning/lanes/REVIEW_clean_energy_credits.md`. N
 - **A figure corrected.** The Joint Committee's first score of the credits for vehicles is $12.5B over fiscal 2022 to 2031. The
   records had $14.2B, which counts charging stations too (JCX-18-22).
 - **Python package.** `CLIMATE_BASELINE` and the helpers in `climate.py` for emissions, a clean electricity standard and the
-  social cost of carbon are gone. No page used them, and their amounts had no source.
+  social cost of carbon are gone. No page used them, and their amounts had no source. A year before the Treasury's list
+  begins gets a clear error, and ending a credit that has already run out saves nothing.
 
 ## 2027-01-01 — The 28% limit on gifts to charity, worked out on tax returns
 

@@ -113,8 +113,11 @@ overrides:
     base: individual
     generational: future
     note: >-
-      Repeals the $7,500 consumer EV credit: a household-claimed credit, so
-      an individual base, and a withdrawal of a subsidy, so shrink.
+      Ends the credits for new, used and commercial clean vehicles, which
+      withdraws a subsidy, so shrink. The individual base is a judgment. Two
+      of the three credits are for buyers, and the third also pays for cars
+      that people lease, although companies claim about half of the money on
+      the Treasury's list (data_files/energy/clean_energy_credits.csv).
 
   ira-clean-energy-extend:
     base: corporate

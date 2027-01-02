@@ -2877,8 +2877,9 @@ CLIMATE_VALIDATION_SCENARIOS_COMPARE = {
         "limitations": [
             "The Treasury's list has one line for vehicles, and its text names only the credit for "
             "new ones. The calculator reads the line as all three credits, which is an assumption.",
-            "The law ended the credits for vehicles bought after September 30, 2025. So fiscal "
-            "2026 is the first year without them, with three quarters of the list's amount.",
+            "The law ended the credits for vehicles bought after September 30, 2025, and fiscal "
+            "2026 began the next day. The calculator takes three quarters of the list's amount "
+            "for that year, as on the page. The other quarter is $5.2 billion.",
             "The published figure is the sum of three JCT rows over FY2025-2034: sec. 25E "
             "($7,430M), sec. 30D ($77,829M) and sec. 45W ($104,516M). When the credits were "
             "enacted, JCT scored the three at $12.5B over FY2022-2031 (JCX-18-22).",

@@ -3325,7 +3325,7 @@ Fourteen of its lines are credits or deductions that the 2022 law created, exten
 ten-year totals and their parts, and writes `data_files/energy/clean_energy_credits.csv`. Together they cost
 $1,156.9B over fiscal 2025 to 2034, and $330.9B of that is payments.
 [Tax Foundation](https://taxfoundation.org/testimony/inflation-reduction-act-ira-green-energy-tax-credits/)
-quotes the same two sums from the list.
+quotes the same two sums from the list, rounded.
 
 The list has one line for vehicles, and its text names only the credit for new ones. The calculator reads the
 line as the credits for new, used and commercial vehicles together, which is an assumption. Nine tenths of the
@@ -3341,18 +3341,26 @@ that already run lose their credit too. Three rules come on top:
   quarters of a year's tax in the fiscal year of the same number (26 U.S.C. 6655), and three quarters of the
   line for vehicles. What people claim on their returns and what owners without tax are paid comes with the
   return, a fiscal year later.
-- *Fiscal 2035.* The list ends with 2034, and 2035 takes the same amounts. This is an assumption.
+- *Fiscal 2035.* The list ends with 2034, and 2035 takes the same amounts. This is an assumption. It matters
+  for vehicles, whose line has -$15.7B in 2034. With nothing in 2035 for vehicles, ending these credits would save
+  $182.0B, ending all of them $1,142.1B, and keeping them would cost $216.7B.
 - *Responses.* None is counted, because a credit that is gone costs nothing however much is built.
 
 ### Keeping them after 2032
 
-The 2022 law ends seven of the fourteen with 2032: the ones for vehicles, charging stations, new homes, existing
-homes, solar panels and the like on homes, running nuclear plants and, in steps from 2030, what factories make.
-From fiscal 2033 on, keeping such a credit costs what its line has lost since fiscal 2032. For the two that
-people claim on their own returns the last full year is 2033. So the extension costs nothing before 2033.
+The 2022 law ends six of the fourteen with 2032: the ones for vehicles, charging stations, new homes, existing
+homes, running nuclear plants and what factories make. A seventh, for solar panels and the like on homes, falls
+from 30% of their cost to 26% in 2033 and 22% in 2034, and then ends. From fiscal 2033 on, keeping such a credit
+costs what its line has lost since fiscal 2032. For the two that people claim on their own returns the count
+starts from 2033. So the extension costs nothing before 2033.
 
-The credits for electricity run on until power plants give off a quarter of the CO2 of 2022, and the ones for
-hydrogen and stored carbon depend on when building starts. For these the extension adds nothing by 2035.
+The credit for what factories make shrinks before it ends, to 75% of its full size in 2030, 50% in 2031 and 25%
+in 2032 (26 U.S.C. 45X(b)(3)). It is kept at what it costs in fiscal 2032, $19.3B. At the $29.5B of fiscal 2029,
+before the steps, keeping it would cost $30.5B more by 2035.
+
+The credits for electricity run on until power plants give off a quarter of the CO2 of 2022. The ones for hydrogen
+and stored carbon go to plants whose building starts before 2033, and are then paid for 10 and 12 years. For these
+the extension adds nothing by 2035.
 
 | FY2026–2035, $ billions | Ending them saves | Keeping them costs |
 |---|--:|--:|
@@ -3367,9 +3375,12 @@ hydrogen and stored carbon depend on when building starts. For these the extensi
 | **All of them** | **1,126.4** | **232.4** |
 | The same, with economic feedback | 1,517.5 | 282.0 |
 
+The amounts are rounded, so the lines do not add up exactly.
+
 Ending the credits for vehicles alone saves $166.3B, or $248.7B with economic feedback. The line for vehicles turns
-negative after 2032, because companies that took a credit deduct less for the vehicle in later years. That is why
-keeping these credits costs so much, and why ending them gives some money back from fiscal 2034 on.
+negative in fiscal 2034. A company has to take the credit off the price of the vehicle before it writes that price
+off (26 U.S.C. 30D(f)(1) and 45W(d)(1)), so it deducts less and pays more tax in later years. That is why keeping
+these credits costs so much, and why ending them gives some money back from fiscal 2034 on.
 
 ### How far from the published figures
 

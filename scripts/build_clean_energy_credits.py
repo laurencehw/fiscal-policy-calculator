@@ -17,7 +17,8 @@ For each credit and year the script writes three amounts, in millions of dollars
 
 Both spreadsheets are pinned by the SHA-256 of their bytes. Before anything is written, each line
 has to carry the name that is expected under its number, its years have to add up to the ten-year
-total beside them, and people's part has to agree with the table for people (Table 2b).
+total beside them, and people's part has to agree with the table for people (Table 2b) but for
+rounding. In the older list the two differ in eight places, by $5 million to $20 million.
 
     python scripts/build_clean_energy_credits.py                     # fetch, check and write
     python scripts/build_clean_energy_credits.py --check             # compare with the file on disk

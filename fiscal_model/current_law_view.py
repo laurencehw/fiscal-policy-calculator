@@ -71,6 +71,10 @@ CRS_TARIFFS_URL = (
     "https://www.everycrsreport.com/files/"
     "2026-10-08_R49481_ab4c7edd9ff7686b08fe8599738ceea629983ebf.html"
 )
+TREASURY_FY2028 = "Treasury, Tax Expenditures, fiscal year 2028 (December 11, 2026)"
+TREASURY_FY2028_URL = (
+    "https://home.treasury.gov/system/files/131/Tax-Expenditures-FY2028.pdf"
+)
 GREEN_BOOK_FY2025 = "Treasury, FY2025 Green Book (March 2024)"
 GREEN_BOOK_FY2025_URL = (
     "https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf"
@@ -93,9 +97,12 @@ class CurrentLawAnswer:
     #: For ``not_computed``: the published size of the part already in current law,
     #: in this app's sign convention (positive adds to the deficit).
     already_ended_billions: float | None = None
+    #: A second document that the reason quotes, with its address.
+    second_source: str | None = None
+    second_url: str | None = None
 
     def to_export(self) -> dict[str, Any]:
-        return {
+        exported = {
             "kind": self.kind,
             "billions": self.billions,
             "same_as": self.same_as,
@@ -104,6 +111,9 @@ class CurrentLawAnswer:
             "source": self.source,
             "url": self.url,
         }
+        if self.second_source:
+            exported |= {"second_source": self.second_source, "second_url": self.second_url}
+        return exported
 
 
 def _already(reason: str, source: str = JCX_35_25, url: str = JCX_35_25_URL) -> CurrentLawAnswer:
@@ -166,6 +176,8 @@ CURRENT_LAW_VIEW: dict[str, CurrentLawAnswer] = {
         JCX_35_25,
         JCX_35_25_URL,
         already_ended_billions=-542.653,
+        second_source=TREASURY_FY2028,
+        second_url=TREASURY_FY2028_URL,
     ),
     "🌱 Extend IRA Credits Beyond 2032": CurrentLawAnswer(
         "not_computed",

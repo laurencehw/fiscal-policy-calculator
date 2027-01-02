@@ -57,20 +57,27 @@ CREDITS: dict[str, str] = {
     "stored_carbon": "45Q",
 }
 
-#: The last year in which the 2022 law pays these credits in full or, for what factories make, in
-#: the last of its smaller steps. The credits for electricity run on until power plants emit a
-#: quarter of what they did in 2022. The ones for hydrogen and stored carbon go by when
-#: building starts. The one for fuel ended with 2027, before this.
+#: The last calendar year in which the 2022 law pays a credit, for the credits that it ends. The one
+#: for what factories make shrinks before that, to 75% of its full size in 2030, 50% in 2031 and 25%
+#: in 2032. The one for solar panels and the like on homes falls from 30% of the cost to 26% in 2033
+#: and 22% in 2034. The others have no such year. The credits for electricity run on until power
+#: plants emit a quarter of what they did in 2022. The ones for hydrogen and stored carbon go to
+#: plants whose building starts before 2033, and are then paid for 10 and 12 years.
+LAST_YEAR_PAID: dict[str, int] = {
+    "clean_fuel": 2027,
+    "running_nuclear_plants": 2032,
+    "vehicles": 2032,
+    "charging_stations": 2032,
+    "new_homes": 2032,
+    "existing_homes": 2032,
+    "home_power": 2034,
+    "factories_by_output": 2032,
+}
+
+#: The extension keeps for five more years what runs out after this year.
 LAST_YEAR = 2032
-END_AFTER_THE_LAST_YEAR = (
-    "running_nuclear_plants",
-    "vehicles",
-    "charging_stations",
-    "new_homes",
-    "existing_homes",
-    "home_power",
-    "factories_by_output",
-)
+YEARS_KEPT = 5
+END_AFTER_THE_LAST_YEAR = tuple(credit for credit, last in LAST_YEAR_PAID.items() if last >= LAST_YEAR)
 
 #: Credits that people claim on the return they file the year after.
 ON_PEOPLES_RETURNS = ("existing_homes", "home_power")
@@ -109,7 +116,11 @@ def years_of(law_of: str) -> tuple[int, int]:
 
 def cost_in(credit: str, year: int, law_of: str = BEFORE_JULY_2025) -> Cost:
     """What a credit costs in a fiscal year. After the list's last year it costs the same again."""
-    return _costs()[law_of, credit, min(year, years_of(law_of)[1])]
+    first, last = years_of(law_of)
+    if year < first:
+        law = law_of.replace("_", " ").capitalize()
+        raise ValueError(f"The Treasury's list on the law of {law} begins with fiscal {first}, not {year}.")
+    return _costs()[law_of, credit, min(year, last)]
 
 
 def cost_of_all(years: Iterable[int], law_of: str = BEFORE_JULY_2025) -> float:
@@ -122,9 +133,10 @@ def saved_by_ending(credit: str, year: int, first: int) -> float:
 
     Companies pay three quarters of a year's tax in the fiscal year of the same number, and nine
     months of vehicle sales fall in it. The credits on people's own returns and the payments to
-    owners without tax come with the return, a fiscal year later.
+    owners without tax come with the return, a fiscal year later. A credit that has already run
+    out saves nothing.
     """
-    if year < first:
+    if year < first or first > LAST_YEAR_PAID.get(credit, first):
         return 0.0
     cost = cost_in(credit, year)
     if year > first:
@@ -133,17 +145,17 @@ def saved_by_ending(credit: str, year: int, first: int) -> float:
 
 
 def cost_of_keeping(credit: str, year: int) -> float:
-    """What a credit would cost more in a fiscal year if it did not end with 2032.
+    """What a credit would cost more in a fiscal year if it were kept for five years after 2032.
 
-    That is what its line has lost since the last full year: fiscal 2032, or 2033 for a credit
-    that people claim on their returns.
+    That is what its line has lost since fiscal 2032, or since 2033 for a credit that people claim
+    on their returns. So the credit for what factories make is kept at its small size of 2032.
     """
-    if credit not in END_AFTER_THE_LAST_YEAR or year <= LAST_YEAR:
+    if credit not in END_AFTER_THE_LAST_YEAR or not LAST_YEAR < year <= LAST_YEAR + YEARS_KEPT:
         return 0.0
-    full = cost_in(credit, LAST_YEAR).total
+    kept = cost_in(credit, LAST_YEAR).total
     if credit in ON_PEOPLES_RETURNS:
-        full = max(full, cost_in(credit, LAST_YEAR + 1).total)
-    return max(0.0, full - cost_in(credit, year).total)
+        kept = max(kept, cost_in(credit, LAST_YEAR + 1).total)
+    return max(0.0, kept - cost_in(credit, year).total)
 
 
 class ClimatePolicyType(Enum):
@@ -158,7 +170,7 @@ class ClimateEnergyPolicy(Policy):
 
     reform_type: ClimatePolicyType = ClimatePolicyType.IRA_REPEAL
 
-    #: The first fiscal year in which nobody earns the credits. ``None`` is the first one scored.
+    #: Nobody earns the credits from January 1 of this year. ``None`` is the first year scored.
     ended_from: int | None = None
 
     def credits_concerned(self) -> tuple[str, ...]:
@@ -200,7 +212,7 @@ def create_repeal_ev_credits() -> ClimateEnergyPolicy:
 
 
 def create_extend_ira() -> ClimateEnergyPolicy:
-    """Keep for five more years the credits that end with 2032."""
+    """Keep for five more years the credits that run out after 2032."""
     return ClimateEnergyPolicy(
         name="Extend IRA Credits (5 years)",
         description="Keep the clean-energy tax credits of the 2022 law for five more years after 2032.",

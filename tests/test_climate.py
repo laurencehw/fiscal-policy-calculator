@@ -15,6 +15,7 @@ from fiscal_model.climate import (
     BEFORE_JULY_2025,
     CREDITS,
     END_AFTER_THE_LAST_YEAR,
+    LAST_YEAR_PAID,
     TODAYS_LAW,
     ClimateEnergyPolicy,
     ClimatePolicyType,
@@ -87,6 +88,14 @@ def test_after_its_last_year_a_list_repeats_it():
     assert cost_in("hydrogen", 2037, TODAYS_LAW) == cost_in("hydrogen", 2036, TODAYS_LAW)
 
 
+@pytest.mark.parametrize(
+    ("law_of", "year", "law"), [(BEFORE_JULY_2025, 2023, "July 2024"), (TODAYS_LAW, 2025, "July 2026")]
+)
+def test_a_year_before_the_list_is_refused_by_name(law_of, year, law):
+    with pytest.raises(ValueError, match=f"law of {law} begins with fiscal {year + 1}, not {year}"):
+        cost_in("vehicles", year, law_of)
+
+
 def test_the_script_that_writes_the_file_reads_the_same_lines():
     spec = importlib.util.spec_from_file_location(
         "build_clean_energy_credits", ROOT / "scripts" / "build_clean_energy_credits.py"
@@ -146,6 +155,14 @@ def test_a_policy_can_end_the_credits_in_another_year_than_it_is_scored_from():
     assert policy.estimate_cost_effect_for_year(2026) == pytest.approx(-0.75 * cost_in("vehicles", 2026).total)
 
 
+@pytest.mark.parametrize("credit", sorted(LAST_YEAR_PAID))
+def test_ending_a_credit_that_has_run_out_saves_nothing(credit):
+    """The vehicles line is negative by then, so this used to add to the deficit."""
+    after = LAST_YEAR_PAID[credit] + 1
+    assert [saved_by_ending(credit, year, after) for year in range(after, after + 4)] == [0.0] * 4
+    assert saved_by_ending(credit, after, after - 1) == cost_in(credit, after).total
+
+
 # ---------------------------------------------------------------------------
 # Keeping them after 2032
 # ---------------------------------------------------------------------------
@@ -165,6 +182,20 @@ def test_keeping_a_credit_costs_what_its_line_loses():
     assert cost_in("home_power", 2033).total > cost_in("home_power", 2032).total
     assert cost_of_keeping("home_power", 2033) == 0.0
     assert cost_of_keeping("home_power", 2034) == pytest.approx(5.03 - 4.20)
+
+
+def test_the_extension_ends_after_five_years():
+    assert cost_of_keeping("vehicles", 2037) > 0
+    assert sum(cost_of_keeping(credit, year) for credit in CREDITS for year in (2038, 2039)) == 0.0
+
+
+def test_factories_keep_the_small_credit_of_2032():
+    """75%, 50% and 25% of the full credit in 2030, 2031 and 2032: 26 U.S.C. 45X(b)(3)."""
+    small, full = cost_in("factories_by_output", 2032).total, cost_in("factories_by_output", 2029).total
+    assert (small, full) == (pytest.approx(19.28), pytest.approx(29.46))
+    assert cost_of_keeping("factories_by_output", 2034) == pytest.approx(
+        small - cost_in("factories_by_output", 2034).total
+    )
 
 
 def test_only_the_credits_that_run_out_cost_more():
@@ -204,3 +235,28 @@ def test_the_archived_page_says_what_the_credits_still_cost():
     answer = current_law_answer(resolve_preset("ira-clean-energy-repeal"))
     assert answer is not None
     assert f"${cost_of_all(range(2026, 2036), TODAYS_LAW):.0f} billion over FY2026-2035" in answer.reason
+    # The amount is the Treasury's, and the answer's first source is the Joint Committee.
+    exported = answer.to_export()
+    assert exported["second_source"].startswith("Treasury, Tax Expenditures, fiscal year 2028")
+    assert exported["second_url"].endswith("Tax-Expenditures-FY2028.pdf")
+
+
+def test_the_vehicles_row_says_what_a_quarter_of_its_first_year_is_worth():
+    """The law ended the credits a day before fiscal 2026, and the row counts three quarters of it."""
+    from fiscal_model.validation.scenarios import CLIMATE_VALIDATION_SCENARIOS_COMPARE
+
+    quarter = cost_in("vehicles", 2026).total - saved_by_ending("vehicles", 2026, 2026)
+    said = " ".join(CLIMATE_VALIDATION_SCENARIOS_COMPARE["repeal_ev_credits"]["limitations"])
+    assert f"The other quarter is ${quarter:.1f} billion." in said
+
+
+def test_the_methods_text_says_what_repeating_2034_is_worth():
+    text = (ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8")
+    again = cost_in("vehicles", 2035).total
+    pages = [_page(make()) for make in (create_repeal_ev_credits, create_repeal_ira_credits, create_extend_ira)]
+    vehicles, everything, kept = pages[0] + again, pages[1] + again, pages[2] + again
+    said = (
+        f"ending these credits would save ${-vehicles:,.1f}B, ending all of them ${-everything:,.1f}B, "
+        f"and keeping them would cost ${kept:,.1f}B"
+    )
+    assert said in " ".join(text.split())

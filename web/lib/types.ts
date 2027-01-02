@@ -236,6 +236,7 @@ export type LawStatus = {
  * One pre-2025-law preset on the current-law baseline. "already_law" is $0;
  * "same_as" is another preset's stored score; "not_computed" has no figure, and
  * `already_ended_billions` is set when part of the proposal is already law.
+ * `second_source` is there only when the reason quotes a second document.
  */
 export type CurrentLaw = {
   kind: "already_law" | "same_as" | "not_computed";
@@ -245,6 +246,8 @@ export type CurrentLaw = {
   reason: string;
   source: string;
   url: string;
+  second_source?: string;
+  second_url?: string;
 };
 
 export type PresetInfo = {

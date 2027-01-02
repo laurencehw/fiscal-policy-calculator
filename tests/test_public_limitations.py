@@ -299,7 +299,11 @@ def test_the_clean_energy_pages_quote_the_treasurys_list():
     assert top.total == max(cost_in("vehicles", year).total for year in range(2024, last + 1))
     assert f"rises to ${top.total:.1f} billion in 2032" in vehicles
     assert f"They cost ${top.total:.1f} billion in 2032" in keeping
-    assert f"In 2034 they bring in ${-cost_in('vehicles', 2034).total:.1f} billion" in keeping
+    gain = -cost_in("vehicles", 2034).total
+    assert f"In 2034 they bring in ${gain:.1f} billion" in keeping
+    assert f"In 2034 the line is a gain of ${gain:.1f} billion" in vehicles
+    assert f"With nothing in 2035, ending the credits would save ${gain:.1f} billion more" in vehicles
+    assert "about $31 billion more by 2035" in keeping
 
     # Nine tenths of the unpaid tax in the vehicles line is companies' tax.
     tax = [cost_in("vehicles", year)[:2] for year in range(2025, last + 1)]

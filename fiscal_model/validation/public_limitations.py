@@ -151,6 +151,12 @@ def _after_the_treasurys_list() -> str:
     return f"The list ends with 2034, and I use its amounts for 2034 again for {years}."
 
 
+def _factories_at_the_size_of_2029() -> float:
+    """What keeping the credit for factories would cost more at its size before the steps."""
+    made = [cost_in("factories_by_output", year).total for year in (2029, LAST_YEAR_OF_THE_CREDITS)]
+    return (made[0] - made[1]) * (_last_year() - LAST_YEAR_OF_THE_CREDITS)
+
+
 _NO_ROW = (
     "No published score is on file for this exact policy, so the gap to a "
     "published figure cannot be measured. How the calculator does on other "
@@ -1149,12 +1155,17 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "On the Treasury's list of tax breaks of November 2024 I take what each credit that runs "
         "out after 2032 costs less from then on. This is what keeping it would cost. So I "
         "assume that the credits would go on costing what they did in 2032.",
+        "The credit for what factories make shrinks in steps from 2030, to a quarter of its full "
+        "size in 2032. I keep it at what it costs in 2032. At its size of 2029 it would cost about "
+        f"${_factories_at_the_size_of_2029():.0f} billion more by {_last_year()}.",
         "Two thirds of the cost is the credits for vehicles. They cost "
         f"${cost_in('vehicles', LAST_YEAR_OF_THE_CREDITS).total:.1f} billion in 2032. In 2034 they bring in "
-        f"${-cost_in('vehicles', 2034).total:.1f} billion, because companies that took the credit deduct "
-        "less for the vehicles later.",
-        "The credits for electricity, hydrogen and stored carbon add nothing, because the 2022 "
-        "law does not end them with 2032.",
+        f"${-cost_in('vehicles', 2034).total:.1f} billion, because a company takes the credit off the "
+        "price that it writes off, and so deducts less later.",
+        f"Electricity, hydrogen and stored carbon add nothing by {_last_year()}. The 2022 law pays "
+        "the credits for electricity until power plants emit a quarter of what they did in 2022. "
+        "The other two go to plants whose building starts before 2033, and are then paid for 10 "
+        "or 12 years.",
         f"The extension runs through 2037, and this page ends with fiscal {_last_year()}. "
         + _after_the_treasurys_list(),
     ),
@@ -1165,9 +1176,10 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "tax, and no other line has the other two credits.",
         "The list rests on the Treasury's own forecast of how many vehicles get a credit. The "
         f"cost rises to ${cost_in('vehicles', LAST_YEAR_OF_THE_CREDITS).total:.1f} billion in 2032, the last year of "
-        "the credits. After that the line turns into a gain, because companies that took the "
-        "credit deduct less for the vehicles.",
-        _after_the_treasurys_list(),
+        f"the credits. In 2034 the line is a gain of ${-cost_in('vehicles', 2034).total:.1f} billion, because "
+        "a company takes the credit off the price that it writes off, and so deducts less later.",
+        _after_the_treasurys_list() + " With nothing in 2035, ending the credits would save "
+        f"${-cost_in('vehicles', 2035).total:.1f} billion more.",
     ),
     # --- Trade ----------------------------------------------------------------
     "tariffs-end-added-since-2025": (
