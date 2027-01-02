@@ -3,6 +3,22 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2027-01-02 — What companies paid of the minimum tax
+
+Ending the 15% minimum tax on large companies carried one amount, set to what the Joint Committee on Taxation expected in
+2022. The IRS has now counted the first year. The plan is in `planning/lanes/REVIEW_last_typed_amounts.md`.
+
+- **The page** (`amt-repeal-corporate`) goes from $217.0B to **$66.3B** over fiscal 2026 to 2035, and from $284.7B to $86.9B
+  with economic feedback. Companies reported $5.4B of this tax for 2023, where the Joint Committee had $34.7B for the first
+  fiscal year. The tax stays at the same share of companies' profits, which CBO projects. That is an assumption, and the page says so.
+- **The comparison is a test now** (`repeal_corporate_amt`). It was 2.0% over the Joint Committee because the amount had been set
+  to come near it. It is 75.7% under, and it joins the real-policy checks. For that reason their average
+  goes from 25.8% over 78 to 26.4% over 79. The tuned ones go from 9.9% over 9 to 10.9% over 8.
+- **Left out, and named on the page.** The credit that a company gets in later years for what it pays, the July 2025 law, and the
+  Treasury's notices of 2025 and 2026.
+- **New inputs.** `data_files/corporate/minimum_tax_2023.csv`, read from two IRS documents, and companies' profits in the table of
+  CBO's forecast. No page rests on a single typed-in yearly amount any more.
+
 ## 2027-01-02 — What the 2025 law does to tax rates on pay
 
 No score moves. The methods page and `docs/VALIDATION.md` have one more check on the view with economic feedback.

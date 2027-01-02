@@ -677,17 +677,20 @@ def test_credibility_for_the_2017_law_prints_its_own_row_beside_the_absent_band(
 
 def test_credibility_for_a_fitted_preset_prints_the_row_beside_the_absent_band():
     """The yearly amount of this one was set to reach its figure, so the row tests nothing."""
-    from fiscal_model.amt import create_repeal_corporate_amt
+    from fiscal_model.app_data import PRESET_POLICIES
+    from fiscal_model.preset_handler import create_policy_from_preset
+    from fiscal_model.preset_ids import label_for_preset_id
 
+    label = label_for_preset_id("international-package")
     credibility = get_credibility_for_result(
-        point_estimate=220.0,
-        policy_name="⚖️ Repeal Corporate AMT (+$222B)",
-        policy=create_repeal_corporate_amt(),
+        point_estimate=-400.0,
+        policy_name=label,
+        policy=create_policy_from_preset(PRESET_POLICIES[label]),
     )
     assert credibility is not None
     assert credibility.mean_abs_pct_error is None
     assert credibility.evidence_type == "no_out_of_sample_benchmark"
-    assert credibility.own_row_policy_id == "repeal_corporate_amt"
+    assert credibility.own_row_policy_id == "biden_full_international"
     assert credibility.own_row_tier == "fitted"
     assert "is not a test of the calculator" in credibility.own_row_caption
 

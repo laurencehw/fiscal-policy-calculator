@@ -14,8 +14,9 @@ What these lock down:
   the engine applies.
 - **The dead exemption branch is alive.** Raising the exemption must lose
   revenue and lower it must raise revenue; both used to score exactly zero.
-- **Which policies carry a typed-in amount.** The two repeals do, for the
-  comparison rows. The extension of the 2017 relief does not.
+- **Which policies carry a typed-in amount.** The repeal on the law before July
+  2025 does, for its comparison row. The extension of the 2017 relief and the
+  corporate repeal (``test_company_minimum_tax.py``) do not.
 """
 
 from __future__ import annotations
@@ -299,32 +300,14 @@ def test_app_default_is_reported():
     assert AMT_APP_MODE == AMT_MODE_REPORTED
     assert AMT_SCORECARD_MODE == AMT_MODE_REPORTED
     assert AMT_HELD_OUT_MODE == AMT_MODE_DERIVED
-    for factory in (
-        create_repeal_individual_amt,
-        create_repeal_corporate_amt,
-        create_increase_amt_exemption,
-    ):
+    for factory in (create_repeal_individual_amt, create_increase_amt_exemption):
         assert factory().mode == AMT_MODE_REPORTED
 
 
-@pytest.mark.parametrize(
-    ("factory", "kwargs", "expected"),
-    [
-        # Lane REVIEW-5 refit the constant to CBO's GDP path.
-        (create_repeal_individual_amt, {"start_year": 2026}, 450.9),
-        (create_repeal_corporate_amt, {}, 219.5),
-    ],
-)
-def test_reported_mode_scores_are_unchanged(factory, kwargs, expected):
-    result = _score(factory(**kwargs))
-    assert result.total_10_year_cost == pytest.approx(expected, abs=0.5)
-
-
-def test_corporate_amt_has_no_derived_year_path():
-    """CAMT keeps its flat base constant; TPC publishes no year path for it."""
-    policy = create_repeal_corporate_amt(mode=AMT_MODE_DERIVED)
-    assert policy.estimate_static_revenue_effect(0.0) == pytest.approx(-22.0)
-    assert policy.get_phase_in_factor(policy.start_year + 3) == 1.0
+def test_reported_mode_score_is_unchanged():
+    """Lane REVIEW-5 refit the constant to CBO's GDP path."""
+    result = _score(create_repeal_individual_amt(start_year=2026))
+    assert result.total_10_year_cost == pytest.approx(450.9, abs=0.5)
 
 
 def test_invalid_mode_is_rejected():

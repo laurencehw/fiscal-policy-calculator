@@ -280,6 +280,8 @@ ECONOMIC_VARIABLES: dict[str, list[str]] = {
     "wages_and_salaries": ["wages_and_salaries"],
     # Business investment in current dollars: structures, equipment and intellectual property.
     "business_investment": ["nonres_fixed_invest"],
+    # Companies' profits before tax, as the national accounts measure them.
+    "corporate_profits": ["corp_profits_adj"],
 }
 
 #: Series CBO prints as percentages that this repository stores as fractions.
@@ -711,8 +713,8 @@ _ECON_HEADER = """\
 # deliberately NOT read here - mixing the two would make a ratio between two
 # years mean something different at each end.
 #
-# Units: nominal_gdp, real_gdp, wages_and_salaries and business_investment in
-# BILLIONS of dollars.
+# Units: nominal_gdp, real_gdp, wages_and_salaries, business_investment and
+# corporate_profits in BILLIONS of dollars.
 # real_gdp_growth, inflation, unemployment, interest_rate_10yr and
 # labor_force_participation are FRACTIONS (CBO prints them as percentages;
 # this file divides by 100 so the values drop straight into

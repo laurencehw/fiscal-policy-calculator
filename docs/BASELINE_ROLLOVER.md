@@ -84,8 +84,8 @@ to how a module reads CBO's tables.
 
 An amount that is typed for one year has to stay with that year when a page's ten years move on. The
 second rehearsal found two pages that would have begun again from the same amount
-([plan](../planning/lanes/REVIEW_rehearsal_january.md)). `tests/test_cbo_edition.py` fails when
-another page does.
+([plan](../planning/lanes/REVIEW_rehearsal_january.md)). Both are worked out or copied year by year
+now, and no page has such an amount. `tests/test_cbo_edition.py` fails when one gets it back.
 
 With `--keep FOLDER` the copy stays, so the website can be built on the made-up projection:
 

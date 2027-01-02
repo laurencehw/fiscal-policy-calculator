@@ -69,7 +69,7 @@ QUOTED_ROW_IDS: tuple[str, ...] = (
     "corporate_28_current_law",  # reconstruction, the row behind the 28% page
     "biden_ctc_2021",
     "biden_estate_reform",  # reconstruction since lane REVIEW-todays-law
-    "repeal_corporate_amt",
+    "repeal_corporate_amt",  # reconstruction since lane REVIEW-last-typed-amounts
     "extend_enhanced_ptc",
     # The reconstruction row the Methodology page explains.
     "ss_donut_250k",

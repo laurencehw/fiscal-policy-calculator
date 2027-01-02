@@ -128,14 +128,14 @@ class TestBidenCTC2021CBORange:
 
 
 class TestRepealCorporateAMTCBORange:
-    """Repealing corporate AMT (fallback-data regression value ~$220B)."""
+    """What companies reported for 2023, carried along CBO's projection of their profits."""
 
     def test_repeal_corporate_amt_cbo_range(self, scorer):
         policy = create_repeal_corporate_amt()
         result = scorer.score_policy(policy)
         total = result.total_10_year_cost
-        assert 210 <= total <= 232, (
-            f"Repeal corporate AMT {total:.0f}B outside regression band [210, 232]"
+        assert 60 <= total <= 75, (
+            f"Repeal corporate AMT {total:.0f}B outside regression band [60, 75]"
         )
 
     def test_repeal_corporate_amt_increases_deficit(self, scorer):

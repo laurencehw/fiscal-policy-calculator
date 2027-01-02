@@ -735,15 +735,20 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "the AMT, and any change in what people do once it is gone.",
     ),
     "amt-repeal-corporate": (
-        "The score is set so that its ten years add up to about what the Joint "
-        "Committee on Taxation expected the tax to raise when it was enacted in "
-        "2022, so a close match with that estimate says little. The yearly "
-        "amounts grow with CBO's projection of the economy, and no company "
-        "accounts are used.",
-        "Tax Foundation's July 2026 estimate of repeal is almost two thirds "
-        "larger.",
-        "Treasury guidance issued since 2022 has eased the tax for some "
-        "companies, and the score does not count that.",
+        "The IRS has counted one year of this tax, 2023, when companies reported "
+        "$5.4 billion. I assume that it stays the same share of companies' "
+        "profits, which CBO projects. Some small companies reported the tax by "
+        "mistake for that year, and their amounts are in the count.",
+        "What a company pays can be taken off its regular tax in later years. The "
+        "IRS has not counted a year with such a credit yet, so I leave it out. "
+        "For that reason ending the tax would cost less than the score.",
+        "The July 2025 law lets companies write off research at once, which "
+        "lowers their regular tax and can bring more of them under this one. "
+        "Treasury notices of 2025 and 2026 eased it again. I count neither.",
+        "The published estimates are several times as large. The Joint "
+        "Committee on Taxation made its estimate in 2022 and the Treasury in "
+        "2024, before these returns had been counted. Tax Foundation's page of "
+        "July 2026 does not explain its amount.",
     ),
     # --- Payroll / Social Security ----------------------------------------
     "ss-cap-90pct": (

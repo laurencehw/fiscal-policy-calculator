@@ -29,7 +29,6 @@ _OPTION_CHECK_ROWS: tuple[tuple[str, str, str], ...] = (
 )
 _TUNED_ROWS: tuple[tuple[str, str, str], ...] = (
     ("biden_ctc_2021", "Biden CTC 2021", "CBO (pub. 57673)"),
-    ("repeal_corporate_amt", "Repeal Corporate AMT", "JCT (JCX-18-22)"),
     ("extend_enhanced_ptc", "Restore ACA Enhanced PTCs", "CBO and JCT (pub. 61734)"),
 )
 _REAL_POLICY_ROWS: tuple[tuple[str, str, str], ...] = (
@@ -37,6 +36,7 @@ _REAL_POLICY_ROWS: tuple[tuple[str, str, str], ...] = (
     ("ss_donut_250k", "SS Donut Hole \\$250K", "CBO (Option 62 alt 2)"),
     ("corporate_28_current_law", "Raise the corporate rate to 28%", "Tax Foundation"),
     ("biden_estate_reform", "For the 99.5 Percent Act (2021 estate bill)", "JCT"),
+    ("repeal_corporate_amt", "Repeal Corporate AMT", "JCT (JCX-18-22)"),
 )
 
 

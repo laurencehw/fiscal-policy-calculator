@@ -311,12 +311,11 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "amt-repeal-corporate": (
         "runner_shape",
-        "app 217.0 vs row 226.6 (4.2%), measured 2026-12-28 when the row moved to "
-        "its figure's own FY2022-2031. The app scores FY2026-2035. Both start from "
-        "the same amount in the first year and let it grow with CBO's nominal GDP, "
-        "which grew faster after 2022. The ten years add up to 12.52 times the "
-        "first one from 2022 and to 11.99 times from 2026. All of it is the window; "
-        "none of it is the policy build.",
+        "app 66.3 vs row 53.9 (23.1%), measured 2027-01-02. The app scores "
+        "FY2026-2035 and the row its figure's own FY2022-2031. Both take the same "
+        "share of companies' profits. The tax began with tax year 2023, so the row's "
+        "first year has none of it, and profits are smaller in its years. All of it "
+        "is the window; none of it is the policy build.",
     ),
     "irs-enforcement-ira": (
         "runner_shape",

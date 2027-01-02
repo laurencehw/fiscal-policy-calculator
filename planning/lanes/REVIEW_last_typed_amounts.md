@@ -93,3 +93,50 @@ The two pages get a pull request each, because the second one waits for the IRS'
   p. 10).
 - `estimate_ptc_cost` had raised the first year of every change by 4% a year, also for ending the credits, which has an amount for each year.
   It adds up the years now. Nothing on the site uses it.
+
+## 7. Before the code for the minimum tax (January 2, 2027, 12:02 UTC)
+
+The owner allowed five IRS files for tax year 2023, and I read them. Nothing is scored yet. What they add to section 4:
+
+- **The IRS prints the tax twice.** Table 11 of the *Corporation Income Tax Returns Complete Report* and Schedule J in Publication 5108
+  (p. 17) have $5,387,400 thousand on 6,738 returns. Part II of Form 4626 (pp. 180 and 181) has $5,274,199 thousand on 5,933 returns.
+  The first is the tax as it stands in what companies owed. The second is the same line on the forms they attached, and some attached
+  none. I take the first. It is 2.1% higher, which adds about $1.4 billion over ten years.
+- **A file of its own.** The table for 2019 to 2022 that the corporate rate pages read stays as it is. Its newest year sets their
+  credit factor, and a rule says that the factor is not reset (`REVIEW_corporate_receipts.md`).
+- **Calendar years.** CBO's profits are for fiscal years. A tax year takes three quarters of its own fiscal year and a quarter of the next.
+- **The comparison** covers fiscal 2022 to 2031 and runs on the projection that all comparisons use. The tax began with 2023, so 2022
+  has nothing.
+- **A check on "the same share of profits".** Companies that print an amount in their annual reports paid $1.09 billion for 2023,
+  $1.14 billion for 2024 and $0.97 billion for 2025 (Ethington, Hoopes and Thornock, Tax Policy Network, July 13, 2026). Nine, nine and
+  seven companies are in these sums, so they say little about the level. They don't show a rise. CBO's profits grow 12% between the
+  same years. This sets no input.
+- **No official projection.** I looked for one in CBO's outlook of February 2026, as far as I could read it, in its report of August 2026
+  on revenue projections, in its report of December 2026 on accuracy, and in the budget's chapter on receipts of April 2026. None prints
+  what this tax is expected to bring in.
+
+The ranges in section 5 stay as they are.
+
+## 8. Outcome for the minimum tax (January 2, 2027)
+
+| | Expected | Came out |
+|---|--:|--:|
+| `amt-repeal-corporate` | +$60B to +$75B | +$66.3B |
+| With economic feedback | +$80B to +$100B | +$86.9B |
+| Comparison `repeal_corporate_amt` | 70% to 80% under the Joint Committee | 75.7% under, a real-policy check |
+| Real-policy checks | 26.7% to 27.1% over 78 | 26.4% over 79 |
+| Tuned to match | 10.5% to 11.5% over 8 | 10.9% over 8 |
+
+- **The real-policy average is below the range** because it started lower. Two rows had moved and one had joined since I wrote the
+  range, and it stood at 25.8% over 78 before this change. This row adds 0.6 points, as expected.
+- **Section 7 says that there is no official projection, and that is wrong.** The Treasury printed one on September 12, 2024: about
+  $250 billion over 2025 to 2034 and $20 billion in 2025, from about 100 companies (press release JY2574). A plan of September 2026
+  had already named it (`R5_h3b_corporate.md`). I found it after the first run. It is a score of the tax, made before these returns had
+  been counted, so it sets nothing. The page and the methods name it. What section 7 says of the four reports it lists holds.
+- **"Owed" became "reported".** I opened the IRS's page on small companies. It says that some of them reported the tax for 2023 although
+  they may not owe it, and that the amount stands on the line that Table 11 adds up. So part of the $5.4 billion may be refunded. No
+  document found says how much.
+- **The typed amount was the last one on a page.** No page rests on a single typed-in yearly amount any more. Four older comparisons
+  still do: `repeal_individual_amt`, `biden_ctc_2021`, `cap_employer_health` and `eliminate_step_up`.
+- Companies' profits joined the table of CBO's forecast (`scripts/fetch_cbo_baseline.py`), from the same file as before. No other
+  line of the table moved.

@@ -324,7 +324,8 @@ STILL_TRUE_OF_AN_OLDER_ONE: tuple[str, ...] = ()
 def test_a_typed_amount_stays_with_its_year_when_a_page_starts_later():
     """The ten years move on with each projection. An amount typed for the first of them doesn't.
 
-    Otherwise a page would begin again from the same amount and put each year too low.
+    Otherwise a page would begin again from the same amount and put each year too low. No page
+    has such an amount since January 2, 2027. One that gets it back has to pass this.
     """
     typed = []
     for label, data in PRESET_POLICIES.items():
@@ -340,7 +341,7 @@ def test_a_typed_amount_stays_with_its_year_when_a_page_starts_later():
                 for first in (2026, 2027)
             )
         assert later[:-1] == pytest.approx(earlier[1:]), label
-    assert typed == ["amt-repeal-corporate"]
+    assert typed == []
 
 
 def test_no_page_names_a_projection_the_site_has_left():

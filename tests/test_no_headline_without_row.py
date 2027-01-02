@@ -206,13 +206,15 @@ def test_the_tier_composition_is_what_the_lane_registered():
     works the $50 carbon tax out from emissions: 6 / 54. Lane REVIEW-gift-limit works the
     limit on gifts to charity out on tax returns: 5 / 55. Lane
     REVIEW-clean-energy-credits works ending the clean-energy credits out from what the
-    Treasury says each of them costs: 4 / 56.
+    Treasury says each of them costs: 4 / 56. Lane REVIEW-clean-energy-left added a page:
+    4 / 57. Lane REVIEW-last-typed-amounts works ending the company minimum tax out from
+    what companies reported for 2023: 3 / 58.
     """
     counts: dict[str, int] = {}
     for preset_id in PRESET_ID_TO_SCORECARD_ID:
         tier = get_validation_badge(preset_id)["tier"]
         counts[tier] = counts.get(tier, 0) + 1
-    assert counts == {"fitted": 4, "reconstruction": 57, "out_of_sample": 1}
+    assert counts == {"fitted": 3, "reconstruction": 58, "out_of_sample": 1}
 
 
 def test_the_three_tiers_are_never_collapsed_into_one_claim():
@@ -371,9 +373,10 @@ def _context(preset_id: str) -> str:
 
 
 def test_confidence_is_keyed_to_the_tier_not_to_score_map_membership():
-    # Cap elimination until lane REVIEW-SS-cap took its constant away, and the estate
-    # exemption until lane REVIEW-law-of-2017-from-returns worked it out.
-    fitted = _context("amt-repeal-corporate")
+    # Cap elimination until lane REVIEW-SS-cap took its constant away, the estate
+    # exemption until lane REVIEW-law-of-2017-from-returns worked it out, and the company
+    # minimum tax until lane REVIEW-last-typed-amounts did.
+    fitted = _context("international-package")
     reconstruction = _context("stock-buyback-tax-4pct")
     # Lane R2 retired medicare-surcharge-2pp's row, so the out-of-sample
     # exemplar is now the one Tier 1 preset whose target is a printed document

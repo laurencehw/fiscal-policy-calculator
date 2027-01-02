@@ -87,7 +87,6 @@ class TestConstants:
         assert isinstance(CORPORATE_AMT, dict)
         assert CORPORATE_AMT["rate"] == 0.15
         assert CORPORATE_AMT["threshold"] > 0
-        assert CORPORATE_AMT["revenue_per_year"] > 0
 
 
 # =============================================================================

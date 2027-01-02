@@ -42,7 +42,8 @@ does, and ``current_law`` mode reads it:
 Corporate AMT (IRA 2022, permanent):
 - 15% on adjusted financial statement income
 - Applies to corps with $1B+ avg annual income
-- Revenue: ~$22B/year
+- Companies reported $5.4B of it for tax year 2023, the only year the IRS has
+  counted; ``company_minimum_tax.py`` works out the other years
 
 Scoring modes
 -------------
@@ -50,9 +51,10 @@ Every policy in this module carries a ``mode``. ``reported`` scores the fitted
 ``annual_revenue_change_billions`` constant and is the default; ``derived``
 ignores it and prices the policy from the published year-indexed AMT path in
 ``data_files/amt/tpc_t25_0049_aggregate_amt.csv`` through the module's own
-exemption machinery; ``current_law`` scores a full repeal as the tax CBO
-projects under today's law. See the SCORING MODES block below for which path
-each caller takes and why.
+exemption machinery; ``current_law`` scores a full repeal as the tax that
+today's law would bring in: CBO's projection for the individual AMT, and the
+IRS's count of 2023 carried along CBO's projection of profits for the corporate
+one. See the SCORING MODES block below for which path each caller takes and why.
 """
 
 import csv
@@ -64,7 +66,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import cbo_income_detail
+from . import cbo_income_detail, company_minimum_tax
 from .edition import current_edition
 from .policies import PolicyType, TaxPolicy
 from .receipts_timing import MINIMUM_TAX, TimedPart
@@ -90,8 +92,9 @@ AMT_MODE_REPORTED = "reported"
 #: path (TPC T25-0049) through this module's own exemption machinery.
 AMT_MODE_DERIVED = "derived"
 
-#: Score a full individual repeal as the AMT CBO projects under today's law,
-#: year by year (planning/lanes/REVIEW_todays_law.md).
+#: Score a full repeal as the tax that today's law would bring in, year by year
+#: (planning/lanes/REVIEW_todays_law.md for the individual AMT,
+#: REVIEW_last_typed_amounts.md for the corporate one, which has no other mode).
 AMT_MODE_CURRENT_LAW = "current_law"
 
 AMT_MODES = (AMT_MODE_REPORTED, AMT_MODE_DERIVED, AMT_MODE_CURRENT_LAW)
@@ -100,16 +103,10 @@ AMT_MODES = (AMT_MODE_REPORTED, AMT_MODE_DERIVED, AMT_MODE_CURRENT_LAW)
 #: liability by calendar year.
 AMT_PROJECTION_SERIES = "rev_iit_tax_amt"
 
-#: The default (Decision 1). It decides the score of the two repeals that still
-#: carry a typed-in amount, and both amounts reproduce the figure they are
-#: compared with, so how close they come is bookkeeping:
-#:
-#: ===========================  ===========  ==========  =========
-#: Benchmark                    Target       Reported    Derived
-#: ===========================  ===========  ==========  =========
-#: ``repeal_individual_amt``    $450B        +0.2%       +110.9%
-#: ``repeal_corporate_amt``     $220B        -0.2%       +21.3%
-#: ===========================  ===========  ==========  =========
+#: The default (Decision 1). It decides the score of the one repeal that still
+#: carries a typed-in amount, ``repeal_individual_amt``. The amount reproduces the
+#: $450B that the row is compared with (+0.2%), so how close it comes is
+#: bookkeeping. The derived path scores the row at +110.9%.
 #:
 #: The site's individual repeal asks for ``current_law``, and the extension of
 #: the 2017 relief defaults to ``derived``.
@@ -122,7 +119,7 @@ AMT_APP_MODE = AMT_MODE_REPORTED
 AMT_HELD_OUT_MODE = AMT_MODE_DERIVED
 
 #: What the scorecard scores unless a scenario names its own mode. Flipping it
-#: would reach only the two repeals above. ``repeal_individual_amt`` is a locked
+#: would reach only the repeal above. ``repeal_individual_amt`` is a locked
 #: id in ``validation/holdout.py`` and derived scores it at +110.9%, which fails
 #: strict readiness. Its $450B has no document behind it: the search recorded in
 #: ``validation/benchmark_sources.py`` found no published score of a repeal on
@@ -161,7 +158,6 @@ TYPED_AMOUNT_YEAR = 2026
 CORPORATE_AMT = {
     "rate": 0.15,  # 15% book minimum tax
     "threshold": 1_000_000_000,  # $1B average annual income
-    "revenue_per_year": 22.0,  # ~$22B/year (CBO)
 }
 
 # Baseline data
@@ -872,8 +868,9 @@ class AMTPolicy(TaxPolicy):
     level, and it reaches the scoring engine through
     :meth:`get_phase_in_factor` — see that method for why.
 
-    ``current_law`` prices a full individual repeal and nothing else: the loss
-    in each year is what CBO projects the tax to collect.
+    ``current_law`` prices a full repeal and nothing else. The loss in each year
+    is what CBO projects the individual AMT to collect, or what
+    :mod:`fiscal_model.company_minimum_tax` works out for the corporate one.
     """
 
     # AMT type
@@ -931,10 +928,10 @@ class AMTPolicy(TaxPolicy):
             raise ValueError(
                 f"mode must be one of {AMT_MODES}, got {self.mode!r}"
             )
-        if self.mode == AMT_MODE_CURRENT_LAW and not (
-            self.amt_type == AMTType.INDIVIDUAL and self.repeal_individual_amt
-        ):
-            raise ValueError("current_law mode prices a full individual AMT repeal only")
+        corporate = self.amt_type == AMTType.CORPORATE
+        full_repeal = self.repeal_corporate_amt if corporate else self.repeal_individual_amt
+        if self.mode == AMT_MODE_CURRENT_LAW and not full_repeal:
+            raise ValueError("current_law mode prices a full repeal only")
         super().__post_init__()
 
     def get_exemption_for_year(
@@ -1096,16 +1093,6 @@ class AMTPolicy(TaxPolicy):
         reform = self.get_rate_for_tier(1) + self.get_rate_for_tier(2)
         return reform / baseline if baseline else 1.0
 
-    def _corporate_static_effect(self) -> float:
-        """Corporate AMT (CAMT) annual effect, in billions."""
-        if self.repeal_corporate_amt:
-            return -CORPORATE_AMT["revenue_per_year"]
-        if self.rate_change != 0:
-            return CORPORATE_AMT["revenue_per_year"] * (
-                self.rate_change / CORPORATE_AMT["rate"]
-            )
-        return 0.0
-
     def scores_by_year(self) -> bool:
         return self.mode == AMT_MODE_CURRENT_LAW or super().scores_by_year()
 
@@ -1117,7 +1104,13 @@ class AMTPolicy(TaxPolicy):
         return min(int(self.start_year), TYPED_AMOUNT_YEAR)
 
     def current_law_effect(self, year: int) -> float:
-        """Revenue lost by repeal in ``year``: all the AMT CBO projects, $B."""
+        """Revenue lost by repeal in ``year``: all of the tax on today's law, $B.
+
+        ``year`` is a tax year for the individual AMT, whose arrival
+        :meth:`timed_parts` spreads, and a fiscal year for the corporate one.
+        """
+        if self.amt_type == AMTType.CORPORATE:
+            return -company_minimum_tax.receipts(year, from_tax_year=self.start_year)
         projected = cbo_income_detail.series(current_edition(), AMT_PROJECTION_SERIES)
         if year not in projected:
             raise ValueError(f"CBO's AMT projection does not cover {year}")
@@ -1251,7 +1244,7 @@ class AMTPolicy(TaxPolicy):
             return self.annual_revenue_change_billions
 
         if self.amt_type == AMTType.CORPORATE:
-            return self._corporate_static_effect()
+            raise ValueError("only ending the corporate minimum tax can be scored")
 
         return self.derived_anchor_effect()
 
@@ -1375,13 +1368,12 @@ def create_repeal_individual_amt(
 def create_repeal_corporate_amt(
     start_year: int = 2025,
     duration_years: int = 10,
-    mode: str = AMT_APP_MODE,
 ) -> AMTPolicy:
     """
-    Create policy to repeal the corporate AMT (book minimum tax).
+    End the corporate minimum tax (CAMT) from tax year ``start_year``.
 
-    The 15% corporate AMT was enacted in IRA 2022 and is permanent.
-    Repealing would cost ~$22B/year in lost revenue.
+    The loss is the tax that companies reported for 2023, carried along CBO's
+    projection of their profits (:mod:`fiscal_model.company_minimum_tax`).
     """
     return AMTPolicy(
         name="Repeal Corporate AMT",
@@ -1391,12 +1383,9 @@ def create_repeal_corporate_amt(
         repeal_corporate_amt=True,
         timing_elasticity=0.0,
         avoidance_elasticity=0.0,
-        # Calibrated: ~$220B over 10 years. Refit by lane REVIEW-5 from -19.2
-        # (flat 3%) to the vintage's nominal GDP path (x 11.4639 / 12.1289).
-        annual_revenue_change_billions=-18.1,
         start_year=start_year,
         duration_years=duration_years,
-        mode=mode,
+        mode=AMT_MODE_CURRENT_LAW,
     )
 
 
@@ -1561,6 +1550,7 @@ def estimate_amt_revenue(policy: AMTPolicy) -> dict:
 
     The engine's score counts the money in the fiscal year it arrives
     (:mod:`fiscal_model.receipts_timing`), so its ten years hold a little less.
+    The corporate repeal is in fiscal years here as well.
 
     Returns dict with:
         - annual_static: Average annual static effect

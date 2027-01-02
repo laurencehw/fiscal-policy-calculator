@@ -10,11 +10,7 @@ This is the one list of what comes next for the Fiscal Policy Calculator, last r
 Each item is one pull request. One that can move a score starts with a plan in [`lanes/`](lanes/) that
 is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rules.
 
-1. **The last typed amount.** Ending the minimum tax on large companies carries $18.1 billion for fiscal 2026,
-   set so that ten years come to what the Joint Committee on Taxation expected in 2022. The IRS published its
-   first tables of that tax last fall, for tax year 2023, and they seem to show a small part of what was expected.
-   The page should rest on them ([plan](lanes/REVIEW_last_typed_amounts.md), section 4).
-2. **Who claims tips and overtime.** Inside the Treasury's three bands of income everyone has the same chance
+1. **Who claims tips and overtime.** Inside the Treasury's three bands of income everyone has the same chance
    and every claim the same size. The Tax Policy Center gives the highest fifth of families nearly twice the
    share of both deductions. The Census Bureau's monthly survey asks who usually gets overtime pay, tips or
    commissions, which could replace the assumption ([plan](lanes/REVIEW_temporary_deductions.md)). For 2025 to
@@ -41,6 +37,10 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 - **Early in 2027.** CBO publishes its projections for 2027 to 2037. The steps are in
   [`docs/BASELINE_ROLLOVER.md`](../docs/BASELINE_ROLLOVER.md). The last rehearsal was on January 2. Run
   `scripts/rehearse_new_edition.py` again if a method changes before that day.
+- **About September 2027.** The IRS posts its counts of companies' returns for tax year 2024 (Table 11 and
+  Publication 5108). The page on ending the minimum tax on large companies starts from 2023, the only year
+  counted so far, so it gets a second one. Companies may also show the first credits for tax paid before, which
+  the page leaves out ([plan](lanes/REVIEW_last_typed_amounts.md)).
 
 ## Waiting for the owner
 
@@ -195,8 +195,8 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   the 2025 law it is close ([plan](lanes/REVIEW_economic_feedback.md)).
 - **Work on half of the pages.** The view with economic feedback counts a change in work only where the household
   file can run both laws, or where CBO has studied the whole law. The other pages say that they count
-  none. CBO has published responses for some benefits as well (working paper 2026-06, table 3), and no
-  page uses them yet.
+  none. The one benefit for which CBO's working paper 2026-06 (table 3) prints responses is Medicaid, and no
+  page is on Medicaid.
 - **Gains at death.** The yearly amount is well below what CBO's option implies. The owner decided in
   November 2026 to keep it.
 - **The first money of a tax change.** For one step from a deduction to a cap, CBO's own yearly amounts

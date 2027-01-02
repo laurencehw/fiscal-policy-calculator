@@ -1,0 +1,29 @@
+# The minimum tax on large companies (IRC section 55(b)(2)) for tax year 2023, its first year.
+#
+# Source: IRS, Statistics of Income Division. Accounting periods that ended between July 2023 and
+#   June 2024. Read January 2, 2027. Money amounts are in THOUSANDS of dollars, as printed.
+#   table_11: Corporation Income Tax Returns Complete Report, Table 11, column "All sectors", row 39,
+#     https://www.irs.gov/pub/irs-soi/23co11ccr.xlsx
+#   Publication 5108 (Rev. 9-2026), "Corporation Income Tax Returns Line Item Estimates",
+#     https://www.irs.gov/pub/irs-pdf/p5108.pdf, by page as printed
+#
+# THE TAX IS PRINTED TWICE. Table 11 and Schedule J have the tax that stands on the return. Part II
+# of Form 4626 has the same line on the attached forms, and some returns had none. fiscal_model/
+# company_minimum_tax.py reads table_11. The other lines are here to check it against.
+#
+# MISTAKES ARE IN IT. The IRS says that some small companies reported this tax for 2023 although
+# they may not owe it ("Small corporate taxpayers who reported Corporate Alternative Minimum Tax for
+# tax year 2023", irs.gov). Neither document says how much of the amount that is.
+#
+# WHY A FILE OF ITS OWN. soi_table11_corporate_tax_items.csv ends with tax year 2022, and its last
+# year sets the credit factor of the corporate rate pages, which is not reset
+# (planning/lanes/REVIEW_corporate_receipts.md).
+line,returns,amount_thousands,document,place
+table_11,,5387400,Complete Report Table 11,row 39
+schedule_j_line_3,6738,5387400,Publication 5108,p. 17
+form_4626_line_6_income,5939,92275049,Publication 5108,pp. 180-181
+form_4626_line_7_at_15_percent,5890,14811415,Publication 5108,pp. 180-181
+form_4626_line_8_foreign_tax_credit,91,1789131,Publication 5108,pp. 180-181
+form_4626_line_9_tentative_minimum_tax,5933,12355387,Publication 5108,pp. 180-181
+form_4626_line_12_regular_tax_and_beat,3137,7183038,Publication 5108,pp. 180-181
+form_4626_line_13_minimum_tax,5933,5274199,Publication 5108,pp. 180-181

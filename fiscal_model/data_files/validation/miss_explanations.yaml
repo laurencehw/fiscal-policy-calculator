@@ -212,10 +212,12 @@
 # 2027-01-01, lane REVIEW-temporary-deductions: the four deductions that end after 2028 are
 # worked out family by family. The reason that the approved note on keep_senior_deduction gave is
 # gone, and a third of the gap is left, so a new note arrives as a draft, with the old words kept
-# in a comment. The notes on the other three stay as they are.
+# in a comment. The notes on the other three stay as they are. The owner's merge of pull request
+# 491 approved it on 2027-01-02.
 # 2027-01-01, lane REVIEW-gift-limit: the limit on gifts to charity is worked out on tax returns, so
 # cap_charitable is a test again. Both reasons in its approved note were about the amount that was set
-# by hand, so a new note arrives as a draft, with the old words kept in a comment.
+# by hand, so a new note arrives as a draft, with the old words kept in a comment. The owner's
+# merge of pull request 494 approved it on 2027-01-02.
 # 2027-01-02, lane REVIEW-clean-energy-credits: the clean-energy credits are worked out from
 # the Treasury's list of what each one costs. repeal_ira_credits leaves the tuned group and
 # arrives as a draft. The approved note on repeal_ev_credits came out, because its gap fell
@@ -358,8 +360,8 @@ entries:
 
   cap_charitable:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2027-01-02"
     # Approved on 2026-12-29 and replaced on 2027-01-01, when the limit was worked out on tax returns: "The yearly amount was set by hand so that the score would land on $200B with a response of 40 percent. The response is now 22 percent, from the Congressional Research Service's review of studies of giving." and "Since then 40 percent of each year's tax arrives in the next fiscal year, so part of the last year's falls outside the ten years." with "The $200B figure has no document behind it that I could find."
     needs: null
     causes:
@@ -747,8 +749,8 @@ entries:
 
   keep_senior_deduction:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2027-01-02"
     # The note until 2027-01-01, approved on 2026-12-21, named only base_definition_gap: "I hold
     # the average deduction at its 2025 level, which overstates the cost as incomes rise into the
     # phase-out. I have not measured how much of the gap that explains." The score now follows the
@@ -885,6 +887,18 @@ entries:
           - known_limitations
           - source_note
           - target_note
+  repeal_corporate_amt:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: baseline_vintage
+        summary: "The Joint Committee made its estimate in August 2022, before anybody had paid the tax, and expected $34.7 billion in the first fiscal year. I start from the $5.4 billion that companies reported for 2023, so every year is smaller."
+        share_note: null
+        drawn_from:
+          - known_limitations
+
   repeal_ira_credits:
     tier: reconstruction
     status: draft

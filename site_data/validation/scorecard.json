@@ -1,11 +1,11 @@
 {
   "total_entries": 144,
-  "within_5pct": 53,
-  "within_10pct": 81,
-  "within_15pct": 91,
-  "within_20pct": 98,
+  "within_5pct": 52,
+  "within_10pct": 80,
+  "within_15pct": 90,
+  "within_20pct": 97,
   "direction_match": 144,
-  "poor": 46,
+  "poor": 47,
   "by_tier": {
     "out_of_sample": {
       "n": 54,
@@ -14,15 +14,15 @@
       "within_15pct": 47
     },
     "fitted": {
-      "n": 9,
-      "mean_abs_percent_difference": 9.872472873,
-      "median_abs_percent_difference": 0.1958715232,
-      "within_15pct": 7
+      "n": 8,
+      "mean_abs_percent_difference": 10.8565015,
+      "median_abs_percent_difference": 0.1525301301,
+      "within_15pct": 6
     },
     "reconstruction": {
-      "n": 78,
-      "mean_abs_percent_difference": 25.80475049,
-      "median_abs_percent_difference": 15.60683908,
+      "n": 79,
+      "mean_abs_percent_difference": 26.43696364,
+      "median_abs_percent_difference": 15.62392159,
       "within_15pct": 37
     },
     "retired": {
@@ -39,8 +39,8 @@
   "ratings_breakdown": {
     "Acceptable": 17,
     "Good": 28,
-    "Poor": 46,
-    "Excellent": 53
+    "Poor": 47,
+    "Excellent": 52
   },
   "provenance_breakdown": {
     "line_item": 121,
@@ -116,11 +116,11 @@
     },
     "AMT": {
       "n": 4,
-      "mean_abs_percent_difference": 31.34449606,
-      "within_15pct": 2,
+      "mean_abs_percent_difference": 49.7818324,
+      "within_15pct": 1,
       "ratings": {
-        "Poor": 2,
-        "Excellent": 2
+        "Poor": 3,
+        "Excellent": 1
       }
     },
     "PTC": {
@@ -1391,20 +1391,24 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2022-08",
       "benchmark_url": "https://www.jct.gov/getattachment/efcca154-9fc1-4e72-83c0-d78b9e7372eb/x-18-22.pdf",
-      "model_10yr_billions": 226.6445418,
-      "difference_billions": 4.444541843,
-      "percent_difference": 2.000243854,
-      "abs_percent_difference": 2.000243854,
-      "rating": "Excellent",
+      "model_10yr_billions": 53.88441275,
+      "difference_billions": -168.3155873,
+      "percent_difference": -75.74958922,
+      "abs_percent_difference": 75.74958922,
+      "rating": "Poor",
       "direction_match": true,
-      "known_limitations": [],
-      "notes": "Repeal 15% book minimum tax from IRA 2022",
+      "known_limitations": [
+        "The published figure is what the Joint Committee expected in August 2022, before anybody had paid the tax. It has $34.7 billion for fiscal 2023. Companies reported $5.4 billion for tax year 2023.",
+        "What a company pays can be taken off its regular tax in later years. The IRS has not counted such a year yet, and the calculator leaves it out.",
+        "Treasury notices have eased the tax since 2022, and the July 2025 law changed companies' regular tax. Neither is in the calculation."
+      ],
+      "notes": "What companies reported for tax year 2023 (IRS, Table 11), kept at the same share of their profits in CBO's February 2026 projection. The tax began with 2023, so fiscal 2022 has none. Nothing fitted.",
       "scored_window": "FY2022-2031",
       "scored_baseline": "February 2026",
       "provenance": "line_item",
       "target_is_published": true,
-      "calibrated_to_target": true,
-      "declared_calibrated_to_target": true,
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
       "carried_from_published": false,
       "target_revision_id": "repeal_corporate_amt.v2",
       "superseded_10yr_billions": 220.0,
@@ -1417,7 +1421,7 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": "Fiscal Years 2022 - 2031 [Millions of Dollars] — Part 1 - Corporate Tax Reform - Corporate Alternative Minimum Tax (tyba 12/31/22) (p. 1)",
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "$222,248 million as enacted. Until 2027-01-01 the row carried it rounded to $220B. The record's source string said 'CBO'; the estimate is JCT's and is corrected here.",
+      "sourcing_note": "$222,248 million as enacted. Until 2027-01-01 the row carried it rounded to $220B. The record's source string said 'CBO'; the estimate is JCT's and is corrected here. Until 2027-01-02 the calculator's yearly amount was set to reach it. The table has $34,679 million for fiscal 2023, and companies reported $5,387 million for tax year 2023 (IRS, Corporation Income Tax Returns Complete Report, Table 11).",
       "scope_differs": "",
       "offsetting_gaps": "",
       "budget_window": "FY2022-2031",
@@ -7207,6 +7211,25 @@
           "The row stays on the relief alone because it is the only test of the archived page, which is scored that way."
         ],
         "holdout_status": "calibration_reference"
+      }
+    },
+    {
+      "surface": "revenue_scorecard",
+      "severity": "warn",
+      "policy_id": "repeal_corporate_amt",
+      "category": "AMT",
+      "rating": "Poor",
+      "message": "repeal_corporate_amt has a Poor revenue scorecard rating.",
+      "details": {
+        "reason": "documented_or_generic_poor",
+        "direction_match": true,
+        "abs_percent_difference": 75.74958922,
+        "known_limitations": [
+          "The published figure is what the Joint Committee expected in August 2022, before anybody had paid the tax. It has $34.7 billion for fiscal 2023. Companies reported $5.4 billion for tax year 2023.",
+          "What a company pays can be taken off its regular tax in later years. The IRS has not counted such a year yet, and the calculator leaves it out.",
+          "Treasury notices have eased the tax since 2022, and the July 2025 law changed companies' regular tax. Neither is in the calculation."
+        ],
+        "holdout_status": "post_lock_holdout"
       }
     },
     {

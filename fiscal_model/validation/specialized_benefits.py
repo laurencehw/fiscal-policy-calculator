@@ -26,8 +26,8 @@ def validate_amt_policy(
         verbose: Print the year-by-year breakdown.
         mode: ``fiscal_model.amt``'s ``AMT_MODE_REPORTED`` (the fitted annual),
             ``AMT_MODE_DERIVED`` (the published year-indexed path on the law
-            before July 2025) or ``AMT_MODE_CURRENT_LAW`` (CBO's projection of
-            the tax on today's law). ``None`` uses the scenario's own
+            before July 2025) or ``AMT_MODE_CURRENT_LAW`` (what the tax brings
+            in on today's law). ``None`` uses the scenario's own
             ``"mode"``, or :data:`~fiscal_model.amt.AMT_SCORECARD_MODE` where
             it names none; ``run_amt_loo`` passes
             :data:`~fiscal_model.amt.AMT_HELD_OUT_MODE` for the rows with a
@@ -136,7 +136,7 @@ def validate_all_amt(verbose: bool = True) -> list[ValidationResult]:
         print("")
         print("Corporate AMT (CAMT from IRA 2022):")
         print("  - 15% book minimum tax on $1B+ corporations")
-        print("  - Revenue: ~$22B/year")
+        print("  - Companies reported $5.4B for tax year 2023 (IRS)")
 
     return results
 

@@ -223,12 +223,14 @@ def test_leakage_guard_excludes_target_restating_constants(suite):
     """
     Cases whose 'base data' is the published target restated are excluded.
 
-    ``repeal_corporate_amt`` ($22B/yr vs $220B, its figure until 2027) and ``eliminate_step_up``
-    ($50B/yr vs $500B) both fail this check by construction. ``expand_niit``
+    ``eliminate_step_up`` ($50B/yr vs $500B) fails this check by construction. ``expand_niit``
     is excluded by hand: it repeats the CBO estimate it is compared with.
+    ``repeal_corporate_amt`` failed it too while its amount was typed in. It is worked out now,
+    and the real-policy checks count its gap, so it does not come in here.
     """
-    excluded_ids = {c.case_id for c in suite.excluded_cases}
-    assert {"expand_niit", "repeal_corporate_amt", "eliminate_step_up"} <= excluded_ids
+    excluded = {c.case_id: c for c in suite.excluded_cases}
+    assert {"expand_niit", "repeal_corporate_amt", "eliminate_step_up"} <= set(excluded)
+    assert "until it was worked out" in excluded["repeal_corporate_amt"].exclusion_reason
 
 
 def test_the_social_security_cap_rows_have_nothing_to_hold_out(suite):

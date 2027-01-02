@@ -20,17 +20,17 @@ to households and to the economy, and shows how its estimates compare with publi
 - **The first version**, a Streamlit app (`app.py`, `app_pages/`, `components/`,
   `fiscal_model/ui/`, `classroom_app.py`), still runs behind a "moved" banner. It gets no new
   features, but what it says has to stay true and its tests have to pass. Running it rewrites
-  `fiscal_model/data_files/bills.db`. Restore that file.
-- **What comes next** is in `planning/ROADMAP.md`, and only there.
+  `fiscal_model/data_files/bills.db`: restore it.
+- **What comes next** is only in `planning/ROADMAP.md`.
 
 ## Commands
 
 ```bash
 pip install -r requirements.txt
 
-# Python tests, about 8,400. Leave ANTHROPIC_API_KEY unset, as CI does: some tests would call the API.
+# Python tests, about 8,400. Leave ANTHROPIC_API_KEY unset, as CI does: some would call the API.
 ANTHROPIC_API_KEY= python -m pytest tests/ -q -n 4
-ANTHROPIC_API_KEY= python -m pytest -m e2e tests/e2e -q      # the older app in a real browser
+ANTHROPIC_API_KEY= python -m pytest -m e2e tests/e2e -q  # the older app in a real browser
 
 # Lint, and the blocking type check. CI also runs it on Python 3.10, where NumPy's types are
 # narrower: annotate an array variable that is assigned twice.
@@ -41,7 +41,7 @@ mypy $(grep -v '^#' mypy.gate.txt | grep -v '^[[:space:]]*$')
 # kind of page at phone and computer width.
 npm ci && npm test && npm run typecheck && npm run build
 
-# The accuracy limits, as .github/workflows/validation-dashboard.yml runs them
+# The accuracy limits, as in .github/workflows/validation-dashboard.yml
 python scripts/cold_holdout.py --max-mean-error 10 --min-within-25pct 48
 python scripts/cold_holdout.py --max-class-mean-error \
   agi_inclusive_surtax=15 ordinary_rate_change=7 capital_gains=24 corporate=11 \
@@ -49,17 +49,17 @@ python scripts/cold_holdout.py --max-class-mean-error \
   carbon_tax=9
 python scripts/run_loo.py --donor-matrix --max-mean-error 75
 
-# Every comparison by kind, the "Who pays" checks, and the release check
+# Every comparison, the "Who pays" checks, the release check
 python scripts/run_validation_dashboard.py
 python scripts/distribution_tests.py
 python scripts/check_readiness.py --strict
 
 # Made by scripts, never by hand
-python scripts/build_validation_headline.py    # the count in the footer; run it before the next one
-python scripts/build_current_evidence.py       # the accuracy figures, here and in the documents
-python scripts/derive_policy_tags.py           # the who-pays labels that pick Build's packages
-python scripts/export_static.py                # site_data/
-python scripts/site_snapshots.py --verify      # the chain of dated records inside it
+python scripts/build_validation_headline.py  # the count in the footer; run it before the next one
+python scripts/build_current_evidence.py     # the accuracy figures, here and in the documents
+python scripts/derive_policy_tags.py         # the who-pays labels that pick Build's packages
+python scripts/export_static.py              # site_data/
+python scripts/site_snapshots.py --verify    # the chain of dated records inside it
 
 # Score one proposal
 python -c "from fiscal_model import FiscalPolicyScorer, TaxPolicy, PolicyType; s = FiscalPolicyScorer(); print(s.score_policy(TaxPolicy(name='test', description='+1pp at 400K', policy_type=PolicyType.INCOME_TAX, rate_change=0.01, affected_income_threshold=400000)))"
@@ -119,12 +119,12 @@ where it also writes every comparison (`scripts/validation_tables.py`).
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 54 | 8.7% | 5.8% | 47 | 49 |
-| Real-policy checks (`reconstruction`) | 78 | 25.8% | 15.6% | 37 | 49 |
-| Tuned to match (`fitted`) | 9 | 9.9% | 0.2% | 7 | 7 |
+| Real-policy checks (`reconstruction`) | 79 | 26.4% | 15.6% | 37 | 49 |
+| Tuned to match (`fitted`) | 8 | 10.9% | 0.2% | 6 | 6 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 34.9% over 81. Another 3 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 25.9% over 81.
-- **Gaps above 100%.** 3 of the 78 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 20.6%.
-- **Published figures.** Of the 141 comparisons that count, 135 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.7% (75 of them) and the tuned ones 14.1% (6).
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.4% over 82. Another 3 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.5% over 82.
+- **Gaps above 100%.** 3 of the 79 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.3%.
+- **Published figures.** Of the 141 comparisons that count, 135 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.4% (76 of them) and the tuned ones 16.5% (5).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 43.0% off on average. Only 3 of them had a typed-in amount to take away, and those average 68.2%.
 - **"Who pays".** Against nine published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.9 for ending the one for gifts, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
@@ -235,7 +235,8 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   (`REVIEW_congress_buyback_tax.md`).
 - The carbon tax follows CBO's model on EIA's emissions and prices (`scripts/build_energy_inputs.py`).
   When it arrives follows two taxes on coal, not CBO (`REVIEW_carbon_tax_arrival.md`).
-- Clean-energy credits cost what the Treasury's list says (`REVIEW_clean_energy_credits.md`).
+- Clean-energy credits cost what the Treasury's list says (`REVIEW_clean_energy_credits.md`), and the
+  company minimum tax brings what the IRS counted for 2023 (`REVIEW_last_typed_amounts.md`).
 - What is already law is not a saving (`REVIEW_drug_pages_todays_law.md`).
 - IRS money is compared only with figures after its cost (`REVIEW_irs_funding.md`).
 - What a payroll tax costs in other taxes depends on whose pay it is taken from (`payroll_offset.py`).
@@ -260,8 +261,7 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - A payroll tax table goes by each person's pay (`pay_by_income.py`). For these tables alone the household
   file is weighted to the IRS's wages, self-employment tax and extra Medicare tax by class of income. The
   tables of Penn Wharton and the Treasury are checks and set nothing (`REVIEW_who_pays_payroll.md`).
-- Every surface takes the view with economic feedback from `dynamic_view.run_dynamic_view`. There is
-  no second one.
+- Every surface takes the view with economic feedback from `dynamic_view.run_dynamic_view`.
 - The responses in that view are ones CBO printed, each with its page in `data_files/economic_feedback/`.
   CBO's own estimates for three laws stand beside it (`validation/feedback_checks.py`) and set no number
   in it. A page that can't work out how much people would work counts no change and says so
@@ -291,9 +291,8 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   `KNOWN_SCORES`.
 - The daily and monthly cost caps are checked before every request, a turn makes at most four
   rounds of tool calls, and a citation without a source is taken out. On Vercel, Ask refuses every
-  paid call unless the shared store is set (`assistant/shared_ledger.py`). The settings are
-  environment variables (`assistant/rate_limit.py`). The rules for a note are in
-  `assistant/knowledge/README.md`.
+  paid call unless the shared store is set (`assistant/shared_ledger.py`). Settings
+  are in `assistant/rate_limit.py`, the rules for a note in `assistant/knowledge/README.md`.
 
 **Traps**
 - A new field on the `Policy` base class changes the hash in every shared link. A method does not.
@@ -319,10 +318,10 @@ Paths are under `fiscal_model/` unless they start with another folder.
 | CBO's projection | `edition.py`, `projections_by_date.py`, `baseline.py`, `cbo_baseline_data.py`, `cbo_income_detail.py`, `cbo_revenue_detail.py`, `cbo_tax_parameters.py` |
 | Income taxes | `rate_base.py`, `surtax.py`, `income_classes.py`, `tax_exemption.py`, `standard_deduction.py`, `keep_your_pay.py`, `additional_deductions.py`, `tcja.py`, `law_of_2017.py`, `amt.py`, `salt_itemizers.py`, `mortgage_interest.py`, `charitable_gifts.py`, `itemized_deductions.py`, `tax_expenditures_core.py`, `temporary_deductions.py`, `data/irs_soi.py`, `data/capital_gains.py` |
 | Credits, health, drugs | `credits_core.py`, `credits_current_law.py`, `monthly_child_credit.py`, `cbo_population.py`, `ptc.py`, `employer_health_limit.py`, `pharma.py` |
-| Companies and trade | `corporate.py`, `bonus_depreciation.py`, `buyback_tax.py`, `foreign_income.py` (before 2026: `international.py`), `trade.py`, `tariff_model.py`, `carbon_tax.py`, `climate.py` |
+| Companies and trade | `corporate.py`, `bonus_depreciation.py`, `buyback_tax.py`, `company_minimum_tax.py`, `foreign_income.py` (before 2026: `international.py`), `trade.py`, `tariff_model.py`, `carbon_tax.py`, `climate.py` |
 | Payroll, estates, the IRS | `payroll.py`, `payroll_offset.py`, `social_security/`, `estate.py`, `estate_receipts.py`, `enforcement.py` |
 | Spending | `spending_options.py`, `spending_outlays.py` |
-| Households | `microsim/` (above all `microsim/population.py`, `microsim/income_mix.py`, `microsim/families_by_year.py` and `microsim/year_law.py`), `data/cps_asec.py`, `pay_by_income.py`, `distribution.py`, `distribution_laws.py`, `distribution_table.py`, `published_distributions.py` |
+| Households | `microsim/` (mainly `microsim/population.py`, `microsim/income_mix.py`, `microsim/families_by_year.py` and `microsim/year_law.py`), `data/cps_asec.py`, `pay_by_income.py`, `distribution.py`, `distribution_laws.py`, `distribution_table.py`, `published_distributions.py` |
 | Economy | `dynamic_view.py`, `economic_feedback.py`, `household_response.py`, `supply_channel.py`, `models/macro_adapter.py`, `models/olg/` |
 | Comparisons | `validation/scorecard.py`, `cbo_scores.py`, `cbo_options.py`, `preregistered.py`, `scenarios.py`, `benchmark_sources.py`, `credibility.py`, `public_limitations.py`, `loo.py`, `sealed.py`, `law_of_2025_lines.py`, `household_checks.py` there |
 | Packages | `composer/`, `package_interactions.py` |

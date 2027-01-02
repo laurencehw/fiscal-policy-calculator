@@ -899,7 +899,11 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         note=(
             "$222,248 million as enacted. Until 2027-01-01 the row carried it "
             "rounded to $220B. The record's source string said 'CBO'; the "
-            "estimate is JCT's and is corrected here."
+            "estimate is JCT's and is corrected here. Until 2027-01-02 the "
+            "calculator's yearly amount was set to reach it. The table has "
+            "$34,679 million for fiscal 2023, and companies reported $5,387 "
+            "million for tax year 2023 (IRS, Corporation Income Tax Returns "
+            "Complete Report, Table 11)."
         ),
     ),
     BenchmarkSource(

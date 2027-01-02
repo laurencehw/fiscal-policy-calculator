@@ -1121,11 +1121,29 @@ AMT_VALIDATION_SCENARIOS_COMPARE = {
     "repeal_corporate_amt": {
         "description": "Repeal corporate AMT (CAMT)",
         "policy_factory": functools.partial(create_repeal_corporate_amt, start_year=2022),
+        "mode": AMT_MODE_CURRENT_LAW,
         # $222,248 million in the table. It was carried as $220.0B until 2027-01-01
         # (repeal_corporate_amt.v2).
         "expected_10yr": 222.2,
         "source": "Joint Committee on Taxation (JCX-18-22)",
-        "notes": "Repeal 15% book minimum tax from IRA 2022",
+        # Lane REVIEW-last-typed-amounts: what companies reported for 2023, carried along
+        # CBO's projection of their profits. Until 2027-01-02 one yearly amount was set
+        # so that ten years reached this figure.
+        "calibrated_to_target": False,
+        "notes": (
+            "What companies reported for tax year 2023 (IRS, Table 11), kept at the same share "
+            "of their profits in CBO's February 2026 projection. The tax began with 2023, "
+            "so fiscal 2022 has none. Nothing fitted."
+        ),
+        "limitations": [
+            "The published figure is what the Joint Committee expected in August 2022, before "
+            "anybody had paid the tax. It has $34.7 billion for fiscal 2023. Companies reported "
+            "$5.4 billion for tax year 2023.",
+            "What a company pays can be taken off its regular tax in later years. The IRS has "
+            "not counted such a year yet, and the calculator leaves it out.",
+            "Treasury notices have eased the tax since 2022, and the July 2025 law changed "
+            "companies' regular tax. Neither is in the calculation.",
+        ],
     },
     "amt_repeal_current_law": {
         "description": "Repeal the individual AMT, against today's law",

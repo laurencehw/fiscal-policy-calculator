@@ -67,8 +67,8 @@ Leakage guard
 within 0.5%, the base constant is the target restated and the case is
 downgraded to ``not_cross_validatable`` automatically. The figures that the row had
 before count too (``target_revisions.py``). That single mechanical
-rule catches ``repeal_corporate_amt`` (AMT) and ``eliminate_step_up`` (tax
-expenditures) without any hand-maintained list.
+rule catches ``eliminate_step_up`` (tax expenditures) without any
+hand-maintained list.
 
 It does **not** catch ``biden_ctc_2021``, whose fitted annual *is* the target
 over ten. The guard tests the **derived** annual, not the fitted one, and the
@@ -161,6 +161,14 @@ NEVER_FITTED_CASES: frozenset[str] = frozenset(
 
 _NEVER_FITTED_REASON = (
     "no constant was ever fitted to a target, so there is nothing to hold out"
+)
+
+#: ``repeal_corporate_amt`` lost its typed-in amount on January 2, 2027. While it had one,
+#: the amount was the target restated and the row was in no average here, so unlike the rows
+#: above it does not come in now. The scorecard's Real-policy checks count its gap.
+_WAS_THE_TARGET_REASON = (
+    "its amount was the target restated until it was worked out, and the Real-policy checks "
+    "count the gap now"
 )
 
 #: A withdrawn row is in no average, and in this one it would be the option check
@@ -692,10 +700,6 @@ def derive_amt_annual(case_id: str) -> float | None:
     so the LOO 10-year figure is the path's own sum rather than this number
     grown at a flat rate. It is reported here because it is the quantity the
     leakage guard has to inspect.
-
-    Corporate AMT returns ``None``: its only base constant,
-    ``CORPORATE_AMT["revenue_per_year"] = 22.0``, is the row's former $220B target
-    restated, and no published year path exists for CAMT to replace it.
     """
     if case_id not in ("extend_tcja_amt", "repeal_individual_amt"):
         return None
@@ -713,10 +717,20 @@ def run_amt_loo() -> LOOReport:
 
     Repeal on the law before July 2025 still carries a fitted annual and is
     re-derived. The extension of the 2017 relief is scored from the same path, so
-    its held-out score is the scored one. The corporate row's base constant is
-    its target restated, and the repeal row on today's law never had a fitted
-    constant; both are listed with that reason.
+    its held-out score is the scored one. The two repeals on today's law stay out
+    of the average, and each is listed with its reason.
     """
+    kept_out = {
+        "amt_repeal_current_law": (
+            _NEVER_FITTED_REASON,
+            "The score is CBO's own projection of the tax on today's law, read year by year.",
+        ),
+        "repeal_corporate_amt": (
+            _WAS_THE_TARGET_REASON,
+            "The score is what companies reported for 2023, carried along CBO's projection of "
+            "their profits.",
+        ),
+    }
     report = LOOReport(
         module="AMT",
         mechanism=(
@@ -732,7 +746,8 @@ def run_amt_loo() -> LOOReport:
         ),
     )
     for case_id in AMT_VALIDATION_SCENARIOS_COMPARE:
-        if case_id in NEVER_FITTED_CASES:
+        if case_id in kept_out:
+            reason, notes = kept_out[case_id]
             report.cases.append(
                 _build_case(
                     module="AMT",
@@ -742,11 +757,8 @@ def run_amt_loo() -> LOOReport:
                     derived_annual=None,
                     derivation=DERIVATION_NONE,
                     calibration_set=(),
-                    notes=(
-                        "The score is CBO's own projection of the tax on today's "
-                        "law, read year by year."
-                    ),
-                    exclusion_reason=_NEVER_FITTED_REASON,
+                    notes=notes,
+                    exclusion_reason=reason,
                 )
             )
             continue
@@ -766,27 +778,6 @@ def run_amt_loo() -> LOOReport:
             )
             continue
         derived = derive_amt_annual(case_id)
-        if derived is None:
-            report.cases.append(
-                _build_case(
-                    module="AMT",
-                    case_id=case_id,
-                    registry=AMT_VALIDATION_SCENARIOS_COMPARE,
-                    runner=_amt_derived_runner,
-                    calibrated_runner=_amt_reported_runner,
-                    derived_annual=None,
-                    derivation=DERIVATION_NONE,
-                    calibration_set=(),
-                    notes=(
-                        "CAMT's only base constant is CORPORATE_AMT['revenue_per_year'] "
-                        "= $22B/yr, which is the CBO $220B/10yr target restated. Nothing "
-                        "independent remains to derive, and TPC publishes no year path "
-                        "for the corporate book minimum tax."
-                    ),
-                    exclusion_reason="base constant is the published target restated",
-                )
-            )
-            continue
         report.cases.append(
             _build_case(
                 module="AMT",

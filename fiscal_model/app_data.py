@@ -1311,7 +1311,12 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Repeal the 15% minimum tax on large companies' book income, enacted in 2022. Published estimate: the Joint Committee on Taxation (JCT) scored it as raising \\$222.2B over FY2022-2031 when it was enacted (JCX-18-22), and this page uses that, turned around, as the cost of repeal. Tax Foundation's newer estimate of repeal is \\$361B over 2027-2036 (July 2026, Option 74)."
+            "Repeal the 15% minimum tax on large companies' book income, enacted in 2022. This page "
+            "starts from what companies reported for 2023, the only year of the tax that the IRS has "
+            "counted (\\$5.4B), and lets it grow with CBO's projection of their profits. The published "
+            "estimates are much larger: \\$222.2B over FY2022-2031 from the Joint Committee on Taxation "
+            "(JCT) when the tax was enacted (JCX-18-22), about \\$250B over 2025-2034 from the Treasury "
+            "in 2024, and \\$361B over 2027-2036 from Tax Foundation (July 2026, Option 74)."
         ),
         "is_tcja": False,
         "is_corporate": False,
