@@ -74,6 +74,10 @@ PTC_BASELINE_PATH = (
 #: the one every app surface and the benchmark runner already score on.
 PTC_BASELINE_VINTAGE = "cbo_feb_2026"
 
+#: The fiscal year that the typed yearly amounts of this module are for. It is the first of
+#: the ten years in CBO and JCT's estimate of September 2025 (publication 61734).
+TYPED_AMOUNT_YEAR = 2026
+
 #: How each transcribed block is named in prose, for captions and lane docs.
 PTC_BASELINE_VINTAGE_LABELS = {
     "cbo_jun_2024": "June 2024",
@@ -715,6 +719,14 @@ class PremiumTaxCreditPolicy(TaxPolicy):
 
     # Calibration
     annual_revenue_change_billions: float | None = None
+
+    def amount_year(self) -> int:
+        """The fiscal year that the typed yearly amount is for.
+
+        A policy that starts later keeps the amount of each year, and doesn't begin
+        again from the first one.
+        """
+        return min(int(self.start_year), TYPED_AMOUNT_YEAR)
 
     def own_edition(self) -> str | None:
         """The edition of CBO and JCT's health insurance tables."""

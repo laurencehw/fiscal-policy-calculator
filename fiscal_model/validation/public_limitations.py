@@ -33,6 +33,7 @@ from fiscal_model.pharma import (
     create_expand_drug_negotiation,
     current_law_negotiated_molecules,
 )
+from fiscal_model.ptc import baseline_credit_cost
 
 _NUMBER_WORDS = dict(
     enumerate(["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"], start=1)
@@ -145,10 +146,29 @@ _TOP_BRACKETS_IN_2026 = (
     "each other. CBO's page on the option does not say what changed. Estimates for the "
     "top brackets may be too high."
 )
-def _after_the_treasurys_list() -> str:
+def _years_after_the_treasurys_list() -> tuple[int, ...]:
     """The list on the old law ends with 2034."""
-    years = "2035" if _last_year() == 2035 else f"2035 to {_last_year()}"
+    return tuple(range(2035, _last_year() + 1))
+
+
+def _after_the_treasurys_list() -> str:
+    years = " and ".join(map(str, _years_after_the_treasurys_list()))
     return f"The list ends with 2034, and I use its amounts for 2034 again for {years}."
+
+
+def _with_nothing_after_the_list() -> str:
+    """What the repeated years do to the score of ending the vehicle credits."""
+    years = _years_after_the_treasurys_list()
+    gain = -sum(cost_in("vehicles", year).total for year in years)
+    return (
+        f"With nothing in {' and '.join(map(str, years))}, ending the credits would save "
+        f"${gain:.1f} billion more."
+    )
+
+
+def _what_the_premium_credits_cost() -> str:
+    years = range(live_first_year(), _last_year() + 1)
+    return f"${sum(map(baseline_credit_cost, years)):.0f}B over FY{years[0]}-{years[-1]}"
 
 
 def _factories_at_the_size_of_2029() -> float:
@@ -821,7 +841,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     "aca-ptc-repeal": (
         "The calculator starts from CBO's projection of what the credits cost, "
-        "$959B over FY2026-2035, and takes off about 12% for people who would "
+        f"{_what_the_premium_credits_cost()}, and takes off about 12% for people who would "
         "move to other subsidized coverage.",
         "The model prices coverage effects (people moving to employer coverage, "
         "Medicaid or no coverage) per person using CBO and JCT's estimates of "
@@ -1178,8 +1198,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         f"cost rises to ${cost_in('vehicles', LAST_YEAR_OF_THE_CREDITS).total:.1f} billion in 2032, the last year of "
         f"the credits. In 2034 the line is a gain of ${-cost_in('vehicles', 2034).total:.1f} billion, because "
         "a company takes the credit off the price that it writes off, and so deducts less later.",
-        _after_the_treasurys_list() + " With nothing in 2035, ending the credits would save "
-        f"${-cost_in('vehicles', 2035).total:.1f} billion more.",
+        f"{_after_the_treasurys_list()} {_with_nothing_after_the_list()}",
     ),
     # --- Trade ----------------------------------------------------------------
     "tariffs-end-added-since-2025": (

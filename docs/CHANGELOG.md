@@ -3,6 +3,23 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2027-01-02 — A second rehearsal of the move to CBO's next projection
+
+No page, sentence or comparison changes today. CBO publishes its projections for 2027 to 2037 early this year, and
+`scripts/rehearse_new_edition.py` was run again with the methods of the last two weeks in it. The plan and the outcome are in
+`planning/lanes/REVIEW_rehearsal_january.md`.
+
+- **Two pages would have begun again from the same amount.** Ending the minimum tax on large companies
+  (`amt-repeal-corporate`) and bringing the larger premium credits back (`aca-ptc-extend-enhanced`) carry one amount typed for
+  fiscal 2026. On ten years from 2027 both would have started with it a year later, and every year would have been about 4%
+  too low. The amounts stay with their year now (`TYPED_AMOUNT_YEAR` in `amt.py` and `ptc.py`).
+- **Build's overlaps** cover the ten years of the projection they are measured on.
+- **Two sentences** on proposal pages work out their years instead of naming 2035.
+- **Tests.** About thirty that hold a figure of February 2026 say so, and a new one finds every page with an amount of its
+  own and scores it from two start years.
+- **The steps for the day** (`docs/BASELINE_ROLLOVER.md`) have the new counts and four more inputs with a schedule of their
+  own.
+
 ## 2027-01-02 — The clean-energy credits, on the Treasury's list of what each one costs
 
 Three archived pages on the tax credits of the 2022 law had yearly amounts typed in, and none of them had a source. They

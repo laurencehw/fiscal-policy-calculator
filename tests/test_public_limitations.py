@@ -151,11 +151,11 @@ def test_the_surtax_sentences_name_the_income_column_the_model_reads():
         ("amt-extend-tcja-relief", "the calculator would give ${total:.0f}B"),
     ],
 )
-def test_a_page_quotes_its_own_score_on_the_published_years(preset_id, sentence):
+def test_a_page_quotes_its_own_score_on_the_published_years(preset_id, sentence, february_2026):
     """Both published figures cover FY2025-2034, a year earlier than the page."""
     from api import _build_preset_policy
 
-    policy, use_real_data = _build_preset_policy(resolve_preset(preset_id))
+    policy, use_real_data = _build_preset_policy(resolve_preset(preset_id), start_year=2026)
     scorer = FiscalPolicyScorer(start_year=2025, use_real_data=use_real_data)
     total = sum(scorer.score_policy(policy).final_deficit_effect)
     # The Tax Policy Center's figure for the credit, which its sentence names.
@@ -302,8 +302,15 @@ def test_the_clean_energy_pages_quote_the_treasurys_list():
     gain = -cost_in("vehicles", 2034).total
     assert f"In 2034 they bring in ${gain:.1f} billion" in keeping
     assert f"In 2034 the line is a gain of ${gain:.1f} billion" in vehicles
-    assert f"With nothing in 2035, ending the credits would save ${gain:.1f} billion more" in vehicles
-    assert "about $31 billion more by 2035" in keeping
+    # The list's last amount, once for each year of the page that it doesn't reach.
+    after = range(last + 1, APP_DEFAULT_START_YEAR + 10)
+    assert (
+        f"With nothing in {' and '.join(map(str, after))}, ending the credits would save "
+        f"${gain * len(after):.1f} billion more"
+    ) in vehicles
+    steps = cost_in("factories_by_output", 2029).total - cost_in("factories_by_output", LAST_YEAR).total
+    more = steps * (after[-1] - LAST_YEAR)
+    assert f"about ${more:.0f} billion more by {after[-1]}" in keeping
 
     # Nine tenths of the unpaid tax in the vehicles line is companies' tax.
     tax = [cost_in("vehicles", year)[:2] for year in range(2025, last + 1)]

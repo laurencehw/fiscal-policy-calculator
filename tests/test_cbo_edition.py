@@ -17,6 +17,7 @@ from pathlib import Path
 
 import pytest
 
+from fiscal_model.app_data import PRESET_POLICIES
 from fiscal_model.baseline import BaselineVintage
 from fiscal_model.edition import (
     COMPARISON_EDITION,
@@ -28,6 +29,8 @@ from fiscal_model.edition import (
     on_edition,
 )
 from fiscal_model.models.base import build_scorer_for_start_year
+from fiscal_model.preset_handler import create_policy_from_preset
+from fiscal_model.preset_ids import ALL_ID_BY_LABEL
 from fiscal_model.scoring import FiscalPolicyScorer
 from scripts.rehearse_new_edition import TABLES, exported_texts
 
@@ -316,6 +319,28 @@ def test_the_proposals_do_move(readings):
 #: Exported sentences that are still true of an older projection, by a phrase in
 #: each. Empty while no page needs one.
 STILL_TRUE_OF_AN_OLDER_ONE: tuple[str, ...] = ()
+
+
+def test_a_typed_amount_stays_with_its_year_when_a_page_starts_later():
+    """The ten years move on with each projection. An amount typed for the first of them doesn't.
+
+    Otherwise a page would begin again from the same amount and put each year too low.
+    """
+    typed = []
+    for label, data in PRESET_POLICIES.items():
+        policy = create_policy_from_preset(data, start_year=2027)
+        if not getattr(policy, "annual_revenue_change_billions", None):
+            continue
+        typed.append(ALL_ID_BY_LABEL[label])
+        with on_edition("cbo_feb_2026"):
+            earlier, later = (
+                FiscalPolicyScorer(start_year=first)
+                .score_policy(create_policy_from_preset(data, start_year=first))
+                .final_deficit_effect
+                for first in (2026, 2027)
+            )
+        assert later[:-1] == pytest.approx(earlier[1:]), label
+    assert sorted(typed) == ["aca-ptc-extend-enhanced", "amt-repeal-corporate"]
 
 
 def test_no_page_names_a_projection_the_site_has_left():

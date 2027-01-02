@@ -153,6 +153,10 @@ AMT_RATES = {
     "second_tier": 0.28,  # 28% above it
 }
 
+#: The fiscal year that the typed yearly amounts of this module are for. A policy that
+#: starts later keeps the amount of each year, and doesn't begin again from this one.
+TYPED_AMOUNT_YEAR = 2026
+
 # Corporate AMT (CAMT) from Inflation Reduction Act 2022
 CORPORATE_AMT = {
     "rate": 0.15,  # 15% book minimum tax
@@ -1104,6 +1108,13 @@ class AMTPolicy(TaxPolicy):
 
     def scores_by_year(self) -> bool:
         return self.mode == AMT_MODE_CURRENT_LAW or super().scores_by_year()
+
+    def amount_year(self) -> int:
+        """The fiscal year that the typed yearly amount is for.
+
+        A comparison that starts before it takes the amount for its own first year.
+        """
+        return min(int(self.start_year), TYPED_AMOUNT_YEAR)
 
     def current_law_effect(self, year: int) -> float:
         """Revenue lost by repeal in ``year``: all the AMT CBO projects, $B."""

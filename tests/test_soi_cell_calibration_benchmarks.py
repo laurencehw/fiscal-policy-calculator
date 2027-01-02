@@ -42,7 +42,7 @@ class TestCreditsRows:
         ],
     )
     def test_derived_credits_score_on_the_two_populations(
-        self, monkeypatch, raw, factory, raw_10yr, calibrated_10yr
+        self, monkeypatch, raw, factory, raw_10yr, calibrated_10yr, february_2026
     ):
         """What each credit costs over ten years, in $B."""
         original = credits_microdata._base_population
