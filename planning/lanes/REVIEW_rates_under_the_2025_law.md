@@ -102,8 +102,8 @@ CBO's own two figures for the change, 2.7 and 2.3 points, have the ratio 1.18 to
 
 **What may explain it.** The method keeps every deduction at its dollars. More pay also raises state income tax,
 which people who itemize can deduct, and the older law had no cap on it from 2026 on. I worked that out after the first run, as a check
-on the reason and not as a new method: if state and local taxes rise in step with income, the change is −2.60
-points. That is rough: property taxes don't rise with pay, and a state's income tax often rises faster than
+on the reason and not as a new method: if state and local taxes rise in step with income, the rates are 23.9% under the
+older law and 21.3% under today's, in place of 25.0% and 21.7%, and the change is −2.60 points. That is rough: property taxes don't rise with pay, and a state's income tax often rises faster than
 income. CBO does not say what it does. So the table keeps the first run.
 
 **What it says about the pages.** The 21 pages with a change in work compare two versions of today's law, and there

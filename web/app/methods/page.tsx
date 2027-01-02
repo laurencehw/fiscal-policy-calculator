@@ -496,7 +496,7 @@ export default function Methods() {
             more dollar of pay, where CBO has {checkSize(checks.rates.lines[0].cbo)}, and{" "}
             {checkSize(checks.rates.lines[1].here)} points off the tax over all income, where CBO has{" "}
             {checkSize(checks.rates.lines[1].cbo)}. With my figures people would work{" "}
-            {checkSize(checks.rates.lines[2].here)}% more hours. I leave out that state income tax on added pay can be
+            {checkSize(checks.rates.lines[2].here, 2)}% more hours. I leave out that state income tax on added pay can be
             deducted, which may explain part of the first gap.
           </p>
         </section>

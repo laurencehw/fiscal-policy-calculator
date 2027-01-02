@@ -208,9 +208,9 @@ export function checkFigure(value: number, unit: FeedbackCheck["lines"][number][
   return `${signed(value, 2)}${unit === "%" ? "%" : " points"}`;
 }
 
-/** A change without its sign, for a sentence that says which way it goes: "3.27". */
-export function checkSize(value: number): string {
-  return Math.abs(value).toFixed(2);
+/** A change without its sign, for a sentence that says which way it goes: "3.3". CBO prints one decimal for tax rates. */
+export function checkSize(value: number, decimals = 1): string {
+  return Math.abs(value).toFixed(decimals);
 }
 
 /** The line that goes into a score: the changed economy and higher or lower interest rates together. */

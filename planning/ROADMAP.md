@@ -176,7 +176,7 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   that out. Under today's law it takes about 0.4 points off a rate of 21.7%. Under the law before July 2025 it would have
   been 1.1 points ([plan](lanes/REVIEW_rates_under_the_2025_law.md), section 6).
 - **The deduction for older people.** Keeping it costs 20% to 29% more here than in the estimates of CBO, the
-  Tax Policy Center and Tax Foundation, and no reason was found (the same plan).
+  Tax Policy Center and Tax Foundation, and no reason was found ([plan](lanes/REVIEW_temporary_deductions.md)).
 - **Older people in two bills.** On the pages for S. 4083 and S. 4042, 21 million returns take the 2025
   law's deduction for people of 65 and over, $159 billion of it in 2025. Treasury counted 35 million
   claims worth $262 billion (`data_files/deductions/claims_ty2025.csv`). The number comes from the
