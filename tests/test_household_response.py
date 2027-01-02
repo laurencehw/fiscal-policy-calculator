@@ -15,13 +15,15 @@ import pytest
 import api
 from fiscal_model import household_response as response
 from fiscal_model.app_data import PRESET_POLICIES
+from fiscal_model.cbo_tax_parameters import parameter
 from fiscal_model.distribution_laws import first_year_in_force, policy_to_microsim_law
 from fiscal_model.economic_feedback import published
 from fiscal_model.edition import current_edition, on_edition
+from fiscal_model.law_of_2017 import LAST_EDITION, tax_on_pay
 from fiscal_model.payroll import PayrollTaxPolicy
 from fiscal_model.policies_core import PolicyType, SpendingPolicy, TaxPolicy
 from fiscal_model.preset_ids import PRESET_ID_BY_LABEL
-from fiscal_model.validation.feedback_checks import check_on_work
+from fiscal_model.validation.feedback_checks import check_on_rates, check_on_work
 
 YEARS = list(range(2026, 2036))
 
@@ -78,6 +80,39 @@ def test_the_2025_law_beside_cbos_change_in_work():
         f"they give {hours.here:.2f}% more hours on average over 2025–2034. CBO has {hours.cbo}%"
     ) in text
     assert "(2.7 points less) and to the average tax rate (2.0 points less)" in text
+
+
+def test_the_2025_laws_change_in_the_tax_on_pay_beside_cbos():
+    """The first run, which nothing was changed after (REVIEW_rates_under_the_2025_law.md)."""
+    last, average, hours = check_on_rates().lines
+    assert (last.cbo, round(last.here, 2)) == (-2.7, -3.27)
+    assert (average.cbo, round(average.here, 2)) == (-2.0, -2.33)
+    assert (hours.cbo, round(hours.here, 2)) == (0.56, 0.73)
+
+    before, after = tax_on_pay(LAST_EDITION, 2026, state_taxes_follow=True)
+    with_state_taxes = 100.0 * (after.on_the_last_dollar - before.on_the_last_dollar)
+    text = " ".join((Path(__file__).parents[1] / "docs/METHODOLOGY.md").read_text(encoding="utf-8").split())
+    assert f"| 2.7 points less | {-last.here:.1f} points less |" in text
+    assert f"| 2.0 points less | {-average.here:.1f} points less |" in text
+    assert f"With these two, people would work {hours.here:.2f}% more hours." in text
+    assert f"the change would be {-with_state_taxes:.1f} points." in text
+
+
+def test_the_tax_on_pay_is_as_far_above_cbos_measure_in_both_years_of_the_same_law():
+    """CBO prints a rate on all compensation, which has parts that nobody is taxed on.
+
+    So the calculator's rate on reported pay is higher. It is higher by the same share in 2025 and
+    under today's law in 2026, and by CBO's own ratio of its two measures, 2.7 to 2.3 points.
+    """
+    law_of_2017, _ = tax_on_pay(LAST_EDITION, 2025)
+    _, law_of_2025 = tax_on_pay(LAST_EDITION, 2026)
+    rate = "tp_emtr_labor_iit"
+    in_2025 = 100.0 * law_of_2017.on_the_last_dollar / parameter(LAST_EDITION, rate, 2025)
+    in_2026 = 100.0 * law_of_2025.on_the_last_dollar / parameter("cbo_feb_2026", rate, 2026)
+    assert in_2025 == pytest.approx(in_2026, abs=0.01)
+    fell = parameter("cbo_feb_2026", rate, 2026) - parameter(LAST_EDITION, rate, 2026)
+    assert fell == pytest.approx(-2.3, abs=0.05)
+    assert in_2026 == pytest.approx(-2.7 / fell, abs=0.01)
 
 
 # --- what every page assumes -----------------------------------------------------------

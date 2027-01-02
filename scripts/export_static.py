@@ -545,8 +545,13 @@ def cross_check_payload() -> dict[str, Any]:
 
 
 def feedback_checks_payload() -> dict[str, Any]:
-    """Economic feedback beside CBO's estimates of three laws and of one law's effect on work."""
-    from fiscal_model.validation.feedback_checks import Check, check_on_work, feedback_checks
+    """Economic feedback beside CBO's estimates of three laws, and work under one of them."""
+    from fiscal_model.validation.feedback_checks import (
+        Check,
+        check_on_rates,
+        check_on_work,
+        feedback_checks,
+    )
 
     def as_dict(check: Check) -> dict[str, Any]:
         lines = [
@@ -558,6 +563,7 @@ def feedback_checks_payload() -> dict[str, Any]:
     return {
         "laws": [as_dict(check) for check in feedback_checks()],
         "work": as_dict(check_on_work()),
+        "rates": as_dict(check_on_rates()),
     }
 
 

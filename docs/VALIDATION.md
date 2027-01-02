@@ -714,8 +714,9 @@ How much of the gap that explains is not known.
 ### Economic feedback
 
 The view with economic feedback uses responses that CBO printed. CBO's own estimates for three laws, and
-of one law's effect on work, set nothing in it. Each comparison starts from CBO's figures for the law
-and not from the calculator's, so it tests the feedback alone. The table names what goes in.
+of one law's effect on work, set nothing in it. Each comparison but the last starts from CBO's figures
+for the law and not from the calculator's, so it tests the feedback alone. The last one tests what goes
+into the step on work: the change in tax rates that the calculator finds itself. The table names what goes in.
 
 <!-- economic feedback: written by scripts/build_current_evidence.py, not by hand -->
 | Law | What changes | CBO | Calculator |

@@ -3,6 +3,19 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2027-01-02 — What the 2025 law does to tax rates on pay
+
+No score moves. The methods page and `docs/VALIDATION.md` have one more check on the view with economic feedback.
+The plan is in `planning/lanes/REVIEW_rates_under_the_2025_law.md`.
+
+- **The check.** CBO prints what the 2025 law does to the income tax on one more dollar of pay in 2026 (2.7 points
+  less) and to the tax over all income (2.0 points less). The calculator now works both out on the returns behind its
+  scores, and finds 3.3 and 2.3 points less. With these, people would work 0.73% more hours on average from 2025 to
+  2034, where CBO has 0.56%.
+- **The gap lies in the law that would have come back after 2025.** For the laws of 2025 and 2026 the level of the
+  rate agrees with CBO's yearly figures. The pages that count a change in work compare versions of today's law, so they stay.
+- **A reason that can be shown in part.** State income tax on added pay can be deducted, and the calculation leaves that out.
+
 ## 2027-01-02 — What employer health coverage costs the income tax
 
 The page on limiting the tax exclusion for employer health coverage started from an amount that is too small for a limit.

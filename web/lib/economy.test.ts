@@ -8,6 +8,7 @@ import {
   ADDED_LINE,
   assumptionText,
   checkFigure,
+  checkSize,
   checkGaps,
   checksSentence,
   EXISTING_LINE,
@@ -199,6 +200,7 @@ test("a check's figure is printed in its own unit", () => {
   assert.equal(checkFigure(441, "$B"), "+$441.0B");
   assert.equal(checkFigure(-0.5, "%"), "-0.50%");
   assert.equal(checkFigure(0.14, "points"), "+0.14 points");
+  assert.equal(checkSize(-3.269), "3.27");
 });
 
 test("the 28% corporate rate beside two other groups, as the Methods page puts it", () => {

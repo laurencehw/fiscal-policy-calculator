@@ -68,3 +68,45 @@ The second one should come out low, because the calculator's 2017 law is 15% und
 In the table on economic feedback in `docs/VALIDATION.md`, in `docs/METHODOLOGY.md` beside the check that exists, and
 on the methods page if the two fit there. It counts in no average: it is a check on an input of the
 economic view and not on a score.
+
+## 6. Outcome, January 2, 2027
+
+One run, and nothing was changed after it.
+
+| | CBO | Here | Expected |
+|---|--:|--:|--:|
+| One more dollar of pay | −2.7 points | −3.27 | −2.5 to −3.2 |
+| All income | −2.0 points | −2.33 | −1.6 to −2.1 |
+| Hours, average of 2025 to 2034 | +0.56% | +0.73% | +0.53% to +0.73% |
+
+Both changes in rates lie outside what I expected, on the same side: the calculator finds more than CBO. I had
+expected less for the second one, and that was wrong. In dollars the tax of 2026 falls by $424 billion, on $18.3 trillion of
+income.
+
+**Where the first number comes from.** In CBO's order of the 2017 law's parts, in points: rates −1.87, child
+credit −0.24, minimum tax −1.21, standard deduction −0.66, limits on itemized deductions +0.14, exemptions +0.76,
+business income −0.08, the rest of the 2025 law −0.11. From $300,000 to $500,000 of income it is −6.5, because the
+older law phased out the exemptions and the minimum tax there.
+
+**The gap is in the older law.** CBO's projections also print a marginal rate on labor income for each year, on a wider base
+(all compensation, with parts that are not taxed or not reported). The calculator's rate is higher than that one by the same
+share under the laws of 2025 and 2026, and by more under the law that would have come back:
+
+| | CBO, all compensation | Here, reported pay | Ratio |
+|---|--:|--:|--:|
+| 2025, the 2017 law | 18.5% | 21.9% | 1.18 |
+| 2026, today's law | 18.4% | 21.7% | 1.18 |
+| 2026, the older law | 20.7% | 25.0% | 1.21 |
+
+CBO's own two figures for the change, 2.7 and 2.3 points, have the ratio 1.18 too.
+
+**What may explain it.** The method keeps every deduction at its dollars. More pay also raises state income tax,
+which people who itemize can deduct, and the older law had no cap on it from 2026 on. I worked that out after the first run, as a check
+on the reason and not as a new method: if state and local taxes rise in step with income, the change is −2.60
+points. That is rough: property taxes don't rise with pay, and a state's income tax often rises faster than
+income. CBO does not say what it does. So the table keeps the first run.
+
+**What it says about the pages.** The 21 pages with a change in work compare two versions of today's law, and there
+the level agrees with CBO's. They hold deductions at their dollars on both sides, so what is missing
+nearly cancels. Nothing on them changes. For the average rate I found no reason. CBO's "total
+income" may be wider than the income on tax returns, and the paper does not say.

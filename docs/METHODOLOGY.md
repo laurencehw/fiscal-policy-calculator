@@ -1124,6 +1124,20 @@ less) and to the average tax rate (2.0 points less). Put through this step, with
 own tax rates before the change, they give 0.60% more hours on average over 2025–2034. CBO has
 0.56% (working paper 2026-06, pp. 6 and 7).
 
+**A check on the rates.** The calculator also works out that change itself, on the returns of 2026
+behind its scores (`tax_on_pay` in `law_of_2017.py`), from the law as it stood before to the 2025
+law. More pay leaves every deduction as it is. Pay is the weight, as at CBO.
+
+| Change in 2026 | CBO | Here |
+|---|--:|--:|
+| Income tax on one more dollar of pay | 2.7 points less | 3.3 points less |
+| Income tax over all income | 2.0 points less | 2.3 points less |
+
+With these two, people would work 0.73% more hours. State income tax may explain part of the first gap. More
+pay raises it, and people who itemize can deduct it. Without the 2025 law the cap on that deduction would have
+ended after 2025, so the older law gave more back. If state and local taxes rose in step with income, the change
+would be 2.6 points. CBO does not say how it treats them. For the second gap no reason was found.
+
 ### Interest Rates
 
 ```

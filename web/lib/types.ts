@@ -1103,7 +1103,7 @@ export type FeedbackCheck = {
 };
 
 /** site_data/validation/feedback_checks.json: economic feedback beside CBO's estimates. Not a kind of check. */
-export type FeedbackChecks = { laws: FeedbackCheck[]; work: FeedbackCheck };
+export type FeedbackChecks = { laws: FeedbackCheck[]; work: FeedbackCheck; rates: FeedbackCheck };
 
 /** One credit in one year, in billions of dollars: what the IRS paid and what the household file gives. */
 export type HouseholdCheck = {

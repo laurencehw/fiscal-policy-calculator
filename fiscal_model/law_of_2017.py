@@ -49,13 +49,14 @@ import numpy as np
 from scipy.special import ndtr
 
 from . import cbo_population
-from .additional_deductions import senior_deduction
+from .additional_deductions import pay_and_car_deductions, senior_deduction
 from .amt_on_rate_changes import law_behind
 from .behavioral_weight import OTHER_ELASTICITY, TOP_BRACKET_ELASTICITY
 from .cbo_income_detail import RETURNS, series
 from .cbo_tax_parameters import parameter, price_factor
 from .credits_core import CTC_CURRENT_LAW
 from .edition import current_edition
+from .income_classes import KINDS, income_by_kind, place_of_class
 from .microsim.work_numbers import (
     CHILD_NEEDS_NUMBER_FROM,
     PARENT_NEEDS_NUMBER_FROM,
@@ -521,7 +522,9 @@ def _rows(edition: str, year: int, by_age: bool = False) -> _Rows:
 # ---------------------------------------------------------------------------
 
 
-def _taxes_under(law: FamilyLaw, rows: _Rows) -> BothTaxes:
+def _taxes_under(
+    law: FamilyLaw, rows: _Rows, also_deducted: np.ndarray | float = 0.0
+) -> BothTaxes:
     """The regular tax and the minimum tax of every return, before credits."""
     tax_law = law.tax.of(rows.who.status)
     listed = rows.taxes
@@ -536,7 +539,7 @@ def _taxes_under(law: FamilyLaw, rows: _Rows) -> BothTaxes:
         rows.income,
         taxes=listed,
         others=rows.others,
-        below_the_line=rows.for_older_people if law.older_people else 0.0,
+        below_the_line=also_deducted + (rows.for_older_people if law.older_people else 0.0),
     )
 
 
@@ -645,6 +648,87 @@ def response_to_the_rates(
     responds = (taxes_old.regular >= taxes_old.minimum) & (taxes_new.regular >= taxes_new.minimum)
     added = elasticity * change / (1.0 - rate) * taxes_old.ordinary * rate
     return float((rows.returns * np.where(responds, added, 0.0)).sum()) / 1e9
+
+
+# ---------------------------------------------------------------------------
+# The tax on pay
+# ---------------------------------------------------------------------------
+
+
+class TaxOnPay(NamedTuple):
+    """The income tax on pay under one law, as shares. The weights are pay."""
+
+    on_the_last_dollar: float
+    #: Tax over all income.
+    on_average: float
+
+
+#: One more dollar of pay is measured on this share more of it.
+_MORE_PAY = 0.01
+
+
+def _share_of_pay() -> np.ndarray:
+    """Pay over income in the IRS's class of each group of returns, in 2023."""
+    from .data.irs_soi import IRSSOIData
+
+    pay = np.array(income_by_kind(FIT_YEAR))[:, list(KINDS).index("wages")]
+    income = np.array([cell.total_agi for cell in IRSSOIData().get_bracket_distribution(FIT_YEAR)])
+    place = [place_of_class(FIT_YEAR, floor) for floor in class_floors()]
+    return np.asarray(pay[place] / income[place])
+
+
+def tax_on_pay(
+    edition: str, year: int, *, state_taxes_follow: bool = False
+) -> tuple[TaxOnPay, TaxOnPay]:
+    """What the law before the 2025 law took from pay in ``year``, and what that law takes.
+
+    The second one has all of the 2025 law's parts for families, with its cap on state and
+    local taxes and its deductions for tips, overtime and car loans. More pay leaves gains,
+    business income and everything that a family deducts as they are in dollars. With
+    ``state_taxes_follow`` its state and local taxes rise in step with its income. The earned
+    income credit is the same under both laws and is left out.
+    """
+    rows = _rows(edition, year, by_age=True)
+    returns = returns_of(edition, year)
+    # As in _rows: first the returns without an older person, then those with one.
+    group = np.nonzero(_families().share)[0]
+    older_share, _, people = older_returns(returns)
+    older = np.concatenate([np.zeros(len(group)), people[group]])
+    on_pay_and_cars = np.broadcast_to(
+        pay_and_car_deductions(year, returns, older_share), returns.income.shape
+    )[group]
+    of_2025 = np.concatenate([on_pay_and_cars, np.zeros_like(on_pay_and_cars)])
+
+    share = by_group(np.tile(_share_of_pay()[group], 2))
+    added = _MORE_PAY * share * rows.income
+    income = rows.income + added
+    as_before = rows.income / income
+    who = replace(
+        rows.who,
+        gains_share=rows.who.gains_share * as_before,
+        business_share=rows.who.business_share * as_before,
+    )
+    paid_more = rows._replace(
+        who=who,
+        income=income,
+        for_older_people=senior_deduction(year, income, older, who.status == _JOINT),
+        taxes=rows.taxes / as_before if state_taxes_follow else rows.taxes,
+    )
+
+    def under(law: FamilyLaw, also_deducted: np.ndarray | float) -> TaxOnPay:
+        taxes = []
+        for each in (rows, paid_more):
+            _, regular, minimum = _taxes_under(law, each, also_deducted)
+            owed = np.maximum(regular, minimum)
+            taxes.append(owed - _credited(law.child_credit, each, owed))
+        now, then = taxes
+        more = float((rows.returns * added).sum())
+        return TaxOnPay(
+            on_the_last_dollar=float((rows.returns * (then - now)).sum()) / more,
+            on_average=float((rows.returns * share * now).sum()) * _MORE_PAY / more,
+        )
+
+    return under(older_law(edition, year), 0.0), under(law_of_2025(edition, year), of_2025)
 
 
 # ---------------------------------------------------------------------------

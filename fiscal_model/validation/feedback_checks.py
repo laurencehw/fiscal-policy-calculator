@@ -7,7 +7,9 @@ out, the return from a changed economy and the cost of changed interest rates, s
 what CBO printed.
 
 :func:`check_on_work` is about the step that those three skip. It puts CBO's change in tax rates
-under the 2025 law through the calculator's step on work.
+under the 2025 law through the calculator's step on work. :func:`check_on_rates` asks whether the
+calculator finds that change in rates itself
+(``planning/lanes/REVIEW_rates_under_the_2025_law.md``).
 
 These are not tests of the calculator's scores and are never averaged with them. They are not
 blind either: every one of these estimates had been opened before the method was fixed
@@ -201,18 +203,16 @@ def feedback_checks() -> list[Check]:
     return [check() for check in CHECKS]
 
 
-def check_on_work() -> Check:
-    """The step on work beside CBO's paper of June 2026 on the 2025 law.
+def _hours_under_the_law_of_2025(last: float, average: float) -> float:
+    """The average change in hours over 2025 to 2034, in percent, from a change in tax rates.
 
-    CBO's two changes in rates are for 2026, the first year they apply to. The tax rates that
-    they are taken from are the calculator's, for the households in its file.
+    The changes are shares of pay and of income in 2026, the first year they apply to. The tax
+    rates that they are taken from are the calculator's, for the households in its file.
     """
     from fiscal_model.household_response import change_in_hours, rates_on_pay
 
     now = rates_on_pay(2026)
     kept, one = 1.0 - now.on_the_last_dollar, np.ones(1)
-    last = published("law_of_2025_tax_on_last_dollar") / 100.0
-    average = published("law_of_2025_tax_on_average") / 100.0
     in_full = change_in_hours(
         pay=one,
         kept=one * (kept + last),
@@ -221,6 +221,13 @@ def check_on_work() -> Check:
         responses=one * now.response,
     )
     by_year = np.concatenate([[0.0], in_steps(np.full(9, in_full))])
+    return float(by_year.mean())
+
+
+def check_on_work() -> Check:
+    """The step on work beside CBO's paper of June 2026 on the 2025 law."""
+    last = published("law_of_2025_tax_on_last_dollar") / 100.0
+    average = published("law_of_2025_tax_on_average") / 100.0
     return Check(
         id="work_under_the_law_of_2025",
         law="Work under the 2025 law",
@@ -233,10 +240,53 @@ def check_on_work() -> Check:
         ),
         lines=(
             Line(
-                "Hours worked, average change", "%", published("law_of_2025_work"), float(by_year.mean())
+                "Hours worked, average change",
+                "%",
+                published("law_of_2025_work"),
+                _hours_under_the_law_of_2025(last, average),
             ),
         ),
     )
 
 
-__all__ = ["CHECKS", "Check", "Line", "check_on_work", "feedback_checks"]
+def check_on_rates() -> Check:
+    """What the 2025 law does to the tax on pay, on the returns behind the scores.
+
+    CBO compares with its projection of January 2025, and so does this.
+    """
+    from fiscal_model.law_of_2017 import LAST_EDITION, tax_on_pay
+
+    before, after = tax_on_pay(LAST_EDITION, 2026)
+    last = after.on_the_last_dollar - before.on_the_last_dollar
+    average = after.on_average - before.on_average
+    return Check(
+        id="tax_on_pay_under_the_law_of_2025",
+        law="Tax on pay under the 2025 law",
+        years="2026",
+        document="CBO, working paper 2026-06, June 2026",
+        url="https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf",
+        goes_in="the law before it and the law itself, on the returns behind the scores",
+        lines=(
+            Line(
+                "Income tax on one more dollar of pay",
+                "points",
+                published("law_of_2025_tax_on_last_dollar"),
+                100.0 * last,
+            ),
+            Line(
+                "Income tax over all income",
+                "points",
+                published("law_of_2025_tax_on_average"),
+                100.0 * average,
+            ),
+            Line(
+                "Hours worked with these two, average change over 2025 to 2034",
+                "%",
+                published("law_of_2025_work"),
+                _hours_under_the_law_of_2025(last, average),
+            ),
+        ),
+    )
+
+
+__all__ = ["CHECKS", "Check", "Line", "check_on_rates", "check_on_work", "feedback_checks"]
