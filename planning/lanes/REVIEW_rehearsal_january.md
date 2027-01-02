@@ -46,3 +46,20 @@ Both typed amounts stay as they are. Neither rests on data, and the roadmap gets
   $372.7 billion. No other page changes, and no comparison moves.
 - About 70 Python tests still fail there. Four compare the made-up tables with the lists in the scripts that copy CBO's
   files, and the others name a text or a figure.
+
+## 5. The outcome
+
+Written on January 2, 2027, 06:18 UTC.
+
+- **Today nothing moved.** An export on this branch left every file in `site_data/` as it was.
+- **On the made-up projection** ending the minimum tax on large companies costs $232.1 billion and the larger premium credits
+  $391.1 billion, both 5% above the first run. The other 74 pages came out the same in both exports there, and all 143
+  comparisons have the amounts of the live site.
+- **68 of 8,611 Python tests fail there**, 34 fewer than in the first run. 21 are on worked answers in the classroom, 12 on Ask's
+  notes, 10 on sentences of the pages, 14 on the documents, 4 on the scripts' lists, and 7 on labels and single figures.
+- **The website builds there**, and its pages fit at phone and computer width (`npm run layout`). 37 of its 707 tests fail, all on
+  a figure, a year or a label.
+- **What I had wrong.** I first took a test's own stored answers for a second fault in the calculator. Every function that keeps
+  its answers was then asked on both projections, and none gave an amount from the wrong one.
+- **A limit that stays.** The made-up projection is 3% higher everywhere and has 2.5% more tax returns. It finds what is fixed to a
+  year or to a projection. It doesn't say how far a page will move on the day.
