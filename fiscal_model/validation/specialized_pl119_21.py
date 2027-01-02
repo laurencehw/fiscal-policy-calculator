@@ -39,11 +39,9 @@ prices keeping them after 2028 but reads its fiscal-year timing off these same
 JCT rows. Provisions the app cannot build - Trump accounts, cost recovery,
 section 163(j), the international provisions, and every energy-credit
 termination - are recorded ``out_of_scope`` in the CSV with the reason, and are
-never scored. The energy terminations are excluded for
-**leakage** rather than for a missing feature: the climate module's IRA-repeal
-annual is documented as calibrated to reproduce the -$783B IRA-repeal target, so
-routing an energy-credit repeal through it would score a constant against the
-same reform that set it.
+never scored. ``climate.py`` has what each energy credit costs in a year, and not
+the dates, steps and ownership rules with which the law ends them. The three rows on
+vehicles have a comparison of their own, ``repeal_ev_credits``.
 
 Sign convention: the CSV's ``deficit_effect_10yr_billions`` and
 ``ScoringResult.total_10_year_cost`` both use deficit effect (positive increases

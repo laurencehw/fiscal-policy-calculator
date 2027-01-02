@@ -484,6 +484,54 @@ modules:
       - fiscal_model/tariff_model.py
       - fiscal_model/data_files/trade/income_payroll_offset_path.csv
 
+  - id: clean_energy_credits
+    title: The clean-energy credits of 2022
+    summary: >-
+      Three archived pages are about these credits, on the law before most of them
+      were cut. I start from the Treasury's list of what each tax break costs in
+      each year. For a credit that is the tax that companies and people do not pay,
+      and the money that owners without tax are paid. Ending a credit saves that
+      amount, because a credit that nobody can claim costs nothing. Keeping the
+      credits after they run out costs what each of them costs less from then on.
+    equations:
+      - text: "saved(year) = companies(year) + people(year) + payments(year)"
+        where: >-
+          companies and people are the taxes that they do not pay because of the
+          credit, and payments is the money for owners without tax. In the first
+          fiscal year only three quarters of the companies' part count, and for
+          vehicles three quarters of everything.
+        source_symbol: saved_by_ending
+      - text: "cost_of_keeping(year) = cost(last_full_year) - cost(year)"
+        where: >-
+          cost is the sum of the same three parts. This counts from the year after
+          the last full year, which is fiscal 2032, or 2033 for the two credits that
+          people claim on their own returns. It is never less than zero.
+        source_symbol: cost_of_keeping
+    source_file: fiscal_model/climate.py
+    parameter_modules: []
+    validation_classes: []
+    worked_example: ira-clean-energy-repeal
+    shortcuts:
+      - >-
+        Plants that already run lose their credit too. Ending the credits for new
+        plants alone would save much less in the first years.
+      - >-
+        The list has one line for vehicles and names only the credit for new ones.
+        I read it as the credits for new, used and commercial vehicles together.
+      - >-
+        The list ends a year before the pages do, and the last year repeats the one
+        before.
+      - >-
+        Without the credits companies would build less, deduct less and pay more
+        tax. I leave that out.
+      - >-
+        The view with economic feedback counts the credits like benefits, which
+        people mostly spend, although companies get most of this money.
+    drawn_from:
+      - fiscal_model/climate.py
+      - fiscal_model/data_files/energy/clean_energy_credits.csv
+      - scripts/build_clean_energy_credits.py
+
   - id: foreign_income
     title: Foreign income of American companies
     summary: >-

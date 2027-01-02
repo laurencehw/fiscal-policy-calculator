@@ -82,6 +82,11 @@ billions:
 - Residential clean energy: \$2.3
 - Clean electricity production credit: \$1.6
 
+The [Treasury's list of December 2026](https://home.treasury.gov/system/files/131/Tax-Expenditures-FY2028.pdf)
+puts the credits that the 2022 law created, extended or changed at \$364 billion over
+fiscal years 2026-2035, with what owners without tax are paid. For 2026 alone it has
+\$68 billion, and for 2035 \$9 billion.
+
 These are estimates of tax expenditures. They leave out how people would respond
 if a credit ended, so they are not the savings from repealing it.
 
@@ -137,6 +142,11 @@ of them.
 - Repealing the clean-energy credits, repealing the electric-vehicle credits and
   extending the credits are archived pages. They are scored on the law before July
   2025, so they don't say what those changes would do now.
+- Over fiscal years 2026-2035 ending all of them saves about \$1,126 billion, ending
+  the ones for vehicles about \$166 billion, and keeping them after 2032 costs about
+  \$232 billion. All three add up what the Treasury's list of November 2024 says each
+  credit costs. The first is about a third above Tax Foundation's \$851 billion, in part
+  because plants that already run lose their credit here.
 - Its carbon taxes start at \$50 and \$25 a ton and rise 5% a year. The \$50 tax
   raises about \$1.7 trillion over ten years. It is worked out from the carbon
   dioxide that the Energy Information Administration expects from energy under

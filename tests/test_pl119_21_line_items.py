@@ -272,11 +272,13 @@ def test_scoring_an_unmapped_provision_is_refused():
         validate_pl119_21_provision("not_a_provision", verbose=False)
 
 
-def test_energy_terminations_are_excluded_for_leakage_not_for_a_gap():
-    """The reason matters: the climate module *could* score it, and must not."""
+def test_the_energy_terminations_say_why_they_are_not_scored_here():
+    """``climate.py`` has each credit's yearly cost, and not the law's dates and steps."""
     note = _by_id()["pl119_21_energy_credit_terminations"].note
-    assert "LEAKAGE" in note
-    assert "IRA" in note
+    assert "different dates" in note
+    assert "repeal_ev_credits" in note
+    for item in ("pl119_21_clean_vehicle_credit", "pl119_21_commercial_clean_vehicles_credit"):
+        assert "repeal_ev_credits" in _by_id()[item].note, item
 
 
 def test_senior_deduction_has_no_separate_jct_row():

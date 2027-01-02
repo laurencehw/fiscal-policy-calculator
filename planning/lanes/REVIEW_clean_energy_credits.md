@@ -140,3 +140,76 @@ billion, between $2.49 billion and $2.59 billion. I take the totals, and people'
 
 **The counts.** The limit on gifts to charity has joined since section 5 was written. So the real-policy checks go from 76
 to 77 and the tuned ones from 10 to 9, and the averages there start from 26.5% and 10.1%.
+
+## 8. What came out (January 2, 2027)
+
+Ten-year amounts in billions of dollars. Minus lowers the deficit.
+
+| | Before | Now | Expected | |
+|---|--:|--:|--:|---|
+| Ending all credits, 2026-2035 | -783.0 | -1,126.4 | -1,050 to -1,250 | held |
+| The same with economic feedback and interest | -1,066.5 | -1,517.5 | -1,370 to -1,720 | held |
+| Ending the vehicle credits, 2026-2035 | -228.4 | -166.3 | -165 to -215 | held |
+| The same with feedback and interest | -311.1 | -248.7 | -225 to -300 | held |
+| Keeping the credits after 2032, 2026-2035 | +400.0 | +232.4 | +70 to +170 | missed |
+| The same with feedback and interest | +544.9 | +282.0 | +75 to +195 | missed |
+| Row: all credits, Tax Foundation's -851.0 | 8.0% smaller | -1,118.6, 31.4% larger | 25% to 36% larger | held |
+| Row: vehicles, now the Joint Committee's -189.8 | 25.3% larger than -182.3 | -182.0, 4.1% smaller | 9% smaller to 12% larger | held |
+| What is left under today's law, 2026-2035 | none | 364.3 | 450 to 850 | missed |
+
+**The two misses.** Section 7 said before the run that keeping the credits would cost more than I expected. Two thirds
+of it, $154.5 billion, is the vehicles line, which falls from $41.6 billion in 2032 to -$15.7 billion in 2034. What is left
+under today's law is less than I expected, because the amounts of the newest list fall from $68.4 billion in 2026 to
+$9.3 billion in 2035.
+
+**By credit.** The first two columns are the pages' years, and the last two those of Tax Foundation's estimate.
+
+| | Ending, 2026-2035 | Keeping, 2026-2035 | The row, 2025-2034 | Tax Foundation |
+|---|--:|--:|--:|--:|
+| Electricity, by output | 337.4 | 0 | 301.1 | 170.2 |
+| Electricity, by investment | 135.4 | 0 | 131.9 | 81.8 |
+| Factories, by output | 168.3 | 42.6 | 180.4 | 144.9 |
+| Factories, by investment | 4.7 | 0 | 6.1 | 5.4 |
+| Vehicles | 166.3 | 154.5 | 201.3 | 192.9 |
+| Hydrogen | 122.5 | 0 | 98.9 | 76.6 |
+| Running nuclear plants | 54.3 | 20.9 | 57.9 | 39.4 |
+| Stored carbon | 48.0 | 0 | 42.8 | 36.2 |
+| Solar panels and the like on homes | 42.4 | 1.7 | 43.3 | 50.0 |
+| Existing homes | 17.6 | 6.4 | 20.0 | 22.4 |
+| Clean fuel | 11.6 | 0 | 16.1 | 12.8 |
+| Charging stations | 10.1 | 5.9 | 10.8 | 8.3 |
+| Commercial buildings | 6.1 | 0 | 6.1 | 6.3 |
+| New homes | 1.9 | 0.5 | 2.1 | 2.0 |
+
+Tax Foundation also has $1.7 billion for new nuclear plants (45J), which is not one of the fourteen. Of the gap of $268
+billion, $131 billion is the credit for electricity by output. Tax Foundation's testimony says that some costs go on
+after a repeal, because a credit like this one takes up to ten years to run out. So plants that already run keep it there,
+and here they lose it. The page, the row and its note say so. I had not known this when I wrote section 3, which put the
+whole gap down to Tax Foundation's model.
+
+**Beside the Joint Committee's lines of July 2025.** This check enters no average. It sets the list's amounts for fiscal
+2027 to 2034, when all seven credits have ended, beside the committee's.
+
+| | Joint Committee | The list | |
+|---|--:|--:|--:|
+| Vehicles (30D, 25E and 45W) | 180.3 | 166.3 | 8% less |
+| Solar panels and the like on homes (25D) | 78.3 | 38.1 | 51% less |
+| Existing homes (25C) | 21.0 | 17.6 | 16% less |
+| New homes (45L) | 5.3 | 1.8 | 67% less |
+| Charging stations (30C) | 1.9 | 9.7 | five times as much |
+| Together | 286.8 | 233.5 | 19% less |
+
+For vehicles the two agree well, also in 2032, the last full year, where the three lines of the committee have $41.9
+billion and the list has $41.6 billion. That supports reading the list's line as all three credits. For homes and
+charging stations they don't agree, and the committee expected twice as much for solar panels. So the small gap on
+vehicles does not carry over to every credit. The credits for homes are $62 billion of the page's $1,126 billion.
+
+**The averages.** Real-policy checks: 26.3% over 77 (26.5% over 76 before). Tuned to match: 10.4% over 9 (10.1% over 10).
+The option checks did not move. Seen apart, the vehicles row came closer and brought the average down by 0.3 points, and
+the row on all credits joined with 31.4%.
+
+**Smaller things found.** The records put the Joint Committee's first score of the vehicle credits at $14.2 billion for
+2022 to 2031. That sum has the $1.7 billion for charging stations in it. The three credits for vehicles come to $12.5
+billion (JCX-18-22). And the view with economic feedback treats these credits like benefits, of which 70 cents on the
+dollar are spent, although companies get most of the money. That rule stays as section 5 said. The page on methods says
+so, and the roadmap has it as a gap.

@@ -267,11 +267,11 @@ SECOND_READING_FIRST_SCORED_COMMIT = "b562d605613e329286c7c7102bd2045bffb80507"
 #: of them — lane ``planning/lanes/REVIEW_clean_energy_credits.md`` §2 and §7. The two-commit
 #: split applies: the ledger row lands here and a later commit writes the figure into
 #: ``scenarios.py`` and ``CBO_SCORE_MAP`` and scores the row.
-CLEAN_ENERGY_ENTERED_COMMIT = "pending (stamped in a following commit)"
+CLEAN_ENERGY_ENTERED_COMMIT = "9d50007cb8250e227b61706c8e4a3b53f34127e3"
 CLEAN_ENERGY_ENTERED_DATE = "2027-01-02"
 
 #: Commit in which the row was first actually scored.
-CLEAN_ENERGY_FIRST_SCORED_COMMIT = "pending (stamped in a following commit)"
+CLEAN_ENERGY_FIRST_SCORED_COMMIT = "32c9b5dd039493d2efa605202f42143f5db19dfa"
 
 #: Commit of owner decision (4) — ``planning/HIGH_STAKES_ACCURACY.md`` §4 —
 #: which withdraws the two pharma targets H9 searched and recommended

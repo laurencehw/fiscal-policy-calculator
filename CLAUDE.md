@@ -119,12 +119,12 @@ where it also writes every comparison (`scripts/validation_tables.py`).
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 54 | 8.7% | 5.8% | 47 | 49 |
-| Real-policy checks (`reconstruction`) | 76 | 26.5% | 18.4% | 34 | 47 |
-| Tuned to match (`fitted`) | 10 | 10.1% | 3.0% | 8 | 8 |
+| Real-policy checks (`reconstruction`) | 77 | 26.3% | 16.8% | 35 | 48 |
+| Tuned to match (`fitted`) | 9 | 10.4% | 2.0% | 7 | 7 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.8% over 79. Another 4 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.4% over 80.
-- **Gaps above 100%.** 3 of the 76 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.2%.
-- **Published figures.** Of the 140 comparisons that count, 134 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.4% (73 of them) and the tuned ones 13.9% (7).
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.4% over 80. Another 3 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.4% over 80.
+- **Gaps above 100%.** 3 of the 77 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.0%.
+- **Published figures.** Of the 140 comparisons that count, 134 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.2% (74 of them) and the tuned ones 14.8% (6).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 43.0% off on average. Only 3 of them had a typed-in amount to take away, and those average 68.2%.
 - **"Who pays".** Against nine published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.9 for ending the one for gifts, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
@@ -184,8 +184,8 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   is the Treasury's, the extra one of the first year an assumption, and the owner fixed both sizes
   (`REVIEW_gains_response_source.md`). A comparison leaves out early sales only where its document rules
   them out (`EARLY_SALES_RULE`).
-- A surtax on all income is priced in `surtax.py`. Gains inside it respond as to their own rates, other
-  income as on the rate pages, and its threshold moves as its source says (`REVIEW_congress_surtax.md`).
+- In a surtax on all income (`surtax.py`) gains respond as to their own rates and other income as on the
+  rate pages. Its threshold moves as its source says (`REVIEW_congress_surtax.md`).
 - A cut that reaches low and middle incomes starts from all of today's law, with the credits paid out and the
   deductions beside the standard one (`additional_deductions.py`, `REVIEW_congress_exemption.md`).
 - A bill that cuts some taxes and raises others can hide errors that cancel. Its page sets each part
@@ -217,10 +217,10 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - Two rules on gifts began in 2026: a floor of 0.5% of income for itemizers, and up to $1,000 for
   others. How unequal gifts are is an assumption. A limit on gifts counts each dollar for itself
   (`REVIEW_gift_limit.md`). The SALT and mortgage deductions cost a fifth to a quarter less here than on
-  official lists, for no reason found, so set no input by it (`REVIEW_gift_rules.md`).
+  official lists. Set no input by it (`REVIEW_gift_rules.md`).
 - The deductions that end after 2028 rest on the Treasury's claims of 2025 in three income bands. One
   chance and one amount in a band is an assumption. The one for older people costs a fifth more than CBO
-  says, for no reason found (`REVIEW_temporary_deductions.md`).
+  says (`REVIEW_temporary_deductions.md`).
 
 **Taxes on companies and payrolls, tariffs, drugs, the IRS**
 - Corporate rate changes follow CBO's receipts. The credit factor is not reset to a newer estimate,
@@ -235,8 +235,9 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   (`REVIEW_congress_buyback_tax.md`).
 - The carbon tax follows CBO's model on EIA's emissions and prices (`scripts/build_energy_inputs.py`).
   When it arrives follows two taxes on coal, not CBO (`REVIEW_carbon_tax_arrival.md`).
+- Clean-energy credits cost what the Treasury's list says (`REVIEW_clean_energy_credits.md`).
 - What is already law is not a saving (`REVIEW_drug_pages_todays_law.md`).
-- IRS money is compared only with figures after the cost of the money (`REVIEW_irs_funding.md`).
+- IRS money is compared only with figures after its cost (`REVIEW_irs_funding.md`).
 - What a payroll tax costs in other taxes depends on whose pay it is taken from (`payroll_offset.py`).
   A comparison takes the side its page names. That pay moves into untaxed benefits at 0.25 is an
   assumption (`REVIEW_payroll_offset.md`).
@@ -244,8 +245,8 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   table only spreads it over higher levels. CBO takes a growing part off the tax and does not say why, so
   do not close the gap with the response (`REVIEW_pay_above_maximum.md`).
 - Tax above the Social Security maximum is paid late in the year and tax below it early
-  (`payroll.arrival_between`). CBO's first years are lower still, for no reason found, so no delay is
-  added (`REVIEW_payroll_arrival.md`).
+  (`payroll.arrival_between`). CBO's first years are lower still, and no delay is added
+  (`REVIEW_payroll_arrival.md`).
 
 **"Who pays" and the economy**
 - A split has a published table with its address in `data_files/distribution/`, or comes from the

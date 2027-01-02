@@ -20,12 +20,12 @@ calculator has 84.3% of the published amount.
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 54 | 8.7% | 5.8% | 47 | 49 |
-| Real-policy checks (`reconstruction`) | 76 | 26.5% | 18.4% | 34 | 47 |
-| Tuned to match (`fitted`) | 10 | 10.1% | 3.0% | 8 | 8 |
+| Real-policy checks (`reconstruction`) | 77 | 26.3% | 16.8% | 35 | 48 |
+| Tuned to match (`fitted`) | 9 | 10.4% | 2.0% | 7 | 7 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.8% over 79. Another 4 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.4% over 80.
-- **Gaps above 100%.** 3 of the 76 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.2%.
-- **Published figures.** Of the 140 comparisons that count, 134 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.4% (73 of them) and the tuned ones 13.9% (7).
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.4% over 80. Another 3 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.4% over 80.
+- **Gaps above 100%.** 3 of the 77 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.0%.
+- **Published figures.** Of the 140 comparisons that count, 134 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.2% (74 of them) and the tuned ones 14.8% (6).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 43.0% off on average. Only 3 of them had a typed-in amount to take away, and those average 68.2%.
 - **"Who pays".** Against nine published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.9 for ending the one for gifts, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
@@ -209,9 +209,9 @@ Published for a slightly different policy:
 | Tariffs | 10 | 17.8% | 67.4% | 8 | 2 |
 | Drug prices | 3 | 43.5% | 80.1% | 0 | 3 |
 | Money for the IRS | 3 | 13.5% | 30.1% | 2 | 1 |
-| Energy and climate | 3 | 12.3% | 25.3% | 2 | 1 |
+| Energy and climate | 4 | 11.8% | 31.4% | 2 | 2 |
 
-All 76 have the published sign, and 68 of the 76 are within a factor of two of the published figure.
+All 77 have the published sign, and 69 of the 77 are within a factor of two of the published figure.
 <!-- end of real-policy checks by area -->
 
 ### Which way the gaps go
@@ -402,12 +402,14 @@ Published for a slightly different policy:
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
+| Repeal IRA clean-energy tax credits | [Tax Foundation (May 2025 testimony)](https://taxfoundation.org/testimony/inflation-reduction-act-ira-green-energy-tax-credits/) | FY2025-2034 (February 2026) | -851.0 | -1,118.6 | 31.4% larger |
 | Carbon tax at $50/ton with a 5% escalator | [Tax Foundation (November 2019)](https://taxfoundation.org/carbon-tax/) | CY2020-2029 (February 2026) | -1,877.0 | -1,763.2 | 6.1% smaller |
 | Carbon tax of $25 a ton from 2027, rising 5% a year above inflation | [CBO, Options for Reducing the Deficit: 2027 to 2036, Option 61](https://www.cbo.gov/budget-options/63008) | FY2027-2036 (February 2026) | -980.6 | -1,034.2 | 5.5% larger |
-| Repeal the EV purchase tax credits | [Joint Committee on Taxation (JCX-35-25)](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (February 2026) | -182.3 | -228.4 | 25.3% larger |
+| End the credits for new, used and commercial clean vehicles | [Joint Committee on Taxation (JCX-35-25)](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (February 2026) | -189.8 | -182.0 | 4.1% smaller |
 
 Published for a slightly different policy:
 
+- **Repeal IRA clean-energy tax credits.** In Tax Foundation's estimate some costs go on for up to ten years, because plants that already run keep the credit for the electricity they make. The calculator ends the credits for them too.
 - **Carbon tax at $50/ton with a 5% escalator.** Tax Foundation's tax also applies at the border: imported goods pay for the carbon in them, and exported goods get a credit. Its page does not say how much of the money comes from that. The calculator leaves it out.
 <!-- end of real-policy checks -->
 
@@ -428,7 +430,6 @@ no document prints that figure, the table says so.
 | Eliminate step-up in basis | Reference figure, no published score | FY2026-2035 (February 2026) | -500.0 | -479.9 | 4.0% smaller |
 | Biden GILTI reform (country-by-country, 21%) | [U.S. Treasury, General Explanations of the Administration's FY2025 Revenue Proposals (Green Book)](https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf) | FY2025-2034 (February 2026) | -373.9 | -230.3 | 38.4% smaller |
 | Biden international package (GILTI + FDII + UTPR) | [U.S. Treasury, General Explanations of the Administration's FY2025 Revenue Proposals (Green Book)](https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf) | FY2025-2034 (February 2026) | -632.2 | -353.7 | 44.1% smaller |
-| Repeal IRA clean-energy tax credits | [Tax Foundation (May 2025 testimony)](https://taxfoundation.org/testimony/inflation-reduction-act-ira-green-energy-tax-credits/) | FY2025-2034 (February 2026) | -851.0 | -783.0 | 8.0% smaller |
 <!-- end of tuned to match -->
 
 ## Withdrawn comparisons
@@ -828,8 +829,8 @@ Not scored:
 <!-- sources of the figures: written by scripts/build_current_evidence.py, not by hand -->
 | The figure it is compared with | Comparisons |
 |---|--:|
-| A document prints it for this policy | 120 |
-| A document prints it for a slightly different policy | 10 |
+| A document prints it for this policy | 119 |
+| A document prints it for a slightly different policy | 11 |
 | Documents print several for this policy, and it is one of them | 4 |
 | No document prints it, and it is an older reference amount | 6 |
 

@@ -262,7 +262,7 @@ _LEDGER: dict[str, tuple[float, float | None]] = {
     "extend_enhanced_ptc": (335.0, 350.0),
     "fdii_repeal": (-200.0, -158.0),
     "reciprocal_tariffs": (-1_200.0, None),
-    "repeal_ev_credits": (-200.0, -189.8),
+    "repeal_ev_credits": (-182.3, -189.8),
     "repeal_salt_cap": (1_100.0, 1_169.0),
     "trump_universal_10": (-2_000.0, -2_171.1),
     # Corporate/PTC lane -- a `model_estimate` target replaced by the two
