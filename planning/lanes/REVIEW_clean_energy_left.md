@@ -93,3 +93,15 @@ Two more choices, made at 07:10 UTC and also before any score was run:
   benefits, because they also cover cars and homes. The ranges above stand.
 - **The archived page on ending all of the credits** keeps what it says today, that no score on today's law stands for it, and points to
   the new page. Its own policy starts a year earlier and covers fourteen credits, so the two are not the same proposal.
+
+## 8. The first run, and one change for the comparison (07:11 UTC)
+
+The pages came out at -$271.7B and -$118.4B over fiscal 2026 to 2035, both inside their ranges. Fiscal 2027 saves $36.8B on the first page,
+just under its range. On fiscal 2027 to 2036 the smaller step saves $122.2B, 1.2% under Tax Foundation.
+
+That last count breaks a rule of ours. Tax Foundation says in its guide that its ten years are calendar years, and a comparison runs on the years of its
+figure. The row therefore has to count the credits of the tax years 2027 to 2036, whenever the money moves. By the timing in section 3 that is
+the fiscal years 2027 to 2036 plus what follows in fiscal 2037: a quarter of the companies' credits of 2036, and the payments to owners without tax for 2036.
+The list ends with fiscal 2036, so 2037 takes the payments of 2036.
+
+Both pages keep fiscal years. I expect the row between -$123B and -$126B, from 1% under to 2% above Tax Foundation.
