@@ -109,3 +109,54 @@ and no split, the same shares give, by hand: for the limits at the median $840B 
 (CBO's revenue: $911.6B), $1,030B to $1,090B in the one of 2024 (not read yet), $1,180B to $1,240B in the
 one of 2026 ($1,220.2B). For the limits at the 75th percentile $430B to $470B ($513.7B), $525B to $565B (not read
 yet) and $600B to $640B ($688.5B).
+
+## 6. Outcome, January 2, 2027
+
+Everything ran once, and nothing in the method was changed after it. Ten-year amounts in billions of dollars.
+
+| | Before | Now | Expected | Published |
+|---|--:|--:|--:|--:|
+| The page `cap-employer-health-exclusion`, fiscal 2026 to 2035 | −524.8 | −604.3 | −590 to −625 | |
+| The same with economic feedback | −632.8 | −728.5 | see below | |
+| Row `employer_health_limit_median` | −656.0 | −756.6 (8.4% under) | −740 to −775 | −825.7 |
+| Row `cbo_opt56_employer_health_income_only` | −608.1 | −701.8 (0.7% over) | −680 to −730 | −697.0 |
+| Row `cbo2023_opt6_employer_health_income_only` | −659.9 | −556.6 (14.5% under) | −555 to −600 | −651.4 |
+| Option checks on deductions and exclusions, 4 | 14.4% | 14.7% | 12% to 17% | |
+| All option checks, 54 | 8.7% | 8.7% | 8.5% to 8.9% | |
+| Real-policy checks, 78 | 26.0% | 25.8% | 25.7% to 25.9% | |
+
+- **One expectation rested on an old figure.** Section 5 has −578.4 for the page with economic feedback. That came
+  from an older plan. The site had −632.8, and the range of −650 to −690 was therefore too low. The new figure is
+  15% above the old one, as it is without feedback.
+- **CBO's own sentence about 2032.** In the volume of 2022 it says that 29% of premiums would be below its limits
+  at the median by 2032, and 50% below those at the 75th percentile. The curves have 26.3% and 51.5%.
+- **The page has a range now.** Its class has four option checks of three designs, and all of them change a deduction
+  or an exclusion the way the page does.
+
+**The side check on both taxes**, which counts in no average. It is CBO's whole exclusion times the same shares.
+
+| Volume | Limits at | Here | Expected | CBO's revenue | Gap |
+|---|---|--:|--:|--:|--:|
+| 2026 | the median | 1,208.6 | 1,180 to 1,240 | 1,220.2 | 1.0% under |
+| 2026 | the 75th percentile | 642.7 | 600 to 640 | 688.5 | 6.7% under |
+| 2024 | the median | 1,059.2 | 1,030 to 1,090 | 985 | 7.5% over |
+| 2024 | the 75th percentile | 563.8 | 525 to 565 | 534 | 5.6% over |
+| 2022 | the median | 843.6 | 840 to 900 | 911.6 | 7.5% under |
+| 2022 | the 75th percentile | 446.2 | 430 to 470 | 513.7 | 13.1% under |
+
+One of the six lies just outside its range: the limits at the 75th percentile in the volume of 2026.
+
+Beside CBO, the limit at the median comes out about 7 points lower on the income tax alone than on both taxes, in each of the
+three volumes (8.4% under and 1.0% under, 0.7% over and 7.5% over, 14.5% under and 7.5% under). The payroll tax on
+wages that replace coverage works that way: it adds to CBO's revenue only where the coverage itself stays free of
+payroll tax. I can't show that it is the reason. What separates the three volumes from each other is the same with one tax
+or two, so it does not lie in the split.
+
+- **Build.** Two starting packages hold this limit at CBO's figure, so their totals stay. With the calculator's own
+  scores they come to $79.5B more than before.
+- **Everything else stays**, apart from the ranges of the three pages that share the class of option checks. They move by less
+  than $1B.
+
+**What is left open.** The score leaves out contributions to health accounts and the payroll tax on wages that
+replace coverage. Both would make it larger. CBO's estimates on both taxes could join as comparisons. That needs a
+plan of its own, with the targets registered first.
