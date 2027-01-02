@@ -86,15 +86,14 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: set, so a change here needs the owner's word, not a reviewer's.
 #: A new qualifying row arrives as a draft and must be added here until the owner
 #: approves it.
-STILL_DRAFT: frozenset[str] = frozenset(
-    {"cap_charitable", "keep_senior_deduction", "repeal_ira_credits"}
-)
+STILL_DRAFT: frozenset[str] = frozenset({"repeal_ira_credits"})
 
 #: Everything else was approved on 2026-12-07. The first four are three of lane BL1's four
 #: rows and one of lane BL2's two. The next passed 15% when the income-class fix
 #: landed (planning/lanes/REVIEW_income_class_split.md). The others were quoted in
 #: pull requests 402, 404, 405, 406, 407, 412, 413, 418, 421, 426, 434, 440, 448,
-#: 450, 452, 454, 459, 462, 475, 477, 478, 483, 486 and 488, and the owner's merge approved them.
+#: 450, 452, 454, 459, 462, 475, 477, 478, 483, 486, 488, 491 and 494, and the owner's merge
+#: approved them.
 #: ``extend_tcja_amt`` had other words, approved on 2026-12-07, until the row began to be
 #: worked out instead of typed in.
 APPROVED_LATER = {
@@ -106,6 +105,7 @@ APPROVED_LATER = {
     "amt_repeal_current_law": "2026-12-23",
     "biden_corporate_28_fy2022": "2026-12-29",
     "biden_estate_reform": "2026-12-23",
+    "cap_charitable": "2027-01-02",
     "cbo2021_opt2_ltcg_qdiv_2pp": "2026-12-29",
     "cbo2023_opt37_ltcg_qdiv_2pp": "2026-12-29",
     "cbo2027_opt40_itemized_worth_22pct": "2026-12-29",
@@ -121,6 +121,7 @@ APPROVED_LATER = {
     "foreign_profits_full_rate": "2026-12-23",
     "gains_at_death_no_exemption": "2026-12-23",
     "insulin_private_2022": "2026-12-26",
+    "keep_senior_deduction": "2027-01-02",
     "jct2021_bbba_high_income_surcharge": "2026-12-27",
     "jct2024_buyback_tax_4pct": "2026-12-27",
     "pl119_21_estate_gift_exemption": "2026-12-23",
@@ -723,8 +724,9 @@ def test_baseline_law_and_vintage_are_separate_kinds() -> None:
     # since the 2017 law is worked out on tax returns, when the note on
     # pl119_21_estate_gift_exemption was corrected. Six since 2026-12-29, when the note on
     # biden_corporate_28_fy2022 was approved, and five later that day, when the one on
-    # cbo2023_opt37_ltcg_qdiv_2pp lost its cause and became a draft again.
-    assert codes.count("baseline_vintage") == 5
+    # cbo2023_opt37_ltcg_qdiv_2pp lost its cause and became a draft again. Six since
+    # 2027-01-02, when the new note on keep_senior_deduction was approved.
+    assert codes.count("baseline_vintage") == 6
     # Five until 2026-12-24, when the notes on the steel tariff, on the 2025
     # budget's money for the IRS and on ending the SALT deduction were rewritten. Two until
     # 2026-12-28, when ending the mortgage interest deduction was worked out on today's law
