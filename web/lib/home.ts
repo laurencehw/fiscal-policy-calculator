@@ -1,10 +1,25 @@
-import { evidence, manifest, preset, presets, scorecardEntries, sealedBattery, socialSecurity, tierOf, type Tier } from "./data";
+import {
+  budgetAnatomy,
+  evidence,
+  manifest,
+  preset,
+  presets,
+  scorecardEntries,
+  sealedBattery,
+  socialSecurity,
+  tierOf,
+  valuesArchetypes,
+  type Tier,
+} from "./data";
+import { formatBudgetDollars } from "./anatomy";
 import { HOME_PAIR } from "./compare";
-import { money, presetDisplayName } from "./format";
+import { listOf, money, presetDisplayName } from "./format";
 import { isArchived } from "./lawStatus";
+import { longDate } from "./share";
+import { AUTHOR_URL } from "./site";
 import { pluralClass } from "./takeaway";
 import { FIGURE_TIERS, RETIRED_TIER, benchHref } from "./tiers";
-import type { Credibility, Evidence, PresetInfo } from "./types";
+import type { Credibility, Evidence, Manifest, PresetInfo } from "./types";
 
 export { HOME_PAIR };
 
@@ -304,30 +319,117 @@ export function homeTierNote(pair: readonly [string, string]): string {
   return parts.join(" ");
 }
 
+export type HomeByline = {
+  authorName: string;
+  authorUrl: string;
+  role: string;
+  lastRunDate: string;
+  text: string;
+};
+
+/**
+ * Author and nightly-run line beside the trust strip.
+ * Reads the export date from manifest.json and matches About's published wording
+ * ("a personal, non-commercial project", without claiming no funder until About does).
+ */
+export function homeByline(m: Manifest = manifest()): HomeByline {
+  const authorName = "Laurence Wilse-Samson";
+  const role = "an independent economist, as a personal, non-commercial project";
+  const exportDate = m.scores_date ?? m.tracker_last_update ?? "";
+  const lastRunDate = longDate(exportDate);
+  const runClause = lastRunDate ? ` Last nightly run: ${lastRunDate}.` : "";
+  return {
+    authorName,
+    authorUrl: AUTHOR_URL,
+    role,
+    lastRunDate,
+    text: `Built by ${authorName}, ${role}.${runClause}`,
+  };
+}
+
+export type HomeToolCard = {
+  id: "budget" | "build" | "social-security";
+  title: string;
+  href: string;
+  figure: string;
+  unit: string;
+  body: string;
+};
+
+function joinPackageNames(names: readonly string[]): string {
+  if (names.length <= 2) return names.join(" and ");
+  if (names.some((name) => name.includes(","))) {
+    return `${names.slice(0, -1).join("; ")}; and ${names[names.length - 1]}`;
+  }
+  return listOf(names);
+}
+
+/** Three tool link cards shown after the compare and trust strip, each with one live figure from the export. */
+export function homeTools(): HomeToolCard[] {
+  const anatomy = budgetAnatomy();
+  const budgetRow =
+    anatomy?.years.find((row) => row.year === anatomy.first_projected_year) ??
+    anatomy?.years[anatomy.years.length - 1] ??
+    null;
+
+  const archetypes = valuesArchetypes();
+  const packageNames = archetypes.map((item) => item.name);
+
+  const ss = socialSecurity();
+  const depletionYear = ss.trustees.oasdi_depletion_year;
+  const payablePct = ss.trustees.oasdi_payable_pct;
+  const benefitCutPct = typeof payablePct === "number" ? 100 - payablePct : null;
+
+  return [
+    {
+      id: "budget",
+      title: "Budget anatomy",
+      href: "/budget",
+      figure: budgetRow ? formatBudgetDollars(budgetRow.outlays_total, { trillions: true }) : "",
+      unit: budgetRow ? `FY${budgetRow.year} outlays` : "",
+      body: budgetRow
+        ? `Where the money comes from and goes in FY${budgetRow.year}, from CBO's data.`
+        : "Where the money comes from and goes in one fiscal year, from CBO's data.",
+    },
+    {
+      id: "build",
+      title: "Build",
+      href: "/build",
+      figure: String(archetypes.length),
+      unit: archetypes.length === 1 ? "starting package" : "starting packages",
+      body: `Start from your values: ${joinPackageNames(packageNames)}.`,
+    },
+    {
+      id: "social-security",
+      title: "Social Security",
+      href: "/social-security",
+      figure: String(depletionYear),
+      unit: benefitCutPct !== null ? `${benefitCutPct}% benefit cut` : "trust funds run out",
+      body:
+        benefitCutPct !== null
+          ? `The trust funds run out in ${depletionYear}, with a ${benefitCutPct}% cut to scheduled benefits.`
+          : `The trust funds run out in ${depletionYear}.`,
+    },
+  ];
+}
+
 export type AudienceLink = { label: string; href: string };
 
 export type AudienceDoor = {
   who: string;
   body: string;
-  links: [AudienceLink, AudienceLink];
+  links: readonly AudienceLink[];
 };
 
-/** Four audience entry points on the home page, each with two direct links. */
+/** Four audience entry points on the home page, each with direct links. */
 export const AUDIENCE_DOORS: AudienceDoor[] = [
   {
-    who: "Student",
-    body: "Trace a tax change from the rate to the ten-year score, or work a problem set that checks your answers.",
+    who: "General reader",
+    body: "See where federal money goes, put your own budget package together, or browse proposals that cut the deficit.",
     links: [
-      { label: "Open Classroom", href: "/classroom" },
-      { label: "Trace an example", href: "/explore/top-rate-39-6#working" },
-    ],
-  },
-  {
-    who: "Instructor",
-    body: "Assign problem sets by level, or pin one policy and baseline for a whole class.",
-    links: [
-      { label: "Browse assignments", href: "/classroom" },
-      { label: "Make a class link in Tailor", href: "/tailor?classroom=1" },
+      { label: "Budget anatomy", href: "/budget" },
+      { label: "Build a package", href: "/build" },
+      { label: "Proposals that reduce the deficit", href: "/explore?show=reduces&sort=size" },
     ],
   },
   {
@@ -339,37 +441,20 @@ export const AUDIENCE_DOORS: AudienceDoor[] = [
     ],
   },
   {
+    who: "Classroom",
+    body: "For students and instructors: trace a score step by step, work problem sets, or pin a policy for class.",
+    links: [
+      { label: "Open Classroom", href: "/classroom" },
+      { label: "Trace an example", href: "/explore/top-rate-39-6#working" },
+      { label: "Make a class link in Tailor", href: "/tailor?classroom=1" },
+    ],
+  },
+  {
     who: "Economist",
     body: "Read every benchmark row and its gap, or pull the frozen snapshots and the JSON API.",
     links: [
       { label: "Open the audit", href: "/audit" },
       { label: "Data and API", href: "/data" },
     ],
-  },
-];
-
-export type StartingPoint = { question: string; href: string; answer: string };
-
-/** Four questions in place of the section directory, each opening a page already set up to answer it. */
-export const STARTING_POINTS: StartingPoint[] = [
-  {
-    question: "Which policies reduce the deficit?",
-    href: "/explore?show=reduces&sort=size",
-    answer: "Every proposal that cuts the deficit, largest first.",
-  },
-  {
-    question: "What would it take to pay for a proposal?",
-    href: "/build?values=deficit-hawk",
-    answer: "A package built toward a deficit target, with the gap still to close.",
-  },
-  {
-    question: "Which Social Security changes close the gap?",
-    href: "/social-security",
-    answer: "The actuaries' options, and how far each goes toward 75-year solvency.",
-  },
-  {
-    question: "Where does federal money come from and go?",
-    href: "/budget",
-    answer: "One year of revenues, borrowing and spending from CBO's data, to size any proposal against.",
   },
 ];

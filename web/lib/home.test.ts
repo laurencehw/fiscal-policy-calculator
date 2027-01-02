@@ -6,6 +6,7 @@ import {
   AUDIENCE_DOORS,
   HOME_CHIP_PRESET_IDS,
   HOME_PAIR,
+  homeByline,
   homeCandidateFor,
   homeCandidates,
   homeChips,
@@ -15,19 +16,32 @@ import {
   homeRowLine,
   homeSectionText,
   homeTierNote,
-  STARTING_POINTS,
+  homeTools,
   tierPhrase,
   trustStrip,
   WORKED_POLICY_IDS,
   workedRows,
   type HomeCandidateInput,
 } from "./home";
+import { formatBudgetDollars } from "./anatomy";
 import { DEFAULT_PAIR } from "./compare";
 import { money, presetDisplayName } from "./format";
-import { evidence, manifest, preset, presets, scorecardEntries, sealedBattery, socialSecurity, tierOf } from "./data";
+import {
+  budgetAnatomy,
+  evidence,
+  manifest,
+  preset,
+  presets,
+  scorecardEntries,
+  sealedBattery,
+  socialSecurity,
+  tierOf,
+  valuesArchetypes,
+} from "./data";
 import { isArchived } from "./lawStatus";
 import { contactText, privacyText } from "./legal";
-import { HOME_HEADLINE, POSITIONING_ONE_SENTENCE, SITE_DESCRIPTION } from "./site";
+import { longDate } from "./share";
+import { AUTHOR_URL, HOME_HEADLINE, POSITIONING_ONE_SENTENCE, SITE_DESCRIPTION } from "./site";
 import type { Credibility, Evidence } from "./types";
 
 test("the homepage guide is short, names both figures, and reads its window from the export", () => {
@@ -319,15 +333,74 @@ test("homeKicker reads the window and baseline vintage from the manifest", () =>
   assert.ok(kicker.includes(m.baseline_vintages[0]));
 });
 
+test("homeTools reads live figures from budget-anatomy, values and social-security exports", () => {
+  const tools = homeTools();
+  assert.deepEqual(
+    tools.map((tool) => tool.id),
+    ["budget", "build", "social-security"],
+  );
+  for (const tool of tools) {
+    assert.ok(fs.existsSync(new URL(`../app${tool.href}/page.tsx`, import.meta.url)), tool.href);
+    assert.doesNotMatch(`${tool.title} ${tool.figure} ${tool.unit} ${tool.body}`, /—/, tool.id);
+  }
+
+  const anatomy = budgetAnatomy()!;
+  const row =
+    anatomy.years.find((y) => y.year === anatomy.first_projected_year) ?? anatomy.years[anatomy.years.length - 1];
+  const budget = tools[0];
+  assert.equal(budget.href, "/budget");
+  assert.equal(budget.figure, formatBudgetDollars(row.outlays_total, { trillions: true }));
+  assert.ok(budget.body.includes(`Where the money comes from and goes in FY${row.year}`), budget.body);
+
+  const archetypes = valuesArchetypes();
+  const build = tools[1];
+  assert.equal(build.href, "/build");
+  assert.equal(build.figure, String(archetypes.length));
+  assert.ok(build.body.startsWith("Start from your values:"), build.body);
+  for (const item of archetypes) assert.ok(build.body.includes(item.name), item.name);
+
+  const ss = socialSecurity().trustees;
+  const social = tools[2];
+  assert.equal(social.href, "/social-security");
+  assert.equal(social.figure, String(ss.oasdi_depletion_year));
+  assert.ok(social.body.includes(`The trust funds run out in ${ss.oasdi_depletion_year}`), social.body);
+  assert.ok(social.body.includes(`${100 - ss.oasdi_payable_pct}%`), social.body);
+  assert.ok(social.unit.includes(`${100 - ss.oasdi_payable_pct}%`), social.unit);
+});
+
+test("homeByline links AUTHOR_URL, reads the manifest export date, and matches About's disclosure scope", () => {
+  const m = manifest();
+  assert.ok(m.scores_date, "manifest should carry scores_date");
+  const expectedDate = longDate(m.scores_date);
+  const byline = homeByline(m);
+  assert.equal(byline.authorName, "Laurence Wilse-Samson");
+  assert.equal(byline.authorUrl, AUTHOR_URL);
+  assert.equal(byline.lastRunDate, expectedDate);
+  assert.match(byline.text, /^Built by Laurence Wilse-Samson, an independent economist/);
+  assert.match(byline.text, /a personal, non-commercial project/);
+  assert.ok(byline.text.includes(`Last nightly run: ${expectedDate}.`), byline.text);
+  assert.doesNotMatch(byline.text, /no funder/i);
+  assert.doesNotMatch(byline.text, /—/);
+});
+
 test("AUDIENCE_DOORS has four plain audience cards whose links resolve to real pages", () => {
   assert.deepEqual(
     AUDIENCE_DOORS.map((door) => door.who),
-    ["Student", "Instructor", "Journalist", "Economist"],
+    ["General reader", "Journalist", "Classroom", "Economist"],
+  );
+  const byWho = new Map(AUDIENCE_DOORS.map((door) => [door.who, door]));
+  assert.deepEqual(
+    byWho.get("General reader")?.links.map((link) => link.href),
+    ["/budget", "/build", "/explore?show=reduces&sort=size"],
+  );
+  assert.deepEqual(
+    byWho.get("Classroom")?.links.map((link) => link.href),
+    ["/classroom", "/explore/top-rate-39-6#working", "/tailor?classroom=1"],
   );
   for (const door of AUDIENCE_DOORS) {
     const words = door.body.trim().split(/\s+/);
     assert.ok(words.length <= 20, `${door.who} body has ${words.length} words`);
-    assert.equal(door.links.length, 2, door.who);
+    assert.ok(door.links.length >= 2 && door.links.length <= 3, door.who);
     assert.doesNotMatch(door.body, /[0-9$]/, door.who);
     for (const link of door.links) {
       assert.doesNotMatch(link.label, /[0-9$]/, link.label);
@@ -341,15 +414,9 @@ test("AUDIENCE_DOORS has four plain audience cards whose links resolve to real p
       }
     }
   }
-});
-
-test("each starting point opens a page that exists", () => {
-  assert.equal(STARTING_POINTS.length, 4);
-  for (const start of STARTING_POINTS) {
-    const path = start.href.split("?")[0];
-    assert.ok(fs.existsSync(new URL(`../app${path}/page.tsx`, import.meta.url)), start.href);
-    assert.match(start.question, /\?$/);
-  }
+  const view = fs.readFileSync(new URL("../components/HomeView.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(view, /Or start from a question/);
+  assert.match(view, /How to read a figure/);
 });
 
 test("homeCandidateFor accepts live published pre-registered and reconstruction rows and rejects fitted, unpublished, null-score and archived inputs", () => {
