@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
 import { SectionNav } from "@/components/SectionNav";
-import { snapshotIndex } from "@/lib/data";
+import { manifest, snapshotIndex } from "@/lib/data";
+import { dataPageJsonLd } from "@/lib/jsonld";
 import { API_BASE, latestEntry, type SnapshotIndexEntry } from "@/lib/research";
 import { longDate } from "@/lib/share";
 import { pageMeta } from "@/lib/meta";
@@ -89,11 +91,18 @@ function SnapshotTable({ entries, caption }: { entries: SnapshotIndexEntry[]; ca
 export default function DataPage() {
   const index = snapshotIndex();
   const latest = latestEntry(index);
-  const api = `${siteUrl()}${API_BASE}`;
+  const site = siteUrl();
+  const api = `${site}${API_BASE}`;
   const rows = [...index.snapshots].reverse();
   const example = latest?.id ?? "2026-11-19-c504675255ed";
+  const ld = dataPageJsonLd({
+    site,
+    dateModified: manifest().scores_date ?? latest?.scores_date,
+    latestSnapshotId: latest?.id ?? null,
+  });
   return (
     <>
+      <JsonLd data={ld} />
       <header>
         <span className="eyebrow">Audit &amp; Data</span>
         <h1>Data and citation</h1>

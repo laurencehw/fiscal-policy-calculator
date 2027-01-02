@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { pageMeta } from "./meta";
 
 test("a page's share text is its own description, with the site card and a canonical", () => {
@@ -15,7 +16,7 @@ test("a page's share text is its own description, with the site card and a canon
 });
 
 test("every page with a description goes through pageMeta, so none inherits the layout's share text", () => {
-  const appDir = new URL("../app/", import.meta.url).pathname;
+  const appDir = fileURLToPath(new URL("../app/", import.meta.url));
   const pages: string[] = [];
   const walk = (dir: string) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

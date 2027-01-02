@@ -22,6 +22,49 @@ export type OgCard = {
 
 const tone = (value: number): OgCard["tone"] => (value > 0 ? "adds" : value < 0 ? "reduces" : "none");
 
+/** The three real proposals drawn on the home page's share card (overtime, tariffs, Social Security cap). */
+export const HOME_OG_PROPOSAL_IDS = [
+  "overtime-deduction-permanent",
+  "tariffs-end-added-since-2025",
+  "ss-cap-eliminate",
+] as const;
+
+export type HomeOgBar = {
+  id: string;
+  name: string;
+  billions: number;
+  figure: string;
+  tone: OgCard["tone"];
+};
+
+export type HomeOgCard = {
+  title: string;
+  subtitle: string;
+  bars: HomeOgBar[];
+};
+
+export function homeOgCard({
+  count,
+  window,
+  rows,
+}: {
+  count: number;
+  window: string;
+  rows: readonly { id: string; name: string; display_name?: string | null; billions: number }[];
+}): HomeOgCard {
+  return {
+    title: "Fiscal Policy Calculator",
+    subtitle: `${count} proposals · ${window} · checked against published scores`,
+    bars: rows.map((row) => ({
+      id: row.id,
+      name: presetDisplayName(row),
+      billions: row.billions,
+      figure: money(row.billions),
+      tone: tone(row.billions),
+    })),
+  };
+}
+
 export function ogCard(
   c: ScoreResult,
   info: Pick<PresetInfo, "cbo_score" | "cbo_source" | "cbo_published" | "cbo_range"> & {

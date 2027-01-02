@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import { preset, presets, views } from "@/lib/data";
+import { JsonLd } from "@/components/JsonLd";
+import { manifest, preset, presets, views } from "@/lib/data";
 import { presetDisplayName, shortLabel } from "@/lib/format";
+import { proposalJsonLd } from "@/lib/jsonld";
 import { againstPhrase, currentLawFigure } from "@/lib/lawStatus";
 import { pageMeta } from "@/lib/meta";
-import { effectLine, searchDescription, takeaway } from "@/lib/takeaway";
+import { siteUrl } from "@/lib/site";
+import { effectLine, proposalTitle, searchDescription, shareTakeaway } from "@/lib/takeaway";
 import { PresetBody } from "./PresetBody";
 
 export const dynamicParams = false;
@@ -22,13 +25,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const against = againstPhrase(info?.status);
   const name = info ? presetDisplayName(info) : shortLabel(c.policy_name);
   const meta = pageMeta({
-    title: name,
+    title: proposalTitle(name, c.ten_year_deficit_impact),
     description: searchDescription(effectLine(c.ten_year_deficit_impact, c.budget_window, against), c.policy_description),
     path: `/explore/${id}`,
   });
-  // The share card's text is the page's own opening sentence, so a link preview
-  // says what the page says first.
-  const opener = takeaway({
+  // The share card's text mirrors the page's opening sentence, without positional
+  // words like "below" so a link preview stands alone.
+  const opener = shareTakeaway({
     c,
     dist: views(id)?.distribution,
     status: info?.status,
@@ -48,5 +51,28 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function PresetPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <PresetBody id={id} />;
+  const file = preset(id);
+  const info = file ? presets().find((row) => row.id === id) : undefined;
+  const ld = file
+    ? proposalJsonLd({
+        site: siteUrl(),
+        id,
+        name: info ? presetDisplayName(info) : shortLabel(file.conventional.policy_name),
+        description: searchDescription(
+          effectLine(
+            file.conventional.ten_year_deficit_impact,
+            file.conventional.budget_window,
+            againstPhrase(info?.status),
+          ),
+          file.conventional.policy_description,
+        ),
+        dateModified: manifest().scores_date,
+      })
+    : null;
+  return (
+    <>
+      {ld ? <JsonLd data={ld} /> : null}
+      <PresetBody id={id} />
+    </>
+  );
 }
