@@ -8,7 +8,9 @@ several times over. Here one factor puts every group on the score's own effect i
 one fiscal year, before any behavioral response. Shares do not change, and the
 table adds up to the page. See ``planning/lanes/REVIEW_who_pays_tables.md``.
 
-A proposal scored family by family needs none of that. Its table is the score.
+A proposal scored family by family needs none of that. Its table is the score, but for the
+returns that dependents file themselves. A family's table has no row for those, so the factor
+spreads what they get over all groups.
 """
 
 from __future__ import annotations
@@ -38,7 +40,7 @@ _OPPOSITE_WAYS_SHARE = 0.005
 
 #: Policies whose bracket method shares out a given total. Its own total says
 #: nothing new, so the page does not quote it as a second estimate.
-_SHARES_OUT_A_TOTAL = (TaxExpenditurePolicy, TemporaryDeductionPolicy)
+_SHARES_OUT_A_TOTAL = (TaxExpenditurePolicy,)
 
 #: The two figures are from the test in ``validation/benchmark_runners.py``, and
 #: ``tests/test_benchmark_runners.py`` checks that they still match it.
@@ -75,14 +77,42 @@ PAYROLL_TEST_NOTE = (
     "In every tenth of families its share of the tax is within 2 points of the Treasury's."
 )
 
+FAMILIES_NOTE = (
+    "The families come from the Census Bureau's survey of 2023 incomes. For {year} they have the "
+    "number of people and the incomes that the Congressional Budget Office projects."
+)
 #: The count of families is checked in ``tests/test_who_pays_tables.py``.
 SCORED_FAMILIES_NOTE = (
-    "The families come from the Census Bureau's survey of 2023 incomes. For {year} they have the "
-    "number of people and the incomes that the Congressional Budget Office projects. They include "
+    f"{FAMILIES_NOTE} They include "
     "people who do not file a tax return today, because a credit that is paid out can reach them "
     "too. About 12 million of the families have no income that counts for tax, many of them "
     "living on Social Security, and they make up about a third of the lowest fifth."
 )
+#: Who gets one of the deductions that end after 2028. The split inside a class is an assumption.
+CLAIMS_NOTE = (
+    "The survey does not say who claims this deduction. The Treasury counted the claims for 2025 "
+    "below $100,000 of income, from $100,000 to $200,000, and above. Inside each of these classes "
+    "I assume that a family's income changes neither its chance of claiming nor the amount."
+)
+OLDER_PEOPLE_NOTE = (
+    "Each person of 65 and over gets the deduction that the law allows at the family's income. "
+    "It saves nothing to a family that owes no income tax."
+)
+#: ``tests/test_temporary_deductions.py`` checks the two sizes.
+DEPENDENTS_NOTE = (
+    "Dependents who file their own return, such as {who}, are not families here. They get {share} "
+    "of this tax cut, and the table spreads it over all groups in proportion."
+)
+#: The Tax Policy Center's shares are in its Briefing Book, "What are the tax deductions for tips
+#: and overtime pay, and who benefits from them?" (August 2026, from its tables T26-0082 and
+#: T26-0083), read on January 1, 2027. ``tests/test_temporary_deductions.py`` checks that the
+#: calculator's shares still match.
+HIGHEST_FIFTH_NOTE = (
+    "The Tax Policy Center's table for 2026 gives {published}% of this tax cut to the fifth of "
+    "families with the highest incomes, by a broader measure of income. This one gives them "
+    "{calculated}%, so the share here for the highest fifth may be too low."
+)
+HIGHEST_FIFTH_SHARES = {"tips": (21, 12), "overtime": (47, 25)}
 
 
 @dataclass(frozen=True)
@@ -214,13 +244,22 @@ def _deduction_limit_note(policy: TaxExpenditurePolicy) -> str:
     )
 
 
+def _temporary_deduction_notes(policy: TemporaryDeductionPolicy, year: int) -> list[str]:
+    """Who gets one of the four deductions that end after 2028, and the check on it."""
+    families = FAMILIES_NOTE.format(year=year)
+    if policy.deduction == "senior":
+        parents = DEPENDENTS_NOTE.format(who="parents who live with a child", share="less than 1%")
+        return [OLDER_PEOPLE_NOTE, families, parents]
+    students = DEPENDENTS_NOTE.format(who="students with a job", share="about 1%")
+    notes = [CLAIMS_NOTE, families, students]
+    if policy.deduction in HIGHEST_FIFTH_SHARES:
+        published, calculated = HIGHEST_FIFTH_SHARES[policy.deduction]
+        notes.append(HIGHEST_FIFTH_NOTE.format(published=published, calculated=calculated))
+    return notes
+
+
 def _bracket_split_note(policy: Any) -> str:
     """Where the bracket method's split across incomes comes from."""
-    if isinstance(policy, TemporaryDeductionPolicy):
-        return (
-            "The split follows the incomes of people who claimed this deduction for 2025, as "
-            "the Treasury reported them."
-        )
     if isinstance(policy, TaxExpenditurePolicy):
         return _deduction_limit_note(policy)
     return ""
@@ -257,6 +296,8 @@ def table_notes(policy: Any, analysis: DistributionalAnalysis) -> list[str]:
         return list(analysis.published.notes)
     if isinstance(policy, PayrollTaxPolicy):
         return _payroll_notes(policy, analysis.year)
+    if isinstance(policy, TemporaryDeductionPolicy):
+        return _temporary_deduction_notes(policy, analysis.year)
     notes: list[str] = []
     if analysis.engine in ("microsim", "score"):
         year = analysis.year

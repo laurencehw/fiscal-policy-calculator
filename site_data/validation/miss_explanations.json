@@ -649,22 +649,6 @@
         "economics"
       ]
     },
-    "keep_senior_deduction": {
-      "tier": "reconstruction",
-      "approved_at": "2026-12-21",
-      "causes": [
-        {
-          "code": "base_definition_gap",
-          "label": "Tax base simplified",
-          "gap_kind": "calculator_limit",
-          "summary": "I hold the average deduction at its 2025 level, which overstates the cost as incomes rise into the phase-out. I have not measured how much of the gap that explains.",
-          "share_note": null
-        }
-      ],
-      "gap_kinds": [
-        "calculator_limit"
-      ]
-    },
     "keep_tips_deduction": {
       "tier": "reconstruction",
       "approved_at": "2026-12-21",

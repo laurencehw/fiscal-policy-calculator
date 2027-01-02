@@ -217,7 +217,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "working-americans-tax-cut": (
         "runner_shape",
-        "app 1,522.9 vs row 1,578.5 (3.5%), measured 2026-12-30: the row counts ten "
+        "app 1,522.8 vs row 1,578.5 (3.5%), measured 2027-01-01: the row counts ten "
         "calendar years, 2026-2035, as Tax Foundation's estimate does. The page counts "
         "fiscal years, and 30% of the last year's tax cut arrives after them. See "
         "planning/lanes/REVIEW_income_tax_timing.md.",

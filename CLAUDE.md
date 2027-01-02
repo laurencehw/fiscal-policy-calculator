@@ -119,12 +119,12 @@ where it also writes every comparison (`scripts/validation_tables.py`).
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 50 | 8.8% | 6.0% | 43 | 45 |
-| Real-policy checks (`reconstruction`) | 75 | 26.8% | 16.8% | 34 | 46 |
+| Real-policy checks (`reconstruction`) | 75 | 26.4% | 16.8% | 34 | 47 |
 | Tuned to match (`fitted`) | 11 | 10.7% | 4.0% | 8 | 9 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 36.2% over 78. Another 5 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.5% over 80.
-- **Gaps above 100%.** 3 of the 75 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.5%.
-- **Published figures.** Of the 136 comparisons that count, 130 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.9% (73 of them) and the tuned ones 14.0% (7).
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.7% over 78. Another 5 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.0% over 80.
+- **Gaps above 100%.** 3 of the 75 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.0%.
+- **Published figures.** Of the 136 comparisons that count, 130 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.4% (73 of them) and the tuned ones 14.0% (7).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 42.3% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
 - **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
@@ -200,14 +200,13 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   (`load_filed_returns`). `microsim/data_builder.py` makes the file (`REVIEW_household_file.md`).
 - In each class of income the file has the IRS's amount of each kind of income, and its numbers of returns
   with a child credit and of workers without children who get the earned income credit. From $1 million
-  up its records are made up. What the IRS paid out sets no weight. `validation/household_checks.py` puts
-  it beside the file, and it is averaged with nothing. After a change of the file run
-  `scripts/build_deduction_inputs.py --offline`: four scores rest on it (`REVIEW_income_mix.md`,
-  `REVIEW_children_on_returns.md`, `REVIEW_workers_without_children.md`).
+  up its records are made up. What the IRS paid out sets no weight and is averaged with nothing
+  (`validation/household_checks.py`; `REVIEW_income_mix.md`, `REVIEW_children_on_returns.md`,
+  `REVIEW_workers_without_children.md`).
 - Who has a Social Security number comes from `microsim/work_numbers.py`, where a share of 64% is an
   assumption. Each law and bill has its own rule on it for the child credit: read the bill. The
-  Treasury's rule of December 23, 2026 on refunds stays out until the courts have ruled. The Tax Policy
-  Center's estimate of the American Family Act sets nothing (`REVIEW_who_can_claim.md`).
+  Treasury's rule of December 23, 2026 on refunds stays out until the courts have ruled.
+  (`REVIEW_who_can_claim.md`).
 - The 2017 law is worked out on tax returns under two laws, part by part in CBO's order, and comes out
   15% under CBO's estimate. No input closes that gap. The 2025 law's lines use the order in which the
   Joint Committee counted them, not its table's (`REVIEW_law_of_2017_from_returns.md`). The
@@ -219,6 +218,9 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   for those who don't. How unequal gifts are is an assumption. With them the yearly costs of the SALT
   and mortgage deductions are a fifth to a quarter under the official lists, for no reason found, so set
   no input because of it (`REVIEW_gift_rules.md`, `REVIEW_mortgage_deduction.md`).
+- The deductions that end after 2028 are worked out on each year's families, from the Treasury's claims of
+  2025 in three bands of income. One chance and one amount for all in a band is an assumption. The one for
+  older people costs a fifth more than CBO says, for no reason found (`REVIEW_temporary_deductions.md`).
 
 **Taxes on companies and payrolls, tariffs, drugs, the IRS**
 - Corporate rate changes follow CBO's receipts. The credit factor is not reset to a newer estimate,
@@ -258,7 +260,7 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   file is weighted to the IRS's wages, self-employment tax and extra Medicare tax by class of income. The
   tables of Penn Wharton and the Treasury are checks and set nothing (`REVIEW_who_pays_payroll.md`).
 - Every surface takes the view with economic feedback from `dynamic_view.run_dynamic_view`. There is
-  no second one, and `score_policy(dynamic=True)` stops with a message that names it.
+  no second one.
 - The responses in that view are ones CBO printed, each with its page in `data_files/economic_feedback/`.
   CBO's own estimates for three laws stand beside it (`validation/feedback_checks.py`) and set no number
   in it. A page that can't work out how much people would work counts no change and says so
@@ -325,11 +327,10 @@ Paths are under `fiscal_model/` unless they start with another folder.
 | Packages | `composer/`, `package_interactions.py` |
 | Ask | `assistant/` |
 | Export | `scripts/export_static.py`, `scripts/site_snapshots.py`, `result_views.py`, `derivation.py` |
-| The website | `web/app/` (pages), `web/components/`, `web/lib/` (every sentence and number that a page works out, with a test beside it) |
+| The website | `web/app/` (pages), `web/components/`, `web/lib/` (what a page works out, each with a test beside it) |
 | Texts kept as data | `data_files/glossary.yaml`, `methods_modules.yaml`, `errata.json`, `validation/miss_explanations.yaml` there |
 
 `docs/ARCHITECTURE.md` has the design and `docs/METHODOLOGY.md` the methods, the parameters and
 their sources, all as of today: what a change replaces is told in its plan
-(`tests/test_methods_document.py`). `docs/VALIDATION.md` lists every comparison and its rules. How both
-got there is in `planning/METHODOLOGY_RECORD.md` and `planning/VALIDATION_RECORD.md`, which are not
-updated.
+(`tests/test_methods_document.py`). `docs/VALIDATION.md` lists every comparison and its rules. Their
+history is in `planning/METHODOLOGY_RECORD.md` and `planning/VALIDATION_RECORD.md`.

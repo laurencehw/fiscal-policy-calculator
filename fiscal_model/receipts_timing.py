@@ -76,18 +76,26 @@ def _amounts(row: str) -> dict[int, float]:
     return {int(name): float(value) for name, value in found.items() if name.isdigit()}
 
 
-def share_in_own_year(row: str) -> float:
-    """The share of a tax year that arrives in its own fiscal year, from how a part ended.
+def late_share(after: float, last: float, before: float) -> float:
+    """The share of a tax year that arrives in the next fiscal year, from how a part of a law ended.
 
     After its last tax year a part of the law leaves one more amount, the late share of that
-    year. The fiscal year before it holds the other share of the same tax year and the late
-    share of the one before, which was smaller by the growth of the row.
+    year, which is ``after``. The fiscal year before it, ``last``, holds the other share of the
+    same tax year and the late share of the one before. ``before`` is the size of that earlier
+    tax year over the last one.
+    """
+    ratio = after / last
+    return ratio / (1.0 + ratio * (1.0 - before))
+
+
+def share_in_own_year(row: str) -> float:
+    """The share of a tax year that arrives in its own fiscal year, from how a row ended.
+
+    The tax year before the last one is smaller by the growth of the row.
     """
     amounts = _amounts(row)
     after, last, before = (amounts[_LAST_TAX_YEAR + step] for step in (1, 0, -1))
-    ratio = after / last
-    late = ratio / (1.0 + ratio * (1.0 - before / last))
-    return round(1.0 - late, 2)
+    return round(1.0 - late_share(after, last, before / last), 2)
 
 
 def share_in_first_year(row: str) -> float:

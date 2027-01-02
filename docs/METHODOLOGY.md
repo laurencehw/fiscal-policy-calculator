@@ -749,7 +749,7 @@ paid as a refund. The Joint Committee has $127.6B and $46.6B for fiscal 2026
 ([JCX-56-26](https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf)).
 With 50% more children on the returns of single parents, the limit costs $0.6B a year less.
 
-**The score.** The limit costs $1,522.9B over FY2026–2035. In 2026 it lowers the tax of 69.4
+**The score.** The limit costs $1,522.8B over FY2026–2035. In 2026 it lowers the tax of 69.4
 million returns. Over calendar years 2026 to 2035 it costs $1,578.5B, and that is the figure
 to set beside Tax Foundation's, which has whole calendar years. Tax Foundation has
 [$1,563.0B](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/)
@@ -819,7 +819,7 @@ the plan had allowed 15%. Two things explain it. The committee's amounts fit an 
 which the relief from the alternative minimum tax comes before the deduction, which would
 give $1,358.8B. If nobody lost any other credit either, the result would be $1,460.0B.
 
-**The score.** The bill costs $5,786.0B over FY2026–2035: $5,502.9B for the deduction,
+**The score.** The bill costs $5,786.0B over FY2026–2035: $5,502.8B for the deduction,
 $1,389.5B for the child credit and $90.8B for workers without children, less $1,197.2B from
 the higher rates. [Tax
 Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/)
@@ -840,7 +840,7 @@ credit, where Tax Foundation is 29% over the calculator and 42% over Penn Wharto
 deduction is 2.9% under Tax Foundation's, and the higher rates raise 16.1% more. More than
 half of the distance to Penn Wharton is timing. It counts most of a year's tax cut in the
 next fiscal year, when refunds are paid. On its timing the calculator's three tax cuts come
-to $6,475.6B, and Penn Wharton has $6,430.8B.
+to $6,475.5B, and Penn Wharton has $6,430.8B.
 
 **The table of who pays** adds up the families of the [household file](#the-household-file),
 before people respond. The survey does not say who itemizes, so what the deduction gives and
@@ -969,6 +969,7 @@ arrives in (`fiscal_model/receipts_timing.py`).
 | A child credit claimed on the return | 47% | the same table, row C.1 |
 | The individual AMT | 30%, and 10% in the first year of a change | the same table, row G |
 | Capital gains and dividends, and a surtax on them | 45% | CBO's [letter of February 23, 2006](https://corpora.tika.apache.org/base/docs/govdocs1/145/145858.pdf), with the tax on gains by calendar year beside the receipts by fiscal year, 1990 to 2005 |
+| Four deductions that end after 2028 | 37% for tips, 65% for overtime, 52% for car loans, 56% for older people | Joint Committee on Taxation, [JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/): fiscal 2029 beside 2028 ([how](#the-four-deductions-that-end-after-2028)) |
 | Credits that are mostly refunded | 10% | Tax Policy Center, [methodology](https://taxpolicycenter.org/resources/tpcs-methodology-model-revenue-estimates) |
 | Gains taxed at death | 0% | the last return is due on April 15 of the next year: IRS [Publication 559](https://www.irs.gov/pub/irs-prior/p559--2025.pdf), p. 5 |
 | A credit paid every month from January | 75% | nine of the calendar year's twelve months are in the fiscal year |
@@ -997,9 +998,8 @@ after people respond. What people do a year early is described with
   the investment tax on active owners' profits.
 - The Joint Committee's yearly cost of a tax break, which is for a fiscal year too. A change to it
   that begins in January loses part of the first year only.
-- Methods with a timing of their own: the four deductions of the 2025 law, the employer health limit,
-  estates, a new payroll tax on all wages, the taxes on companies, tariffs, drugs and IRS money. Their
-  chapters say how.
+- Methods with a timing of their own: the employer health limit, estates, a new payroll tax on all
+  wages, the taxes on companies, tariffs, drugs and IRS money. Their chapters say how.
 - An amount that somebody types in. It keeps its years.
 
 **A comparison uses the years of its document.** CBO, the Joint Committee, the Treasury and Penn
@@ -1288,16 +1288,18 @@ and [`planning/lanes/REVIEW_who_pays_year.md`](../planning/lanes/REVIEW_who_pays
      [the incomes and the law of the table's year](#the-families-and-the-law-of-a-year):
      income tax rates, surtaxes, capital gains
      rates, the child credit, the EITC, the deductions for state and local taxes and for
-     mortgage interest, and
+     mortgage interest, [the four deductions that end after
+     2028](#the-four-deductions-that-end-after-2028), and
      [payroll taxes and the investment tax on active owners](#pay-by-income-class).
-   - *Shared out by IRS income class* for 2022: the four temporary deductions and
-     the 28 percent limit on charitable deductions.
+   - *Shared out by IRS income class* for 2022: the 28 percent limit on charitable
+     deductions.
 3. **The score's dollars.** One factor multiplies every group so that the table
-   adds up to the score's effect in one fiscal year, before any behavioral
-   response. Shares do not change. No factor is applied when some groups gain
+   adds up to the score's effect in one year, before any behavioral response. That
+   is a tax year where the score is worked out by tax year, and a fiscal year
+   elsewhere. Shares do not change. No factor is applied when some groups gain
    while others lose, or when the two totals have opposite signs, and the page
    says so.
-4. **The year** is the first fiscal year whose effect is at least 90% of the next
+4. **The year** is the first one whose effect is at least 90% of the next
    year's. That is the last year of the window for a change still phasing in.
 5. **Averages** divide by every family in the group, whether or not it files a return, or by
    every return where the table rests on IRS classes. Families, incomes and the cutoffs
@@ -1337,6 +1339,7 @@ For each income group:
 | `TaxPolicy` | Household file: the added rate on ordinary income, or on all taxable income or AGI where the score uses that base |
 | `CapitalGainsPolicy` | Household file: the added rate on gains and dividends stacked above the threshold. No table for a tax on gains at death |
 | `TaxCreditPolicy` | Household file: credit phase-in and phase-out, return by return. The 2021 child credit and the 2021 credit for workers without children use their scores' own families, counted as families, with no tax rates |
+| `TemporaryDeductionPolicy` | The score's own families: people of 65 and over by their age and income, and the Treasury's claims of 2025 for tips, overtime and car loans. Dependents who file their own return get about 1% of the tax cut, spread over all groups |
 | `TCJAExtensionPolicy` | Whole law: the Treasury's table of January 2025, plus the Joint Committee's of June 2019 where the SALT cap ends. Rates only runs on the household file |
 | `TaxExpenditurePolicy` | SALT on the household file. A limit on the rate a deduction is worth: what each IRS income class deducts, times how far its tax rate is above the limit. No table for any other tax break |
 | `CorporateTaxPolicy` | The Joint Committee's table of August 2021 for a 28 percent rate, effect in 2031 |
@@ -1811,9 +1814,8 @@ Taxable income is the other check:
 
 ### 2025 Parameters Built In
 
-Without a year's law the calculator has the amounts below. The States page uses them, and so does
-`scripts/build_deduction_inputs.py`, which finds what a dollar of the four temporary deductions
-saves. No "Who pays" table does.
+Without a year's law the calculator has the amounts below. The States page uses them. No "Who pays"
+table does.
 
 - Brackets: 10%, 12%, 22%, 24%, 32%, 35% and 37%, at the 2025 thresholds
 - Standard deduction: $15,000 single and $30,000 joint, the 2025 amounts before the July 2025
@@ -2748,6 +2750,72 @@ CBO's amounts the first score would be −$1,759.6B and the second −$535.0B. T
 written down first and what was looked at afterward are in
 [`planning/lanes/REVIEW_end_two_deductions.md`](../planning/lanes/REVIEW_end_two_deductions.md),
 sections 9 to 11.
+
+### The Four Deductions That End after 2028
+
+Four deductions of the July 2025 law are in force for 2025 to 2028. `fiscal_model/temporary_deductions.py`
+prices keeping each of them. It adds up the families of [each year](#the-families-and-the-law-of-a-year), with
+that year's incomes and law: a family's tax without the deduction less its tax with it, credits included. The
+law's own amounts stay in dollars, so its income limits take more away as incomes rise:
+
+| Deduction | At most | It shrinks above, single and joint | For each $1,000 |
+|---|--:|--:|--:|
+| Tips ([26 U.S.C. 224](https://www.law.cornell.edu/uscode/text/26/224)) | $25,000 | $150,000 and $300,000 | $100 |
+| The extra half of overtime pay ([225](https://www.law.cornell.edu/uscode/text/26/225)) | $12,500, or $25,000 for a couple | $150,000 and $300,000 | $100 |
+| People of 65 and over ([151(d)(5)(C)](https://www.law.cornell.edu/uscode/text/26/151)) | $6,000 each | $75,000 and $150,000 | $60 |
+| Interest on a loan for a new car ([163(h)(4)](https://www.law.cornell.edu/uscode/text/26/163)) | $10,000 | $100,000 and $200,000 | $200, and a part of $1,000 counts in full |
+
+The first three need a Social Security number.
+
+- **People of 65 and over** get what the law allows. For 2025 that is $249.7 billion on the household file. The
+  Treasury counted $262.5 billion, 5.1% more, so the cost of every year is raised by 5.1%. Most of the difference is
+  in the number of returns: 33.6 million on the file, and 35 million in the Treasury's count.
+- **Tips, overtime and car loans** are not in the survey behind the file. It gets the claims for 2025 that
+  [the Treasury counted](https://home.treasury.gov/news/press-releases/sb0553) in three bands of income:
+
+| Claims for 2025 | Returns | On average | Below $100,000 | $100,000 to $200,000 | Above |
+|---|--:|--:|--:|--:|--:|
+| Tips | 7.5 million | $7,000 | 90% | 9% | 1% |
+| Overtime | 29.0 million | $3,100 | 75% | 21% | 4% |
+| Car loans | 1.4 million | $1,800 | 62% | 36% | 2% |
+
+- **Who claims inside a band** is an assumption: everyone who could claim has the same chance, and every claim the
+  same size before the income limit. A return could claim tips if its pay is at least the average claim, counting
+  the profit of a person's own business. It could claim overtime if its wages are three times the average claim,
+  because the extra half is a third of overtime pay. Anyone who files can have a car loan. With claims of one size the
+  law's largest amounts never matter. If the chance rose in line with pay inside a band, tips would cost 25% more and
+  overtime 15% more.
+- **Later years.** The same returns claim. Tips and overtime grow with the wages that CBO projects. Interest on car
+  loans builds up, because only loans made after 2024 count. Each year brings as many new loans as 2025, each
+  larger by the rise in consumer prices, which is an assumption too. A loan is paid off over 66.6 months, the average
+  of finance companies in September 2026 ([G.20](https://www.federalreserve.gov/releases/g20/current/)), at 7.54%,
+  the rate of commercial banks in August 2026 ([G.19](https://www.federalreserve.gov/releases/g19/current/)).
+- **Timing.** Part of a tax year's money moves in the next fiscal year: 63% for tips, 35% for overtime and 48% for car
+  loans. That follows from how the Joint Committee's estimate of the law ends
+  ([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/)). Fiscal 2029 has only the late part of tax year
+  2028. Fiscal 2028 has the rest of it and the late part of 2027, which was smaller by the growth of the claims. The
+  committee prints no line for older people, who get the 44% of the three together.
+- **No response.** Pay that is relabeled as tips or overtime is left out, and it would raise the cost.
+
+No input is set to reach a published score. Beside them:
+
+| $ billions | Calculator | CBO, August 2025 | Calculator | Tax Foundation, December 2026 |
+|---|--:|--:|--:|--:|
+| Years | fiscal 2025–2034 | | calendar 2029–2036 | |
+| Tips | 38.4 | 52 | 60.9 | 62.2 |
+| Overtime | 81.6 | 137 | 120.8 | 179.9 |
+| People of 65 and over | 154.7 | 129 | 221.7 | 172.0 |
+| Car loans | 10.6 | 66 | 15.2 | 33.8 |
+
+The figures are [CBO's](https://www.cbo.gov/publication/61466) and
+[Tax Foundation's](https://taxfoundation.org/blog/obbba-tax-cuts-expiring-2028/). The cost for older people is also
+26% above the [Tax Policy Center's](https://taxpolicycenter.org/taxvox/extending-senior-deduction-costly-support-higher-income-older-adults)
+$167 billion for fiscal 2027 to 2036. In both the calculator and Tax Foundation's estimate it hardly changes from year
+to year, so the gap is one of level. I found no reason for it. CBO also projects what the four together take off
+incomes until 2028, $432 billion in 2026. The calculator has 2% to 3% less in each of the four years.
+
+The plan with its ranges, the outcome and the checks is
+[`planning/lanes/REVIEW_temporary_deductions.md`](../planning/lanes/REVIEW_temporary_deductions.md).
 
 ### Step-Up Basis
 

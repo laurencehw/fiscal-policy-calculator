@@ -1011,6 +1011,63 @@ modules:
       - fiscal_model/salt_itemizers.py
       - fiscal_model/additional_deductions.py
 
+  - id: temporary_deductions
+    title: Deductions for tips, overtime, older people and car loans
+    summary: >-
+      Four deductions in today's tax law are due to end after a few years. I
+      score keeping one of them by working out every family's income tax twice in
+      each later year, without the deduction and with it. The families have the
+      number of people and the incomes that the Congressional Budget Office
+      projects for the year, and the tax has all of that year's law, with the
+      credits that are paid out. Older people get what the law allows at their
+      income, and I raise the total until it matches what the Treasury counted in
+      claims. The survey behind the families does not say who gets tips, works
+      overtime or has a car loan. For those three I take the Treasury's count of
+      claims in three classes of income. The law's income limits stay in dollars,
+      so they take more away as incomes rise.
+    equations:
+      - text: "cost = sum(claiming * (tax_without - tax_with))"
+        where: >-
+          The sum runs over the families. claiming is how many of the returns like
+          this one claim the deduction. The two taxes are those of the year's law,
+          without the deduction and with it.
+        source_symbol: claiming
+      - text: "deducted = max(0, amount * growth - off_per_1000 * steps)"
+        where: >-
+          amount is what each claim had in 2025 before the income limit. growth is
+          that of wages per return for tips and overtime. Each year brings as many
+          new car loans, larger by the rise in consumer prices, and a loan costs
+          less interest as it is paid off. steps counts the thousands of dollars
+          that the family's income is above the limit, and off_per_1000 is what
+          the law takes away for each. Older people have the law's own amount.
+        source_symbol: off_per_1000
+      - text: "late_share = ratio / (1 + ratio * (1 - before))"
+        where: >-
+          The share of a tax year that arrives in the next fiscal year. ratio is
+          the Joint Committee's amount for fiscal 2029, which holds only the end of
+          tax year 2028, over its amount for fiscal 2028. before is what was
+          claimed for 2027 over what was claimed for 2028.
+        source_symbol: late_share
+    source_file: fiscal_model/temporary_deductions.py
+    parameter_modules: []
+    validation_classes: []
+    worked_example: senior-deduction-permanent
+    shortcuts:
+      - >-
+        Inside a class of income everyone who could claim has the same chance and
+        the same amount. If people with more pay claimed more often, keeping the
+        deductions for tips and overtime would cost more.
+      - >-
+        People could call more of their pay tips or overtime if the deduction
+        stayed. I leave that out, and it would raise the cost.
+      - >-
+        Keeping the deduction for older people costs more here than in three
+        published estimates, and I found no reason for it.
+    drawn_from:
+      - fiscal_model/temporary_deductions.py
+      - fiscal_model/receipts_timing.py
+      - fiscal_model/microsim/year_law.py
+
   - id: law_of_2017
     title: The tax law of 2017
     summary: >-

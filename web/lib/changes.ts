@@ -630,6 +630,18 @@ const CARBON_REASONS: Record<string, string> = {
 };
 for (const [id, text] of Object.entries(CARBON_REASONS)) CHANGE_REASONS[`${CARBON_DAY}:${id}`] = { text, href: `${REPO}/490` };
 
+/** The four deductions that end after 2028, worked out family by family. */
+const DEDUCTIONS_DAY = "2027-01-01";
+const FAMILY_BY_FAMILY =
+  "The score now works out every year family by family, with CBO's people and incomes and the law of that year. Before, every year had the same tax saving for each dollar deducted, from the law of 2025 and the incomes of 2023";
+const DEDUCTION_REASONS: Record<string, string> = {
+  "senior-deduction-permanent": `${FAMILY_BY_FAMILY}. The law takes this deduction away above an income that is fixed in dollars, so fewer older people get all of it each year. The old score left that out, and so this one costs less`,
+  "car-loan-interest-deduction-permanent": `${FAMILY_BY_FAMILY}. The law takes this deduction away above $100,000 of income, or $200,000 for a couple. The old score counted claims of full size there, and so this one costs less`,
+  "tips-deduction-permanent": `${FAMILY_BY_FAMILY}. Pay rises faster than the tax brackets, so a dollar deducted saves more each year, and the score costs more`,
+  "overtime-deduction-permanent": `${FAMILY_BY_FAMILY}. Pay rises faster than the tax brackets, so a dollar deducted saves more each year, and the score costs a little more`,
+};
+for (const [id, text] of Object.entries(DEDUCTION_REASONS)) CHANGE_REASONS[`${DEDUCTIONS_DAY}:${id}`] = { text, href: `${REPO}/491` };
+
 /**
  * The view with economic feedback, worked out anew. It moved the second figure of all 73 pages and no
  * score. A page whose score had moved earlier that day keeps the reason and the link for that, with a

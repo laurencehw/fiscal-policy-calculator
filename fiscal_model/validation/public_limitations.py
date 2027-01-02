@@ -296,6 +296,11 @@ _CLAIMS = (
     "counted returns through the April 2026 deadline. Treasury prints those "
     "counts as minimums, so late-filed returns are missing."
 )
+_WHO_CLAIMS = (
+    "The survey behind the score does not say who claims the deduction. The Treasury counted "
+    "claims below $100,000 of income, from there to $200,000, and above. In each of these classes "
+    "I give everyone who could claim it the same chance, and every claim the same size."
+)
 _SALT_ITEMIZERS = (
     "After 2029, when the cap falls back to $10,000, the calculator has far fewer "
     "people itemizing than CBO expects: 12.3 million in 2030 against 22.6 million. "
@@ -938,29 +943,39 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     "tips-deduction-permanent": (
         _CLAIMS,
+        f"{_WHO_CLAIMS} If the chance rose in line with pay inside a class, the cost would be about "
+        "25% higher.",
         "The model leaves out pay relabeled as tips if the deduction became "
         "permanent, which would raise the cost.",
     ),
     "overtime-deduction-permanent": (
         _CLAIMS,
+        f"{_WHO_CLAIMS} If the chance rose in line with pay inside a class, the cost would be about "
+        "15% higher.",
         "The model leaves out extra overtime hours and pay relabeled as "
         "overtime if the deduction became permanent, which would raise the cost.",
     ),
     "senior-deduction-permanent": (
-        _CLAIMS,
-        "The tax saved per dollar comes from Census survey data, where people report about "
-        "60% of the pension income that CBO counts. I give the returns with pensions more "
-        "weight, until each class of income has the IRS's amount, so the saving of older "
-        "filers is less certain than that of others.",
-        "The $6,000 amount and its income limits are not indexed to inflation. "
-        "The model does not count the seniors who lose the deduction as their "
-        "incomes rise, which overstates the cost in later years.",
+        "Each person of 65 and over gets what the law allows at the family's income. For 2025 "
+        "the Treasury Department counted 5% more in claims than that comes to, so I raise the "
+        "cost of every year by 5%.",
+        "The families come from Census survey data, where people report about 60% of the pension "
+        "income that CBO counts. I give the returns with pensions more weight, until each class of "
+        "income has the IRS's amount, so the saving of older filers is less certain than that of "
+        "others.",
+        "The $6,000 amount and its income limits are not indexed to inflation, and the "
+        "proposal keeps them as they are. More older people lose part of the deduction as "
+        "incomes rise, and the score counts that.",
+        "Estimates by CBO, Tax Foundation and the Tax Policy Center are all lower than this "
+        "one, and I found no reason for that. CBO's was made before anyone had claimed the "
+        "deduction.",
     ),
     "car-loan-interest-deduction-permanent": (
         _CLAIMS,
-        "Only loans made after 2024 qualify, so the model adds a new year of "
-        "loans each year. It holds the number of qualifying cars and the "
-        "average loan at their 2025 levels.",
+        "Only loans made after 2024 qualify, so each year adds another year of loans. I assume "
+        "that as many cars qualify every year as in 2025, and that a new loan grows with "
+        "consumer prices.",
+        _WHO_CLAIMS,
         "About 1.4 million returns claimed the deduction for 2025, far fewer "
         "than the published estimate implies. That estimate was made before "
         "anyone had filed.",

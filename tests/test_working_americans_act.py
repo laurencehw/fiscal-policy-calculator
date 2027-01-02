@@ -130,7 +130,8 @@ def test_the_scores_are_those_of_the_plan():
     """Both: ``planning/lanes/REVIEW_incomes_of_each_year.md``, section 9."""
     assert _over_tax_years(TAX_CUT) == pytest.approx(1_578.5, abs=0.1)
     assert _over_tax_years(SURTAX) == pytest.approx(-912.0, abs=0.05)
-    assert _ten_years(TAX_CUT) == pytest.approx(1_522.9, abs=0.05)
+    # 1,522.9 in that plan. New car loans grow with prices since REVIEW_temporary_deductions.md.
+    assert _ten_years(TAX_CUT) == pytest.approx(1_522.8, abs=0.05)
     assert _ten_years(SURTAX) == pytest.approx(-922.0, abs=0.05)
 
 

@@ -136,9 +136,13 @@ test("every preset has who-pays and economic views", () => {
       const published = Boolean(v.distribution.sources);
       const families = [
         "american-family-act-child-credit",
+        "car-loan-interest-deduction-permanent",
         "ctc-expansion-2021",
         "eitc-childless-expansion",
         "keep-your-pay-act",
+        "overtime-deduction-permanent",
+        "senior-deduction-permanent",
+        "tips-deduction-permanent",
       ];
       assert.equal(quintile?.engine === "score", families.includes(info.id), info.id);
       assert.ok(published || (quintile && decile && brackets), info.id);
