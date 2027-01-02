@@ -10,12 +10,13 @@ import { compareHref } from "@/lib/compare";
 import { buildPackageHref, compareCards } from "@/lib/compareData";
 import {
   AUDIENCE_DOORS,
+  homeByline,
   homeCandidates,
   homeChips,
   homeKicker,
   homeSectionParagraphs,
   homeTierNote,
-  STARTING_POINTS,
+  homeTools,
   trustStrip,
 } from "@/lib/home";
 import { HOME_HEADLINE } from "@/lib/site";
@@ -32,6 +33,8 @@ export function HomeView({ pair }: { pair: [string, string] }) {
     group: FIGURE_TIERS[c.tier].name,
   }));
   const trust = trustStrip();
+  const byline = homeByline();
+  const tools = homeTools();
   return (
     <>
       <header className="wide homeheader">
@@ -91,10 +94,43 @@ export function HomeView({ pair }: { pair: [string, string] }) {
             Compare these, or add a third
           </Link>
         </nav>
-        <p className="trust">
-          {trust.text} <Link href="/audit">See every check</Link> ·{" "}
-          <Link href="/data">Frozen data and API</Link>
-        </p>
+        <div className="hometrust">
+          <p className="trust">
+            {trust.text} <Link href="/audit">See every check</Link> ·{" "}
+            <Link href="/data">Frozen data and API</Link>
+          </p>
+          <p className="homebyline">
+            Built by{" "}
+            <a href={byline.authorUrl} rel="author">
+              {byline.authorName}
+            </a>
+            , {byline.role}.
+            {byline.lastRunDate ? (
+              <>
+                {" "}
+                Last nightly run: <span className="yearspan">{byline.lastRunDate}</span>.
+              </>
+            ) : null}
+          </p>
+        </div>
+      </section>
+
+      <section className="toolsband" aria-labelledby="tools-head">
+        <h2 id="tools-head">Three tools to explore the budget</h2>
+        <div className="hometools">
+          {tools.map((tool) => (
+            <Link key={tool.id} href={tool.href} className="hometool">
+              <b className="hometool-title">{tool.title}</b>
+              {tool.figure ? (
+                <span className="hometool-stat">
+                  <span className="hometool-fig">{tool.figure}</span>
+                  {tool.unit ? <span className="hometool-unit">{tool.unit}</span> : null}
+                </span>
+              ) : null}
+              <span className="hometool-body">{tool.body}</span>
+            </Link>
+          ))}
+        </div>
       </section>
 
       <section className="audienceband" aria-labelledby="audience-head">
@@ -112,18 +148,6 @@ export function HomeView({ pair }: { pair: [string, string] }) {
                 ))}
               </div>
             </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="startsband" aria-labelledby="starts-head">
-        <h2 id="starts-head">Or start from a question</h2>
-        <div className="starts">
-          {STARTING_POINTS.map((start) => (
-            <Link key={start.href} href={start.href} className="door">
-              <b>{start.question}</b>
-              <span>{start.answer}</span>
-            </Link>
           ))}
         </div>
       </section>
