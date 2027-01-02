@@ -169,7 +169,7 @@
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "People's response to the higher rates takes another $2.9B off in those years. Treasury does not print its own.",
+          "summary": "People's response to the higher rates takes another $2.9B off in FY2027-2034. Treasury does not print its own.",
           "share_note": null
         }
       ],
@@ -856,7 +856,7 @@
           "code": "base_definition_gap",
           "label": "Tax base simplified",
           "gap_kind": "calculator_limit",
-          "summary": "Tax Foundation finds less money in this deduction than the Joint Committee on Taxation does. What the deduction costs in fiscal 2027 to 2030 alone is $221.7B on the Joint Committee's list, more than Tax Foundation has for all ten years. This calculator is 21% under that list.",
+          "summary": "Tax Foundation finds less money in this deduction than the Joint Committee on Taxation does. What the deduction costs in fiscal 2027 to 2030 alone is $221.7B on the Joint Committee's list, more than Tax Foundation has for all ten years. This calculator is 19% under that list.",
           "share_note": "I found no document that says why Tax Foundation is so much lower."
         }
       ],
@@ -975,7 +975,7 @@
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "The calculator expects people to respond more to the surtax. With the response of capital gains in the public code of the Budget Lab at Yale in place of its own, and none of other income, it gives $1,692 billion, more than Tax Foundation's figure.",
+          "summary": "The calculator expects people to respond more to the surtax. With the response of capital gains in the public code of the Budget Lab at Yale in place of its own, and none of other income, it gives $1,692 billion over calendar 2026 to 2035, more than Tax Foundation's figure for the same years.",
           "share_note": "This accounts for all of the gap and more."
         }
       ],

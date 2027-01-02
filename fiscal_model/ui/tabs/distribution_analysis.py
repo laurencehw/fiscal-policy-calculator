@@ -116,10 +116,7 @@ def _render_table_source(
     )
     if engine_label == "score":
         st_module.info(
-            escape_markdown_dollars(
-                "This table is the score itself, which adds up families one by one.\n\n"
-                + "\n\n".join(table_notes(policy, dist_analysis))
-            )
+            escape_markdown_dollars("\n\n".join(table_notes(policy, dist_analysis)))
         )
         st_module.caption("Groups are ranked by adjusted gross income (AGI) per family.")
         return

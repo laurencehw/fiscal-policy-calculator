@@ -60,11 +60,11 @@ The Joint Committee on Taxation's estimate for the July 2025 law, over 2025-2034
 | Hydrogen | \$5.9 |
 | New efficient homes | \$5.4 |
 | Charging and refueling equipment | \$2.0 |
-| All the terminations together | \$542.7 |
+| All the terminations together, with two small ones that are not listed | \$542.7 |
 
-The same chapter extended the clean fuel credit, at a cost of \$25.7 billion, and
-raised the carbon capture credit for reused carbon, at \$14.2 billion. The whole
-chapter raises \$499.1 billion.
+The same chapter extended the clean fuel credit, at a cost of \$25.7 billion, raised
+the carbon capture credit for reused carbon, at \$14.2 billion, and has smaller
+provisions that cost \$3.7 billion. The whole chapter raises \$499.1 billion.
 
 ## What the remaining credits cost
 

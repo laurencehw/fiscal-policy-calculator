@@ -321,7 +321,7 @@ export function missingComparisonNote(
   if (!comparison || records.some((rec) => rec.is_scorecard_target)) return "";
   const span = comparison.window ? ` for ${comparison.window}` : "";
   const theirs = `${possessive(spokenSource(comparison.source))}${comparison.range ? " range of" : ""}`;
-  return `This page is compared with ${theirs} ${publishedText(comparison.billions, comparison.range)}${span}. That ${comparison.range ? "range" : "figure"} is not in this table because I have not yet checked it against its source.`;
+  return `This page is compared with ${theirs} ${publishedText(comparison.billions, comparison.range)}${span}. That ${comparison.range ? "range" : "figure"} is not in this table yet, because a figure joins it only after a second check against its source.`;
 }
 
 export function statusNote(records: readonly Pick<PublishedEstimate, "provenance">[]): string {

@@ -301,7 +301,7 @@ export function spreadSentence(spread: ExpertSpread): string {
   const offNote = off ? ` ${off} more ${off === 1 ? "score covers" : "scores cover"} different years.` : "";
   const missing = spread.leftOut;
   const leftOut = missing
-    ? ` The range leaves out ${possessive(spokenSource(missing.source))} ${publishedText(missing.billions, missing.range)}${missing.window ? ` for ${missing.window}` : ""}, the figure this proposal is compared with, because I have not yet checked it against its source.`
+    ? ` The range leaves out ${possessive(spokenSource(missing.source))} ${publishedText(missing.billions, missing.range)}${missing.window ? ` for ${missing.window}` : ""}, the figure this proposal is compared with, because a figure joins the range only after a second check against its source.`
     : "";
   if (spread.calculator === null || spread.inside === null) return `${base}${offNote}${leftOut}`;
   const where = spread.inside ? "inside" : "outside";

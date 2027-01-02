@@ -329,7 +329,8 @@ entries:
     # response I take off." Since the lane named in the header the minimum tax takes most of it.
     # Until lane REVIEW-income-above-threshold the notes had $51.5B in the first cause, $96.1B
     # and $32.9B in the second and $6.1B in the third. On 2026-12-30 "$60.0B", "$111.1B",
-    # "$30.0B" and "$3.3B" became "$61.1B", "$117.3B", "$30.5B" and "$2.9B".
+    # "$30.0B" and "$3.3B" became "$61.1B", "$117.3B", "$30.5B" and "$2.9B". On 2027-01-01
+    # "in those years" became "in FY2027-2034" in the third, because a reader may see it alone.
     needs: null
     causes:
       - code: timing_or_phase_in
@@ -343,7 +344,7 @@ entries:
         drawn_from:
           - known_limitations
       - code: behavioral_response
-        summary: "People's response to the higher rates takes another $2.9B off in those years. Treasury does not print its own."
+        summary: "People's response to the higher rates takes another $2.9B off in FY2027-2034. Treasury does not print its own."
         share_note: null
         drawn_from:
           - known_limitations
@@ -946,11 +947,12 @@ entries:
     tier: reconstruction
     status: approved
     approved_at: "2026-12-29"
-    # On 2026-12-30 "16% under that list" became "21%".
+    # On 2026-12-30 "16% under that list" became "21%". On 2027-01-01 it became "19%", with
+    # the share of a tax year that the scores count in the next fiscal year.
     needs: null
     causes:
       - code: base_definition_gap
-        summary: "Tax Foundation finds less money in this deduction than the Joint Committee on Taxation does. What the deduction costs in fiscal 2027 to 2030 alone is $221.7B on the Joint Committee's list, more than Tax Foundation has for all ten years. This calculator is 21% under that list."
+        summary: "Tax Foundation finds less money in this deduction than the Joint Committee on Taxation does. What the deduction costs in fiscal 2027 to 2030 alone is $221.7B on the Joint Committee's list, more than Tax Foundation has for all ten years. This calculator is 19% under that list."
         share_note: "I found no document that says why Tax Foundation is so much lower."
         drawn_from:
           - known_limitations
@@ -1042,11 +1044,12 @@ entries:
     # The amount is now a little above Tax Foundation's
     # (REVIEW-surtax-incomes-by-kind, December 29). It was $1,528 billion until CBO's path of
     # gains (REVIEW-gains-on-cbo-path, the same day). Until 2026-12-30 it was "$1,526 billion,
-    # close to Tax Foundation's figure" and "This accounts for the whole gap."
+    # close to Tax Foundation's figure" and "This accounts for the whole gap." Until 2027-01-01
+    # it gave no years for the $1,692 billion, and the page has a score for other years.
     needs: null
     causes:
       - code: behavioral_response
-        summary: "The calculator expects people to respond more to the surtax. With the response of capital gains in the public code of the Budget Lab at Yale in place of its own, and none of other income, it gives $1,692 billion, more than Tax Foundation's figure."
+        summary: "The calculator expects people to respond more to the surtax. With the response of capital gains in the public code of the Budget Lab at Yale in place of its own, and none of other income, it gives $1,692 billion over calendar 2026 to 2035, more than Tax Foundation's figure for the same years."
         share_note: "This accounts for all of the gap and more."
         drawn_from:
           - known_limitations

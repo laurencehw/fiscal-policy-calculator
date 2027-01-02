@@ -78,7 +78,7 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     # AMT
     "⚖️ AMT: Extend TCJA Relief ($1.36T)": "amt-extend-tcja-relief",
     "⚖️ Repeal Individual AMT ($271B)": "amt-repeal-individual",
-    "⚖️ Repeal Corporate AMT (+$220B)": "amt-repeal-corporate",
+    "⚖️ Repeal Corporate AMT (+$222B)": "amt-repeal-corporate",
     # ACA premium tax credits
     "🏥 Restore ACA Enhanced PTCs ($350B)": "aca-ptc-extend-enhanced",
     "🏥 Repeal ACA Premium Credits": "aca-ptc-repeal",
@@ -237,7 +237,9 @@ LEGACY_LABEL_ALIASES: dict[str, str] = {
     "💊 Comprehensive Drug Reform (-$600B)": "💊 Drug Negotiation and Insulin Package",
     "🌱 Carbon Tax \\$25/ton (-$1.0T)": "🌱 Carbon Tax \\$25/ton",
     "🌱 Extend IRA Credits Beyond 2032 ($400B)": "🌱 Extend IRA Credits Beyond 2032",
-    "⚖️ Repeal Corporate AMT (-$220B)": "⚖️ Repeal Corporate AMT (+$220B)",
+    "⚖️ Repeal Corporate AMT (-$220B)": "⚖️ Repeal Corporate AMT (+$222B)",
+    # The figure as JCX-18-22 prints it, 2027-01-01.
+    "⚖️ Repeal Corporate AMT (+$220B)": "⚖️ Repeal Corporate AMT (+$222B)",
     "💰 SS Donut Hole $250K (-$2.7T)": "💰 SS Donut Hole $250K (-$1.43T)",
     "🏠 Eliminate Estate Tax ($350B)": "🏠 Eliminate Estate Tax ($407B)",
     "🏭 Trump 60% China Tariff (-$500B)": "🏭 Trump 60% China Tariff (-$650B)",

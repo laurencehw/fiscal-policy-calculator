@@ -349,10 +349,7 @@ def test_the_state_tab_dates_each_salt_cap() -> None:
         page,
         "CA",
         "California",
-        SimpleNamespace(
-            pct_itemizers=0.1, avg_salt_deduction_itemizers=20_000, effective_salt_rate=0.1
-        ),
-        None,
+        SimpleNamespace(salt_deduction_share=0.1, salt_paid_per_deduction=20_000),
     )
     assert _figures(
         page.text, r"\$10,000 SALT cap\*\* \(the law from (\d+) to (\d+), and again from (\d+)\)"

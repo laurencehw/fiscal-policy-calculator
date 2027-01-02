@@ -88,6 +88,10 @@ SCORED_FAMILIES_NOTE = (
     "too. About 12 million of the families have no income that counts for tax, many of them "
     "living on Social Security, and they make up about a third of the lowest fifth."
 )
+#: The opening for a table that is the score itself.
+SCORED_BY_FAMILY_NOTE = (
+    "The score adds up families one by one, so this table is the score itself, split by income."
+)
 #: Who gets one of the deductions that end after 2028. The split inside a class is an assumption.
 CLAIMS_NOTE = (
     "The survey does not say who claims this deduction. The Treasury counted the claims for 2025 "
@@ -237,8 +241,8 @@ def _deduction_limit_note(policy: TaxExpenditurePolicy) -> str:
     first = next(i for i, floor in enumerate(floors) if statutory_marginal_rate(floor) > limit)
     return (
         f"The split comes from how much of this deduction each IRS income class claimed in "
-        f"{SOI_BASE_YEAR}, times how far its tax rate is above {limit:.0%}. The score is worked "
-        "out the same way. Each class takes the rate at the bottom of its income range, so "
+        f"{SOI_BASE_YEAR}, times how far its tax rate is above {limit:.0%}. "
+        "Each class takes the rate at the bottom of its income range, so "
         f"nobody below ${floors[first]:,.0f} is shown paying, although some people between "
         f"${floors[first - 1]:,.0f} and ${floors[first]:,.0f} face a higher rate than {limit:.0%}."
     )
@@ -297,7 +301,7 @@ def table_notes(policy: Any, analysis: DistributionalAnalysis) -> list[str]:
     if isinstance(policy, PayrollTaxPolicy):
         return _payroll_notes(policy, analysis.year)
     if isinstance(policy, TemporaryDeductionPolicy):
-        return _temporary_deduction_notes(policy, analysis.year)
+        return [SCORED_BY_FAMILY_NOTE, *_temporary_deduction_notes(policy, analysis.year)]
     notes: list[str] = []
     if analysis.engine in ("microsim", "score"):
         year = analysis.year
@@ -306,7 +310,8 @@ def table_notes(policy: Any, analysis: DistributionalAnalysis) -> list[str]:
             if analysis.engine == "score":
                 # A bill whose families are not all counted on the survey says how they were made.
                 own = getattr(policy, "families_note", "").format(year=year)
-                notes += [own or law.note, SCORED_FAMILIES_NOTE.format(year=year)]
+                notes += [own] if own else [SCORED_BY_FAMILY_NOTE, law.note]
+                notes.append(SCORED_FAMILIES_NOTE.format(year=year))
             else:
                 notes.append(law.note)
             notes.append(_deduction_test_note(law))

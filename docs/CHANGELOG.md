@@ -3,6 +3,34 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2027-01-01 — A second reading of the whole site
+
+The text of all 108 pages was read again for contradictions, outdated sentences and sums that don't add up, with a second
+model as a reader. It listed 54 findings, and each was checked against the code or a source. No score, no table of who
+pays and no total with economic feedback moved. The plan and its outcome are in
+`planning/lanes/REVIEW_second_reading.md`, and three entries in the record of errors say what was wrong.
+
+- **States page.** The ten states' rates, brackets, deductions and exemptions are those of tax year 2025, and so are the
+  federal part and the median incomes. Six states had older ones. New York's tax falls by up to 2.3 points of income, at
+  $1 million, and Georgia's by up to 2.5, at $10,000. Ohio's rises by up to 1.1. The share of returns that deduct state and
+  local taxes and what they paid now come from the IRS file that also prices the cap by state, for 2022. In `states.json`
+  they are `salt_deduction_share_2022` and `salt_paid_per_deduction_2022`. `effective_salt_rate`, `pct_itemizers`,
+  `avg_salt_deduction_itemizers` and `effective_rate_change_ppts` are gone, because no source was on file for them.
+- **Classroom.** Two exercises marked the result of their own formula as wrong, and the one on generations said that the
+  net lifetime tax rate rises for younger cohorts, where its model has it fall. Its text, its checks and its questions now
+  match the model, and a tax that begins in 2025 no longer reaches back to earlier pay.
+- **Two published figures** are given as their tables print them: $222.2B for ending the company minimum tax ($220.0B
+  before) and $1,349.9B for a 28% corporate rate ($1,347.0B). The tuned row is 2.0% off (3.0%) and the real-policy row
+  29.2% (29.1%). The averages are 10.6% over the 11 tuned rows (10.7%) and 26.3% over the 75 real-policy checks (26.3%).
+- **Today's deductions.** What the deduction for state and local taxes costs in the calculator over fiscal 2026 to 2030 is
+  $227.6B ($223B before), now with the timing that the scores use.
+- **Bill tracker.** Two laws signed on December 28 and 30, 2026, contain versions of five bills on the list, and the notes
+  on those bills say so.
+- **Smaller texts.** The largest credit in 2027 for a worker without children is $685, as the IRS has set it. The table of
+  who pays under the Keep Your Pay Act says which part is worked out on families and which on tax returns. Pages that add
+  up families one by one no longer show the same sum as a second estimate. Ask's notes on tariffs, multipliers, the 2017
+  law and the clean-energy credits agree with the pages.
+
 ## 2027-01-01 — CBO's carbon taxes of 2018, 2020 and 2022, and when the money of a carbon tax arrives
 
 CBO priced a tax on greenhouse gases in its volumes of December 2018, 2020 and 2022, as in the one of 2024. The

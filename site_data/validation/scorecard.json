@@ -15,13 +15,13 @@
     },
     "fitted": {
       "n": 11,
-      "mean_abs_percent_difference": 10.71731311,
+      "mean_abs_percent_difference": 10.62458562,
       "median_abs_percent_difference": 4.026745888,
       "within_15pct": 8
     },
     "reconstruction": {
       "n": 75,
-      "mean_abs_percent_difference": 26.33340904,
+      "mean_abs_percent_difference": 26.33544048,
       "median_abs_percent_difference": 16.81259176,
       "within_15pct": 34
     },
@@ -63,7 +63,7 @@
   "model_estimate_entries": 2,
   "transcribed_entries": 90,
   "line_item_differs_entries": 14,
-  "revised_target_entries": 32,
+  "revised_target_entries": 34,
   "retired_target_entries": 3,
   "by_category": {
     "TCJA": {
@@ -77,7 +77,7 @@
     },
     "Corporate": {
       "n": 5,
-      "mean_abs_percent_difference": 27.67277581,
+      "mean_abs_percent_difference": 27.70324732,
       "within_15pct": 0,
       "ratings": {
         "Poor": 4,
@@ -116,7 +116,7 @@
     },
     "AMT": {
       "n": 4,
-      "mean_abs_percent_difference": 31.59949667,
+      "mean_abs_percent_difference": 31.34449606,
       "within_15pct": 2,
       "ratings": {
         "Poor": 2,
@@ -374,7 +374,7 @@
       "official_10yr_billions": 2158.7,
       "official_source": "CBO",
       "benchmark_kind": "Official budget score",
-      "benchmark_date": "2024-11",
+      "benchmark_date": "2025-01",
       "benchmark_url": "https://www.congress.gov/crs_external_products/R/HTML/R48286.web.html",
       "model_10yr_billions": 1971.045214,
       "difference_billions": -187.6547857,
@@ -417,15 +417,15 @@
       "category": "Corporate",
       "policy_id": "biden_corporate_28",
       "policy_name": "Biden Corporate Rate to 28%",
-      "official_10yr_billions": -1347.0,
+      "official_10yr_billions": -1349.9,
       "official_source": "U.S. Treasury",
       "benchmark_kind": "Published administration estimate",
       "benchmark_date": "2024-03",
       "benchmark_url": "https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf",
       "model_10yr_billions": -955.2899843,
-      "difference_billions": 391.7100157,
-      "percent_difference": 29.08017934,
-      "abs_percent_difference": 29.08017934,
+      "difference_billions": 394.6100157,
+      "percent_difference": 29.23253691,
+      "abs_percent_difference": 29.23253691,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
@@ -443,9 +443,9 @@
       "calibrated_to_target": false,
       "declared_calibrated_to_target": false,
       "carried_from_published": false,
-      "target_revision_id": null,
-      "superseded_10yr_billions": null,
-      "target_revision_reason": "",
+      "target_revision_id": "biden_corporate_28.v2",
+      "superseded_10yr_billions": -1347.0,
+      "target_revision_reason": "The Treasury's figure, off by $2.9 billion. The page with every published estimate shows the table's own, and the audit page showed this one.",
       "target_retired": false,
       "target_retirement_reason": "",
       "published_range_low_billions": null,
@@ -454,7 +454,7 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": "Table of Revenue Estimates (the volume's only table) — Raise the corporate income tax rate to 28 percent (report p. 239; PDF p. 247; chapter report p. 2)",
       "official_10yr_billions_line_item": -1349.9,
-      "sourcing_note": "Published $1,349,941 million of revenue over FY2025-2034; the repository's -$1,347B is that figure rounded (0.2%), so the FIGURE agrees and the REFORM does not — see `scope_differs`, and `planning/memos/CORPORATE_PER_POINT_YIELD.md`, which established this. The GILTI leg's size is never printed and cannot be recovered by differencing editions: FY2022 excludes it (the global minimum tax is a separate $533,503M row), FY2023 is on a Build Back Better baseline with a 20% GILTI rate, and FY2024/FY2025 route 21% -> 14% through the corporate row while a separate $373,919M international row takes 14% -> 21%. So the error this row reports is measuring a scope mismatch as well as a fit, and it cannot be split. The row is also an outlier in its own literature: on its own window Tax Foundation scores the rate increase alone at -$935.8B, 31% less revenue than Treasury, and PWBM at -$1,093.0B, 19% less (data_files/validation/corporate_rate_scores.csv), and the memo's normalized metric puts Treasury's implied marginal base at 79.5% of the average base against JCT's 55.9%. Since 2026-12-23 the 28% page is compared with `corporate_28_current_law` instead.",
+      "sourcing_note": "Published $1,349,941 million of revenue over FY2025-2034. The row carried -$1,347B until 2027-01-01. The FIGURE agrees and the REFORM does not — see `scope_differs`, and `planning/memos/CORPORATE_PER_POINT_YIELD.md`, which established this. The GILTI leg's size is never printed and cannot be recovered by differencing editions: FY2022 excludes it (the global minimum tax is a separate $533,503M row), FY2023 is on a Build Back Better baseline with a 20% GILTI rate, and FY2024/FY2025 route 21% -> 14% through the corporate row while a separate $373,919M international row takes 14% -> 21%. So the error this row reports is measuring a scope mismatch as well as a fit, and it cannot be split. The row is also an outlier in its own literature: on its own window Tax Foundation scores the rate increase alone at -$935.8B, 31% less revenue than Treasury, and PWBM at -$1,093.0B, 19% less (data_files/validation/corporate_rate_scores.csv), and the memo's normalized metric puts Treasury's implied marginal base at 79.5% of the average base against JCT's 55.9%. Since 2026-12-23 the 28% page is compared with `corporate_28_current_law` instead.",
       "scope_differs": "Treasury's figure also counts what the higher rate does to the tax on companies' foreign income, whose effective rate would rise to 14 percent (report p. 2), and prints no amount without that part. The calculator scores the higher corporate rate alone.",
       "offsetting_gaps": "",
       "budget_window": "FY2025-2034",
@@ -868,7 +868,7 @@
         "The same method gives $93.7B for the cheaper version in the same table, which keeps the 2021 dollar amounts until 2027. The published figure is $80.1B.",
         "Treasury has $162.6B for the same credit over fiscal 2025 to 2034, and the same method gives $170.1B there."
       ],
-      "notes": "The 2021 earned income credit for workers without children, with its amounts raised for prices since 2021. In 2027 the most a worker can get is $1,883, against $681 today. Worked out family by family and year by year; nothing fitted.",
+      "notes": "The 2021 earned income credit for workers without children, with its amounts raised for prices since 2021. In 2027 the most a worker can get is $1,883, against $681 today on CBO's projection of February 2026 (the IRS has since set $685). Worked out family by family and year by year; nothing fitted.",
       "scored_window": "CY2027-2036",
       "scored_baseline": "February 2026",
       "provenance": "line_item",
@@ -938,7 +938,7 @@
       "sourcing_note": "Read 2026-12-27. The table prints revenue, so -$1,353.5B there is +$1,353.5B here. By year: 133.9, 127.7, 133.1, 135.3, 135.1, 134.9, 138.3, 135.6, 139.9 and 139.7. The bill is taken as in force since January 2025, so every fiscal year holds a full year of the credit, and it is compared with today's law and its $2,200 credit. The model is the center's version of March 2025.",
       "scope_differs": "",
       "offsetting_gaps": "",
-      "budget_window": "2026-2035",
+      "budget_window": "FY2026-2035",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
       "holdout_status": "calibration_reference"
@@ -950,7 +950,7 @@
       "official_10yr_billions": 167.0,
       "official_source": "CBO",
       "benchmark_kind": "Official budget score",
-      "benchmark_date": "2024-11",
+      "benchmark_date": "2025-01",
       "benchmark_url": "https://www.congress.gov/crs_external_products/R/HTML/R48286.web.html",
       "model_10yr_billions": 129.6900662,
       "difference_billions": -37.30993379,
@@ -1297,7 +1297,7 @@
       "official_10yr_billions": 1357.1,
       "official_source": "CRS R48286 Table 1 (transcribing CBO 60114/60271)",
       "benchmark_kind": "Official budget score",
-      "benchmark_date": "2024-11",
+      "benchmark_date": "2025-01",
       "benchmark_url": "https://www.congress.gov/crs_external_products/R/HTML/R48286.web.html",
       "model_10yr_billions": 669.0585774,
       "difference_billions": -688.0414226,
@@ -1384,15 +1384,15 @@
       "category": "AMT",
       "policy_id": "repeal_corporate_amt",
       "policy_name": "Repeal corporate AMT (CAMT)",
-      "official_10yr_billions": 220.0,
+      "official_10yr_billions": 222.2,
       "official_source": "Joint Committee on Taxation (JCX-18-22)",
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2022-08",
       "benchmark_url": "https://www.jct.gov/getattachment/efcca154-9fc1-4e72-83c0-d78b9e7372eb/x-18-22.pdf",
       "model_10yr_billions": 226.6445418,
-      "difference_billions": 6.644541843,
-      "percent_difference": 3.020246292,
-      "abs_percent_difference": 3.020246292,
+      "difference_billions": 4.444541843,
+      "percent_difference": 2.000243854,
+      "abs_percent_difference": 2.000243854,
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [],
@@ -1404,9 +1404,9 @@
       "calibrated_to_target": true,
       "declared_calibrated_to_target": true,
       "carried_from_published": false,
-      "target_revision_id": null,
-      "superseded_10yr_billions": null,
-      "target_revision_reason": "",
+      "target_revision_id": "repeal_corporate_amt.v2",
+      "superseded_10yr_billions": 220.0,
+      "target_revision_reason": "The figure is the Joint Committee's, rounded from $222,248 million. The page on repeal quoted both, and told readers to cite the rounded one.",
       "target_retired": false,
       "target_retirement_reason": "",
       "published_range_low_billions": null,
@@ -1415,7 +1415,7 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": "Fiscal Years 2022 - 2031 [Millions of Dollars] — Part 1 - Corporate Tax Reform - Corporate Alternative Minimum Tax (tyba 12/31/22) (p. 1)",
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "$222,248 million as enacted; the repository's $220B is that rounded, 1.0% away. The record's source string said 'CBO'; the estimate is JCT's and is corrected here.",
+      "sourcing_note": "$222,248 million as enacted. Until 2027-01-01 the row carried it rounded to $220B. The record's source string said 'CBO'; the estimate is JCT's and is corrected here.",
       "scope_differs": "",
       "offsetting_gaps": "",
       "budget_window": "FY2022-2031",
@@ -1768,7 +1768,7 @@
       "known_limitations": [
         "Target revised (target_revisions.eliminate_mortgage.v2) to a published RANGE [-$495.0B, -$367.9B] with Tax Foundation's -$367.9B as the carried anchor. The percentage this row reports is a distance from one modeler's point, not a measurement of accuracy; read `within_published_range` and `distance_to_published_range_billions` instead. No score of repeal by CBO or JCT was found: CBO has published no post-TCJA option, JCT publishes the tax expenditure, and there is no FY2027 Green Book.",
         "Yale's own 'close to $1.2 trillion' is not a bound: it is scored against pre-P.L. 119-21 current law, where TCJA's larger standard deduction lapses and the itemizing population roughly doubles.",
-        "The calculator's yearly cost of the deduction is 22% to 27% under JCT's (JCX-56-26) for fiscal 2026 to 2029, while the cap on state and local taxes is above $40,000, and 10% under it for fiscal 2030, when the cap is $10,000 again. Treasury's FY2027 edition has costs of half of JCT's and less on the same law."
+        "The calculator's yearly cost of the deduction is 23% to 27% under JCT's (JCX-56-26) for fiscal 2026 to 2029, while the cap on state and local taxes is above $40,000, and 5% under it for fiscal 2030, when the cap is $10,000 again. Treasury's FY2027 edition has costs of half of JCT's and less on the same law."
       ],
       "notes": "From tax returns: what the deduction costs on today's law, year by year",
       "scored_window": "CY2027-2036",
@@ -2141,7 +2141,7 @@
       "direction_match": true,
       "known_limitations": [
         "The calculator works out who would itemize, before and after the change, from 2023 tax returns by income class and filing status. Their incomes follow CBO's projection, and taxes and other deductions follow the income of each class. The calculator adds no response by people or states, because CBO describes one and gives no size for it.",
-        "The Joint Committee on Taxation's list of tax expenditures (JCX-56-26) puts the cost of this deduction at $221.7B for fiscal 2027 to 2030 alone, more than Tax Foundation has for ending it over calendar 2027 to 2036. The calculator is 21% under that list for fiscal 2026 to 2030. The Committee for a Responsible Federal Budget prints savings of $350B over ten years and links to the same list.",
+        "The Joint Committee on Taxation's list of tax expenditures (JCX-56-26) puts the cost of this deduction at $221.7B for fiscal 2027 to 2030 alone, more than Tax Foundation has for ending it over calendar 2027 to 2036. The calculator is 19% under that list for fiscal 2026 to 2030. The Committee for a Responsible Federal Budget prints savings of $350B over ten years and links to the same list.",
         "In many states the owners of a partnership can have the business pay their state income tax and deduct it. That stays possible when people lose the deduction, and the calculator does not count more of them doing it.",
         "How unequal itemizers' gifts to charity are is an assumption. It matters because they count only above 0.5% of income since 2026, and it moves the calculator's score by about 1% at most."
       ],
@@ -2729,7 +2729,7 @@
       "sourcing_note": "Conventional $2,171.1B against the repository's old -$2,000B (7.9%), adopted through the ledger in Wave 4 (`trump_universal_10.v1` -> `.v2`). The -$2T was the conventional figure rounded down, not the dynamic one, but the rounding put it close enough to Tax Foundation's dynamic $1,721B to be misread as one; the retaliation tier is $1,443B (report p. 8 and p. 1). FF861's conventional column already nets the income-and-payroll offset (averaging 26.2%). `trade.py` nets it too, at JCT's rates of about 24%, so the two measure the same thing. Nothing in the module is fitted to either figure. The record's bare budgetlab.yale.edu/research link is dropped: Yale publishes no standalone 10-year figure for a 10% universal tariff.",
       "scope_differs": "",
       "offsetting_gaps": "",
-      "budget_window": "FY2025-2034",
+      "budget_window": "2025-2034",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
       "holdout_status": "calibration_reference"
@@ -3823,8 +3823,8 @@
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
-        "How much people respond accounts for all of the gap and more, as for the surtax of the Budget Lab at Yale. With the response of gains that the Budget Lab publishes and none of other income, the calculator gives -$1,692B.",
-        "Penn Wharton Budget Model has -$1,630.4B for the same years, with thresholds that do not rise with prices."
+        "How much people respond accounts for all of the gap and more, as for the surtax of the Budget Lab at Yale. With the response of gains that the Budget Lab publishes and none of other income, the calculator gives -$1,692B for calendar 2026 to 2035.",
+        "Penn Wharton Budget Model has -$1,630.4B for fiscal 2026 to 2035, with thresholds that do not rise with prices."
       ],
       "notes": "Section 3 of S. 4083: 5% of adjusted gross income above $1M, 10% above $2M and 12% above $5M, with lines half as high again on a joint return, from 2026 and rising with prices.",
       "scored_window": "CY2026-2035",
@@ -6974,7 +6974,7 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 29.08017934,
+        "abs_percent_difference": 29.23253691,
         "known_limitations": [
           "Corporate base-shifting, pass-through spillovers, and international interactions are simplified relative to Treasury and JCT models.",
           "The target prices a broader reform than the model builds. Treasury's FY2025 Green Book chapter (report p. 2) states 'The effective global intangible low-taxed income (GILTI) rate would increase to 14 percent under the proposal', and every edition since FY2023 carries that step inside the corporate-rate row, while the factory scored against it sets gilti_rate_change=0.0. The GILTI leg is never printed separately and cannot be differenced across editions, so the reported error measures a scope mismatch as well as a fit.",
@@ -7304,7 +7304,7 @@
         "abs_percent_difference": 36.55084255,
         "known_limitations": [
           "The calculator works out who would itemize, before and after the change, from 2023 tax returns by income class and filing status. Their incomes follow CBO's projection, and taxes and other deductions follow the income of each class. The calculator adds no response by people or states, because CBO describes one and gives no size for it.",
-          "The Joint Committee on Taxation's list of tax expenditures (JCX-56-26) puts the cost of this deduction at $221.7B for fiscal 2027 to 2030 alone, more than Tax Foundation has for ending it over calendar 2027 to 2036. The calculator is 21% under that list for fiscal 2026 to 2030. The Committee for a Responsible Federal Budget prints savings of $350B over ten years and links to the same list.",
+          "The Joint Committee on Taxation's list of tax expenditures (JCX-56-26) puts the cost of this deduction at $221.7B for fiscal 2027 to 2030 alone, more than Tax Foundation has for ending it over calendar 2027 to 2036. The calculator is 19% under that list for fiscal 2026 to 2030. The Committee for a Responsible Federal Budget prints savings of $350B over ten years and links to the same list.",
           "In many states the owners of a partnership can have the business pay their state income tax and deduct it. That stays possible when people lose the deduction, and the calculator does not count more of them doing it.",
           "How unequal itemizers' gifts to charity are is an assumption. It matters because they count only above 0.5% of income since 2026, and it moves the calculator's score by about 1% at most."
         ],
@@ -7683,8 +7683,8 @@
         "direction_match": true,
         "abs_percent_difference": 38.2411255,
         "known_limitations": [
-          "How much people respond accounts for all of the gap and more, as for the surtax of the Budget Lab at Yale. With the response of gains that the Budget Lab publishes and none of other income, the calculator gives -$1,692B.",
-          "Penn Wharton Budget Model has -$1,630.4B for the same years, with thresholds that do not rise with prices."
+          "How much people respond accounts for all of the gap and more, as for the surtax of the Budget Lab at Yale. With the response of gains that the Budget Lab publishes and none of other income, the calculator gives -$1,692B for calendar 2026 to 2035.",
+          "Penn Wharton Budget Model has -$1,630.4B for fiscal 2026 to 2035, with thresholds that do not rise with prices."
         ],
         "holdout_status": "calibration_reference"
       }

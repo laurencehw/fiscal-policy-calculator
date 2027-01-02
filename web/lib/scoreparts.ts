@@ -119,9 +119,9 @@ export function closestLabel(figures: readonly ClosestFigure[]): string {
 /**
  * The "Checked against" sentence. The scorecard's error belongs to the check's
  * own run, which can differ from the page's figure (the 28% corporate row is
- * scored on FY2027-2036, the page on FY2026-2035). When the two gaps disagree by
- * more than half a point, say which figure the error belongs to rather than
- * attach it to "this estimate". Not every check runs on the published
+ * scored on FY2027-2036, the page on FY2026-2035). When the two gaps do not print
+ * alike, say which figure the error belongs to rather than attach it to
+ * "this estimate". Not every check runs on the published
  * estimate's years, so the sentence names both windows where they differ, and
  * both CBO projections where the check keeps an older one than the page
  * (`baseline`, the page's own, is left out for a score measured against
@@ -153,7 +153,7 @@ export function checkedSentence(
   const shown = displayedGapPct(point, published);
   const scope = scopeSentence(cred);
   const apart = scope ? ` ${scope}` : "";
-  if (Math.abs(shown - err) <= 0.5) {
+  if (pct(shown) === pct(err)) {
     return `Published score ${money(published)}; this estimate is ${pct(err)} away${tier}.${apart}`;
   }
   const run = cred.own_row_model_billions;

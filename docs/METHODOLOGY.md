@@ -116,10 +116,10 @@ A change of the ordinary income tax rates is worth its points times the income a
 ```python
 rate_change = 0.026
 threshold = 476_373          # $400,000 of 2023, which rises with incomes
-returns_above = 2.91M        # have more ordinary taxable income than that
-income_above = 2_013.3B      # only the part ABOVE the threshold
+returns_above = 2.67M        # have more ordinary taxable income than that
+income_above = 2_020.8B      # only the part ABOVE the threshold
 
-static_revenue = 0.026 × 2,013.3B = $52.3B
+static_revenue = 0.026 × 2,020.8B = $52.5B
 ```
 
 The score for fiscal 2026 to 2035 adds up the tax years, takes off the behavioral response, and counts the money in the fiscal years it arrives in.
@@ -2433,7 +2433,7 @@ The table of who pays ranks families by adjusted gross income and gives the top 
 
 The 2021 law also raised the earned income credit for workers without children, for one year. The site's proposal brings that credit back for good, with its dollar amounts raised for prices since 2021 (`create_restore_2021_childless_credit`). The same code compares it with today's credit, family by family in each year.
 
-- **Today's credit** comes from CBO's tax parameters. In 2027 it is at most \$681 and covers ages 25 to 64.
+- **Today's credit** comes from CBO's tax parameters. In 2027 it is at most \$681 there and covers ages 25 to 64. The IRS has since set the most for 2027 at \$685 (Rev. Proc. 2026-35).
 - **The restored credit** is at most \$1,883 in 2027, reached at \$12,310 of earnings. It falls once income passes \$14,560 for a single person or \$22,020 for a couple. The rate is 15.3% both ways, twice today's. All three amounts rise with chained CPI after 2027, and ages 19 and over qualify with no upper limit.
 - **Students.** The 2021 law left out students under 24 who study at least half time. The survey says who studies full time, and they are left out. Those who study half time are counted.
 - **The families** are those of the [household file](#the-household-file), which has as many workers without children who got this credit in 2023 as the IRS counts. Each later year has CBO's number of adults and its amount of each kind of income, as for the child credits.
@@ -2551,21 +2551,22 @@ deduction costs $46.9B in 2026, and $17.7B in 2030, when the cap is $10,000 agai
 it would cost $119.2B and $141.2B.
 
 **No input was set to reach a published score.** The method was checked against counts and
-costs that are not scores of a proposal. The calculator's costs in this table are for tax years:
+costs that are not scores of a proposal. Where a row is for fiscal years, 40% of a tax year's cost
+counts in the next one, as in the scores:
 
 | Check | Calculator | Published |
 |---|---:|---:|
 | Returns that itemized in 2017, worked out from 2023 | 47.4 million | 47.1 million (IRS) |
 | Their state and local taxes | $617B | $624B (IRS) |
 | Returns that would itemize in 2026 if the 2017 law had ended | 56.4 million | 57.8 million (CBO, June 2024) |
-| Cost if the 2017 law had ended, fiscal 2026–2028 | $472B | $550B ([JCX-48-24](https://www.jct.gov/publications/2024/jcx-48-24/)) |
+| Cost if the 2017 law had ended, fiscal 2026–2028 | $448B | $550B ([JCX-48-24](https://www.jct.gov/publications/2024/jcx-48-24/)) |
 | Returns that itemize in 2026 on today's law | 21.0 million | 21.9 million (CBO, February 2026) |
 | The same in 2030 | 12.3 million | 22.6 million (the same) |
 | What the floor under gifts raises, fiscal 2025–2034 | $62B | $63B ([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/), chapter 4) |
-| Cost of today's deduction, fiscal 2026–2030 | $223B | $281B ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/)) |
+| Cost of today's deduction, fiscal 2026–2030 | $228B | $281B ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/)) |
 | The same, fiscal 2031–2035 | $94B | $123B ([Treasury](https://home.treasury.gov/system/files/131/Tax-Expenditures-FY2027.xlsx)) |
 
-Today's deduction costs 21% less here than on the Joint Committee's list and 23% less than on
+Today's deduction costs 19% less here than on the Joint Committee's list and 24% less than on
 the Treasury's. No document was found that says why. The floor under gifts comes out close
 because the calculator is 21% above the Joint Committee up to 2029 and 14% below it after that,
 when the calculator has fewer people itemizing. The checks and the full list of weak spots are in
@@ -2686,10 +2687,10 @@ before that response:
 | Check | Calculator | Published |
 |---|---:|---:|
 | Cost, fiscal 2026–2029, with the higher cap on state and local taxes | $161B | $215B ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/)) |
-| Cost, fiscal 2030, when that cap is $10,000 again | $33.9B | $37.5B (the same) |
+| Cost, fiscal 2030, when that cap is $10,000 again | $35.7B | $37.5B (the same) |
 | Returns that deduct mortgage interest in 2026 | 16.3 million | 17.8 million (the same) |
-| Cost if the 2017 law had ended, fiscal 2026–2028 | $226B | $332B ([JCX-48-24](https://www.jct.gov/publications/2024/jcx-48-24/)) |
-| What a limit of $10,000 of interest raises, as a share of ending the deduction | 64% | 74% ([CRS](https://www.everycrsreport.com/reports/IF13190.html)) |
+| Cost if the 2017 law had ended, fiscal 2026–2028 | $217B | $332B ([JCX-48-24](https://www.jct.gov/publications/2024/jcx-48-24/)) |
+| What a limit of $10,000 of interest raises, as a share of ending the deduction | 63% | 74% ([CRS](https://www.everycrsreport.com/reports/IF13190.html)) |
 | The same for a limit of $20,000 | 35% | 48% (the same) |
 
 So the calculator is too low when many people itemize. In 2026 8% fewer people deduct
@@ -3520,7 +3521,7 @@ lives in them.
 
 ```
 FederalStateCalculator
-    ├── MicroTaxCalculator (federal)        # The household calculator described above
+    ├── MicroTaxCalculator (federal)        # The household calculator, on today's law of 2025
     └── StateTaxDatabase → StateTaxProfile  # 2025 rates, brackets, deductions, exemptions
 compute_salt_lift                           # Federal cost of ending the SALT cap in one state
 ```
@@ -3530,13 +3531,23 @@ compute_salt_lift                           # Federal cost of ending the SALT ca
 ```
 State taxable income = federal AGI − the larger of the state's standard deduction
                                      and its personal exemption
-State tax            = one flat rate, or the state's brackets for the filing status
+State tax            = one flat rate, or the state's brackets for the filing status,
+                       plus Ohio's fixed $342, minus California's exemption credit
 ```
 
-The rates are the Tax Foundation's for 2025. State credits, add-backs and other state rules
-are left out. Texas and Florida have no income tax. The rate curves on the site's States
-page are for one single filer with wages only and no children, at incomes from $10,000 to
-$1 million.
+The rates, brackets, deductions and exemptions are those of tax year 2025. They come from Tax
+Foundation's [tables for 2025](https://taxfoundation.org/data/all/state/state-income-tax-rates/)
+and [2026](https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/), and for two
+states from the source itself: the
+[Ohio Revised Code](https://codes.ohio.gov/ohio-revised-code/section-5747.02/9-30-2025) and
+California's [Franchise Tax Board](https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2025/10.html).
+Other credits, add-backs and rules are left out. One of them is New York's, which makes many
+high earners pay their top rate on all of their taxable income. Texas and Florida have no income
+tax. Median household incomes are the Census Bureau's
+[for 2025](https://www2.census.gov/library/publications/2026/demo/acsbr-028.pdf).
+
+The rate curves on the site's States page are for one single filer with wages only and no
+children, at incomes from $10,000 to $1 million.
 
 ### The SALT Cap by State
 
@@ -3556,10 +3567,8 @@ limit and again under the $10,000 limit of 2030.
 - **2022 deductions.** The deductions by state are not aged to later years, and people who
   would start to itemize are not added. The two SALT pages for the whole country do both, so the
   figures by state are too low to set beside them.
-- **An older method in the old app.** The Streamlit app's State tab still uses
-  `compute_salt_interaction`, which follows one average itemizer per state. The average itemizer
-  deducts less than $40,000 in all ten states, so that method would find that today's limit
-  changes nothing. The tab measures from the $10,000 limit of 2018 to 2024 instead.
+- **The old app.** The Streamlit app's State tab shows the same calculation under the $10,000
+  limit alone.
 
 ---
 

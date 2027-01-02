@@ -4,6 +4,7 @@
     "available": true,
     "reason": null,
     "notes": [
+      "The score adds up families one by one, so this table is the score itself, split by income.",
       "Each person of 65 and over gets the deduction that the law allows at the family's income. It saves nothing to a family that owes no income tax.",
       "The families come from the Census Bureau's survey of 2023 incomes. For 2029 they have the number of people and the incomes that the Congressional Budget Office projects.",
       "Dependents who file their own return, such as parents who live with a child, are not families here. They get less than 1% of this tax cut, and the table spreads it over all groups in proportion."

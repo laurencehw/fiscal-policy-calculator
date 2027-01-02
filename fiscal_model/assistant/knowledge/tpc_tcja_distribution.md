@@ -46,7 +46,7 @@ it leaves out the corporate provisions.
 ## How this maps to the app
 
 - The app's "Who pays" tables for the two whole-law proposals show the
-  Treasury's split above, put on the score's own dollars for FY2027. The one
+  Treasury's split above, put on the score's own dollars for tax year 2026. The one
   without the SALT cap adds the Joint Committee on Taxation's 2019 table for
   ending that cap. The table for the rates-only extension is computed from a
   household file.

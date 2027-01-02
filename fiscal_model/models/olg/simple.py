@@ -276,8 +276,11 @@ class SimpleOLGModel:
                     w_t = wage[yr_idx]
                     k_t = k_per_worker[yr_idx]
 
-                tl_t = tau_l[min(yr_idx, T - 1)]
-                tk_t = tau_k[min(yr_idx, T - 1)]
+                # Pay and profits from before the base year were taxed at the old
+                # rates: a change can't reach back to them.
+                past = cal_year < p.base_year
+                tl_t = p.baseline_labor_tax_rate if past else tau_l[yr_idx]
+                tk_t = p.baseline_capital_tax_rate if past else tau_k[yr_idx]
                 r_t = max(interest[min(yr_idx, T - 1)], 0.0)
                 disc = (1 + p.discount_rate) ** (-age)
 

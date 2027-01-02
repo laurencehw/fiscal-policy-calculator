@@ -65,7 +65,8 @@ Leakage guard
 -------------
 :data:`LEAKAGE_TOLERANCE` — if a derived annual matches ``official / 10`` to
 within 0.5%, the base constant is the target restated and the case is
-downgraded to ``not_cross_validatable`` automatically. That single mechanical
+downgraded to ``not_cross_validatable`` automatically. The figures that the row had
+before count too (``target_revisions.py``). That single mechanical
 rule catches ``repeal_corporate_amt`` (AMT) and ``eliminate_step_up`` (tax
 expenditures) without any hand-maintained list.
 
@@ -116,7 +117,7 @@ from .specialized_household import (
     validate_estate_policy,
     validate_payroll_policy,
 )
-from .target_revisions import target_was_retired
+from .target_revisions import superseded_targets_for, target_was_retired
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -520,13 +521,17 @@ def _build_case(
         case.exclusion_reason = exclusion_reason or "no structural derivation available"
         return case
 
-    if _restates_target(derived_annual, official):
+    # An amount that was set from a figure the row had before is no independent one either.
+    earlier = (row.official_10yr_billions for row in superseded_targets_for(case_id))
+    for target in (official, *(figure for figure in earlier if figure is not None)):
+        if not _restates_target(derived_annual, target):
+            continue
         case.derivation = DERIVATION_NONE
         case.included = False
         case.exclusion_reason = (
             f"leakage guard: derived annual ${abs(derived_annual):,.1f}B equals the "
-            f"published target / {HORIZON_YEARS} "
-            f"(${abs(official) / HORIZON_YEARS:,.1f}B), so the base constant is the "
+            f"{'published' if target == official else 'former'} target / {HORIZON_YEARS} "
+            f"(${abs(target) / HORIZON_YEARS:,.1f}B), so the base constant is the "
             "answer key restated"
         )
         return case
@@ -689,7 +694,7 @@ def derive_amt_annual(case_id: str) -> float | None:
     leakage guard has to inspect.
 
     Corporate AMT returns ``None``: its only base constant,
-    ``CORPORATE_AMT["revenue_per_year"] = 22.0``, is the published $220B target
+    ``CORPORATE_AMT["revenue_per_year"] = 22.0``, is the row's former $220B target
     restated, and no published year path exists for CAMT to replace it.
     """
     if case_id not in ("extend_tcja_amt", "repeal_individual_amt"):

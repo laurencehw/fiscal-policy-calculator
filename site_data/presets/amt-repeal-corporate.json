@@ -1,7 +1,7 @@
 {
   "id": "amt-repeal-corporate",
   "conventional": {
-    "policy_name": "⚖️ Repeal Corporate AMT (+$220B)",
+    "policy_name": "⚖️ Repeal Corporate AMT (+$222B)",
     "policy_description": "Repeal the 15% minimum tax on large companies' book income, enacted in 2022. Published estimate: the Joint Committee on Taxation (JCT) scored it as raising \\$222.2B over FY2022-2031 when it was enacted (JCX-18-22), and this page uses that, turned around, as the cost of repeal. Tax Foundation's newer estimate of repeal is \\$361B over 2027-2036 (July 2026, Option 74).",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
@@ -138,9 +138,9 @@
       "own_row_policy_id": "repeal_corporate_amt",
       "own_row_tier": "fitted",
       "own_row_tier_label": "Tuned to match",
-      "own_row_abs_pct_error": 3.020246292,
-      "own_row_official_billions": 220.0,
-      "own_row_caption": "Tuned to match, 3.0% from $220B (Joint Committee on Taxation) — the amount was set from an existing figure for this policy, so the gap is not a test of the calculator.",
+      "own_row_abs_pct_error": 2.000243854,
+      "own_row_official_billions": 222.2,
+      "own_row_caption": "Tuned to match, 2.0% from $222B (Joint Committee on Taxation) — the amount was set from an existing figure for this policy, so the gap is not a test of the calculator.",
       "own_row_model_billions": 226.6445418,
       "own_row_window": "FY2022-2031",
       "own_row_scored_window": "FY2022-2031",
@@ -166,7 +166,7 @@
     "error_message": null
   },
   "dynamic": {
-    "policy_name": "⚖️ Repeal Corporate AMT (+$220B)",
+    "policy_name": "⚖️ Repeal Corporate AMT (+$222B)",
     "policy_description": "Repeal the 15% minimum tax on large companies' book income, enacted in 2022. Published estimate: the Joint Committee on Taxation (JCT) scored it as raising \\$222.2B over FY2022-2031 when it was enacted (JCX-18-22), and this page uses that, turned around, as the cost of repeal. Tax Foundation's newer estimate of repeal is \\$361B over 2027-2036 (July 2026, Option 74).",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
@@ -308,9 +308,9 @@
       "own_row_policy_id": "repeal_corporate_amt",
       "own_row_tier": "fitted",
       "own_row_tier_label": "Tuned to match",
-      "own_row_abs_pct_error": 3.020246292,
-      "own_row_official_billions": 220.0,
-      "own_row_caption": "Tuned to match, 3.0% from $220B (Joint Committee on Taxation) — the amount was set from an existing figure for this policy, so the gap is not a test of the calculator.",
+      "own_row_abs_pct_error": 2.000243854,
+      "own_row_official_billions": 222.2,
+      "own_row_caption": "Tuned to match, 2.0% from $222B (Joint Committee on Taxation) — the amount was set from an existing figure for this policy, so the gap is not a test of the calculator.",
       "own_row_model_billions": 226.6445418,
       "own_row_window": "FY2022-2031",
       "own_row_scored_window": "FY2022-2031",

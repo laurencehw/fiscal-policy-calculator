@@ -148,7 +148,8 @@
       "own_row_scope_differs": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The model scores this as a $7,500 credit on a vehicle count growing 15% a year. It leaves out the income and price caps, the used and commercial vehicle credits, and the fall in EV purchases once the credit ends."
+        "The calculator takes $7,500 for each of 1.5 million vehicles in the first year, and 15% more vehicles in each later one. It spreads the total evenly over the ten years.",
+        "It leaves out the limits on income and price, the credit for used vehicles, the larger one for a company's heavy trucks, and the fall in purchases once the credits end."
       ],
       "caption": "No error range: none of the option checks is on an energy credit. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
@@ -316,7 +317,8 @@
       "own_row_scope_differs": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The model scores this as a $7,500 credit on a vehicle count growing 15% a year. It leaves out the income and price caps, the used and commercial vehicle credits, and the fall in EV purchases once the credit ends."
+        "The calculator takes $7,500 for each of 1.5 million vehicles in the first year, and 15% more vehicles in each later one. It spreads the total evenly over the ten years.",
+        "It leaves out the limits on income and price, the credit for used vehicles, the larger one for a company's heavy trucks, and the fall in purchases once the credits end."
       ],
       "caption": "No error range: none of the option checks is on an energy credit. A range comes from how far the calculator has missed on 54 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,

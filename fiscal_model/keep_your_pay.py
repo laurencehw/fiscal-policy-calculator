@@ -180,7 +180,9 @@ class KeepYourPayPolicy(TaxPolicy):
 
     #: How the families in the "Who pays" table were worked out.
     families_note: ClassVar[str] = (
-        "This compares the bill with today's law in {year}. The survey says nothing about who "
+        "The score works out the two credits family by family, and the larger deduction and the "
+        "higher rates on tax returns. This table adds up to it. It compares the bill with "
+        "today's law in {year}. The survey says nothing about who "
         "itemizes. So I scale what families gain from the larger deduction, and what they pay "
         "because of the higher rates, to the amounts on tax returns, one income class at a time."
     )

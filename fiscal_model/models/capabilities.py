@@ -12,7 +12,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from fiscal_model.distribution_laws import first_year_in_force, policy_to_microsim_law
+from fiscal_model.credits import TaxCreditPolicy
+from fiscal_model.distribution_laws import (
+    first_year_in_force,
+    policy_to_microsim_law,
+    scored_by_family,
+)
 from fiscal_model.policies import CapitalGainsPolicy
 
 # Display names must match BaseScoringModel.name on the pilot adapters.
@@ -144,6 +149,8 @@ def _tpc_unsupported_reason(policy: Any) -> str:
     family = policy_family(policy)
     if family == "amt" and getattr(getattr(policy, "amt_type", None), "name", "") == "CORPORATE":
         return _REASON_BY_FAMILY["corporate"]
+    if type(policy).__name__ == "BonusDepreciationPolicy":
+        return missing_from_the_data("the equipment and software that businesses buy")
     if family == "capital_gains" and not getattr(policy, "rate_change", 0.0):
         return missing_from_the_data("gains that people still hold when they die")
     if family == "climate" and getattr(policy, "carbon_tax_per_ton", 0.0):
@@ -179,6 +186,12 @@ def tpc_support(policy: Any, *, year: int | None = None) -> EngineSupport:
                 f"This proposal changes nothing before {first_year}, and the pilot looks only at "
                 f"{score_year}."
             ),
+        )
+    if isinstance(policy, TaxCreditPolicy) and scored_by_family(policy):
+        return EngineSupport(
+            engine=TPC_ENGINE,
+            supported=False,
+            reason="The score already adds up these families, so this would be the score again.",
         )
     law = None
     if not isinstance(policy, CapitalGainsPolicy):

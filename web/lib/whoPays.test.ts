@@ -170,6 +170,15 @@ test("a score that adds up families is its own table", () => {
   assert.match(cutoffs(g), /^\$\d+K, \$\d+K, \$\d+K and \$\d+K$/);
 });
 
+test("a bill that is scored on families and on tax returns says which part is which", () => {
+  const { g, notes } = table("keep-your-pay-act");
+  assert.equal(g.engine, "score");
+  const method = methodText(g, notes);
+  assert.match(method, /^The score works out the two credits family by family, and the larger deduction and the higher rates on tax returns\. /);
+  assert.match(method, / This table adds up to it\. /);
+  assert.doesNotMatch(method, /adds up families one by one|this table is the score itself/);
+});
+
 test("the full extension's top tenth gets the Treasury's share of the tax cut", () => {
   const top = views("tcja-full-extension")!.distribution.groupings.decile!.groups.at(-1)!;
   assert.equal((100 * top.share_of_total).toFixed(1), "59.5");

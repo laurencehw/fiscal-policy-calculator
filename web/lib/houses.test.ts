@@ -436,7 +436,7 @@ test("a page compared with a figure that waits for my check says so", () => {
   const other = { is_scorecard_target: false };
   assert.equal(
     missingComparisonNote([other, other], comparison),
-    "This page is compared with Tax Foundation's +$1,104.6B for calendar 2027-2036. That figure is not in this table because I have not yet checked it against its source.",
+    "This page is compared with Tax Foundation's +$1,104.6B for calendar 2027-2036. That figure is not in this table yet, because a figure joins it only after a second check against its source.",
   );
   assert.match(missingComparisonNote([other], { ...comparison, window: null }), /compared with Tax Foundation's \+\$1,104\.6B\. That/);
   assert.equal(missingComparisonNote([other, inTable], comparison), "");

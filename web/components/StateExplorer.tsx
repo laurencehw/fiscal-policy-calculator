@@ -41,12 +41,12 @@ export function StateExplorer({ data }: { data: StatesData }) {
             <span className="v">{!s.has_income_tax ? "None" : s.flat_rate !== null ? `${pct(s.flat_rate * 100, 2)} flat` : `Up to ${pct(s.top_rate * 100)}`}</span>
           </div>
           <div className="stage">
-            <span className="q">Median household income</span>
+            <span className="q">Median household income, 2025</span>
             <span className="v">{usd(s.median_household_income)}</span>
           </div>
           <div className="stage">
-            <span className="q">Average SALT deduction, itemizers</span>
-            <span className="v">{usd(s.avg_salt_deduction_itemizers)}</span>
+            <span className="q">State and local taxes of an average itemizer, 2022</span>
+            <span className="v">{usd(s.salt_paid_per_deduction_2022)}</span>
           </div>
         </div>
         <h3>Effective tax rate by income</h3>
@@ -106,7 +106,8 @@ export function StateExplorer({ data }: { data: StatesData }) {
           </div>
         </div>
         <p className="note">
-          The effective rate is income tax paid divided by adjusted gross income (AGI). {sentence(s.notes)}
+          The effective rate is income tax paid divided by adjusted gross income (AGI), for a single person without
+          children whose income is all wages. {sentence(s.notes)}
         </p>
       </section>
 
@@ -129,8 +130,7 @@ export function StateExplorer({ data }: { data: StatesData }) {
             <thead>
               <tr>
                 <th>State</th>
-                <th>Itemizers</th>
-                <th>Combined state and local rate</th>
+                <th>Returns with a SALT deduction, 2022</th>
                 <th>Filers above the cap</th>
                 <th>Average deduction gain</th>
                 <th>Federal deficit effect, {data.year}</th>
@@ -141,8 +141,7 @@ export function StateExplorer({ data }: { data: StatesData }) {
               {data.states.map((x) => (
                 <tr key={x.code}>
                   <td>{x.name}</td>
-                  <td>{pct(x.pct_itemizers * 100)}</td>
-                  <td>{pct(x.effective_salt_rate * 100)}</td>
+                  <td>{pct(x.salt_deduction_share_2022 * 100)}</td>
                   <td>{filers(x.salt_cap_lift.affected_filers_millions)}</td>
                   <td>{usd(x.salt_cap_lift.avg_deduction_change)}</td>
                   <td>{money(-x.salt_cap_lift.federal_revenue_change_billions)}</td>

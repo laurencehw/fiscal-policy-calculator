@@ -161,7 +161,7 @@ test("the experts' spread names the page's own comparison when the range leaves 
   // Tax Foundation's 2026 figure for the 15% rate waits for a check, so the ledger range stops at 2024.
   assert.match(
     spreadSentence(spreadOf("corporate-15pct")),
-    /outside that range\. The range leaves out Tax Foundation's \+\$1,104\.6B for calendar 2027-2036, the figure this proposal is compared with, because I have not yet checked it against its source\.$/,
+    /outside that range\. The range leaves out Tax Foundation's \+\$1,104\.6B for calendar 2027-2036, the figure this proposal is compared with, because a figure joins the range only after a second check against its source\.$/,
   );
   // Both of its outside scores cover the same earlier years, which are named once.
   assert.match(

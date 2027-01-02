@@ -304,7 +304,7 @@ _WHO_CLAIMS = (
 _SALT_ITEMIZERS = (
     "After 2029, when the cap falls back to $10,000, the calculator has far fewer "
     "people itemizing than CBO expects: 12.3 million in 2030 against 22.6 million. "
-    "It puts the cost of today's deduction at $223B for fiscal 2026 to 2030, where "
+    "It puts the cost of today's deduction at $228B for fiscal 2026 to 2030, where "
     "the Joint Committee on Taxation has $281B, and at $94B for 2031 to 2035, where "
     "the Treasury has $123B."
 )
@@ -457,7 +457,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "Tax Foundation, Penn Wharton and the Budget Lab at Yale each have 60% to 80% more "
         "for the surtax. The gap comes from how strongly people respond. With the response "
         "from the Budget Lab's public code in place of mine, the calculator gives $1.63 "
-        "trillion, about as much as Penn Wharton.",
+        "trillion for fiscal 2026 to 2035, about as much as Penn Wharton.",
         _SURTAX_INCOMES,
         _SURTAX_RESPONSE,
         "By my score the surtax raises $54B in fiscal 2026 and only $20B in 2027, because many "
@@ -515,8 +515,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "How much a point of corporate rate raises is set from two 2024 "
         "estimates of a 28% rate, Tax Foundation's and the Penn Wharton Budget "
         "Model's. Tax Foundation's estimate then rose by half between June 2024 "
-        "and July 2026, and its guide does not say why, so this page sits about "
-        "a third below the newer one.",
+        "and July 2026, and its guide does not say why. On the same years the "
+        "calculator comes out about a third below the newer one.",
         "The corporate minimum tax is left out. Fewer companies would owe it at "
         "a 28% rate, which would lower the revenue.",
         _CORPORATE,
@@ -525,8 +525,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "How much a point of corporate rate is worth is set from two 2024 "
         "estimates of a rise to 28%, and a cut uses the same amount. Tax "
         "Foundation's estimate of a 15% rate rose by almost two-thirds between "
-        "July 2024 and July 2026, and its guide does not say why. This page sits "
-        "about a sixth below the newer one.",
+        "July 2024 and July 2026, and its guide does not say why. On the same "
+        "years the calculator comes out about a sixth below the newer one.",
         "The corporate minimum tax is left out. More companies would owe it at a "
         "15% rate, which would take back part of the cut.",
         _CORPORATE,
@@ -761,6 +761,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         _TREASURY_RULE_ON_REFUNDS,
         "The survey does not cover Puerto Rico, where families would qualify. That makes my "
         "figure too low.",
+        "The Tax Policy Center takes the bill to be law since January 2025. Run that way, the "
+        "calculator gives $1,478.5B for the same years.",
         "The bill starts in 2025, which is over. I count from 2026, with the amounts it sets "
         "for each year. A new version in the next Congress would start later.",
     ),
@@ -912,7 +914,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "Yale's Budget Lab has $323B. On today's law it is low while the higher cap on "
         "state and local taxes lasts. For fiscal 2026 to 2029 it puts the cost of the "
         "deduction about a quarter below the Joint Committee on Taxation, and for 2030 "
-        "10% below. I found no document that explains it.",
+        "5% below. I found no document that explains it.",
         "After 2029 the calculator has far fewer people itemizing than CBO expects: "
         "12.3 million in 2030 against 22.6 million. If mortgage interest and other "
         "deductions rose as CBO expects, this score would be about 42% larger.",
@@ -1133,9 +1135,12 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         f"then and part of its cost would come after {_last_year()}.",
     ),
     "ev-credit-repeal": (
-        "The model scores this as a $7,500 credit on a vehicle count growing 15% "
-        "a year. It leaves out the income and price caps, the used and commercial "
-        "vehicle credits, and the fall in EV purchases once the credit ends.",
+        "The calculator takes $7,500 for each of 1.5 million vehicles in the first "
+        "year, and 15% more vehicles in each later one. It spreads the total evenly "
+        "over the ten years.",
+        "It leaves out the limits on income and price, the credit for used vehicles, "
+        "the larger one for a company's heavy trucks, and the fall in purchases once "
+        "the credits end.",
     ),
     # --- Trade ----------------------------------------------------------------
     "tariffs-end-added-since-2025": (

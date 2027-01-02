@@ -79,8 +79,9 @@ def _if_the_2017_law_had_ended(year: int):
 
 
 def _by_fiscal_year(cost: Callable[[int], float], first: int, last: int) -> list[float]:
-    """A quarter of a tax year's income tax is paid after the fiscal year ends."""
-    return [0.25 * cost(year - 1) + 0.75 * cost(year) for year in range(first, last + 1)]
+    """The costs of tax years as the scores count them, with a share of each a year later."""
+    own = ITEMIZED_DEDUCTIONS.share
+    return [(1 - own) * cost(year - 1) + own * cost(year) for year in range(first, last + 1)]
 
 
 # ---------------------------------------------------------------------------
@@ -194,14 +195,14 @@ def test_the_cost_is_under_the_joint_committees():
 
     It was 9.8% under while the calculator left out the two rules on gifts, and above the
     Committee's in the last year. It was 19.0% under until the returns had CBO's incomes of each
-    year.
+    year, and 22.7% under while a quarter of each tax year came a year later.
     """
     joint_committee = [52.9, 53.4, 54.0, 54.8, 37.5]
     ours = _by_fiscal_year(lambda year: _today(year).cost, 2026, 2030)
-    assert sum(ours) == pytest.approx(195.3, abs=0.05)
-    assert sum(ours) / sum(joint_committee) - 1 == pytest.approx(-0.227, abs=0.0005)
+    assert sum(ours) == pytest.approx(196.7, abs=0.05)
+    assert sum(ours) / sum(joint_committee) - 1 == pytest.approx(-0.221, abs=0.0005)
     gaps = [mine / theirs - 1 for mine, theirs in zip(ours, joint_committee, strict=True)]
-    assert gaps == pytest.approx([-0.27, -0.26, -0.24, -0.22, -0.10], abs=0.006)
+    assert gaps == pytest.approx([-0.27, -0.27, -0.25, -0.23, -0.05], abs=0.006)
     # All of one sign, so the comparison with Tax Foundation no longer speaks of gaps that cancel.
     assert source_for("eliminate_mortgage").offsetting_gaps == ""
     # The record of the comparison quotes these gaps.
@@ -230,14 +231,14 @@ def test_the_cost_on_the_law_of_2024():
         _by_fiscal_year(lambda year: _if_the_2017_law_had_ended(year).cost, 2024, 2024)
         + _by_fiscal_year(lambda year: _if_the_2017_law_had_ended(year).cost, 2026, 2028)
     )
-    assert first / 24.8 - 1 == pytest.approx(0.071, abs=0.0006)
-    assert sum(last) == pytest.approx(225.5, abs=0.05)
-    assert sum(last) / (94.4 + 117.8 + 119.5) - 1 == pytest.approx(-0.320, abs=0.0005)
+    assert first / 24.8 - 1 == pytest.approx(0.064, abs=0.0006)
+    assert sum(last) == pytest.approx(216.9, abs=0.05)
+    assert sum(last) / (94.4 + 117.8 + 119.5) - 1 == pytest.approx(-0.346, abs=0.0005)
 
 
 @pytest.mark.parametrize(
     ("limit", "ours", "published"),
-    [(10_000.0, 0.637, 368 / 495), (20_000.0, 0.354, 240 / 495)],
+    [(10_000.0, 0.633, 368 / 495), (20_000.0, 0.350, 240 / 495)],
 )
 def test_a_limit_keeps_less_of_the_money_than_the_budget_labs_model_says(limit, ours, published):
     """CRS IF13190, Table 2, fiscal 2026-2035, from the Budget Lab at Yale's public model."""

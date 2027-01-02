@@ -144,7 +144,8 @@ def test_the_static_exercise_prints_the_models_static_figures():
     text = _text(LAFFER["laffer_ug_ex1"])
     assert _printed(_static(0.01, 400_000)) in text
     assert _printed(_static(0.02, 400_000)) in text
-    assert f"enter roughly {MINUS}{abs(_static(0.02, 400_000)):,.1f}." in text
+    assert f"{_printed(_static(0.02, 400_000))} (negative = revenue gain, deficit falls)." in text
+    assert f"The formula's {MINUS}$465B is within 10% of it." in text
 
 
 def test_the_static_exercise_describes_the_data_it_uses():

@@ -124,7 +124,6 @@ test("the sentences cover kinds of money and work that no page has today", () =>
     assumptionText({ whose_money: "top_third", share_spent: 0.29, work_from: "not_counted", hours_pct: 0, ...a }, 2035);
   assert.match(text({ whose_money: "purchases", share_spent: 1 })[0], /^I count all of the money as spent/);
   assert.match(text({ work_from: "households", hours_pct: 0.001 })[1], /almost no change in work by 2035\.$/);
-  assert.match(text({ work_from: "same_pay" })[1], /^Nobody keeps more or less of another dollar/);
   assert.deepEqual(assumptionText(null, 2035), []);
 });
 

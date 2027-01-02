@@ -465,7 +465,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         policy_id="biden_corporate_28",
         name="Biden Corporate Rate to 28%",
         description="Increase corporate tax rate from 21% to 28%.",
-        ten_year_cost=-1347.0,  # Raises ~$1.35T
+        ten_year_cost=-1349.9,  # $1,349,941 million (report p. 239)
         source=ScoreSource.TREASURY,
         source_date="2024-03",
         rate_change=0.07,  # 21% → 28% = +7pp

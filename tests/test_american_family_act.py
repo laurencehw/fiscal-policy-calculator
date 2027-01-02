@@ -233,6 +233,9 @@ def test_the_comparison_runs_the_page():
     scored = FiscalPolicyScorer(start_year=2026).score_policy(law_since_2025, dynamic=False)
     assert row.model_10yr_billions == pytest.approx(scored.total_10_year_cost, abs=0.05)
     assert 0 < scored.total_10_year_cost - _score().total_10_year_cost < 5
+    # The page gives this amount too, so that its own score isn't taken for the comparison's.
+    said = " ".join(PUBLIC_LIMITATIONS["american-family-act-child-credit"])
+    assert f"Run that way, the calculator gives ${scored.total_10_year_cost:,.1f}B for the same years." in said
     assert row.official_10yr_billions == 1353.5
     assert tier_of(row) == "reconstruction"
 

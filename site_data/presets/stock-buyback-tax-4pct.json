@@ -2,7 +2,7 @@
   "id": "stock-buyback-tax-4pct",
   "conventional": {
     "policy_name": "4% Tax on Stock Buybacks",
-    "policy_description": "Companies listed on a stock exchange would pay a tax of 4% on what they spend on buying back their own shares, in place of today's 1%. The 1% began in 2023. Shares that a company issues in the same year are taken off first. The higher rate would apply to buybacks from January 1, 2027. A company pays the tax for one year in the spring of the next, so the money starts to come in fiscal year 2028. The bill also says that shares given to top executives, and to others who are paid more than \\$1 million a year, no longer come off. That part is not in the score.",
+    "policy_description": "Companies listed on a stock exchange would pay a tax of 4% on what they spend on buying back their own shares, in place of today's 1%. The 1% began in 2023. Shares that a company issues in the same year are taken off first. The higher rate would apply to buybacks from January 1, 2027. A company pays the tax for one year in the spring of the next, so this money starts to come in fiscal year 2028. Companies would pay out more in dividends instead, and the income tax on those starts in 2027. The bill also says that shares given to top executives, and to others who are paid more than \\$1 million a year, no longer come off. That part is not in the score.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -144.669979,
@@ -171,7 +171,7 @@
   },
   "dynamic": {
     "policy_name": "4% Tax on Stock Buybacks",
-    "policy_description": "Companies listed on a stock exchange would pay a tax of 4% on what they spend on buying back their own shares, in place of today's 1%. The 1% began in 2023. Shares that a company issues in the same year are taken off first. The higher rate would apply to buybacks from January 1, 2027. A company pays the tax for one year in the spring of the next, so the money starts to come in fiscal year 2028. The bill also says that shares given to top executives, and to others who are paid more than \\$1 million a year, no longer come off. That part is not in the score.",
+    "policy_description": "Companies listed on a stock exchange would pay a tax of 4% on what they spend on buying back their own shares, in place of today's 1%. The 1% began in 2023. Shares that a company issues in the same year are taken off first. The higher rate would apply to buybacks from January 1, 2027. A company pays the tax for one year in the spring of the next, so this money starts to come in fiscal year 2028. Companies would pay out more in dividends instead, and the income tax on those starts in 2027. The bill also says that shares given to top executives, and to others who are paid more than \\$1 million a year, no longer come off. That part is not in the score.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -144.669979,

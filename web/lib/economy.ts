@@ -93,10 +93,15 @@ export type GdpPart = { label: string; values: number[] };
 
 const COMPANIES = "From the cost of capital for companies";
 
-/** The parts of a change in GDP, in percent, or none where CBO's own estimate gives the total alone. */
+/** True where CBO's own estimate gives the change in GDP as one total, as for a tariff. */
+export function totalAlone(econ: Extract<Economic, { available: true }>): boolean {
+  return econ.gdp_from_demand_pct.every((value) => value === null);
+}
+
+/** The parts of a change in GDP, in percent, without those too small to print. */
 export function gdpParts(econ: Extract<Economic, { available: true }>): GdpPart[] {
   const numbers = (series: (number | null)[]) => series.map((value) => value ?? 0);
-  if (econ.gdp_from_demand_pct.every((value) => value === null)) return [];
+  if (totalAlone(econ)) return [];
   const demand = numbers(econ.gdp_from_demand_pct);
   const work = numbers(econ.gdp_from_work_pct);
   const rates = numbers(econ.gdp_from_capital_pct);
@@ -116,10 +121,9 @@ export function gdpParts(econ: Extract<Economic, { available: true }>): GdpPart[
  * is worked out here (fiscal_model/supply_channel.py).
  */
 export function responsesText(econ: Extract<Economic, { available: true }>): string {
-  const parts = gdpParts(econ);
-  if (!parts.length) return "";
+  if (totalAlone(econ)) return "";
   const text = "The responses of the economy are ones that CBO has published";
-  return parts.some((part) => part.label === COMPANIES)
+  return gdpParts(econ).some((part) => part.label === COMPANIES)
     ? `${text}, except for what a different cost of capital does to companies. That part is my own calculation.`
     : `${text}.`;
 }
@@ -167,8 +171,6 @@ function workText(a: DynamicAssumptions, lastYear: number): string | null {
       return moved
         ? `From what each worker keeps of another dollar of pay, and from the change in income, I get ${moved} of work in ${lastYear}.`
         : `From what each worker keeps of another dollar of pay, and from the change in income, I get almost no change in work by ${lastYear}.`;
-    case "same_pay":
-      return "Nobody keeps more or less of another dollar in the job they have, so I count no change in work.";
     case "law_of_2017":
       return `For work I use what CBO found for this law, ${moved ?? "almost no change"} with it than without it.`;
     case "not_counted":

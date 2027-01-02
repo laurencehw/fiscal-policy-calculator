@@ -216,8 +216,7 @@ NO_TIER1_CLASS: dict[str, str] = {
     "MonthlyChildCreditPolicy": "none of the option checks is on a refundable credit",
     "PremiumTaxCreditPolicy": "none of the option checks is on the ACA premium credits",
     "TCJAExtensionPolicy": (
-        "none of the option checks is on a bundle of rates, brackets, the standard "
-        "deduction, the child credit, the AMT and the pass-through deduction together"
+        "none of the option checks is on keeping the 2017 tax law or a part of it"
     ),
     "TariffPolicy": "none of the option checks is on a tariff",
     "TaxCreditPolicy": "none of the option checks is on a refundable credit",

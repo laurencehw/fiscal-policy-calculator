@@ -21,11 +21,11 @@ calculator has 84.3% of the published amount.
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 54 | 8.7% | 5.5% | 47 | 49 |
 | Real-policy checks (`reconstruction`) | 75 | 26.3% | 16.8% | 34 | 47 |
-| Tuned to match (`fitted`) | 11 | 10.7% | 4.0% | 8 | 9 |
+| Tuned to match (`fitted`) | 11 | 10.6% | 4.0% | 8 | 9 |
 
 - **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 35.7% over 78. Another 5 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.0% over 80.
 - **Gaps above 100%.** 3 of the 75 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.0%.
-- **Published figures.** Of the 140 comparisons that count, 134 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.4% (73 of them) and the tuned ones 14.0% (7).
+- **Published figures.** Of the 140 comparisons that count, 134 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.4% (73 of them) and the tuned ones 13.9% (7).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 42.3% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
 - **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
@@ -342,7 +342,7 @@ Published for a slightly different policy:
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
-| Biden Corporate Rate to 28% | [U.S. Treasury](https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf) | FY2025-2034 (February 2024) | -1,347.0 | -955.3 | 29.1% smaller |
+| Biden Corporate Rate to 28% | [U.S. Treasury](https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf) | FY2025-2034 (February 2024) | -1,349.9 | -955.3 | 29.2% smaller |
 | Biden Corporate Rate to 28% (FY2022 Green Book) | [U.S. Treasury, Office of Tax Analysis](https://home.treasury.gov/system/files/131/General-Explanations-FY2022.pdf) | FY2022-2031 (February 2021) | -857.8 | -653.9 | 23.8% smaller |
 | Trump Corporate Rate to 15% | [Tax Foundation / Penn Wharton Budget Model](https://taxfoundation.org/blog/trump-corporate-tax-cut/) | FY2025-2034 (February 2024) | +673.1 (published from +595.0 to +673.1) | +928.6 | 38.0% larger, $255.5B outside the range |
 | Raise the corporate rate to 28% | [Tax Foundation, Options 3.0, Option 49](https://taxfoundation.org/tax-reform-guide/option/raise-the-corporate-income-tax-rate-to-28/) | FY2027-2036 (February 2026) | -1,410.0 | -959.2 | 32.0% smaller |
@@ -421,7 +421,7 @@ no document prints that figure, the table says so.
 | Biden 2021 ARP-style CTC (permanent) | [CBO/JCT 2021](https://www.cbo.gov/system/files/2021-12/57673-BBBA-GrahamSmith-Letter.pdf) | FY2022-2031 (February 2026) | +1,600.0 | +1,600.0 | 0.0% |
 | Expand NIIT to pass-through income | [CBO, Options 2027-2036, Option 56](https://www.cbo.gov/budget-options/63003) | FY2027-2036 (February 2026) | -342.2 | -342.2 | 0.0% |
 | Repeal individual AMT (post-2025) | Reference figure, no published score | FY2026-2035 (February 2026) | +450.0 | +450.9 | 0.2% larger |
-| Repeal corporate AMT (CAMT) | [Joint Committee on Taxation (JCX-18-22)](https://www.jct.gov/getattachment/efcca154-9fc1-4e72-83c0-d78b9e7372eb/x-18-22.pdf) | FY2022-2031 (February 2026) | +220.0 | +226.6 | 3.0% larger |
+| Repeal corporate AMT (CAMT) | [Joint Committee on Taxation (JCX-18-22)](https://www.jct.gov/getattachment/efcca154-9fc1-4e72-83c0-d78b9e7372eb/x-18-22.pdf) | FY2022-2031 (February 2026) | +222.2 | +226.6 | 2.0% larger |
 | Extend enhanced PTCs (ARPA/IRA) | [CBO/JCT pub. 61734 (September 2025)](https://www.cbo.gov/system/files/2025-09/61734-Health.pdf) | FY2026-2035 (February 2026) | +350.0 | +365.7 | 4.5% larger |
 | Cap employer health exclusion at $50K | Reference figure, no published score | FY2026-2035 (February 2026) | -450.0 | -449.5 | 0.1% smaller |
 | Cap charitable deduction at 28% | Reference figure, no published score | FY2026-2035 (February 2026) | -200.0 | -168.8 | 15.6% smaller |
@@ -812,7 +812,7 @@ Not scored:
 | Documents print several for this policy, and it is one of them | 4 |
 | No document prints it, and it is an older reference amount | 6 |
 
-For 32 of these 140 comparisons, the figure has been corrected since it was first entered.
+For 34 of these 140 comparisons, the figure has been corrected since it was first entered.
 <!-- end of sources of the figures -->
 
 ## How the option checks' average has changed
