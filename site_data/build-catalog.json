@@ -2037,7 +2037,7 @@
         "billions": null,
         "same_as": null,
         "already_ended_billions": -542.653,
-        "reason": "P.L. 119-21 already ended or cut back many of these credits. JCT puts those terminations at $542.7 billion of revenue over FY2025-2034 (JCX-35-25 chapter 5, subchapter A). Repealing what is left would save less than the full-repeal figure, but this model has not scored the remainder. Subtracting JCT's number from Tax Foundation's would mix two estimators, so it is not done here.",
+        "reason": "P.L. 119-21 already ended or cut back many of these credits. JCT puts those terminations at $542.7 billion of revenue over FY2025-2034 (JCX-35-25 chapter 5, subchapter A). The Treasury's newest list of tax breaks, on the law of July 2026, says what the same credits still cost: $364 billion over FY2026-2035. That is their cost and not a score of ending them.",
         "source": "JCT JCX-35-25 (1 July 2025)",
         "url": "https://www.jct.gov/publications/2025/jcx-35-25/"
       }
@@ -2078,8 +2078,8 @@
   },
   {
     "build_id": "ev-credit-repeal",
-    "label": "🌱 Repeal EV Credits (-$182B)",
-    "score": -182.3,
+    "label": "🌱 Repeal EV Credits (-$190B)",
+    "score": -189.8,
     "area": "Climate / energy",
     "source": "JCT (JCX-35-25)",
     "source_date": "July 2025",
@@ -2099,7 +2099,7 @@
     "status": {
       "status": "superseded",
       "label": "Superseded by later law",
-      "note": "The July 2025 law (P.L. 119-21) ended the credits for new and commercial clean vehicles acquired after September 30, 2025. The Joint Committee on Taxation estimated that this saves $182 billion over FY2025-2034 (JCX-35-25). This score measures the repeal against the law before July 2025, under which the credits continue.",
+      "note": "The July 2025 law (P.L. 119-21) ended the credits for new, used and commercial clean vehicles acquired after September 30, 2025. The Joint Committee on Taxation estimated that this saves $190 billion over FY2025-2034 (JCX-35-25). This score measures the repeal against the law before July 2025, under which the credits continue.",
       "pre_2025_law": true,
       "scored_against": null,
       "starts_from": null,
@@ -2109,7 +2109,7 @@
         "billions": 0.0,
         "same_as": null,
         "already_ended_billions": null,
-        "reason": "P.L. 119-21 ended the clean-vehicle credits (secs. 30D and 45W) for vehicles acquired after September 30, 2025 (JCX-35-25 chapter 5, items A.2 and A.3). There is nothing left to repeal.",
+        "reason": "P.L. 119-21 ended the clean-vehicle credits (secs. 30D, 25E and 45W) for vehicles acquired after September 30, 2025 (JCX-35-25 chapter 5, items A.1 to A.3). There is nothing left to repeal.",
         "source": "JCT JCX-35-25 (1 July 2025)",
         "url": "https://www.jct.gov/publications/2025/jcx-35-25/"
       }

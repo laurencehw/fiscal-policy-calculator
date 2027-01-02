@@ -1589,7 +1589,7 @@
       "id": "ira-clean-energy-repeal",
       "name": "🌱 Repeal IRA Clean Energy Credits (-$851B)",
       "display_name": "Repeal IRA Clean Energy Credits",
-      "description": "End all of the clean-energy tax credits in the Inflation Reduction Act of 2022. Published estimate: raises about \\$851B over FY2025-2034 (Tax Foundation, House Oversight testimony, May 2025).",
+      "description": "End all of the clean-energy tax credits in the Inflation Reduction Act of 2022 from January 2026, also for plants that already run. The amounts are what the Treasury's list of tax breaks of November 2024 says the credits cost, before the law of July 2025 ended many of them. Published estimate: raises about \\$851B over FY2025-2034 (Tax Foundation, House Oversight testimony, May 2025).",
       "cbo_score": -851.0,
       "cbo_published": true,
       "cbo_range": null,
@@ -1608,7 +1608,7 @@
           "billions": null,
           "same_as": null,
           "already_ended_billions": -542.653,
-          "reason": "P.L. 119-21 already ended or cut back many of these credits. JCT puts those terminations at $542.7 billion of revenue over FY2025-2034 (JCX-35-25 chapter 5, subchapter A). Repealing what is left would save less than the full-repeal figure, but this model has not scored the remainder. Subtracting JCT's number from Tax Foundation's would mix two estimators, so it is not done here.",
+          "reason": "P.L. 119-21 already ended or cut back many of these credits. JCT puts those terminations at $542.7 billion of revenue over FY2025-2034 (JCX-35-25 chapter 5, subchapter A). The Treasury's newest list of tax breaks, on the law of July 2026, says what the same credits still cost: $364 billion over FY2026-2035. That is their cost and not a score of ending them.",
           "source": "JCT JCX-35-25 (1 July 2025)",
           "url": "https://www.jct.gov/publications/2025/jcx-35-25/"
         }
@@ -1658,10 +1658,10 @@
     },
     {
       "id": "ev-credit-repeal",
-      "name": "🌱 Repeal EV Credits (-$182B)",
+      "name": "🌱 Repeal EV Credits (-$190B)",
       "display_name": "Repeal EV Credits",
-      "description": "Repeal the \\$7,500 clean-vehicle credit (sec. 30D) and the commercial clean-vehicle credit (sec. 45W). Published estimate: JCT put ending these credits at about \\$182B over FY2025-2034 (JCX-35-25), in its score of the July 2025 law.",
-      "cbo_score": -182.3,
+      "description": "End the tax credits for new, used and commercial clean vehicles (secs. 30D, 25E and 45W) from January 2026. The amounts are what the Treasury's list of tax breaks of November 2024 says the credits cost. Published estimate: JCT put ending them after September 2025 at about \\$190B over FY2025-2034 (JCX-35-25), in its score of the July 2025 law.",
+      "cbo_score": -189.8,
       "cbo_published": true,
       "cbo_range": null,
       "cbo_source": "JCT (JCX-35-25)",
@@ -1669,7 +1669,7 @@
       "status": {
         "status": "superseded",
         "label": "Superseded by later law",
-        "note": "The July 2025 law (P.L. 119-21) ended the credits for new and commercial clean vehicles acquired after September 30, 2025. The Joint Committee on Taxation estimated that this saves $182 billion over FY2025-2034 (JCX-35-25). This score measures the repeal against the law before July 2025, under which the credits continue.",
+        "note": "The July 2025 law (P.L. 119-21) ended the credits for new, used and commercial clean vehicles acquired after September 30, 2025. The Joint Committee on Taxation estimated that this saves $190 billion over FY2025-2034 (JCX-35-25). This score measures the repeal against the law before July 2025, under which the credits continue.",
         "pre_2025_law": true,
         "scored_against": null,
         "starts_from": null,
@@ -1679,7 +1679,7 @@
           "billions": 0.0,
           "same_as": null,
           "already_ended_billions": null,
-          "reason": "P.L. 119-21 ended the clean-vehicle credits (secs. 30D and 45W) for vehicles acquired after September 30, 2025 (JCX-35-25 chapter 5, items A.2 and A.3). There is nothing left to repeal.",
+          "reason": "P.L. 119-21 ended the clean-vehicle credits (secs. 30D, 25E and 45W) for vehicles acquired after September 30, 2025 (JCX-35-25 chapter 5, items A.1 to A.3). There is nothing left to repeal.",
           "source": "JCT JCX-35-25 (1 July 2025)",
           "url": "https://www.jct.gov/publications/2025/jcx-35-25/"
         }
@@ -1689,7 +1689,7 @@
       "id": "ira-clean-energy-extend",
       "name": "🌱 Extend IRA Credits Beyond 2032",
       "display_name": "Extend IRA Credits Beyond 2032",
-      "description": "Keep the clean-energy tax credits in the Inflation Reduction Act of 2022 for five more years after 2032. No official score was found: the published figures cover the credits as enacted, or their repeal. The figure shown is this calculator's own estimate.",
+      "description": "Keep the clean-energy tax credits in the Inflation Reduction Act of 2022 for five more years after 2032. That changes only the credits that run out after 2032: for vehicles, charging stations, homes, running nuclear plants and factories. No official score was found: the published figures cover the credits as enacted, or their repeal. The figure shown is this calculator's own estimate.",
       "cbo_score": null,
       "cbo_published": false,
       "cbo_range": null,

@@ -3,31 +3,30 @@
   "calibrated": {
     "carried_from_published": 1,
     "fitted": {
-      "mean_abs_error": 10.1,
-      "median_abs_error": 3.0,
-      "n": 10,
-      "within_15pct": 8,
-      "within_25pct": 8
+      "mean_abs_error": 10.4,
+      "median_abs_error": 2.0,
+      "n": 9,
+      "within_15pct": 7,
+      "within_25pct": 7
     },
     "fitted_published_targets": {
-      "mean_abs_error": 13.9,
-      "median_abs_error": 4.5,
-      "n": 7,
-      "within_15pct": 5,
-      "within_25pct": 5
+      "mean_abs_error": 14.8,
+      "median_abs_error": 3.2,
+      "n": 6,
+      "within_15pct": 4,
+      "within_25pct": 4
     },
     "no_longer_tested_ids": [
       "biden_full_international",
       "biden_gilti_reform",
-      "extend_enhanced_ptc",
-      "repeal_ira_credits"
+      "extend_enhanced_ptc"
     ],
     "reconstruction": {
-      "mean_abs_error": 26.5,
-      "median_abs_error": 18.4,
-      "n": 76,
-      "within_15pct": 34,
-      "within_25pct": 47
+      "mean_abs_error": 26.3,
+      "median_abs_error": 16.8,
+      "n": 77,
+      "within_15pct": 35,
+      "within_25pct": 48
     },
     "reconstruction_carried_put_back": {
       "mean_abs_error": 26.4,
@@ -52,26 +51,26 @@
         }
       ],
       "without_them": {
-        "mean_abs_error": 21.2,
+        "mean_abs_error": 21.0,
         "median_abs_error": 15.6,
-        "n": 73,
-        "within_15pct": 34,
-        "within_25pct": 47
+        "n": 74,
+        "within_15pct": 35,
+        "within_25pct": 48
       }
     },
     "reconstruction_published_targets": {
-      "mean_abs_error": 26.4,
+      "mean_abs_error": 26.2,
       "median_abs_error": 15.6,
-      "n": 73,
-      "within_15pct": 34,
-      "within_25pct": 45
+      "n": 74,
+      "within_15pct": 35,
+      "within_25pct": 46
     },
     "reconstruction_retired_held_in_place": {
-      "mean_abs_error": 35.8,
-      "median_abs_error": 19.9,
-      "n": 79,
-      "within_15pct": 34,
-      "within_25pct": 48
+      "mean_abs_error": 35.4,
+      "median_abs_error": 18.4,
+      "n": 80,
+      "within_15pct": 35,
+      "within_25pct": 49
     },
     "retired_targets": {
       "n": 3,
@@ -1419,14 +1418,14 @@
       "reconstruction": {
         "by_direction": [
           {
-            "design_weighted_mean_abs_error": 24.5,
-            "designs": 40,
+            "design_weighted_mean_abs_error": 24.1,
+            "designs": 41,
             "key": "reduces_deficit",
             "label": "Reduces the deficit",
-            "mean_abs_error": 24.5,
-            "median_abs_error": 21.8,
-            "n": 40,
-            "within_15pct": 17,
+            "mean_abs_error": 24.1,
+            "median_abs_error": 20.6,
+            "n": 41,
+            "within_15pct": 18,
             "worst_abs_error": 115.6,
             "worst_policy_id": "jct2024_buyback_tax_4pct"
           },
@@ -1445,25 +1444,25 @@
         ],
         "by_size": [
           {
-            "design_weighted_mean_abs_error": 43.5,
+            "design_weighted_mean_abs_error": 42.6,
             "designs": 22,
             "key": "under_200",
             "label": "Under $200B",
-            "mean_abs_error": 43.5,
-            "median_abs_error": 24.4,
+            "mean_abs_error": 42.6,
+            "median_abs_error": 22.9,
             "n": 22,
-            "within_15pct": 6,
+            "within_15pct": 7,
             "worst_abs_error": 235.9,
             "worst_policy_id": "pwbm_39_with_stepup"
           },
           {
-            "design_weighted_mean_abs_error": 22.4,
-            "designs": 29,
+            "design_weighted_mean_abs_error": 22.7,
+            "designs": 30,
             "key": "200_to_1000",
             "label": "$200B to $1,000B",
-            "mean_abs_error": 22.4,
-            "median_abs_error": 20.6,
-            "n": 29,
+            "mean_abs_error": 22.7,
+            "median_abs_error": 21.8,
+            "n": 30,
             "within_15pct": 13,
             "worst_abs_error": 72.5,
             "worst_policy_id": "amt_repeal_current_law"
@@ -1495,14 +1494,14 @@
             "worst_policy_id": "keep_car_loan_deduction"
           },
           {
-            "design_weighted_mean_abs_error": 19.9,
+            "design_weighted_mean_abs_error": 18.3,
             "designs": 13,
             "key": "jct",
             "label": "JCT",
-            "mean_abs_error": 19.9,
+            "mean_abs_error": 18.3,
             "median_abs_error": 3.7,
             "n": 13,
-            "within_15pct": 7,
+            "within_15pct": 8,
             "worst_abs_error": 115.6,
             "worst_policy_id": "jct2024_buyback_tax_4pct"
           },
@@ -1520,12 +1519,12 @@
           },
           {
             "design_weighted_mean_abs_error": 29.8,
-            "designs": 33,
+            "designs": 34,
             "key": "other",
             "label": "Other publishers",
             "mean_abs_error": 29.8,
-            "median_abs_error": 14.0,
-            "n": 33,
+            "median_abs_error": 14.8,
+            "n": 34,
             "within_15pct": 17,
             "worst_abs_error": 235.9,
             "worst_policy_id": "pwbm_39_with_stepup"
@@ -1543,7 +1542,7 @@
             "worst_policy_id": "cap_charitable"
           }
         ],
-        "n": 76,
+        "n": 77,
         "n_unsigned": 0
       }
     }

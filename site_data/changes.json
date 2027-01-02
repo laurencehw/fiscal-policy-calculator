@@ -2,6 +2,42 @@
   "threshold": 0.005,
   "items": [
     {
+      "date": "2027-01-02",
+      "category": "score",
+      "kind": "preset",
+      "id": "ev-credit-repeal",
+      "title": "🌱 Repeal EV Credits (-$190B)",
+      "old": -228.4,
+      "new": -166.3,
+      "old_dynamic": -311.1,
+      "new_dynamic": -248.7,
+      "href": "/explore/ev-credit-repeal"
+    },
+    {
+      "date": "2027-01-02",
+      "category": "score",
+      "kind": "preset",
+      "id": "ira-clean-energy-extend",
+      "title": "🌱 Extend IRA Credits Beyond 2032",
+      "old": 400.0,
+      "new": 232.4,
+      "old_dynamic": 544.9,
+      "new_dynamic": 282.0,
+      "href": "/explore/ira-clean-energy-extend"
+    },
+    {
+      "date": "2027-01-02",
+      "category": "score",
+      "kind": "preset",
+      "id": "ira-clean-energy-repeal",
+      "title": "🌱 Repeal IRA Clean Energy Credits (-$851B)",
+      "old": -783.0,
+      "new": -1126.4,
+      "old_dynamic": -1066.5,
+      "new_dynamic": -1517.5,
+      "href": "/explore/ira-clean-energy-repeal"
+    },
+    {
       "date": "2027-01-01",
       "category": "score",
       "kind": "preset",
